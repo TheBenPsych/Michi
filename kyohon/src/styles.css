@@ -240,3 +240,16 @@ button.card{all:unset;box-sizing:border-box;cursor:pointer;width:100%;background
 .wc .pb{position:absolute;right:10px;bottom:12px;width:32px;height:32px;border-radius:50%;background:var(--listenbg);color:var(--listen);display:grid;place-items:center}
 .wc .pb svg{width:15px;height:15px}
 @media (prefers-reduced-motion:reduce){.view,.fb{animation:none!important}}
+/* Memory upgrades: session plan, story so far, memory bar, lookalike pair, memory map */
+.plan{display:flex;flex-direction:column;gap:8px;font-size:.92rem;color:var(--muted)}
+.plan>span{display:flex;align-items:center;gap:10px}
+.plan svg{width:18px;height:18px;flex:none;color:var(--accent-ink)}
+.sofar{display:flex;flex-direction:column;gap:6px;padding:10px 14px;border-radius:16px;background:var(--sunk);font-size:.92rem;color:var(--muted)}
+.mbar{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--sunk)}
+.mbar i{display:block;height:100%}.mbar .g{background:var(--good)}.mbar .a{background:var(--read)}.mbar .r{background:var(--bad)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pair .card{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:14px 10px;border-radius:22px;background:var(--raise);box-shadow:var(--sh)}
+.pair .kbig{font-size:4.2rem;line-height:1.1}
+.mrow{display:flex;flex-direction:column;gap:2px}
+.mlist{font-family:var(--jp);font-size:1.15rem;line-height:1.6;word-break:break-word}
+textarea.in{resize:vertical;min-height:64px;font:inherit}

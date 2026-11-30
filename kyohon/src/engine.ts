@@ -28,6 +28,8 @@ let root: HTMLElement;
 export const mount = (el: HTMLElement) => { root = el; };
 /** True while the home (or welcome) screen is showing; used by the Android back button. */
 export const nav = { home: false };
+/** Extra help shown under a missed answer (the memory hook), set by the screens. */
+export const help: { hint?: (item: string) => Node | null } = {};
 /** Swap the whole screen. */
 export function show(...kids: (Node | null | false)[]) {
   const v = h('div', { class: 'view' }, ...kids);
@@ -72,6 +74,8 @@ export function runSession(o: { cards: Card[]; start?: number; onPos?: (i: numbe
             draw();
           } }, 'I tapped by mistake · undo'));
         } else if (!ok) extra.push(h('p', { class: 'hint' }, 'This one will come back in a moment.'));
+        const hook = !ok && card.item ? help.hint?.(card.item) : null;
+        if (hook) extra.splice(1, 0, hook);
         ft.prepend(...extra);
         sheet = true;
         run.footer('Next', run.next);

@@ -1,11 +1,12 @@
 /** The screens around the lessons: welcome, today, chapter cover, step results, warm-up, kana trainer, words, level check and Me. */
 import { h, jp, ic } from './ui';
-import { show, runSession, Stats, Card, nav, tagEl, Tag } from './engine';
-import { S, save, reset, learnKana, knows, dueItems, today, weak, grade } from './store';
-import { STEPS, STEP_KANA, WORDS, L, PHRASES, Scene } from './data/content';
+import { show, runSession, Stats, Card, nav, tagEl, Tag, help } from './engine';
+import { S, save, reset, learnKana, knows, dueItems, today, weak, grade, away, fadeSample, applyFadeCheck, fadingFirst, fadingCount, strength, needsRescue, markRescued, Size, Strength } from './store';
+import { planReminders, allowReminders, REMIND_TIMES } from './remind';
+import { STEPS, STEP_KANA, WORDS, L, PHRASES, Scene, storySoFar, STEP_ITEMS, phrase } from './data/content';
 import { ROWS, ALL, kanaOf, ROW_NAMES } from './data/kana';
 import { stepCards, kanaLesson } from './lessons';
-import { quizFor, recallSound, recallLetter, writeKana, spell, typeSound, shuffle, pick } from './cards';
+import { quizFor, recallSound, recallLetter, writeKana, spell, typeSound, shuffle, pick, sayIt } from './cards';
 import { ill } from './art';
 import { sayLine, sayKana, sfx } from './audio';
 import { strokeAnim } from './strokes';
@@ -48,32 +49,122 @@ export function welcome() {
 }
 
 /* ---------- today ---------- */
-const warmCap = () => S.settings.warm * 4;
 const part = () => { const hr = new Date().getHours(); return hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening'; };
+/** How many review items fit a session, by study rhythm: less regular learners get a little more review and less new material. */
+const reviewCap = (size: Size) => (size === 2 ? 6 : ({ daily: 8, often: 10, sometimes: 12 } as const)[S.settings.rhythm] + (size === 15 ? 4 : 0));
+/** When a lot has faded, the session reviews first and saves the new step for next time. */
+const holdNew = () => fadingCount() > ({ daily: 25, often: 15, sometimes: 10 } as const)[S.settings.rhythm];
+const knownPhrases = () => PHRASES.filter((p) => S.items[`p:${p.id}`]).map((p) => p.id);
+
+/** The parts of today's session, run one after another. */
+let parts: (() => void)[] = [];
+function nextPart() { const f = parts.shift(); if (f) f(); else home(); }
+const quit = () => { parts = []; home(); };
+function planOf(size: Size) {
+  const done = S.step >= STEPS.length, due = S.warmDay === today() ? [] : dueItems(reviewCap(size));
+  const out: [string, string, () => void][] = [];
+  if (size === 2) { const ids = due.length ? due : fadingFirst(6); if (ids.length) out.push(['redo', `Review · ${ids.length} items most likely to fade`, () => review(ids, 'Two-minute review')]); return out; }
+  if (due.length) out.push(['redo', `Warm-up · ${due.length} items, the most faded first`, () => review(due, 'Warm-up')]);
+  if (!done && holdNew()) out.push(['redo', 'Extra review · new material waits until these settle', () => review(fadingFirst(8), 'Extra review')]);
+  else if (!done) out.push(['book', `Step ${S.step + 1} · ${STEPS[S.step].title}`, startStep]);
+  else out.push(['pen', 'Kana practice', practice]);
+  if (size === 15 && knownPhrases().length) out.push(['mic', 'Speaking · say three phrases aloud', speakPractice]);
+  return out;
+}
+function startToday(size: Size) { parts = planOf(size).map((p) => p[2]); nextPart(); }
+
 export function home() {
   if (!S.started) return welcome();
-  const due = S.warmDay === today() ? [] : dueItems(warmCap());
-  const done = S.step >= STEPS.length, n = Math.min(S.step, STEPS.length - 1), st = STEPS[n];
+  planReminders();
+  if (away() >= 3 && S.backDay !== today() && Object.values(S.items).filter((i) => i.seen).length >= 4) return welcomeBack();
+  const done = S.step >= STEPS.length, n = Math.min(S.step, STEPS.length - 1), st = STEPS[n], size = S.settings.size, plan = planOf(size);
+  const setSize = (v: Size) => { S.settings.size = v; save(); home(); };
   const hero = done
     ? h('div', { class: 'hero' }, ill('sign'), h('div', { class: 'in2' }, h('p', { class: 'ey' }, 'Chapter 1 · complete'), h('h2', null, 'Chapter 2 is being written'),
-        h('p', { class: 'hint' }, 'Until then, the warm-up and the kana trainer keep everything fresh, and you can learn more rows of letters ahead.'),
-        h('button', { class: 'btn', onclick: kanaChart }, 'Open the kana trainer')))
+        h('p', { class: 'hint' }, 'Until then, your daily session and the kana trainer keep everything fresh, and you can learn more rows of letters ahead.')))
     : h('div', { class: 'hero' }, ill(STEP_SCENE[n]), h('div', { class: 'in2' },
         h('div', { class: 'hh' }, h('p', { class: 'ey' }, 'Up next · Chapter 1'), h('span', { class: 'hint' }, `Step ${n + 1} of ${STEPS.length}`)),
         h('h2', null, st.title),
         h('div', { class: 'chips' }, h('span', { class: 'chip' }, `${st.mins} min`), ...STEP_TAGS[n].map(tagEl)),
-        segs(STEPS.length, S.step),
-        h('button', { class: 'btn', onclick: startStep }, S.step === 0 && S.pos === 0 ? 'Start' : 'Continue')));
+        segs(STEPS.length, S.step)));
   show(h('div', { class: 'pg' },
     h('div', { class: 'hello' }, h('div', null, h('p', { class: 'ey', style: { color: 'var(--muted)' } }, new Date().toLocaleDateString('en', { weekday: 'long' })), h('h1', null, part()))),
     hero,
-    due.length ? h('button', { class: 'rowcard', onclick: warmIntro }, h('span', { class: 'ib good' }, ic('redo')),
-      h('span', { class: 'tx' }, h('b', null, `Warm-up · ${S.settings.warm} min`), h('span', { class: 'hint' }, `${due.length} items, the tricky ones first`)), ic('chev')) : null,
+    h('div', { class: 'card', style: { gap: '12px' } },
+      h('b', null, 'How long have you got?'),
+      h('div', { class: 'radio', role: 'group', 'aria-label': 'Session length' }, ...([2, 6, 15] as const).map((m) => h('button', { 'aria-pressed': String(size === m), onclick: () => setSize(m) }, `${m} min`))),
+      plan.length ? h('div', { class: 'plan' }, ...plan.map(([icon, t]) => h('span', null, ic(icon), t))) : h('p', { class: 'hint' }, 'Nothing is due. Learn a new row of letters in the kana trainer, or come back tomorrow.'),
+      plan.length ? h('button', { class: 'btn', onclick: () => startToday(size) }, 'Start') : null,
+      !done && holdNew() ? h('p', { class: 'hint' }, 'Quite a lot has faded, so today is review first. You can still open the next step from Course.') : null),
     h('button', { class: 'card', style: { gap: '12px', textAlign: 'left' }, onclick: kanaChart },
       h('span', { class: 'hh' }, h('b', null, 'Your letters'), h('span', { class: 'hint' }, `${S.kana.length} of ${ALL.length}`)),
       h('span', { class: 'mini', lang: 'ja', 'aria-hidden': 'true' }, ...ALL.map((k) => h('span', { class: knows(k.k) ? 'on' : '' }, k.k))))),
   tabs('today'));
   nav.home = true;
+}
+
+/* ---------- welcome back and the quick fade check ---------- */
+function welcomeBack() {
+  const done = S.step >= STEPS.length, story = storySoFar(Math.min(S.step, STEPS.length));
+  show(h('div', { class: 'pg' },
+    h('p', { class: 'ey', style: { color: 'var(--muted)' } }, 'Today'), h('h1', { class: 'lt', style: { fontSize: '1.75rem' } }, 'Good to see you'),
+    h('div', { class: 'card', style: { gap: '6px' } }, h('span', { class: 'hint' }, 'Where you were'),
+      h('b', null, done ? 'Chapter 1 · complete' : `Chapter 1 · Step ${S.step + 1} of ${STEPS.length}: ${STEPS[S.step].title}`),
+      story.length ? h('div', { class: 'sofar' }, ...story.map((t) => h('p', null, t))) : null),
+    h('p', { class: 'p muted' }, 'A quick check of eight things finds what is still there. Anything that faded comes back a few at a time, never as a pile.')),
+  h('div', { class: 'ft' },
+    h('button', { class: 'btn', onclick: fadeCheck }, 'Quick catch-up · 3 min'),
+    h('button', { class: 'link c', onclick: () => { S.backDay = today(); save(); home(); } }, done ? 'Skip for now' : `Skip, carry on with step ${S.step + 1}`)));
+  nav.home = true;
+}
+function fadeCheck() {
+  const ids = fadeSample(10).filter((id) => quizFor(id)).slice(0, 8);
+  const cards = ids.map(quizFor).filter((c): c is Card => !!c);
+  if (!cards.length) { S.backDay = today(); save(); return home(); }
+  runSession({ cards, onExit: () => { S.backDay = today(); save(); home(); }, onDone: (stats) => {
+    const res = applyFadeCheck(Object.fromEntries(ids.map((id) => [id, !stats.missed.includes(id)])));
+    sfx('done');
+    show(h('div', { class: 'pg' }, h('p', { class: 'ey' }, 'Catch-up done'), h('h2', { class: 'lt' }, `${stats.right} of ${stats.asked} still there`),
+      h('div', { class: 'card', style: { gap: '8px' } }, h('span', { class: 'hint' }, 'What you still know'),
+        h('div', { class: 'mbar', 'aria-hidden': 'true' }, h('i', { class: 'g', style: { width: `${res.solid}%` } }), h('i', { class: 'a', style: { width: `${res.fading}%` } }), h('i', { class: 'r', style: { width: `${res.gone}%` } })),
+        h('span', { class: 'hint' }, `Solid ${res.solid}% · Fading ${res.fading}% · Gone ${res.gone}%`)),
+      res.back.length || stats.missed.length ? h('div', { class: 'res' }, h('span', { class: 'ey' }, 'Coming back over the next sessions'),
+        h('span', { class: 'p' }, [...new Set([...stats.missed, ...res.back])].slice(0, 6).map(label).join(' · '))) : null,
+      h('p', { class: 'hint' }, 'Everything else has been spread over the coming week, so no day gets a pile.')),
+    h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: home }, 'Continue')));
+  } });
+}
+
+/* ---------- reviews (warm-up, 2-minute, extra, memory map practice) ---------- */
+function rescueCards(): Card[] {
+  const r = needsRescue();
+  if (!r) return [];
+  const [a, b] = r, hk = (k: string) => S.hooks[`k:${k}`] ?? kanaOf(k).hook;
+  markRescued(a);
+  const compare: Card = { tag: 'read', build(run, body) {
+    body.append(h('p', { class: 'ey' }, 'These two look alike'),
+      h('div', { class: 'pair' }, ...[a, b].map((k) => h('button', { class: 'card', onclick: () => sayKana(k) }, h('span', { class: 'kbig jp', lang: 'ja' }, k), h('b', null, kanaOf(k).r), h('span', { class: 'hint' }, hk(k))))),
+      h('p', { class: 'hint c' }, `You have mixed up ${a} and ${b} a few times. Look at what is different, then write each once.`));
+    run.footer('Write each once', run.next);
+  } };
+  return [compare, writeKana(a, 'trace'), writeKana(b, 'trace'), ...shuffle([recallLetter(a), recallLetter(b), recallSound(a), recallSound(b)])];
+}
+function review(ids: string[], title: string, back: () => void = quit) {
+  const cards = [...rescueCards(), ...ids.map(quizFor).filter((c): c is Card => !!c)];
+  if (!cards.length) { if (title === 'Warm-up') { S.warmDay = today(); save(); } return parts.length ? nextPart() : back(); }
+  runSession({ cards, onExit: back, onDone: (stats) => {
+    if (title === 'Warm-up' || title === 'Two-minute review') { S.warmDay = today(); save(); }
+    sfx('done');
+    show(h('div', { class: 'pg' }, h('div', { class: 'mid', style: { alignItems: 'center', textAlign: 'center' } }, h('span', { class: 'ib good', style: { width: '64px', height: '64px', borderRadius: '50%', display: 'grid', placeItems: 'center' } }, ic('check')), h('p', { class: 'ey' }, `${title} finished`),
+      h('h2', { class: 'lt' }, `${stats.asked} items, ${stats.right} right first time`),
+      stats.missed.length ? h('p', { class: 'p muted' }, `Coming back tomorrow: ${stats.missed.map(label).join(' · ')}`) : h('p', { class: 'p muted' }, 'Nothing needs another look today.'))),
+    h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: parts.length ? nextPart : back }, parts.length ? 'Continue' : 'Done')));
+  } });
+}
+function speakPractice() {
+  const ids = pick(knownPhrases(), 3);
+  if (!ids.length) return nextPart();
+  runSession({ cards: ids.map((id) => sayIt({ id, cue: phrase(id).cue, scene: phrase(id).scene, item: `p:${id}` })), onExit: quit, onDone: nextPart });
 }
 
 /* ---------- chapter cover (Course) ---------- */
@@ -83,6 +174,7 @@ function chapterCover() {
     h('div', { class: 'cover' }, ill('morning')),
     h('p', { class: 'ey' }, 'Chapter 1'), h('h1', { class: 'lt', style: { fontSize: '1.75rem' } }, CHAPTER.title),
     h('p', { class: 'story' }, CHAPTER.story),
+    S.step ? h('div', { class: 'sofar' }, h('span', { class: 'ey' }, 'Story so far'), ...storySoFar(Math.min(S.step, STEPS.length)).map((t) => h('p', null, t))) : null,
     h('p', { class: 'p' }, h('b', null, 'By the end '), `you can ${CHAPTER.can}.`),
     h('ol', { class: 'steps' }, ...STEPS.map((st, i) => {
       const state = i < S.step ? 'done' : i === S.step ? 'now' : 'next';
@@ -97,14 +189,21 @@ function chapterCover() {
 function startStep() {
   const n = S.step;
   if (n >= STEPS.length) return home();
-  if (S.pos === 0) { S.base = [...S.kana]; save(); }
-  const t0 = Date.now();
-  runSession({ cards: stepCards(n, S.base), start: S.pos, onPos: (i) => { S.pos = i; save(); }, onExit: home, onDone: (stats) => {
+  const fresh0 = S.pos === 0;
+  if (fresh0) { S.base = [...S.kana]; save(); }
+  const t0 = Date.now(), recap = fresh0 ? lastTime(n) : [];
+  runSession({ cards: [...recap, ...stepCards(n, S.base)], start: S.pos, onPos: (i) => { S.pos = Math.max(0, i - recap.length); save(); }, onExit: quit, onDone: (stats) => {
     const fresh = [...STEP_KANA[n]].filter((k) => !S.base.includes(k)).length;
     learnKana([...STEP_KANA[n]]);
     S.step = n + 1; S.pos = 0; save(); sfx('done');
     if (S.step >= STEPS.length) chapterResult(stats); else stepDone(n, stats, fresh, Math.max(1, Math.round((Date.now() - t0) / 60000)));
   } });
+}
+/** Two or three quick questions from the step before, so new work builds on what is still there. */
+function lastTime(n: number): Card[] {
+  if (n === 0) return [];
+  const ids = pick(STEP_ITEMS[n - 1].filter((id) => S.items[id] && quizFor(id)), 3);
+  return ids.map(quizFor).filter((c): c is Card => !!c).map((c, i) => ({ ...c, build(run, body) { body.append(h('p', { class: 'ey', style: { color: 'var(--good)' } }, `Last time · ${i + 1} of ${ids.length}`)); c.build(run, body); } }));
 }
 function stepDone(n: number, stats: Stats, letters: number, mins: number) {
   const st = STEPS[n];
@@ -117,7 +216,8 @@ function stepDone(n: number, stats: Stats, letters: number, mins: number) {
       h('div', null, h('b', null, String(letters)), h('span', null, letters === 1 ? 'new letter' : 'new letters')),
       h('div', null, h('b', null, `${mins} min`), h('span', null, 'spent'))),
     h('p', { class: 'hint' }, st.next))),
-  h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: startStep }, `Continue to step ${n + 2}`), h('button', { class: 'link c', onclick: home }, 'Stop here for today')));
+  parts.length ? h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: nextPart }, 'Continue'), h('button', { class: 'link c', onclick: quit }, 'Stop here for today'))
+    : h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: startStep }, `Continue to step ${n + 2}`), h('button', { class: 'link c', onclick: home }, 'Stop here for today')));
 }
 const label = (item: string) => { const [k, id] = item.split(':'); return k === 'k' ? id : k === 'w' ? `${L[id].ja} (${L[id].en})` : L[id].chunks.map((c) => c[1]).join(' ').replace(/^./, (c) => c.toUpperCase()); };
 function chapterResult(stats: Stats) {
@@ -137,32 +237,7 @@ function signMoment() {
   show(h('div', { class: 'pg' }, ill('sign'),
     h('span', { class: 'tag', style: { background: 'var(--goodbg)', color: 'var(--good)' } }, 'Real Japan'), h('h2', { class: 'lt', style: { fontSize: '1.3rem' } }, 'You can read this sign'),
     h('p', { class: 'p' }, 'Station signs in Japan show the name in hiragana. Every letter on this one is yours: ', jp('あ · お · き'), '. It says Aoki.')),
-  h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: home }, 'Done for today')));
-}
-
-/* ---------- warm-up ---------- */
-function warmIntro() {
-  const due = dueItems(warmCap()), count = (k: string) => due.filter((d) => d.startsWith(k + ':')).length;
-  const kinds: [string, string, string, number][] = [['listen', 'sound', 'phrases to hear', count('p')], ['read', 'pen', 'letters to read and write', count('k')], ['read', 'cards', 'words to spell', count('w')]];
-  show(h('div', { class: 'top' }, h('button', { class: 'x', 'aria-label': 'Close', onclick: home }, ic('close', '')), h('span', { style: { flex: '1' } })),
-    h('div', { class: 'pg' },
-      h('p', { class: 'ey', style: { color: 'var(--good)' } }, 'Before you continue'), h('h1', { class: 'lt', style: { fontSize: '1.75rem' } }, 'Warm-up'),
-      h('p', { class: 'p muted' }, 'A short look back at things you are about to forget.'),
-      h('div', { class: 'radio', role: 'group', 'aria-label': 'Length' }, ...([3, 5, 10] as const).map((m) => h('button', { 'aria-pressed': String(S.settings.warm === m), onclick: () => { S.settings.warm = m; save(); warmIntro(); } }, `${m} min`))),
-      h('div', { class: 'list2' }, ...kinds.filter((k) => k[3]).map(([c, icon, t, n]) => h('div', { class: 'rowcard', style: { boxShadow: 'none', borderRadius: '0' } }, h('span', { class: `ib ${c}` }, ic(icon)), h('span', { class: 'tx' }, h('b', null, `${n} ${t}`))))),
-      h('p', { class: 'hint c' }, 'Missed ones come first. It never grows into a pile, however long you were away.')),
-    h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: warmup }, 'Start warm-up')));
-}
-function warmup() {
-  const cards = dueItems(warmCap()).map(quizFor).filter((c): c is Card => !!c);
-  if (!cards.length) { S.warmDay = today(); save(); return home(); }
-  runSession({ cards, onExit: home, onDone: (stats) => {
-    S.warmDay = today(); save(); sfx('done');
-    show(h('div', { class: 'pg' }, h('div', { class: 'mid', style: { alignItems: 'center', textAlign: 'center' } }, h('span', { class: 'ib good', style: { width: '64px', height: '64px', borderRadius: '50%', display: 'grid', placeItems: 'center' } }, ic('check')), h('p', { class: 'ey' }, 'Warm-up finished'),
-      h('h2', { class: 'lt' }, `${stats.asked} items, ${stats.right} right first time`),
-      stats.missed.length ? h('p', { class: 'p muted' }, `Coming back tomorrow: ${stats.missed.map(label).join(' · ')}`) : h('p', { class: 'p muted' }, 'Nothing needs another look today.'))),
-    h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: home }, 'Continue')));
-  } });
+  h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: nextPart }, parts.length ? 'Continue' : 'Done for today')));
 }
 
 /* ---------- kana trainer ---------- */
@@ -196,7 +271,7 @@ function kanaPage(k: string) {
   show(top('Kana', kanaChart), h('div', { class: 'pg' },
     h('div', { class: 'kbig jp', lang: 'ja' }, k), h('p', { class: 'p c' }, h('b', null, d.r), d.sound ? ` · ${d.sound}` : ''),
     h('div', { class: 'row c' }, h('button', { class: 'play', 'aria-label': 'Play', onclick: () => sayKana(k) }, '▶'), h('button', { class: 'play', 'aria-label': 'Play slowly', onclick: () => sayKana(k, true) }, '½')),
-    h('div', { class: 'note' }, h('p', null, h('b', null, 'Memory hook. '), d.hook)),
+    hookBox(`k:${k}`, d.hook),
     h('div', { class: 'row' }, h('button', { class: 'btn ghost', onclick: strokes }, 'Watch the strokes'), h('button', { class: 'btn ghost', onclick: write }, 'Write it')),
     slot,
     words.length ? h('p', { class: 'ey' }, 'Words you know with it') : null,
@@ -204,17 +279,35 @@ function kanaPage(k: string) {
     d.like ? h('p', { class: 'hint' }, 'Often mixed up with ', jp(d.like), '. ', h('button', { class: 'link', onclick: () => kanaPage(d.like!) }, `See ${d.like}`)) : null));
   sayKana(k);
 }
+/** The memory hook, with a way to write your own. Your own hook always wins. */
+function hookBox(id: string, def: string) {
+  const box = h('div', { class: 'note' });
+  const view = () => box.replaceChildren(h('p', null, h('b', null, S.hooks[id] ? 'My hook. ' : 'Memory hook. '), S.hooks[id] ?? def),
+    h('button', { class: 'link', onclick: edit }, S.hooks[id] ? 'Change my hook' : 'Write my own'));
+  const edit = () => {
+    const ta = h('textarea', { class: 'in', rows: 2, 'aria-label': 'My memory hook', placeholder: 'Whatever helps you remember it' }) as HTMLTextAreaElement;
+    ta.value = S.hooks[id] ?? '';
+    box.replaceChildren(ta, h('div', { class: 'row' },
+      h('button', { class: 'btn ghost', onclick: () => { const v = ta.value.trim(); if (v) S.hooks[id] = v; else delete S.hooks[id]; save(); view(); } }, 'Save'),
+      S.hooks[id] ? h('button', { class: 'btn ghost', onclick: () => { delete S.hooks[id]; save(); view(); } }, 'Use the original') : null));
+    ta.focus();
+  };
+  view();
+  return box;
+}
+// The built-in hook is already part of a missed letter's feedback; the learner's own hook is added under it.
+help.hint = (item) => (S.hooks[item] ? h('p', { class: 'hint' }, h('b', null, 'My hook: '), S.hooks[item]) : null);
 function practice() {
   const known = S.kana, weakFirst = [...known].sort((a, b) => Number(weak(`k:${b}`)) - Number(weak(`k:${a}`)));
   const ks = [...weakFirst.slice(0, 6), ...pick(known, 10)].slice(0, 14);
   const cards: Card[] = shuffle(ks.map((k, i) => (i % 4 === 0 ? recallSound(k) : i % 4 === 1 ? recallLetter(k) : i % 4 === 2 ? typeSound(k, { item: `k:${k}` }) : writeKana(k, 'free'))));
   const ws = WORDS.filter((w) => S.items[`w:${w.id}`] && [...L[w.id].ja].every(knows));
   cards.push(...pick(ws, 3).map((w, i) => spell(w.id, i % 2 ? 'audio' : 'pic')));
-  runSession({ cards: shuffle(cards), onExit: kanaChart, onDone: (stats) => {
+  runSession({ cards: shuffle(cards), onExit: parts.length ? quit : kanaChart, onDone: (stats) => {
     sfx('done');
     show(h('div', { class: 'pg' }, h('div', { class: 'mid' }, h('p', { class: 'ey' }, 'Practice finished'), h('h2', { class: 'lt' }, `${stats.right} of ${stats.asked} right first time`),
       h('p', { class: 'p muted' }, stats.missed.length ? `Worth another look: ${stats.missed.map(label).join(' · ')}` : 'Every letter was right first time.'))),
-    h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: kanaChart }, 'Back to the chart')));
+    h('div', { class: 'ft' }, parts.length ? h('button', { class: 'btn', onclick: nextPart }, 'Continue') : h('button', { class: 'btn', onclick: kanaChart }, 'Back to the chart')));
   } });
 }
 function learnRow(i: number) {
@@ -260,6 +353,20 @@ function seg<T extends string | number | boolean>(cur: T, choices: [T, string][]
   return h('div', { class: 'seg', role: 'group' }, ...choices.map(([v, name]) => h('button', { 'aria-pressed': String(v === cur), onclick: () => { set(v); save(); applySettings(); me(); } }, name)));
 }
 
+/* ---------- memory map ---------- */
+function memoryMap() {
+  const ids = [...S.kana.map((k) => `k:${k}`), ...WORDS.map((w) => `w:${w.id}`), ...PHRASES.map((p) => `p:${p.id}`)].filter((id) => S.items[id]);
+  if (!ids.length) return null;
+  const by: Record<Strength, string[]> = { solid: [], fading: [], new: [] };
+  for (const id of ids) by[strength(id)].push(id);
+  const short = (id: string) => (id.startsWith('k:') ? id.slice(2) : id.startsWith('w:') ? L[id.slice(2)].ja : label(id));
+  const row = (k: Strength, name: string, color: string) => by[k].length ? h('div', { class: 'mrow' }, h('span', { class: 'hint', style: { color } }, `${name} · ${by[k].length}`),
+    h('span', { class: 'mlist', lang: 'ja' }, by[k].map(short).join(' · '))) : null;
+  return h('div', { class: 'card', style: { gap: '10px' } }, h('b', null, 'Your memory'),
+    row('solid', 'Solid', 'var(--good)'), row('fading', 'Fading', 'var(--read)'), row('new', 'Just met', 'var(--muted)'),
+    by.fading.length ? h('button', { class: 'btn ghost', onclick: () => review(by.fading.slice(0, 12), 'Practice', me) }, 'Practise the fading ones') : null);
+}
+
 /* ---------- me (progress and settings) ---------- */
 function me() {
   const s = S.settings, onOff: [boolean, string][] = [[true, 'On'], [false, 'Off']];
@@ -275,9 +382,15 @@ function me() {
         h('div', null, h('b', null, String(S.kana.length)), h('span', null, 'letters')),
         h('div', null, h('b', null, String(wordsMet)), h('span', null, 'words and phrases')),
         h('div', null, h('b', null, `${Math.min(S.step, STEPS.length)}/${STEPS.length}`), h('span', null, 'steps of Chapter 1'))),
-      h('span', { class: 'hint' }, 'Missing a day costs nothing. The warm-up picks up where you left off.')),
+      h('span', { class: 'hint' }, 'Missing a day costs nothing. After a break, a short catch-up picks up where you left off.')),
+    memoryMap(),
     grp('Study',
-      li('Warm-up length', seg(s.warm, [[3, '3'], [5, '5'], [10, '10 min']], (v) => { s.warm = v; })),
+      h('div', { class: 'li', style: { flexDirection: 'column', alignItems: 'stretch', gap: '8px' } }, h('span', null, 'How often do you study?'),
+        seg(s.rhythm, [['daily', 'Most days'], ['often', 'Weekly'], ['sometimes', 'When I can']], (v) => { s.rhythm = v; }),
+        h('span', { class: 'hint' }, 'Less often means a little more review and fewer new things in each session, so it never piles up.')),
+      h('div', { class: 'li', style: { flexDirection: 'column', alignItems: 'stretch', gap: '8px' } }, h('span', null, 'Daily reminder'),
+        seg(s.remind, REMIND_TIMES, (v) => { s.remind = v; if (v >= 0) allowReminders().then(() => planReminders()); else planReminders(); }),
+        h('span', { class: 'hint' }, 'One plain note. Never on a day you have already studied.')),
       li('Check my speaking', seg(s.speech, onOff, (v) => { s.speech = v; })),
       li('Writing check', seg(s.strict, [[false, 'Normal'], [true, 'Strict']], (v) => { s.strict = v; }))),
     grp('Look and sound',

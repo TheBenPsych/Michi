@@ -4,7 +4,7 @@ import { ALL, ROWS } from '../src/data/kana';
 import strokes from '../src/data/strokes.json';
 import { romajiOk } from '../src/cards';
 import { judge } from '../src/pad';
-import { grade, dueItems, S, today } from '../src/store';
+import { grade, dueItems, S, today, recall, applyFadeCheck, fadeSample, strength, needsRescue, confuse, away } from '../src/store';
 
 const CLIPS = import.meta.glob('../public/voice/*.mp3', { query: '?url' });
 
@@ -45,11 +45,44 @@ describe('answer checking', () => {
   });
 });
 describe('review schedule', () => {
-  it('brings missed items back first and never more than the cap', () => {
-    const t = today();
-    for (let i = 0; i < 30; i++) S.items[`k:x${i}`] = { box: 0, due: t - 9, seen: 1, wrong: 0 };
-    grade('k:x7', false, t - 1);
+  const t = today();
+  const mk = (o: object = {}) => ({ s: 1, last: t - 10, box: 0, due: t - 9, seen: 1, wrong: 0, ...o });
+  it('brings the most faded items back first and never more than the cap', () => {
+    S.items = {};
+    for (let i = 0; i < 30; i++) S.items[`k:x${i}`] = mk({ s: 5 });
+    S.items['k:x7'] = mk({ s: 1 });
     const due = dueItems(12, t);
     expect(due).toHaveLength(12); expect(due[0]).toBe('k:x7');
+  });
+  it('easy items space out, and a slip after a long gap keeps part of the strength', () => {
+    S.items = { 'k:a': mk({ s: 4, last: t - 4 }), 'k:b': mk({ s: 20, last: t - 60 }) };
+    grade('k:a', true, t); expect(S.items['k:a'].s).toBeGreaterThan(6);
+    grade('k:b', false, t); expect(S.items['k:b'].s).toBe(10); expect(S.items['k:b'].due).toBe(t + 1);
+    expect(recall(S.items['k:a'], t)).toBe(1);
+  });
+  it('after a break, a good fade check spreads the overdue pile over the week instead of today', () => {
+    S.items = {}; S.lastDay = t - 30;
+    for (let i = 0; i < 40; i++) S.items[`k:y${i}`] = mk({ s: 30, last: t - 30 });
+    expect(away(t)).toBe(30);
+    const sample = fadeSample(8, t); expect(sample).toHaveLength(8);
+    sample.forEach((id) => grade(id, true, t));
+    applyFadeCheck(Object.fromEntries(sample.map((id) => [id, true])), t);
+    expect(dueItems(99, t)).toHaveLength(0);
+    expect(dueItems(99, t + 3).length).toBeLessThan(25);
+  });
+  it('a bad fade check brings the faded items back a few per day', () => {
+    S.items = {};
+    for (let i = 0; i < 20; i++) S.items[`k:z${i}`] = mk({ s: 2, last: t - 30 });
+    const sample = fadeSample(8, t);
+    sample.forEach((id) => grade(id, false, t));
+    applyFadeCheck(Object.fromEntries(sample.map((id) => [id, false])), t);
+    expect(dueItems(99, t + 1).filter((id) => !sample.includes(id))).toHaveLength(5);
+  });
+  it('memory map and lookalike rescue', () => {
+    S.items = { 'k:ぬ': mk({ s: 30, last: t }), 'k:め': mk({ s: 1, last: t - 5, wrong: 3 }) };
+    S.kana = ['ぬ', 'め'];
+    expect(strength('k:ぬ', t)).toBe('solid'); expect(strength('k:め', t)).toBe('fading');
+    confuse('k:め', 'ぬ');
+    expect(needsRescue()).toEqual(['め', 'ぬ']);
   });
 });

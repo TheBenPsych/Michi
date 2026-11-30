@@ -1,6 +1,19 @@
 /** Everything the app remembers, kept on the phone only (localStorage). */
-export interface Item { box: number; due: number; seen: number; wrong: number }
-export interface Settings { theme: 'auto' | 'light' | 'dark'; sfx: boolean; motion: boolean; speech: boolean; strict: boolean; warm: 3 | 5 | 10; text: 0 | 1 | 2 }
+import { kanaOf } from './data/kana';
+export interface Item {
+  /** Memory strength in days: roughly how long until the chance of recalling it drops to 90%. */
+  s: number;
+  /** Day it was last answered (or first met). */
+  last: number;
+  due: number; seen: number; wrong: number;
+  /** Old ladder step, kept in step with s for the chart dots. */
+  box: number;
+  /** The letter it was last mixed up with, and the wrong count when it was last rescued. */
+  conf?: string; rescued?: number;
+}
+export type Rhythm = 'daily' | 'often' | 'sometimes';
+export type Size = 2 | 6 | 15;
+export interface Settings { theme: 'auto' | 'light' | 'dark'; sfx: boolean; motion: boolean; speech: boolean; strict: boolean; warm: 3 | 5 | 10; text: 0 | 1 | 2; rhythm: Rhythm; size: Size; remind: number }
 export interface State {
   started: boolean;
   /** Steps of Chapter 1 finished (0 to 5). */
@@ -13,37 +26,129 @@ export interface State {
   base: string[];
   items: Record<string, Item>;
   warmDay: number;
+  /** Last day anything was studied, and the day the welcome-back screen was last handled. */
+  lastDay: number; backDay: number;
+  /** The learner's own memory hooks, by item id. */
+  hooks: Record<string, string>;
   settings: Settings;
 }
 const KEY = 'kyohon.v1';
-const fresh = (): State => ({ started: false, step: 0, pos: 0, kana: [], base: [], items: {}, warmDay: 0, settings: { theme: 'auto', sfx: true, motion: true, speech: true, strict: false, warm: 3, text: 0 } });
+const fresh = (): State => ({ started: false, step: 0, pos: 0, kana: [], base: [], items: {}, warmDay: 0, lastDay: 0, backDay: 0, hooks: {},
+  settings: { theme: 'auto', sfx: true, motion: true, speech: true, strict: false, warm: 3, text: 0, rhythm: 'daily', size: 6, remind: -1 } });
+export const DAY = 86400000;
+export const today = (now = Date.now()) => Math.floor((now - new Date(now).getTimezoneOffset() * 60000) / DAY);
+const GAPS = [1, 2, 4, 7, 14, 30];
+const boxOf = (s: number) => (s >= 21 ? 4 : s >= 7 ? 3 : s >= 3 ? 2 : s >= 1.5 ? 1 : 0);
 function load(): State {
-  try { const raw = localStorage.getItem(KEY); if (raw) { const s = JSON.parse(raw) as State; return { ...fresh(), ...s, settings: { ...fresh().settings, ...s.settings } }; } } catch { /* first run */ }
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const s = JSON.parse(raw) as State, f = fresh();
+      const st: State = { ...f, ...s, hooks: { ...s.hooks }, settings: { ...f.settings, ...s.settings } };
+      // Items saved by the old fixed ladder get a strength that matches their step on it.
+      for (const it of Object.values(st.items)) if (it.s == null) { it.s = GAPS[Math.max(0, it.box - 1)] ?? 1; it.last = it.due - GAPS[Math.min(it.box, GAPS.length - 1)]; }
+      if (!st.lastDay) st.lastDay = Math.max(0, ...Object.values(st.items).map((i) => i.last));
+      return st;
+    }
+  } catch { /* first run */ }
   return fresh();
 }
 export const S: State = load();
 export const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* storage full or blocked */ } };
 export const reset = () => { Object.assign(S, fresh()); save(); };
 
-export const DAY = 86400000;
-export const today = (now = Date.now()) => Math.floor((now - new Date(now).getTimezoneOffset() * 60000) / DAY);
-const GAPS = [1, 2, 4, 7, 14, 30];
-
+const newItem = (now: number): Item => ({ s: 1, last: now, due: now + 1, seen: 0, wrong: 0, box: 0 });
 export const knows = (k: string) => S.kana.includes(k);
-export function learnKana(ks: string[]) { for (const k of ks) { if (!S.kana.includes(k)) S.kana.push(k); S.items[`k:${k}`] ||= { box: 0, due: today() + 1, seen: 0, wrong: 0 }; } save(); }
-export function meet(id: string) { S.items[id] ||= { box: 0, due: today() + 1, seen: 0, wrong: 0 }; save(); }
-/** Record a first-try answer. Right answers push the item further out; wrong ones bring it back tomorrow. */
+export function learnKana(ks: string[]) { for (const k of ks) { if (!S.kana.includes(k)) S.kana.push(k); S.items[`k:${k}`] ||= newItem(today()); } save(); }
+export function meet(id: string) { S.items[id] ||= newItem(today()); save(); }
+
+/** Chance (0 to 1) that the item is still remembered today. Strength s is the day count where it falls to 90%. */
+export function recall(it: Item, now = today()) { return Math.pow(0.9, Math.max(0, now - it.last) / Math.max(0.5, it.s)); }
+/** Record a first-try answer. Each item keeps its own strength: easy items space out faster, and a slip after a long gap only steps back a little. */
 export function grade(id: string, ok: boolean, now = today()) {
-  const it = (S.items[id] ||= { box: 0, due: now + 1, seen: 0, wrong: 0 });
+  const it = (S.items[id] ||= newItem(now));
+  const r = recall(it, now);
   it.seen++;
-  if (ok) { it.due = now + GAPS[Math.min(it.box, GAPS.length - 1)]; it.box = Math.min(it.box + 1, GAPS.length - 1); }
-  else { it.wrong++; it.box = 0; it.due = now + 1; }
+  if (ok) {
+    // Remembering something that was close to fading strengthens it most.
+    const ease = 2.6 - 0.25 * Math.min(it.wrong, 4);
+    it.s = Math.min(365, Math.max(it.s + 1, it.s * (1 + (ease - 1) * (1.4 - r))));
+  } else {
+    it.wrong++;
+    // Forgetting after a long gap is normal: keep part of the strength it had built.
+    it.s = Math.max(1, it.s * (r < 0.8 ? 0.5 : 0.3));
+  }
+  it.last = now;
+  it.due = now + (ok ? Math.max(1, Math.round(it.s)) : 1);
+  it.box = boxOf(it.s);
+  S.lastDay = now;
   save();
 }
 export function ungrade(id: string) { const it = S.items[id]; if (it && it.wrong > 0) { it.wrong--; save(); } }
-/** Items to bring back today, weakest first, never more than the cap (no backlog is ever shown). */
+/** Remember which letter an item was mixed up with, for the lookalike rescue. */
+export function confuse(id: string, other: string) { const it = S.items[id]; if (it && `k:${other}` !== id) { it.conf = other; save(); } }
+
+/** Items to bring back today, the most faded first, never more than the cap (no backlog is ever shown). */
 export function dueItems(cap: number, now = today()): string[] {
   return Object.entries(S.items).filter(([, it]) => it.due <= now)
-    .sort((a, b) => b[1].wrong - a[1].wrong || a[1].due - b[1].due || a[1].box - b[1].box).slice(0, cap).map(([id]) => id);
+    .sort((a, b) => recall(a[1], now) - recall(b[1], now) || b[1].wrong - a[1].wrong).slice(0, cap).map(([id]) => id);
 }
-export const weak = (id: string) => { const it = S.items[id]; return !!it && it.wrong > 0 && it.box < 2; };
+/** The items most likely to fade next, due or not: used by the 2-minute session. */
+export function fadingFirst(n: number, now = today()): string[] {
+  return Object.entries(S.items).sort((a, b) => recall(a[1], now) - recall(b[1], now)).slice(0, n).map(([id]) => id);
+}
+export const weak = (id: string) => { const it = S.items[id]; return !!it && it.wrong > 0 && it.s < 3; };
+
+/** Solid, fading or new, for the memory map. */
+export type Strength = 'solid' | 'fading' | 'new';
+export function strength(id: string, now = today()): Strength {
+  const it = S.items[id];
+  if (!it || it.seen === 0) return 'new';
+  return recall(it, now) >= 0.85 && it.s >= 3 ? 'solid' : 'fading';
+}
+export const fadingCount = (now = today()) => Object.keys(S.items).filter((id) => strength(id, now) === 'fading').length;
+
+/** Days since the learner last studied (0 if today or never). */
+export const away = (now = today()) => (S.lastDay ? now - S.lastDay : 0);
+
+/** The quick fade check: a spread of up to n items, oldest-strength, recent and often-missed, instead of the whole overdue pile. */
+export function fadeSample(n = 8, now = today()): string[] {
+  const ids = Object.keys(S.items).filter((id) => S.items[id].seen > 0);
+  const by = (f: (id: string) => number) => [...ids].sort((a, b) => f(a) - f(b));
+  const picked: string[] = [];
+  const lists = [by((id) => recall(S.items[id], now)), by((id) => -S.items[id].wrong), by((id) => -S.items[id].last)];
+  for (let i = 0; picked.length < Math.min(n, ids.length); i++) { const l = lists[i % 3], x = l.find((id) => !picked.includes(id)); if (x) picked.push(x); }
+  return picked;
+}
+/**
+ * After the fade check, estimate what faded from the sample and reschedule everything else that is overdue.
+ * Items like the ones remembered are spread out over the coming week; the rest come back a few per day.
+ */
+export function applyFadeCheck(results: Record<string, boolean>, now = today()) {
+  const sampled = Object.keys(results), right = sampled.filter((id) => results[id]).length;
+  const rate = sampled.length ? right / sampled.length : 1;
+  const overdue = Object.keys(S.items).filter((id) => !(id in results) && S.items[id].due <= now)
+    .sort((a, b) => recall(S.items[a], now) - recall(S.items[b], now));
+  overdue.forEach((id, i) => {
+    const it = S.items[id], keep = recall(it, now) >= 0.5 && rate >= 0.6;
+    if (keep) it.due = now + 2 + (i % 6);
+    else { it.s = Math.max(1, it.s * 0.5); it.due = now + 1 + Math.floor(i / 5); }
+    it.box = boxOf(it.s);
+  });
+  S.backDay = now; save();
+  const all = Object.keys(S.items).filter((id) => S.items[id].seen > 0);
+  const gone = sampled.filter((id) => !results[id]).length / Math.max(1, sampled.length);
+  const solid = all.filter((id) => strength(id, now) === 'solid').length / Math.max(1, all.length);
+  return { solid: Math.round(solid * 100), gone: Math.round(gone * 100), fading: Math.max(0, 100 - Math.round(solid * 100) - Math.round(gone * 100)), back: overdue.filter((id) => S.items[id].due <= now + 3).slice(0, 6) };
+}
+
+/** Rescue a letter that keeps being missed: 3 more misses since it was last rescued, and the lookalike already taught. */
+export function needsRescue(): [string, string] | null {
+  for (const [id, it] of Object.entries(S.items)) {
+    if (!id.startsWith('k:') || it.wrong - (it.rescued ?? 0) < 3) continue;
+    const other = it.conf ?? kanaOf(id.slice(2))?.like;
+    if (other && knows(other)) return [id.slice(2), other];
+  }
+  return null;
+}
+export function markRescued(k: string) { const it = S.items[`k:${k}`]; if (it) { it.rescued = it.wrong; save(); } }
