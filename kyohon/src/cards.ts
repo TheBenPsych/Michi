@@ -5,7 +5,7 @@ import { ill, av, SPEAKER } from './art';
 import { sayLine, sayKana, sfx } from './audio';
 import { L, Scene, phrase, word, PHRASES } from './data/content';
 import { ALL, kanaOf } from './data/kana';
-import { S, knows, meet, learnKana } from './store';
+import { S, knows, meet, learnKana, confuse } from './store';
 import { strokeAnim, strokesOf } from './strokes';
 import { writePad } from './pad';
 import { canListen, listenJa, heardWord } from './speech';
@@ -34,7 +34,7 @@ export const hear = (id: string): Card => ({
   },
 });
 
-export interface Opt { label?: string; jp?: string; scene?: Scene; small?: string; ok?: boolean; play?: () => void }
+export interface Opt { conf?: string; label?: string; jp?: string; scene?: Scene; small?: string; ok?: boolean; play?: () => void }
 export interface PickSpec { item?: string; prompt: string; audio?: () => void; big?: string; opts: Opt[]; ok: string; no: string; delay?: boolean; note?: { title: string; text: string }; cols?: 1 | 2 | 3; pre?: () => Node }
 /** Choose one of two or three answers. With delay, the choices appear a moment later so the learner recalls first. */
 export const choose = (s: PickSpec): Card => ({
@@ -53,6 +53,7 @@ export const choose = (s: PickSpec): Card => ({
         grid.classList.add('done');
         b.classList.add(o.ok ? 'ok' : 'no');
         if (!o.ok) [...grid.children][opts.findIndex((x) => x.ok)]?.classList.add('ok');
+        if (!o.ok && o.conf && s.item) confuse(s.item, o.conf);
         run.answer(!!o.ok, o.ok ? s.ok : s.no, { undo: true });
       } }, o.scene ? ill(o.scene) : null, o.jp ?? o.label ?? '', o.small ? h('small', null, o.small) : null);
       grid.append(b);
@@ -234,15 +235,15 @@ const kanaDistractors = (k: string, n = 2): string[] => {
 const likeNote = (k: string) => { const d = kanaOf(k); return d.like ? ` ${d.hook}` : ''; };
 /** See a letter, recall its sound, then choose. */
 export const recallSound = (k: string): Card => {
-  const d = kanaOf(k), rs = [...new Set(kanaDistractors(k).map((x) => kanaOf(x).r).filter((r) => r !== d.r))];
+  const d = kanaOf(k), rs = [...new Map(kanaDistractors(k).filter((x) => kanaOf(x).r !== d.r).map((x) => [kanaOf(x).r, x])).entries()];
   return choose({ item: `k:${k}`, prompt: 'Say the sound to yourself first. Then choose.', big: k, delay: true,
-    opts: [{ label: d.r, ok: true }, ...rs.map((r) => ({ label: r }))], ok: `Correct. ${k} is ${d.r}.`, no: `This one is ${d.r}.${likeNote(k)}` });
+    opts: [{ label: d.r, ok: true }, ...rs.map(([r, x]) => ({ label: r, conf: x }))], ok: `Correct. ${k} is ${d.r}.`, no: `This one is ${d.r}.${likeNote(k)}` });
 };
 /** Hear a sound, choose the letter. */
 export const recallLetter = (k: string): Card => {
   const d = kanaOf(k);
   return choose({ item: `k:${k}`, prompt: 'Listen. Which letter is it?', audio: () => sayKana(k),
-    opts: [{ jp: k, ok: true }, ...kanaDistractors(k).map((x) => ({ jp: x }))], ok: `Correct. ${k} is ${d.r}.`, no: `That sound is ${d.r}, written ${k}.${likeNote(k)}` });
+    opts: [{ jp: k, ok: true }, ...kanaDistractors(k).map((x) => ({ jp: x, conf: x }))], ok: `Correct. ${k} is ${d.r}.`, no: `That sound is ${d.r}, written ${k}.${likeNote(k)}` });
 };
 const others = (id: string, pool: string[]) => pick(pool.filter((x) => x !== id), 2);
 /** Hear a phrase, choose when it is used. */
