@@ -2,6 +2,7 @@
 import { strokesOf, VIEW } from './strokes';
 import { svgEl } from './ui';
 import { S } from './store';
+import { keys } from './desk';
 
 type Pt = [number, number];
 const N = 16;
@@ -44,7 +45,7 @@ export function judge(user: Pt[][], model: Pt[][], strict = false): Verdict {
   return bad.length ? { ok: false, msg, bad } : { ok: true, msg: 'Good. The strokes are in the right order and shape.', bad };
 }
 
-export interface Pad { el: HTMLElement; clear(): void; check(): Verdict; count(): number }
+export interface Pad { el: HTMLElement; clear(): void; undo(): void; check(): Verdict; count(): number }
 export function writePad(ch: string, guide: boolean, onStroke?: () => void): Pad {
   const el = document.createElement('div'); el.className = 'pad';
   const svg = svgEl('svg', { viewBox: `0 0 ${VIEW} ${VIEW}` });
@@ -57,10 +58,11 @@ export function writePad(ch: string, guide: boolean, onStroke?: () => void): Pad
   el.addEventListener('pointermove', (e) => { if (!cur || !line) return; cur.push(pt(e)); line.setAttribute('points', cur.map((p) => p.join(',')).join(' ')); });
   const end = () => { if (cur && cur.length > 1) { strokes.push(cur); onStroke?.(); } else line?.remove(); cur = null; line = null; };
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
-  return {
+  const pad: Pad = {
     el,
     count: () => strokes.length,
     clear() { strokes = []; layer.replaceChildren(); },
+    undo() { if (!strokes.length) return; strokes.pop(); layer.querySelectorAll('.m').forEach((m) => m.remove()); layer.lastElementChild?.remove(); },
     check() {
       const model = strokesOf(ch).map((d) => modelPoints(d)), v = judge(strokes, model, S.settings.strict);
       [...layer.children].forEach((c, i) => c.classList.toggle('bad', v.bad.includes(i)));
@@ -69,4 +71,7 @@ export function writePad(ch: string, guide: boolean, onStroke?: () => void): Pad
       return v;
     },
   };
+  // Keyboard: Ctrl+Z takes back the last stroke, Delete clears the square.
+  keys.undo = pad.undo; keys.clear = pad.clear;
+  return pad;
 }

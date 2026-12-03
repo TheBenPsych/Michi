@@ -1,4 +1,4 @@
-name: Build Kyohon APK
+name: Build Kyohon (Android APK and Windows installer)
 
 on:
   push:
@@ -56,13 +56,64 @@ jobs:
           name: Kyohon-apk
           path: kyohon/Kyohon.apk
 
-      # On main, publish a GitHub Release so the APK can be downloaded straight from the phone.
-      - name: Publish release
-        if: github.ref == 'refs/heads/main'
-        uses: softprops/action-gh-release@v2
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+        working-directory: kyohon
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: kyohon/package-lock.json
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: kyohon/src-tauri
+
+      - name: Build the web app
+        run: |
+          npm ci
+          npm run build
+        env:
+          APP_VERSION: 0.1.${{ github.run_number }}
+
+      # The same web app inside a small Windows window (Tauri), packed as a setup program.
+      - name: Build the Windows installer
+        run: |
+          npx tauri build --config '{"version":"0.1.${{ github.run_number }}"}'
+          cp src-tauri/target/release/bundle/nsis/*-setup.exe Kyohon-Setup.exe
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kyohon-windows
+          path: kyohon/Kyohon-Setup.exe
+
+  # On main, publish a GitHub Release so the APK and the Windows installer can be downloaded.
+  release:
+    if: github.ref == 'refs/heads/main'
+    needs: [apk, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+
+      - uses: softprops/action-gh-release@v2
         with:
           tag_name: kyohon-${{ github.run_number }}
           name: Kyōhon 0.1.${{ github.run_number }}
-          body: Install Kyohon.apk on your Android phone. It installs next to Michi, updates over earlier Kyōhon versions and keeps your progress.
-          files: kyohon/Kyohon.apk
+          body: |
+            Phone: install Kyohon.apk on your Android phone. It installs next to Michi, updates over earlier Kyōhon versions and keeps your progress.
+            Windows: run Kyohon-Setup.exe. If Windows shows "Windows protected your PC", click More info, then Run anyway. Updates install over the old version and keep your progress.
+          files: |
+            out/Kyohon.apk
+            out/Kyohon-Setup.exe
           make_latest: true

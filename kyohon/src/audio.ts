@@ -22,9 +22,15 @@ export function sayLine(id: string, kind: 'f' | 'm' = 'f', slow = false): Promis
     a.play().catch(() => resolve());
   });
 }
-/** Say one kana with the phone's Japanese voice. A lone kana is sent as a tiny sentence so the vowel is not clipped. */
+/** Say one kana. On the phone: its own Japanese voice (a lone kana is sent as a tiny sentence so the vowel is not clipped).
+ * Elsewhere: a recording by Nanami, because the computer's built-in Japanese voices sound robotic. */
 export async function sayKana(k: string, slow = false) {
   stopAll();
+  if (!native) {
+    const a = new Audio(`kana/${k.codePointAt(0)!.toString(16)}${slow ? '-s' : ''}.mp3`);
+    clip = a;
+    if (await a.play().then(() => true, () => false)) return;
+  }
   const text = `${k}。`, rate = slow ? 0.55 : 0.8;
   try {
     if (native) { await TextToSpeech.speak({ text, lang: 'ja-JP', rate, pitch: 1, volume: 1 }); return; }

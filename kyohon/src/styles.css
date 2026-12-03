@@ -253,3 +253,77 @@ button.card{all:unset;box-sizing:border-box;cursor:pointer;width:100%;background
 .mrow{display:flex;flex-direction:column;gap:2px}
 .mlist{font-family:var(--jp);font-size:1.15rem;line-height:1.6;word-break:break-word}
 textarea.in{resize:vertical;min-height:64px;font:inherit}
+/* ---------- desktop: wide windows (side menu, notes beside lessons, bigger writing square) ---------- */
+.tabs .brand,.tabs kbd,.notes{display:none}
+kbd{font-family:var(--en);font-size:.72rem;font-weight:600;padding:1px 7px;border-radius:6px;background:var(--sunk);color:var(--muted);box-shadow:0 1px 0 var(--hair)}
+@media (min-width:960px){
+  #app{max-width:none}
+  /* The five tabs become a menu down the left side. */
+  .view:has(>.tabs){display:grid;grid-template-columns:232px minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+  .view:has(>.tabs)>:not(.tabs){grid-column:2}
+  .view:has(>.tabs)>.tabs{grid-column:1;grid-row:1/-1}
+  .tabs{flex-direction:column;gap:4px;padding:22px 14px;background:var(--sunk);box-shadow:none}
+  .tabs .brand{display:flex;align-items:baseline;gap:8px;padding:4px 12px 18px;font-weight:700;font-size:1rem;color:var(--fg)}
+  .tabs .brand .jp{font-size:1.4rem;color:var(--accent-ink)}
+  .tabs button{flex:none;flex-direction:row;gap:12px;padding:11px 14px;border-radius:14px;font-size:.92rem}
+  .tabs button:hover{color:var(--fg)}
+  .tabs button[aria-current]{background:var(--raise);box-shadow:var(--sh);color:var(--fg)}
+  .tabs button[aria-current] .ico,.tabs button[aria-current] .ka{color:var(--accent-ink)}
+  .tabs button>span:nth-child(2){flex:1}
+  .tabs kbd{display:inline-block}
+  /* Pages get a comfortable reading width instead of stretching. */
+  .pg{padding:28px 40px 32px}
+  .pg>*{width:100%;max-width:760px;margin-inline:auto}
+  .top,.tagrow,.ft{width:100%;max-width:800px;margin-inline:auto}
+  .ft.sheet{border-radius:28px}
+  .ft{padding-bottom:22px}
+  /* Today: the session and your letters beside the next step. */
+  .pg.today{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-content:start;max-width:1120px;margin-inline:auto;width:100%}
+  .pg.today>*{max-width:none;margin:0}
+  .pg.today>.hello{grid-column:1/-1}
+  .pg.today>.hero{grid-column:1;grid-row:2/span 2;align-self:start}
+  .pg.today .hero .ill{max-height:260px}
+  .pg.today>.card{grid-column:2}
+  .pg.today .mini{gap:5px}
+  .pg.today .mini span{height:32px;font-size:1.05rem}
+  /* Kana: chart on the left, the letter page on the right. */
+  .pg.split{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:28px;align-items:start;max-width:1180px;margin-inline:auto;width:100%}
+  .pg.split>*{max-width:none;margin:0}
+  .pg.split .col{display:flex;flex-direction:column;gap:14px}
+  .pg.split .kc{gap:10px}
+  .pg.split .kc button{font-size:1.75rem;line-height:2}
+  .kc button.sel{box-shadow:0 0 0 3px var(--accent);background:var(--raise);opacity:1}
+  .pg.split .sheet{position:sticky;top:0;display:flex;flex-direction:column;gap:12px;background:var(--raise);border-radius:24px;padding:20px;box-shadow:var(--sh)}
+  .sheet .kbig{font-size:6rem;background:var(--surface,var(--sunk));border-radius:18px}
+  .sheet .note{background:var(--sunk)}
+  /* A much bigger writing square, for a mouse, pen or touch screen. */
+  .pad{width:min(56vh,440px)}
+  .strokes{width:min(46vh,340px)}
+  .sheet .pad,.sheet .strokes{width:100%}
+  .wg{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+  .kbig{font-size:8rem}
+  /* Lessons: the notes panel on the right (N hides it). */
+  .view.has-notes{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto auto minmax(0,1fr) auto}
+  .view.has-notes>:not(.notes){grid-column:1}
+  .view.has-notes>.notes{grid-column:2;grid-row:1/-1;display:flex;flex-direction:column;gap:12px;padding:24px 22px;background:var(--sunk);overflow-y:auto}
+  .nonotes .view.has-notes{grid-template-columns:minmax(0,1fr)}
+  .nonotes .view.has-notes>.notes{display:none}
+  .notes h4{font-size:.95rem}
+  .notes .nb{display:flex;flex-direction:column;gap:12px}
+  .notes .nl{display:flex;flex-direction:column;gap:6px}
+  .notes .nr{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:baseline;padding:10px 12px;border-radius:14px;background:var(--raise);box-shadow:var(--sh)}
+  .notes .nr b{font-size:1.25rem;grid-row:span 2}
+  .notes .nr b.jp{font-weight:700}
+  .notes .nr span{font-weight:600}
+  .notes .nr small{color:var(--muted);font-size:.8rem;grid-column:2}
+  .notes .keys{margin-top:auto;display:flex;flex-wrap:wrap;gap:6px 12px;font-size:.75rem;color:var(--muted)}
+  .grp .li kbd{font-size:.8rem}
+}
+/* Number keys pick answers: show the number on each choice where there is a keyboard. */
+@media (min-width:960px) and (hover:hover){
+  .opts,.tiles{counter-reset:o}
+  .opt,.tile{position:relative;counter-increment:o}
+  .opt::after,.tile::after{content:counter(o);position:absolute;top:6px;left:8px;font-family:var(--en);font-size:.68rem;font-weight:600;color:var(--muted);opacity:.8}
+  .opts.done .opt::after{display:none}
+  button:hover{filter:brightness(1.02)}
+}

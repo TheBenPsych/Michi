@@ -104,3 +104,20 @@ describe('pacing: everything new is studied and practised before it is tested', 
     }
   });
 });
+
+describe('desktop: progress file and kana recordings', () => {
+  it('a saved progress file loads back, and other files are refused', async () => {
+    const { exportState, importState } = await import('../src/store');
+    S.kana = ['あ', 'い']; S.step = 2; S.hooks['k:あ'] = 'mine';
+    const file = exportState();
+    S.kana = []; S.step = 0; S.hooks = {};
+    expect(importState(file)).toBe(true);
+    expect(S.kana).toEqual(['あ', 'い']); expect(S.step).toBe(2); expect(S.hooks['k:あ']).toBe('mine');
+    expect(importState('{"hello":1}')).toBe(false);
+    expect(importState('not json')).toBe(false);
+  });
+  it('every kana has a normal and a slow recording for the computer', () => {
+    const clips = Object.keys(import.meta.glob('../public/kana/*.mp3', { query: '?url' }));
+    for (const k of ALL) for (const end of ['', '-s']) expect(clips).toContain(`../public/kana/${k.k.codePointAt(0)!.toString(16)}${end}.mp3`);
+  });
+});

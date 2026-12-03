@@ -1,6 +1,7 @@
 // Speech recognition for "say it" reviews: the Android recognizer on the phone, the browser's in a web preview.
 import { Capacitor } from '@capacitor/core';
 import { SpeechRecognition } from '@capacitor-community/speech-recognition';
+import { desktop, invoke } from './desk';
 
 const native = Capacitor.isNativePlatform();
 type WebRec = { lang: string; maxAlternatives: number; onresult: (e: { results: { length: number; [i: number]: { transcript: string } }[] }) => void; onerror: () => void; onend: () => void; start: () => void };
@@ -11,12 +12,14 @@ const WebSR = (W0 as unknown as { webkitSpeechRecognition?: new () => WebRec; Sp
 let cached: boolean | null = null;
 export async function canListen(): Promise<boolean> {
   if (cached != null) return cached;
-  try { cached = native ? (await SpeechRecognition.available()).available : !!WebSR; } catch { cached = false; }
+  try { cached = desktop ? await invoke<boolean>('can_listen') : native ? (await SpeechRecognition.available()).available : !!WebSR; } catch { cached = false; }
   return cached;
 }
 
-/** Listen once in Japanese. Resolves with what the recognizer heard (best guesses first). */
-export async function listenJa(): Promise<string[]> {
+/** Listen once in Japanese. Resolves with what the recognizer heard (best guesses first).
+ * `expect` lists the answers wanted; Windows uses it when its online dictation is switched off. */
+export async function listenJa(expect: string[] = []): Promise<string[]> {
+  if (desktop) return invoke<string[]>('listen_ja', { expect });
   if (native) {
     const p = await SpeechRecognition.checkPermissions().catch(() => ({ speechRecognition: 'prompt' }));
     if (p.speechRecognition !== 'granted') {
