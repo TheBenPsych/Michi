@@ -30,6 +30,9 @@ export function wordSet(ids: string[], old: string[] = []): Card[] {
 
 const GREET = ['ohayo', 'konnichiwa', 'konbanwa'], ALLP = [...GREET, 'arigato', 'sumimasen'];
 export function stepCards(n: number, base: string[] = S.kana): Card[] {
+  if (n >= 63) return chapter13(n - 63, base);
+  if (n >= 57) return chapter12(n - 57, base);
+  if (n >= 51) return chapter11(n - 51, base);
   if (n >= 45) return chapter10(n - 45, base);
   if (n >= 39) return chapter9(n - 39, base);
   if (n >= 34) return chapter8(n - 34, base);
@@ -252,7 +255,7 @@ function chapter6(n: number, base: string[]): Card[] {
 }
 
 /** A question about a short text: shown to read, or played to hear. Only material from earlier chapters, so it may be graded. */
-const INTRO: Record<string, 'f' | 'm'> = { r_aya: 'f', r_kato: 'm', r_sato: 'm', r_mika: 'f' };
+const INTRO: Record<string, 'f' | 'm'> = { r_aya: 'f', r_kato: 'm', r_sato: 'm', r_mika: 'f', r_menu: 'f', r_store: 'm', r_cups: 'f' };
 function about(id: string, by: 'read' | 'hear', q: string, right: string, wrong: string[]): Card {
   return choose({ tag: by === 'read' ? 'read' : 'listen', cols: 1, prompt: by === 'read' ? `Read it. ${q}` : `Listen. ${q}`,
     pre: by === 'read' ? () => rl(id) : undefined, audio: by === 'hear' ? () => sayLine(id, INTRO[id]) : undefined,
@@ -383,5 +386,118 @@ function chapter10(n: number, base: string[]): Card[] {
       buildLine('s_wain_ikura', IKURA, 'g:ikura'), meaningOf(pick(['s_kono_keeki', 's_ano_hito'], 1)[0], KONO, 'g:kono'),
     ]),
     sayIt({ id: 's_ikura', cue: 'Last one: hold up a towel at the till and ask how much it is.', scene: 'towel', text: true, item: 'g:ikura' }),
+  ];
+}
+
+const GW11 = ['geemu', 'gamu', 'chiizu'], DW11 = ['dezaato', 'terebi', 'basu', 'doa'], PW11 = ['pen', 'pan', 'depaato', 'piano'];
+const KOKO = ['s_toire_doko', 's_asoko', 's_koko_depaato', 's_basu_soko', 's_pan_doko', 's_koko'], KUDA = ['s_kore_kudasai', 's_koohii_kudasai', 's_pen_onegai', 's_jaa_kudasai'];
+const SHOP = ['irasshaimase', 's_douzo', 'sumimasen', 'arigato'];
+function chapter11(n: number, base: string[]): Card[] {
+  if (n === 0) return [...kanaLesson([...'ガギグゲゴ'], KA2, base), ...kanaLesson([...'ザジズゼゾ'], KA3, base), ...wordSet(GW11, WW10),
+    ...shuffle(GW11.map((id, i) => spell(id, i % 2 ? 'audio' : 'pic')))];
+  if (n === 1) return [...kanaLesson([...'ダヂヅデド'], KA4, base), ...kanaLesson([...'バビブベボ'], KA6, base), ...wordSet(DW11, GW11),
+    ...shuffle(DW11.map((id, i) => spell(id, i % 2 ? 'audio' : 'pic')))];
+  if (n === 2) return rowStep([...'パピプペポ'], [...'バビブベボ'], PW11, DW11, base);
+  if (n === 3) return [
+    ...wordSet(['toire'], ['depaato', 'basu']),
+    grammarNote('koko', ['s_toire_doko', 's_asoko', 's_koko_depaato']),
+    practise(meaningOf('s_basu_soko', KOKO, 'g:koko')), practise(buildLine('s_toire_doko', KOKO, 'g:koko')), practise(meaningOf('s_koko', KOKO, 'g:koko')),
+    meaningOf('s_pan_doko', KOKO, 'g:koko'), buildLine('s_koko_depaato', KOKO, 'g:koko'), meaningOf('s_asoko', KOKO, 'g:koko'), buildLine('s_pan_doko', KOKO, 'g:koko'),
+    spell('toire', 'pic'),
+    sayIt({ id: 's_toire_doko', cue: 'You are in a department store and need the restroom. Ask a member of staff.', scene: 'toilet', text: true, item: 'g:koko' }),
+  ];
+  if (n === 4) return [
+    hear('irasshaimase'), hear('s_douzo'),
+    grammarNote('kudasai', ['s_kore_kudasai', 's_koohii_kudasai', 's_pen_onegai']),
+    practise(whenPhrase('irasshaimase', SHOP)), practise(whenPhrase('s_douzo', SHOP)), practise(buildLine('s_kore_kudasai', KUDA, 'g:kudasai')), practise(meaningOf('s_jaa_kudasai', KUDA, 'g:kudasai')),
+    whichPhrase('irasshaimase', SHOP), whichPhrase('s_douzo', SHOP), buildLine('s_koohii_kudasai', KUDA, 'g:kudasai'), meaningOf('s_pen_onegai', KUDA, 'g:kudasai'), buildLine('s_jaa_kudasai', KUDA, 'g:kudasai'),
+    sayIt({ id: 's_koohii_kudasai', cue: 'You are at a café counter. Order a coffee.', partner: { id: 'irasshaimase', who: 'Café staff' }, item: 'g:kudasai' }),
+  ];
+  const ks = [...'ガギグゲゴザジズゼゾダデドバビブベボパピプペポ'];
+  return [
+    dialogue('Mika at the bakery in the department store.', [['Shop assistant', 'm', 'irasshaimase'], ['Mika', 'f', 's_jaa_kudasai'], ['Shop assistant', 'm', 's_douzo']]),
+    ...shuffle<Card>([
+      recallSound(pick(ks, 1)[0]), recallSound(pick(ks, 1)[0]), recallLetter(pick(ks, 1)[0]), writeKana(pick(ks, 1)[0], 'free'), writeKana(pick([...'パピプペポ'], 1)[0], 'free'),
+      spell(pick(GW11, 1)[0], 'pic'), spell(pick(DW11, 1)[0], 'audio'), spell(pick(PW11, 1)[0], 'pic'), typeSound(pick(['デパート', 'テレビ', 'ピアノ'], 1)[0]),
+      buildLine(pick(['s_toire_doko', 's_pan_doko'], 1)[0], KOKO, 'g:koko'), meaningOf('s_asoko', KOKO, 'g:koko'), buildLine(pick(['s_kore_kudasai', 's_koohii_kudasai'], 1)[0], KUDA, 'g:kudasai'),
+      whichPhrase('irasshaimase', SHOP), hearNumber(pick(['s_500en', 's_raamen_800', 's_1500en'], 1)[0], 'g:ikura'),
+    ]),
+    sayIt({ id: 's_jaa_kudasai', cue: 'You have decided on the bread. Tell the shop assistant you will take it.', scene: 'bread', text: true, item: 'g:kudasai' }),
+  ];
+}
+
+const KYOON = ['シャ', 'シュ', 'ショ', 'チャ', 'チュ', 'チョ', 'ジャ', 'ジュ', 'ニュ'];
+const SW12 = ['shatsu', 'juusu', 'menyuu', 'chokoreeto'], TW12 = ['beddo', 'kappu', 'kukkii', 'sakkaa'];
+const MO = ['s_watashi_mo', 's_kore_mo', 's_juusu_mo', 's_aya_mo'], JANAI = ['s_janai', 's_gaku_janai', 's_koohii_janai'], NE = ['s_oishii_ne', 's_takai_yo', 's_sou_desu_ne', 's_menyuu_yo'];
+function chapter12(n: number, base: string[]): Card[] {
+  if (n === 0) return [meetKana('ャ', 'Next'), meetKana('ュ', 'Next'), meetKana('ョ', 'Next'), ...comboLesson(KYOON), ...wordSet(SW12, PW11),
+    typeSound('シャツ'), ...shuffle(SW12.map((id, i) => spell(id, i % 2 ? 'audio' : 'pic')))];
+  if (n === 1) return [meetKana('ッ'), writeKana('ッ', 'trace'), ...wordSet(TW12, SW12),
+    practise(typeSound('ベッド', { item: 'k:ッ' })), typeSound('カップ', { item: 'k:ッ' }), typeSound('サッカー', { item: 'k:ッ' }), ...shuffle(TW12.map((id, i) => spell(id, i % 2 ? 'audio' : 'pic')))];
+  if (n === 2) return [
+    grammarNote('mo', ['s_watashi_mo', 's_kore_mo', 's_juusu_mo']),
+    practise(meaningOf('s_aya_mo', MO, 'g:mo')), practise(buildLine('s_watashi_mo', MO, 'g:mo')), practise(buildLine('s_kore_mo', MO, 'g:mo')),
+    meaningOf('s_juusu_mo', MO, 'g:mo'), buildLine('s_juusu_mo', MO, 'g:mo'), meaningOf('s_watashi_mo', MO, 'g:mo'), buildLine('s_aya_mo', MO, 'g:mo'),
+    sayIt({ id: 's_watashi_mo', cue: 'A football player says she is a student. You are one too. Say so.', partner: { id: 's_gaku_ka', who: 'Football player' }, item: 'g:mo' }),
+  ];
+  if (n === 3) return [
+    grammarNote('janai', ['s_janai', 's_gaku_janai', 's_koohii_janai']),
+    practise(meaningOf('s_gaku_janai', JANAI, 'g:janai')), practise(buildLine('s_janai', JANAI, 'g:janai')), practise(meaningOf('s_koohii_janai', JANAI, 'g:janai')),
+    buildLine('s_koohii_janai', JANAI, 'g:janai'), meaningOf('s_janai', JANAI, 'g:janai'), buildLine('s_gaku_janai', JANAI, 'g:janai'),
+    choose({ tag: 'read', item: 'g:janai', cols: 1, prompt: 'Someone asks: せんせいですか? You are not a teacher. Which answer?', opts: [{ jp: 'いいえ、せんせいじゃないです', ok: true }, { jp: 'はい、せんせいです' }, { jp: 'いいえ、せんせいです' }], ok: 'Correct. いいえ, then the negative.', no: 'いいえ、せんせいじゃないです: no, then じゃないです in place of です.' }),
+    sayIt({ id: 's_janai', cue: 'Someone hands you a cup that is not yours. Say so politely.', scene: 'notmine', text: true, item: 'g:janai' }),
+  ];
+  if (n === 4) return [
+    grammarNote('ne', ['s_oishii_ne', 's_takai_yo', 's_sou_desu_ne']),
+    practise(meaningOf('s_menyuu_yo', NE, 'g:ne')), practise(buildLine('s_oishii_ne', NE, 'g:ne')), practise(buildLine('s_takai_yo', NE, 'g:ne')),
+    meaningOf('s_sou_desu_ne', NE, 'g:ne'), buildLine('s_menyuu_yo', NE, 'g:ne'), meaningOf('s_oishii_ne', NE, 'g:ne'),
+    choose({ tag: 'read', item: 'g:ne', cols: 1, prompt: 'You and a friend both taste the cake. You want them to agree it is good. Which do you say?', opts: [{ jp: 'おいしいですね', ok: true }, { jp: 'おいしいですよ' }], ok: 'Correct. ね asks the other person to agree.', no: 'おいしいですね: ね asks for agreement. よ tells someone something new.' }),
+    sayIt({ id: 's_sou_desu_ne', cue: 'Your friend says the ramen is good. Agree with her.', partner: { id: 's_oishii_ne', who: 'Aya' }, item: 'g:ne' }),
+  ];
+  return [
+    dialogue('At the picnic.', [['Aya', 'f', 's_oishii_ne'], ['Mika', 'f', 's_sou_desu_ne'], ['Student', 'm', 's_aya_mo']]),
+    ...shuffle<Card>([
+      recallSound(pick(KYOON, 1)[0]), recallLetter(pick(KYOON, 1)[0]), typeSound(pick(['ベッド', 'カップ', 'クッキー'], 1)[0], { item: 'k:ッ' }), writeKana('ッ', 'free'),
+      spell(pick(SW12, 1)[0], 'pic'), spell(pick(TW12, 1)[0], 'audio'), spell(pick(TW12, 1)[0], 'pic'),
+      buildLine(pick(['s_watashi_mo', 's_kore_mo'], 1)[0], MO, 'g:mo'), meaningOf(pick(JANAI, 1)[0], JANAI, 'g:janai'), buildLine('s_janai', JANAI, 'g:janai'),
+      meaningOf(pick(['s_takai_yo', 's_menyuu_yo'], 1)[0], NE, 'g:ne'), buildLine(pick(['s_toire_doko', 's_pan_doko'], 1)[0], KOKO, 'g:koko'),
+    ]),
+    sayIt({ id: 's_gaku_janai', cue: 'Someone asks if you are a student. You are not. Answer.', partner: { id: 's_gaku_ka', who: 'Student' }, item: 'g:janai' }),
+  ];
+}
+
+function chapter13(n: number, base: string[]): Card[] {
+  const q = (id: string, by: 'read' | 'hear', question: string, right: string, wrong: string[]) => about(id, by, question, right, wrong);
+  if (n === 0) return [
+    practise(q('r_menu', 'read', 'How much is the cake?', '500 yen', ['300 yen', '250 yen'])), q('r_menu', 'read', 'What costs 300 yen?', 'Coffee', ['Cake', 'Juice']),
+    q('r_menu', 'read', 'How much is the juice?', '250 yen', ['500 yen', '350 yen']),
+    practise(q('r_store', 'read', 'Where is the bread?', 'Over there', ['Here', 'Near you'])), q('r_store', 'read', 'Where is the restroom?', 'Here', ['Over there', 'Near you']),
+    q('r_store', 'read', 'What is in the same place as the bread?', 'The cheese', ['The restroom', 'The coffee']),
+    practise(q('r_cups', 'read', 'Whose cup is this one?', 'Aya’s', ['Mika’s', 'Mr Katō’s'])), q('r_cups', 'read', 'Which cup is Mika’s?', 'The one near you', ['This one', 'The one over there']),
+  ];
+  if (n === 1) return [
+    practise(q('r_menu', 'hear', 'How much is the coffee?', '300 yen', ['500 yen', '250 yen'])), q('r_menu', 'hear', 'How much is the cake?', '500 yen', ['300 yen', '800 yen']),
+    practise(q('r_store', 'hear', 'Where is the cheese?', 'Over there', ['Here', 'Near you'])), q('r_store', 'hear', 'What is here?', 'The restroom', ['The bread', 'The cheese']),
+    q('r_cups', 'hear', 'Is this Mika’s cup?', 'No, it is Aya’s', ['Yes', 'No, it is Mr Katō’s']),
+    ...pick([...HYAKU, ...SEN], 3).map((id) => hearNumber(id)), hearNumber(pick(['s_500en', 's_3000en', 's_1500en', 's_raamen_800'], 1)[0], 'g:ikura'),
+  ];
+  if (n === 2) return [
+    dialogue('Mika orders at the café.', [['Staff', 'm', 'irasshaimase'], ['Mika', 'f', 's_koohii_kudasai'], ['Mika', 'f', 's_ikura'], ['Staff', 'm', 's_500en'], ['Staff', 'm', 's_douzo']]),
+    practise(buildLine('s_koohii_kudasai', KUDA, 'g:kudasai')), buildLine('s_kore_mo', MO, 'g:mo'), buildLine('s_ikura', IKURA, 'g:ikura'),
+    sayIt({ id: 's_koohii_kudasai', cue: 'The staff greet you. Order a coffee.', partner: { id: 'irasshaimase', who: 'Staff' }, item: 'g:kudasai' }),
+    sayIt({ id: 's_kore_mo', cue: 'You see a cake you like. Ask for it too.', scene: 'cake', text: true, item: 'g:mo' }),
+    sayIt({ id: 's_ikura', cue: 'Ask how much it all is.', scene: 'till', text: true, item: 'g:ikura' }),
+    sayIt({ id: 'arigato', cue: 'They hand you your change. Thank them.', scene: 'handover', item: 'p:arigato' }),
+  ];
+  const ks = [...KA1, ...KA2, ...KA3, ...KA4, ...KA5, ...KA6, ...KA7, ...KA8, ...KA9.filter((k) => k !== 'ヲ')];
+  return [
+    ...shuffle<Card>([
+      recallSound(pick(ks, 1)[0]), recallSound(pick(ks, 1)[0]), recallLetter(pick(ks, 1)[0]), recallLetter(pick(['シ', 'ツ', 'ソ', 'ン'], 1)[0]), recallSound(pick(KYOON, 1)[0]),
+      writeKana(pick(ks, 1)[0], 'free'), writeKana(pick(ks, 1)[0], 'free'),
+      ...pick([...CAFE, ...CAFE2.filter((x) => x !== 'oishii'), ...TW9, ...NW9, ...HW9, ...MW9, ...RW10, ...WW10, ...GW11, ...DW11, ...PW11, ...SW12, ...TW12], 4).map((id, i) => spell(id, i % 2 ? 'audio' : 'pic')),
+      buildLine(pick(KORE, 1)[0], KORE, 'g:kore'), meaningOf(pick(KONO, 1)[0], KONO, 'g:kono'), hearNumber(pick(IKURA.filter((x) => x !== 's_ikura' && x !== 's_kamera_ikura' && x !== 's_wain_ikura'), 1)[0], 'g:ikura'),
+      buildLine(pick(KOKO, 1)[0], KOKO, 'g:koko'), meaningOf(pick(KUDA, 1)[0], KUDA, 'g:kudasai'), buildLine(pick(MO, 1)[0], MO, 'g:mo'), meaningOf(pick(JANAI, 1)[0], JANAI, 'g:janai'), meaningOf(pick(NE, 1)[0], NE, 'g:ne'),
+    ]),
+    sayIt({ id: 's_toire_doko', cue: 'Last one: ask where the restroom is.', scene: 'toiletsign', text: true, item: 'g:koko' }),
   ];
 }

@@ -467,6 +467,93 @@ export const SCENES = {
   till: svg('A shop till with a shop assistant behind the counter',
     `<rect width="280" height="160" fill="#EDE5D6"/>` + person(196, 40, '#3F6FA6', HAIR_SHORT) +
     `<rect y="102" width="280" height="58" fill="${WOOD}" ${O}/><g ${O}><rect x="60" y="62" width="80" height="40" rx="4" fill="#D8D2C6"/><rect x="70" y="70" width="40" height="14" fill="#9CC45A"/><path d="M60 102l6-10h68l6 10" fill="#BDB3A2"/></g>`),
+  game: svg('A handheld game controller',
+    `<rect width="280" height="160" fill="#E6E4EE"/><g ${O}><path d="M70 70q0-18 18-18h104q18 0 18 18l10 50q2 14-12 14q-10 0-18-14l-6-10H98l-6 10q-8 14-18 14q-14 0-12-14z" fill="#5E6B7A"/>` +
+    `<path d="M96 76v20M86 86h20" stroke-width="5" stroke="#FFFDF8"/><circle cx="182" cy="78" r="6" fill="${RED}"/><circle cx="196" cy="92" r="6" fill="#F2C14E"/></g>`),
+  gum: svg('A pack of chewing gum',
+    `<rect width="280" height="160" fill="#E4F0EA"/><g ${O}><rect x="80" y="56" width="120" height="50" rx="6" fill="#7FC4A0"/><path d="M80 72h120" fill="none"/>` +
+    `<rect x="168" y="40" width="70" height="22" rx="4" fill="#FFFDF8" transform="rotate(-14 200 50)"/></g>`),
+  cheese: svg('A wedge of cheese with holes',
+    `<rect width="280" height="160" fill="#F2ECDA"/><g ${O}><path d="M70 110l140-50v54H70z" fill="#F5CF5A"/><path d="M70 110l140-50l-10-10L70 100z" fill="#F9E08A"/>` +
+    `<circle cx="120" cy="104" r="7" fill="#E4B83E"/><circle cx="170" cy="92" r="9" fill="#E4B83E"/><circle cx="190" cy="106" r="5" fill="#E4B83E"/></g>`),
+  dessert: svg('A pudding with cream and a cherry on a plate',
+    `<rect width="280" height="160" fill="#F4ECE4"/><g ${O}><ellipse cx="140" cy="130" rx="70" ry="10" fill="${CREAM}"/><path d="M104 128l8-58h56l8 58z" fill="#F2C46B"/>` +
+    `<path d="M112 70q28-14 56 0z" fill="#8A4A24"/><path d="M118 66q22-22 44 0" fill="#FFFDF8"/><circle cx="140" cy="44" r="8" fill="${RED}"/></g>`),
+  tv: svg('A television on a low stand',
+    `<rect width="280" height="160" fill="#E8E4DC"/><g ${O}><rect x="64" y="24" width="152" height="94" rx="6" fill="#4A4A4A"/><rect x="74" y="34" width="132" height="74" fill="#9CC4D9"/>` +
+    `<path d="M74 92l30-24l24 18l30-28l48 42v8H74z" fill="#7FA487" stroke="none"/><rect x="96" y="120" width="88" height="14" fill="${WOOD}"/></g>`),
+  bus: svg('A city bus',
+    `<rect width="280" height="160" fill="#E4ECEF"/>${road}<g ${O}><rect x="36" y="48" width="208" height="70" rx="10" fill="#7FA487"/><path d="M36 100h208" stroke-width="2"/>` +
+    `<rect x="50" y="58" width="34" height="26" fill="${GLASS}"/><rect x="92" y="58" width="34" height="26" fill="${GLASS}"/><rect x="134" y="58" width="34" height="26" fill="${GLASS}"/><rect x="200" y="58" width="32" height="44" fill="${GLASS}"/>` +
+    `<circle cx="80" cy="120" r="12" fill="#4A4A4A"/><circle cx="204" cy="120" r="12" fill="#4A4A4A"/></g>`),
+  door: svg('A wooden front door',
+    `<rect width="280" height="160" fill="#EAE2D4"/><g ${O}><rect x="96" y="16" width="88" height="136" fill="${WOOD}"/><rect x="108" y="28" width="64" height="48" fill="#9C7A52"/><rect x="108" y="86" width="64" height="54" fill="#9C7A52"/>` +
+    `<circle cx="166" cy="84" r="5" fill="#F2C14E"/></g><rect y="152" width="280" height="8" fill="#BDB3A2"/>`),
+  pen: svg('A ballpoint pen',
+    `<rect width="280" height="160" fill="#ECE8DE"/><g ${O}><path d="M60 110l140-60l12 10l-140 60z" fill="#3F6FA6"/><path d="M60 110l-14 14l26-4z" fill="#D8D2C6"/><path d="M180 60l26-12" stroke-width="5" stroke="#D8D2C6"/></g>`),
+  bread: svg('A loaf of bread and a roll',
+    `<rect width="280" height="160" fill="#F2E8D8"/><g ${O}><path d="M54 118q-6-56 66-56t66 56z" fill="#D9A15A"/><path d="M84 80l10 14M110 72l10 16M138 72l8 16" fill="none"/>` +
+    `<ellipse cx="214" cy="110" rx="34" ry="20" fill="#E3B26E"/></g>`),
+  deptstore: svg('A large department store building with flags',
+    `<rect width="280" height="160" fill="#DFE8EE"/>${road}<g ${O}><rect x="40" y="30" width="200" height="96" fill="#F3E3C7"/><path d="M40 52h200M40 76h200M40 100h200" stroke-width="1.5"/>` +
+    `<rect x="116" y="98" width="48" height="28" fill="${GLASS}"/><path d="M60 30V8M220 30V8" fill="none"/><path d="M60 8h18l-4 6l4 6H60zM220 8h18l-4 6l4 6h-18z" fill="${RED}"/></g>`),
+  piano: svg('An upright piano',
+    `<rect width="280" height="160" fill="#ECE6DC"/><g ${O}><rect x="66" y="24" width="148" height="112" rx="4" fill="#3A2E26"/><rect x="66" y="84" width="148" height="20" fill="#FFFDF8"/>` +
+    Array.from({ length: 9 }, (_, i) => `<path d="M${82 + i * 14} 84v20" stroke-width="1"/>`).join('') + Array.from({ length: 6 }, (_, i) => `<rect x="${86 + i * 20}" y="84" width="7" height="12" fill="#3A2E26"/>`).join('') + `</g>`),
+  toilet: svg('A restroom sign with a man and a woman figure',
+    `<rect width="280" height="160" fill="#E4ECEF"/><g ${O}><rect x="70" y="24" width="140" height="112" rx="10" fill="#FFFDF8"/><path d="M140 34v92" fill="none"/>` +
+    `<circle cx="106" cy="52" r="9" fill="#3F6FA6"/><path d="M94 66h24v34h-6v22h-12v-22h-6z" fill="#3F6FA6"/><circle cx="174" cy="52" r="9" fill="${RED}"/><path d="M164 66h20l8 36h-10v20h-16v-20h-10z" fill="${RED}"/></g>`),
+  shopwelcome: svg('A shop assistant bowing at the door as a customer walks in',
+    `<rect width="280" height="160" fill="#EEE6D8"/><rect x="150" y="20" width="110" height="140" fill="${GLASS}" ${O}/>` + person(200, 50, '#E0B25C', HAIR_SHORT) +
+    `<g transform="translate(92 60) rotate(-24)">${person(0, 0, '#3F6FA6', HAIR_BACK)}</g>`),
+  handover: svg('One hand passing a paper bag to another',
+    `<rect width="280" height="160" fill="#F0E8DA"/><g ${O}><path d="M110 50h60l8 70h-76z" fill="#D9B98A"/><path d="M124 50q16-20 32 0" fill="none"/>` +
+    `<path d="M40 118q30-10 64 0v14H40z" fill="#F1CFAE"/><path d="M240 118q-30-10-64 0v14h64z" fill="#E9BE98"/></g>`),
+  bakery: svg('A bakery counter with breads on shelves',
+    `<rect width="280" height="160" fill="#F2E7D4"/><g ${O}><rect x="24" y="20" width="232" height="66" fill="${WOOD}"/><path d="M24 54h232" stroke-width="3"/>` +
+    `<ellipse cx="60" cy="44" rx="20" ry="9" fill="#D9A15A"/><ellipse cx="110" cy="44" rx="20" ry="9" fill="#E3B26E"/><ellipse cx="160" cy="44" rx="20" ry="9" fill="#C98B5A"/><ellipse cx="210" cy="44" rx="20" ry="9" fill="#D9A15A"/>` +
+    `<path d="M50 76q10-12 20 0zM100 76q10-12 20 0zM150 76q10-12 20 0zM200 76q10-12 20 0z" fill="#E3B26E"/><rect x="0" y="104" width="280" height="56" fill="${CREAM}"/></g>`),
+  toiletsign: svg('A station sign with an arrow that reads トイレ',
+    `<rect width="280" height="160" fill="#D8E0E6"/><g ${O}><rect x="40" y="40" width="200" height="70" rx="6" fill="#2F4A6A"/><path d="M190 75h28M206 63l12 12l-12 12" fill="none" stroke="#FFFDF8" stroke-width="5"/></g>` +
+    `<text x="116" y="88" text-anchor="middle" font-size="32" font-family="Zen Maru Gothic,sans-serif" font-weight="700" fill="#FFFDF8">トイレ</text>`),
+  shirt: svg('A T-shirt',
+    `<rect width="280" height="160" fill="#E8EEF2"/><g ${O}><path d="M112 24l-46 22l14 30l18-8v70h84v-70l18 8l14-30l-46-22q-14 14-28 0z" fill="#F2F2EE"/><path d="M112 24q14 16 28 0" fill="none"/></g>`),
+  juice: svg('A glass of orange juice with a straw',
+    `<rect width="280" height="160" fill="#F6EDDC"/><g ${O}><path d="M110 40h60l-8 96h-44z" fill="#FFFDF8"/><path d="M113 66h54l-6 70h-42z" fill="#F5A63A"/><path d="M150 20l-6 100" stroke-width="5" stroke="${RED}"/>` +
+    `<circle cx="186" cy="52" r="14" fill="#F5A63A"/><path d="M186 40v24M174 52h24" fill="none" stroke-width="1"/></g>`),
+  chocolate: svg('A bar of chocolate, partly unwrapped',
+    `<rect width="280" height="160" fill="#F2E7DE"/><g ${O}><rect x="70" y="50" width="140" height="60" rx="4" fill="#6B3E26"/><path d="M105 50v60M140 50v60M175 50v60M70 80h140" fill="none" stroke="#4A2A18"/>` +
+    `<path d="M140 46h74v68h-74z" fill="#C0533A"/><rect x="160" y="68" width="36" height="24" fill="#F2C14E"/></g>`),
+  bed: svg('A bed with a pillow and blanket',
+    `<rect width="280" height="160" fill="#E8E4EE"/><g ${O}><rect x="40" y="40" width="20" height="94" fill="${WOOD}"/><rect x="60" y="84" width="180" height="30" fill="#FFFDF8"/>` +
+    `<rect x="70" y="70" width="50" height="20" rx="8" fill="#FFFDF8"/><path d="M112 84h128v30H112z" fill="#7A9CC6"/><path d="M60 114h180v14H60z" fill="${WOOD}"/></g>`),
+  cup: svg('A plain cup',
+    `<rect width="280" height="160" fill="#EDE8E0"/><g ${O}><path d="M100 50h80l-8 80h-64z" fill="#9CC4D9"/><ellipse cx="140" cy="50" rx="40" ry="8" fill="#FFFDF8"/><path d="M180 66q22 0 18 18t-24 16" fill="none" stroke-width="5"/></g>`),
+  cookie: svg('Round biscuits with chocolate chips',
+    `<rect width="280" height="160" fill="#F2E8DA"/><g ${O}><circle cx="112" cy="86" r="38" fill="#E0B26E"/><circle cx="180" cy="98" r="30" fill="#D9A15A"/></g>` +
+    `<g fill="#5A3420"><circle cx="100" cy="74" r="5"/><circle cx="124" cy="92" r="5"/><circle cx="104" cy="104" r="4"/><circle cx="176" cy="90" r="4"/><circle cx="188" cy="108" r="4"/></g>`),
+  football: svg('A football on grass in front of a goal',
+    `<rect width="280" height="160" fill="#DDEBF0"/><rect y="104" width="280" height="56" fill="#8DBF73"/><g ${O}><path d="M150 104V40h110v64" fill="none" stroke-width="4" stroke="#FFFDF8"/>` +
+    `<circle cx="96" cy="112" r="24" fill="#FFFDF8"/><path d="M96 102l9 7l-3 10h-12l-3-10z" fill="${INK}"/></g>`),
+  metoo: svg('Two people, one pointing at herself',
+    `<rect width="280" height="160" fill="#EEF0E2"/>` + person(90, 50, '#7FA487', HAIR_SHORT) + person(190, 50, '#C0533A', HAIR_BACK) +
+    `<path d="M196 104l-14-12" stroke="#F1CFAE" stroke-width="6" stroke-linecap="round"/>`),
+  notmine: svg('A hand holding out a cup and another hand waving it away',
+    `<rect width="280" height="160" fill="#F0E9DE"/><g ${O}><path d="M30 104q30-10 60 0v16H30z" fill="#E9BE98"/><path d="M92 84h36l-4 40h-28z" fill="#9CC4D9"/>` +
+    `<path d="M196 50v52q0 10 10 10h30q10 0 10-10V64q0-8-8-8v-6q0-8-8-8t-8 8v-4q0-8-8-8t-8 8v4q0-8-8-8t-8 8z" fill="#F1CFAE"/></g>`),
+  agree: svg('Two people nodding over a plate of biscuits',
+    `<rect width="280" height="160" fill="#F4ECDF"/>` + person(80, 52, '#3F6FA6', HAIR_BACK) + person(200, 52, '#E0B25C', HAIR_SHORT) +
+    `<g ${O}><ellipse cx="140" cy="132" rx="40" ry="8" fill="${CREAM}"/><circle cx="128" cy="126" r="9" fill="#E0B26E"/><circle cx="152" cy="126" r="9" fill="#D9A15A"/></g>`),
+  menusign: svg('A small café board by a door that reads メニュー',
+    `<rect width="280" height="160" fill="#E9DFCF"/><rect x="170" y="10" width="90" height="150" fill="${WOOD}" stroke="${INK}" stroke-width="2"/><rect y="138" width="280" height="22" fill="#CDBD9F"/>` +
+    `<g ${O}><path d="M56 150l14-110M146 150l-14-110" fill="none" stroke-width="5" stroke="${WOOD}"/><rect x="40" y="30" width="122" height="90" rx="6" fill="#2F3A33" stroke-width="5" stroke="${WOOD}"/></g>` +
+    `<text x="101" y="68" text-anchor="middle" font-size="24" font-family="Zen Maru Gothic,sans-serif" font-weight="700" fill="#FFF7E8">メニュー</text>` +
+    `<path d="M60 88h82M60 104h60" stroke="#F6D27A" stroke-width="4" stroke-linecap="round"/>`),
+  picnic: svg('A picnic blanket in a park with a basket and cups',
+    `<rect width="280" height="160" fill="#DDEBF0"/><path d="M0 90Q140 70 280 92V160H0z" fill="#9CC98A"/><circle cx="230" cy="44" r="20" fill="#F6D27A"/>` +
+    `<path d="M40 70q0-30 20-30t20 30z" fill="${LEAF}" stroke="${INK}" stroke-width="2"/><path d="M60 70v24" stroke="${WOOD}" stroke-width="5"/>` +
+    `<g ${O}><path d="M60 140l40-34h120l-20 34z" fill="#E8A0A0"/><path d="M80 140l30-34M120 140l22-34M160 140l16-34" fill="none" stroke="#FFFDF8" stroke-width="3"/>` +
+    `<path d="M120 112h40l-4 18h-32z" fill="${WOOD}"/><path d="M126 112q14-14 28 0" fill="none"/><path d="M180 114h12l-2 14h-8z" fill="#9CC4D9"/></g>`),
 } as Record<Scene, string>;
 
 export function ill(scene: Scene, cls = ''): HTMLElement {
