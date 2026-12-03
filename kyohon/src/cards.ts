@@ -274,7 +274,7 @@ export const whichPhrase = (id: string, pool: string[]): Card => {
   return choose({ item: `p:${id}`, prompt: p.cue, pre: () => ill(p.scene), cols: 1,
     opts: [{ label: roma(id), ok: true }, ...others(id, pool).map((x) => ({ label: roma(x) }))], ok: `Correct. ${roma(id)}.`, no: `Here you would say ${roma(id)}.` });
 };
-const GLUE = new Set(['です', 'は', 'さん', 'みか', 'かとう']);
+const GLUE = new Set(['です', 'ですか', 'は', 'さん', 'みか', 'かとう', 'はい、', 'いいえ、', 'なん', 'おなまえ']);
 /** A sentence is fair to test once every word in it has been met (names and grammar words aside). */
 export const lineKnown = (id: string) => L[id].chunks.every(([ja]) => GLUE.has(ja.replace('。', '')) || WORDS.some((w) => L[w.id].ja === ja && S.items[`w:${w.id}`]));
 /** One review question for any item, used by the warm-up and by practice. */

@@ -28,6 +28,7 @@ export function wordSet(ids: string[], old: string[] = []): Card[] {
 
 const GREET = ['ohayo', 'konnichiwa', 'konbanwa'], ALLP = [...GREET, 'arigato', 'sumimasen'];
 export function stepCards(n: number, base: string[] = S.kana): Card[] {
+  if (n >= 10) return chapter3(n - 10, base);
   if (n >= 5) return chapter2(n - 5, base);
   // Every new item: study it, practise it without grading, and only then test it.
   if (n === 0) return [...GREET.map(hear), ...shuffle(GREET).map((id) => practise(whenPhrase(id, GREET))), ...shuffle(GREET).map((id) => whichPhrase(id, GREET))];
@@ -100,5 +101,42 @@ function chapter2(n: number, base: string[]): Card[] {
       whichPhrase('yoroshiku', [...ALLP, ...MEET]), whenPhrase('hajimemashite', [...ALLP, ...MEET]),
     ]),
     sayIt({ id: 's_wsensei', cue: 'Mr Katō tells the class what he is. Say it the way he would.', scene: 'teacher', text: true, item: 'g:wa' }),
+  ];
+}
+
+/* ---------- Chapter 3: Questions ---------- */
+const NW = ['neko', 'inu', 'niku', 'kani'], HW = ['hana', 'hito', 'fune', 'hoshi'], MW = ['mimi', 'momo', 'mushi', 'namae'];
+const KA = ['s_neko_ka', 's_inu_ka', 's_gaku_ka', 's_hai_gaku', 's_iie_sensei', 's_hai_neko', 's_iie_inu'], NAN = ['s_nan', 's_onamae', 's_momo_desu', 's_mushi_desu', 's_namae_mika'];
+function chapter3(n: number, base: string[]): Card[] {
+  if (n === 0) return [...kanaLesson([...'なにぬねの'], [...'たちつてと'], base), ...wordSet(NW, TW),
+    typeSound('ねこ'), ...shuffle([spell('neko', 'pic'), spell('inu', 'pic'), spell('niku', 'audio'), spell('kani', 'audio')])];
+  if (n === 1) return [...kanaLesson([...'はひふへほ'], [...'なにぬねの'], base), ...wordSet(HW, NW),
+    typeSound('ほし'), ...shuffle([spell('hana', 'pic'), spell('hito', 'pic'), spell('fune', 'audio'), spell('hoshi', 'audio')])];
+  if (n === 2) return [
+    ...wordSet(['hai', 'iie'], ['neko', 'inu']),
+    grammarNote('ka', ['s_neko_ka', 's_hai_neko', 's_iie_inu']),
+    practise(meaningOf('s_inu_ka', KA, 'g:ka')), practise(buildLine('s_neko_ka', KA, 'g:ka')), practise(buildLine('s_hai_gaku', KA, 'g:ka')),
+    spell('hai', 'audio'), spell('iie', 'pic'),
+    meaningOf('s_gaku_ka', KA, 'g:ka'), buildLine('s_iie_inu', KA, 'g:ka'), buildLine('s_inu_ka', KA, 'g:ka'), meaningOf('s_iie_sensei', KA, 'g:ka'),
+    sayIt({ id: 's_hai_gaku', cue: 'Mr Katō asks if you are a student. Answer: yes, I am a student.', partner: { id: 's_gaku_ka', who: 'Mr Katō' }, text: true, item: 'g:ka' }),
+  ];
+  if (n === 3) return [...kanaLesson([...'まみむめも'], [...'はひふへほ'], base), ...wordSet(MW, HW),
+    grammarNote('nan', ['s_nan', 's_momo_desu', 's_onamae']),
+    practise(meaningOf('s_onamae', NAN, 'g:nan')), practise(buildLine('s_nan', NAN, 'g:nan')), practise(buildLine('s_namae_mika', NAN, 'g:nan')),
+    ...shuffle([spell('mimi', 'pic'), spell('momo', 'audio'), spell('mushi', 'pic'), spell('namae', 'audio')]),
+    buildLine('s_onamae', NAN, 'g:nan'), meaningOf('s_nan', NAN, 'g:nan'), buildLine('s_mushi_desu', NAN, 'g:nan'),
+  ];
+  // Step 5: a short conversation aloud, then the chapter check.
+  return [
+    dialogue('After class, a new student talks to Mika.', [['New student', 'm', 's_onamae'], ['Mika', 'f', 's_namae_mika'], ['New student', 'm', 's_gaku_ka'], ['Mika', 'f', 's_hai_gaku']]),
+    sayIt({ id: 's_namae_mika', cue: 'He asks your name. Answer as Mika.', partner: { id: 's_onamae', who: 'New student' }, text: true, item: 'g:nan' }),
+    sayIt({ id: 's_onamae', cue: 'Now ask him his name.', scene: 'person', item: 'g:nan' }),
+    ...shuffle<Card>([
+      recallLetter(pick([...'なにぬねの'], 1)[0]), recallSound(pick([...'はひふへほ'], 1)[0]), recallLetter(pick([...'まみむめも'], 1)[0]), recallSound(pick([...'ぬねめ'], 1)[0]),
+      writeKana(pick([...'なねはほまも'], 1)[0], 'free'), typeSound('はな', { item: 'k:は' }),
+      spell(pick(NW, 1)[0], 'pic'), spell(pick(HW, 1)[0], 'audio'), spell(pick(MW, 1)[0], 'pic'),
+      buildLine(pick(['s_hai_neko', 's_iie_inu', 's_neko_ka'], 1)[0], KA, 'g:ka'), meaningOf('s_onamae', NAN, 'g:nan'), buildLine('s_wgaku', WA, 'g:wa'),
+    ]),
+    sayIt({ id: 's_gaku_ka', cue: 'Ask him if he is a student.', scene: 'student', text: true, item: 'g:ka' }),
   ];
 }

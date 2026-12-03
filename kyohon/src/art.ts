@@ -147,7 +147,69 @@ export const SCENES: Record<Scene, string> = {
     `<rect width="280" height="160" fill="#E9DCC6"/><rect x="40" y="10" width="200" height="150" fill="#7A5A3C" stroke="${INK}" stroke-width="2"/><rect x="58" y="70" width="164" height="90" fill="#4A3B30"/>` +
     `<path d="M50 22h180" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>` +
     `<g ${O}><path d="M56 24h54v62h-54z" fill="#2E4A6B"/><path d="M113 24h54v62h-54z" fill="#2E4A6B"/><path d="M170 24h54v62h-54z" fill="#2E4A6B"/></g>` +
-    `<text x="140" y="68" text-anchor="middle" font-size="40" font-family="Zen Maru Gothic,sans-serif" font-weight="700" fill="#FFF7E8" letter-spacing="30">すし</text>`)
+    `<text x="140" y="68" text-anchor="middle" font-size="40" font-family="Zen Maru Gothic,sans-serif" font-weight="700" fill="#FFF7E8" letter-spacing="30">すし</text>`),
+  cat: svg('A ginger cat sitting',
+    `<rect width="280" height="160" fill="#F1E8DA"/><rect y="132" width="280" height="28" fill="#DCCDB4"/><path d="M0 132h280" stroke="${INK}" stroke-width="2"/>` +
+    `<g ${O}><path d="M170 128c26 0 34-14 28-26" fill="none" stroke="#E39A4C" stroke-width="9"/><path d="M170 128c26 0 34-14 28-26" fill="none"/>` +
+    `<path d="M112 132c-6-30 2-52 28-52s34 22 28 52z" fill="#E39A4C"/><path d="M110 64l4-24l14 14zM170 64l-4-24l-14 14z" fill="#E39A4C"/>` +
+    `<ellipse cx="140" cy="68" rx="32" ry="26" fill="#E39A4C"/><path d="M126 112v20M154 112v20" fill="none"/>` +
+    `<circle cx="128" cy="66" r="3.5" fill="${INK}"/><circle cx="152" cy="66" r="3.5" fill="${INK}"/><path d="M136 76l4 3l4-3" fill="none"/><path d="M106 76h-14M106 82l-12 4M174 76h14M174 82l12 4" fill="none" stroke-width="1.5"/></g>`),
+  dog: svg('A brown dog sitting',
+    `<rect width="280" height="160" fill="#E6EEDF"/><rect y="132" width="280" height="28" fill="#C8D6B8"/><path d="M0 132h280" stroke="${INK}" stroke-width="2"/>` +
+    `<g ${O}><path d="M168 118q24-8 22-30" fill="none" stroke="#A8743F" stroke-width="8"/><path d="M168 118q24-8 22-30" fill="none"/>` +
+    `<path d="M112 132c-4-34 6-52 28-52s32 18 28 52z" fill="#C08A52"/><ellipse cx="140" cy="64" rx="30" ry="26" fill="#C08A52"/>` +
+    `<path d="M112 52c-12 2-14 28-4 34l8-10zM168 52c12 2 14 28 4 34l-8-10z" fill="#8E5E30"/><ellipse cx="140" cy="76" rx="14" ry="10" fill="#E8C9A0"/>` +
+    `<circle cx="128" cy="60" r="3.5" fill="${INK}"/><circle cx="152" cy="60" r="3.5" fill="${INK}"/><ellipse cx="140" cy="72" rx="5" ry="3.5" fill="${INK}"/><path d="M126 112v20M154 112v20" fill="none"/></g>`),
+  meat: svg('A piece of meat on a plate',
+    `<rect width="280" height="160" fill="#F3E4D8"/><g ${O}><ellipse cx="140" cy="98" rx="96" ry="34" fill="#FFFDF5"/><ellipse cx="140" cy="96" rx="76" ry="24" fill="none" stroke-width="1.5"/>` +
+    `<path d="M92 92c0-22 34-30 60-26s34 14 32 26s-20 20-48 20s-44-6-44-20z" fill="#B8503A"/><path d="M102 92c4-14 30-20 52-16" fill="none" stroke="#F4D6C4" stroke-width="5"/>` +
+    `<path d="M108 100c12 6 40 8 62 0" fill="none" stroke="#F4D6C4" stroke-width="3"/><circle cx="208" cy="90" r="7" fill="${LEAF}"/><circle cx="198" cy="100" r="6" fill="#7FA487"/></g>`),
+  crab: svg('A red crab on the sand',
+    `<rect width="280" height="160" fill="#D4E8EE"/><path d="M0 110q70-10 140 0t140 0V160H0z" fill="#EAD9B4"/>` +
+    `<g ${O}><path d="M100 104l-26 18M100 112l-22 24M180 104l26 18M180 112l22 24" fill="none" stroke-width="4"/>` +
+    `<path d="M104 86l-26-26M176 86l26-26" fill="none" stroke-width="5"/><path d="M64 46c-10 6-8 20 4 22l10-8l-8-4z" fill="#D9533B"/><path d="M216 46c10 6 8 20-4 22l-10-8l8-4z" fill="#D9533B"/>` +
+    `<ellipse cx="140" cy="100" rx="46" ry="26" fill="#D9533B"/><path d="M128 76v-10M152 76v-10" fill="none"/><circle cx="128" cy="64" r="4" fill="${INK}"/><circle cx="152" cy="64" r="4" fill="${INK}"/></g>`),
+  flower: svg('A pink flower in a pot',
+    `<rect width="280" height="160" fill="#EEF1E2"/><g ${O}><path d="M140 112V62" fill="none" stroke="${LEAF}" stroke-width="4"/>` +
+    `<path d="M140 92c-16-4-24-14-22-24c12 0 20 8 22 24zM140 84c14-6 24-4 28 4c-8 8-20 6-28-4z" fill="${LEAF}"/>` +
+    `<circle cx="140" cy="34" r="12" fill="#F4A3B6"/><circle cx="124" cy="46" r="12" fill="#F4A3B6"/><circle cx="156" cy="46" r="12" fill="#F4A3B6"/><circle cx="130" cy="62" r="12" fill="#F4A3B6"/><circle cx="150" cy="62" r="12" fill="#F4A3B6"/>` +
+    `<circle cx="140" cy="50" r="9" fill="#F2C94C"/><path d="M112 110h56l-8 40h-40z" fill="#C46B47"/><path d="M108 104h64v10h-64z" fill="#D88160"/></g>`),
+  person: svg('A man standing and waving',
+    `<rect width="280" height="160" fill="#E3EAF2"/><rect y="140" width="280" height="20" fill="#CBD6E0"/>` + person(140, 46, '#5E7D5A', HAIR_SHORT, 1.5) +
+    `<path d="M164 104l20-40" stroke="${INK}" stroke-width="12" stroke-linecap="round"/><path d="M164 104l20-40" stroke="#5E7D5A" stroke-width="8" stroke-linecap="round"/><g ${O}><circle cx="186" cy="58" r="7" fill="#F1CFAE"/></g>`),
+  boat: svg('A small boat on the sea',
+    `<rect width="280" height="160" fill="#D8E9F2"/><circle cx="226" cy="36" r="14" fill="#F5CF6B"/><rect y="104" width="280" height="56" fill="#7FB3D0"/>` +
+    `<g ${O}><path d="M78 98h124l-18 26H96z" fill="${RED}"/><path d="M140 98V26" fill="none" stroke-width="3"/><path d="M144 30l40 60h-40z" fill="${CREAM}"/><path d="M136 40l-30 50h30z" fill="#F3E3C7"/></g>` +
+    `<path d="M20 134q12-6 24 0t24 0M180 142q12-6 24 0t24 0" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>`),
+  star: svg('A bright star in the night sky',
+    `<rect width="280" height="160" fill="#262C55"/><g fill="#F6E7B0"><circle cx="40" cy="30" r="1.6"/><circle cx="230" cy="40" r="1.6"/><circle cx="70" cy="120" r="1.4"/><circle cx="214" cy="126" r="1.4"/><circle cx="250" cy="96" r="1.2"/></g>` +
+    `<path d="M140 30l13 27l30 4l-22 21l5 30l-26-14l-26 14l5-30l-22-21l30-4z" fill="#F5CF6B" ${O}/>`),
+  yes: svg('A card with a big circle, the Japanese sign for yes and correct',
+    `<rect width="280" height="160" fill="#E2EEE4"/><rect x="80" y="18" width="120" height="124" rx="10" fill="#FFFDF8" ${O}/><circle cx="140" cy="80" r="38" fill="none" stroke="#2E7D4F" stroke-width="12"/>`),
+  no: svg('A card with a big cross, the Japanese sign for no and wrong',
+    `<rect width="280" height="160" fill="#F3E2DE"/><rect x="80" y="18" width="120" height="124" rx="10" fill="#FFFDF8" ${O}/><path d="M110 50l60 60M170 50l-60 60" stroke="${RED}" stroke-width="12" stroke-linecap="round"/>`),
+  ear: svg('An ear',
+    `<rect width="280" height="160" fill="#F6E3D3"/><g ${O}><path d="M120 40c10-24 56-24 60 12c3 26-16 34-20 52c-3 14-12 26-28 22c-12-3-12-16-6-22" fill="#F1CFAE"/>` +
+    `<path d="M136 58c6-14 28-12 28 6c0 12-10 16-12 26" fill="none"/><path d="M146 78c4-4 10-2 10 4" fill="none"/></g>` +
+    `<g stroke="#34507F" stroke-width="2.5" stroke-linecap="round" fill="none" opacity=".7"><path d="M96 70q-8 10 0 20M84 62q-14 18 0 36"/></g>`),
+  peach: svg('A ripe peach with a leaf',
+    `<rect width="280" height="160" fill="#F5EADF"/><g ${O}><path d="M140 44c-34-10-60 14-56 46c4 30 30 46 56 46s52-16 56-46c4-32-22-56-56-46z" fill="#F7A98C"/>` +
+    `<path d="M140 46c-8 30-6 60 0 90" fill="none" stroke="#D97C63"/><path d="M140 44c0-12 4-20 10-24" fill="none" stroke="${WOOD}" stroke-width="3"/><path d="M146 30c10-12 30-12 38-4c-10 10-28 12-38 4z" fill="${LEAF}"/></g>` +
+    `<ellipse cx="112" cy="80" rx="10" ry="16" fill="#fff" opacity=".35"/>`),
+  insect: svg('A ladybird on a leaf',
+    `<rect width="280" height="160" fill="#E4EEDA"/><g ${O}><path d="M40 120c40-70 160-90 210-70c-30 50-140 90-210 70z" fill="${LEAF}"/><path d="M60 114c60-20 120-40 180-60" fill="none" stroke="#8FBF9A"/>` +
+    `<path d="M120 66l-10-12M140 64l8-14" fill="none"/><circle cx="130" cy="74" r="12" fill="${INK}"/><ellipse cx="134" cy="98" rx="28" ry="22" fill="#D9433B"/><path d="M134 76v44" fill="none"/>` +
+    `<circle cx="120" cy="92" r="4" fill="${INK}"/><circle cx="124" cy="108" r="4" fill="${INK}"/><circle cx="148" cy="92" r="4" fill="${INK}"/><circle cx="146" cy="108" r="4" fill="${INK}"/></g>`),
+  nametag: svg('A name badge with the name みか written on it',
+    `<rect width="280" height="160" fill="#EAE6F2"/><g ${O}><rect x="56" y="34" width="168" height="96" rx="10" fill="#FFFDF8"/><path d="M56 62h168" fill="none"/><rect x="57" y="35" width="166" height="26" rx="9" fill="${RED}"/></g>` +
+    `<text x="140" y="54" text-anchor="middle" font-size="13" font-family="Lexend,sans-serif" font-weight="700" fill="#FFFDF8" letter-spacing="2">なまえ</text>` +
+    `<text x="140" y="110" text-anchor="middle" font-size="36" font-family="Zen Maru Gothic,sans-serif" font-weight="700" fill="#2D2823" letter-spacing="8">みか</text>`),
+  catcafe: svg('A café front with a hanging sign that reads ねこ',
+    `<rect width="280" height="160" fill="#E6EEF0"/><g ${O}><rect x="30" y="30" width="220" height="130" fill="#F3E3C7"/><path d="M22 34h236l-12-18H34z" fill="#5E7D5A"/>` +
+    `<rect x="48" y="70" width="90" height="70" fill="${GLASS}"/><rect x="160" y="70" width="70" height="90" fill="${WOOD}"/><circle cx="218" cy="116" r="3" fill="${INK}"/>` +
+    `<path d="M70 140c-2-12 2-20 12-20s14 8 12 20z" fill="#E39A4C"/><path d="M72 122l2-8l6 6M92 122l-2-8l-6 6" fill="#E39A4C"/>` +
+    `<path d="M150 40v8M210 40v8" fill="none"/><rect x="140" y="48" width="80" height="22" rx="4" fill="#FFFDF8"/></g>` +
+    `<text x="180" y="65" text-anchor="middle" font-size="17" font-family="Zen Maru Gothic,sans-serif" font-weight="700" fill="#2D2823" letter-spacing="6">ねこ</text>`)
 };
 
 export function ill(scene: Scene, cls = ''): HTMLElement {

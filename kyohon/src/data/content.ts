@@ -3,7 +3,8 @@ import type { Tag } from '../engine';
 export interface Line { ja: string; tts: string; en: string; chunks: string[][]; heard: string[]; voices: string[] }
 export const L = LINES as Record<string, Line>;
 export type Scene = 'morning' | 'day' | 'evening' | 'gift' | 'excuse' | 'house' | 'blue' | 'station' | 'face' | 'red' | 'pond' | 'sign'
-  | 'sushi' | 'umbrella' | 'chair' | 'meet' | 'octopus' | 'mouth' | 'hand' | 'desk' | 'me' | 'student' | 'teacher' | 'noren';
+  | 'sushi' | 'umbrella' | 'chair' | 'meet' | 'octopus' | 'mouth' | 'hand' | 'desk' | 'me' | 'student' | 'teacher' | 'noren'
+  | 'cat' | 'dog' | 'meat' | 'crab' | 'flower' | 'person' | 'boat' | 'star' | 'yes' | 'no' | 'ear' | 'peach' | 'insect' | 'nametag' | 'catcafe';
 
 export interface Phrase { id: string; scene: Scene; when: string; cue: string }
 export const PHRASES: Phrase[] = [
@@ -25,6 +26,10 @@ export const WORDS: Word[] = [
   { id: 'sushi', scene: 'sushi', step: 6 }, { id: 'kasa', scene: 'umbrella', step: 6 }, { id: 'isu', scene: 'chair', step: 6 }, { id: 'asa', scene: 'morning', step: 6 },
   { id: 'tako', scene: 'octopus', step: 8 }, { id: 'kuchi', scene: 'mouth', step: 8 }, { id: 'te', scene: 'hand', step: 8 }, { id: 'tsukue', scene: 'desk', step: 8 },
   { id: 'watashi', scene: 'me', step: 9, mixed: true }, { id: 'gakusei', scene: 'student', step: 9, mixed: true }, { id: 'sensei', scene: 'teacher', step: 9, mixed: true },
+  { id: 'neko', scene: 'cat', step: 11 }, { id: 'inu', scene: 'dog', step: 11 }, { id: 'niku', scene: 'meat', step: 11 }, { id: 'kani', scene: 'crab', step: 11 },
+  { id: 'hana', scene: 'flower', step: 12 }, { id: 'hito', scene: 'person', step: 12 }, { id: 'fune', scene: 'boat', step: 12 }, { id: 'hoshi', scene: 'star', step: 12 },
+  { id: 'hai', scene: 'yes', step: 13 }, { id: 'iie', scene: 'no', step: 13 },
+  { id: 'mimi', scene: 'ear', step: 14 }, { id: 'momo', scene: 'peach', step: 14 }, { id: 'mushi', scene: 'insect', step: 14 }, { id: 'namae', scene: 'nametag', step: 14 },
 ];
 export const word = (id: string) => WORDS.find((w) => w.id === id)!;
 
@@ -39,6 +44,14 @@ export const GRAMMAR: Grammar[] = [
     note: 'は marks what you are talking about, the topic. In this job it is read wa, not ha. わたしは がくせいです means “I am a student”.',
     more: 'The letter は is ha in every other word, for example in はじめまして. Only the topic marker is read wa. Once the topic is clear, Japanese speakers drop it: just がくせいです.',
     examples: ['s_wgaku', 's_wsensei', 's_wmika', 's_katosensei'] },
+  { id: 'ka', title: '… ですか · questions', pattern: '[sentence] か',
+    note: 'To ask a question, put か (ka) at the end of the sentence. There is no change in word order, and the voice rises a little at the end.',
+    more: 'Answer with はい (yes) or いいえ (no), then the sentence: はい、がくせいです. Written Japanese often uses no question mark at all, because か already shows it is a question.',
+    examples: ['s_neko_ka', 's_inu_ka', 's_gaku_ka', 's_hai_gaku', 's_iie_sensei', 's_hai_neko', 's_iie_inu'] },
+  { id: 'nan', title: 'なんですか · what is it?', pattern: '[topic] は なんですか',
+    note: 'なん (nan) means “what”. Put it where the answer will go: なんですか, “what is it?”. The answer has the same shape: ももです.',
+    more: 'Before です the word for what is said なん. You will meet its other form, なに, later. おなまえ is “name” with the polite お in front, used for someone else’s name, never your own.',
+    examples: ['s_nan', 's_onamae', 's_momo_desu', 's_mushi_desu', 's_namae_mika'] },
 ];
 export const grammar = (id: string) => GRAMMAR.find((g) => g.id === id)!;
 
@@ -52,7 +65,7 @@ export interface Step {
 }
 export interface Chapter { title: string; can: string; story: string; cover: Scene; sign?: { scene: Scene; title: string; text: string }; steps: Step[] }
 
-const K1 = 'あいうえおかきくけこ', K2 = K1 + 'さしすせそ', K3 = K2 + 'たちつてと';
+const K1 = 'あいうえおかきくけこ', K2 = K1 + 'さしすせそ', K3 = K2 + 'たちつてと', K4 = K3 + 'なにぬねの', K5 = K4 + 'はひふへほ', K6 = K5 + 'まみむめも';
 const ks = (s: string) => [...s].map((k) => `k:${k}`);
 export const CHAPTERS: Chapter[] = [
   { title: 'First words', can: 'greet people, say thank you and excuse me, and read ten letters', cover: 'morning',
@@ -84,6 +97,21 @@ export const CHAPTERS: Chapter[] = [
         kana: K3, items: ['w:watashi', 'w:gakusei', 'w:sensei', 'g:wa'], scene: 'student', tags: ['listen', 'speak'] },
       { title: 'Put it together', sub: 'Your introduction and the chapter check', mins: 8, can: '', next: '', story: 'At the station, Mr Sato from next door asked how class went. She told him, in Japanese.',
         kana: K3, items: [], scene: 'teacher', tags: ['speak', 'read'] },
+    ] },
+  { title: 'Questions', can: 'ask and answer simple questions, ask someone’s name, and read thirty-five letters', cover: 'cat',
+    story: 'In the second week of class, Mr Katō stops explaining and starts asking. Every answer has to be in Japanese.',
+    sign: { scene: 'catcafe', title: 'You can read this sign', text: 'Cat cafés are popular in Japanese cities: you have a drink while the cats wander about. Many simply hang a sign that says ねこ.' },
+    steps: [
+      { title: 'The n row', sub: 'な に ぬ ね の and four words', mins: 10, can: 'You can read and write the n row', story: 'On the way to class Mika passed a café full of cats, with a sign she could read.', next: 'Next: the h row.',
+        kana: K4, items: [...ks('なにぬねの'), 'w:neko', 'w:inu', 'w:niku', 'w:kani'], scene: 'cat', tags: ['read'] },
+      { title: 'The h row', sub: 'は ひ ふ へ ほ and four words', mins: 10, can: 'You can read and write the h row', story: 'Mr Katō drew a boat under the stars on the board and wrote ふね and ほし under it.', next: 'Next: yes, no, and asking questions with か.',
+        kana: K5, items: [...ks('はひふへほ'), 'w:hana', 'w:hito', 'w:fune', 'w:hoshi'], scene: 'boat', tags: ['read'] },
+      { title: 'Is it a cat?', sub: 'はい, いいえ and か', mins: 9, can: 'You can ask yes-or-no questions and answer them', story: 'He held up pictures and asked: ねこですか? The class answered はい or いいえ.', next: 'Next: the m row, and asking “what is it?”.',
+        kana: K5, items: ['w:hai', 'w:iie', 'g:ka'], scene: 'yes', tags: ['listen', 'speak'] },
+      { title: 'What is it?', sub: 'ま み む め も and なんですか', mins: 11, can: 'You can ask what something is, and ask someone’s name', story: 'Then a harder one: おなまえは なんですか. Mika knew the answer.', next: 'Next: a short conversation aloud, then the chapter check.',
+        kana: K6, items: [...ks('まみむめも'), 'w:mimi', 'w:momo', 'w:mushi', 'w:namae', 'g:nan'], scene: 'nametag', tags: ['read', 'listen'] },
+      { title: 'Put it together', sub: 'A conversation and the chapter check', mins: 8, can: '', next: '', story: 'After class a new student asked Mika her name. This time she asked him back.',
+        kana: K6, items: [], scene: 'person', tags: ['speak', 'read'] },
     ] },
 ];
 
