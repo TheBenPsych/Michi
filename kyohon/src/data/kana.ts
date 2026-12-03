@@ -208,6 +208,18 @@ export const KANJI: Kana[] = [
   { k: '木', r: 'ki', mean: 'tree', line: 'k_ki', hook: 'A trunk with branches across and roots spreading below: a tree.', like: '本' },
   { k: '金', r: 'kin', mean: 'gold; money', line: 'k_kin', hook: 'A roof over nuggets of gold buried in the earth.' },
   { k: '土', r: 'tsuchi', mean: 'earth; soil', line: 'k_tsuchi', hook: 'A sprout pushing up out of the ground: earth.', like: '上' },
+  { k: '大', r: 'dai', mean: 'big', line: 'k_dai', hook: 'A person standing with arms stretched wide: this big.' },
+  { k: '小', r: 'shō', mean: 'small', line: 'k_shou', hook: 'A tiny hook with two small drops beside it: small.' },
+  { k: '山', r: 'yama', mean: 'mountain', line: 'yama', hook: 'Three peaks, the middle one tallest: a mountain.' },
+  { k: '川', r: 'kawa', mean: 'river', line: 'k_kawa', hook: 'Three lines of water flowing down: a river.' },
+  { k: '天', r: 'ten', mean: 'sky; heaven', line: 'k_ten', hook: 'A person (大) with a line above their head: the sky.', like: '大' },
+  { k: '口', r: 'kuchi', mean: 'mouth', line: 'kuchi', hook: 'An open mouth, drawn as a square.' },
+  { k: '女', r: 'onna', mean: 'woman', line: 'k_onna', hook: 'A figure kneeling with crossed arms: woman. You see it on toilet doors.' },
+  { k: '男', r: 'otoko', mean: 'man', line: 'k_otoko', hook: 'A rice field on top and power below: the man who works the field.' },
+  { k: '子', r: 'ko', mean: 'child', line: 'k_ko', hook: 'A baby wrapped up, with its arms out: child.' },
+  { k: '今', r: 'ima', mean: 'now', line: 'k_ima', hook: 'A roof over one moment: now, under this roof.' },
+  { k: '私', r: 'watashi', mean: 'I; private', line: 'watashi', hook: 'A stalk of grain and my own elbow: mine, I.' },
+  { k: '何', r: 'nan', mean: 'what', line: 'k_nan', hook: 'A person beside a box with a hook: what is in it?' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 const EVERY = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KANJI];

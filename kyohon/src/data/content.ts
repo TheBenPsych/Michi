@@ -18,6 +18,8 @@ export type Scene = 'morning' | 'day' | 'evening' | 'gift' | 'excuse' | 'house' 
   | 'test' | 'taxi' | 'sweater' | 'notebook' | 'tie' | 'tennis' | 'coffee' | 'heart' | 'heater' | 'memo' | 'ham' | 'platform' | 'taxisign' | 'stationery' | 'whichone'
   | 'freetime' | 'parttime' | 'classroom' | 'child' | 'bird' | 'park' | 'bank' | 'pos_ue' | 'pos_shita' | 'pos_naka' | 'pos_mae' | 'pos_ushiro' | 'pos_tonari' | 'pos_chikaku'
   | 'yesterday' | 'lastweek' | 'dayoff' | 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun' | 'many' | 'kanji4' | 'kanji5' | 'kanji6' | 'kanji7' | 'room' | 'streetmap' | 'weekcal' | 'hoursign'
+  | 'big' | 'small' | 'newthing' | 'oldthing' | 'cheap' | 'good' | 'hot' | 'cold' | 'funny' | 'hard' | 'easy' | 'pretty' | 'quiet' | 'lively' | 'town' | 'energetic' | 'free'
+  | 'like' | 'dislike' | 'love' | 'whatkind' | 'very' | 'kanji8' | 'kanji9' | 'kanji10' | 'kanji11' | 'onsen' | 'postcard'
   | 'cafe' | 'cocoa' | 'kiwi' | 'icecream' | 'ski' | 'sauce' | 'yum' | 'cakesign' | 'menu' | 'pointing';
 
 export interface Phrase { id: string; scene: Scene; when: string; cue: string }
@@ -88,6 +90,14 @@ export const WORDS: Word[] = [
   { id: 'getsuyoubi', scene: 'mon', step: 108 }, { id: 'kayoubi', scene: 'tue', step: 108 }, { id: 'suiyoubi', scene: 'wed', step: 108 },
   { id: 'mokuyoubi', scene: 'thu', step: 109 }, { id: 'kinyoubi', scene: 'fri', step: 109 }, { id: 'doyoubi', scene: 'sat', step: 109 }, { id: 'nichiyoubi', scene: 'sun', step: 109 },
   { id: 'takusan', scene: 'many', step: 111 },
+  { id: 'ookii', scene: 'big', step: 117 }, { id: 'chiisai', scene: 'small', step: 117 }, { id: 'atarashii', scene: 'newthing', step: 117 }, { id: 'furui', scene: 'oldthing', step: 117 },
+  { id: 'yasui', scene: 'cheap', step: 118 }, { id: 'ii', scene: 'good', step: 118 },
+  { id: 'atsui', scene: 'hot', step: 122 }, { id: 'samui', scene: 'cold', step: 122 },
+  { id: 'omoshiroi', scene: 'funny', step: 123 }, { id: 'muzukashii', scene: 'hard', step: 123 }, { id: 'yasashii', scene: 'easy', step: 123 },
+  { id: 'kirei', scene: 'pretty', step: 127 }, { id: 'shizuka', scene: 'quiet', step: 127 }, { id: 'nigiyaka', scene: 'lively', step: 127 }, { id: 'machi', scene: 'town', step: 127 },
+  { id: 'genki', scene: 'energetic', step: 128 }, { id: 'hima', scene: 'free', step: 128 },
+  { id: 'suki', scene: 'like', step: 132 }, { id: 'kirai', scene: 'dislike', step: 132 }, { id: 'daisuki', scene: 'love', step: 132 },
+  { id: 'donna', scene: 'whatkind', step: 133 }, { id: 'totemo', scene: 'very', step: 135 },
   { id: 'okaasan', scene: 'mother', step: 28 }, { id: 'otousan', scene: 'father', step: 28 }, { id: 'oniisan', scene: 'brother', step: 28 }, { id: 'oneesan', scene: 'sister', step: 28 },
 ];
 export const word = (id: string) => WORDS.find((w) => w.id === id)!;
@@ -253,6 +263,38 @@ GRAMMAR.push(
     note: 'と (to) joins nouns: パンと チーズ, “bread and cheese”. After a person it means “with”: ともだちと えいがを みました, “I watched a film with a friend”. だれと asks “with whom?”.',
     more: 'と only joins nouns, never whole sentences. たくさん, “a lot”, usually goes just before the verb: ほんを たくさん よみました.',
     examples: ['s_tomodachi_to', 's_pan_to_chiizu', 's_dare_to', 's_aya_to', 's_takusan_yomi'] },
+  { id: 'adj', title: 'Adjectives: おおきい, ちいさい …', pattern: 'X は [adjective] です · [adjective] [thing]',
+    note: 'Most describing words end in い: おおきい (big), ちいさい (small). Use them with です: いえは おおきいです, “the house is big”. Or put them straight before a thing: おおきい いえ, “a big house”.',
+    more: 'There is no word like “a” or “the”, and nothing joins the adjective to the thing: just あたらしい ほん, “a new book”. These are called い-adjectives.',
+    examples: ['s_ie_ookii', 's_kaban_chiisai', 's_ookii_ie', 's_atarashii_hon', 's_furui_kamera', 's_kono_pen_yasui', 's_takai_kamera', 's_ii_hon'] },
+  { id: 'kunai', title: '…くないです · isn’t', pattern: '[adjective without い] くないです',
+    note: 'To say an い-adjective is not so, drop the last い and add くないです: たかい becomes たかくないです, “it isn’t expensive”.',
+    more: 'One exception: いい (good) becomes よくないです, “it isn’t good”. It used to be よい, and the old form comes back here.',
+    examples: ['s_ie_ookikunai', 's_takakunai', 's_furukunai', 's_yokunai', 's_takai_desuka'] },
+  { id: 'katta', title: '…かったです · was', pattern: '[adjective without い] かったです',
+    note: 'For the past, drop the last い and add かったです: むずかしい becomes むずかしかったです, “it was difficult”. The negative past is くなかったです: たかくなかったです.',
+    more: 'Never use でした after an い-adjective. いい becomes よかったです, “it was good”. どうでしたか asks “how was it?”.',
+    examples: ['s_tesuto_muzukashikatta', 's_eiga_omoshirokatta', 's_samukatta', 's_takakunakatta', 's_yokatta', 's_dou_deshita'] },
+  { id: 'na', title: 'な-adjectives: きれい, しずか …', pattern: 'X は [adjective] です · [adjective] な [thing]',
+    note: 'Some describing words work like nouns: きれい (beautiful), しずか (quiet). Before a thing they take な: しずかな まち, “a quiet town”. With です they need nothing: まちは しずかです.',
+    more: 'Their negative is じゃないです, just like nouns: しずかじゃないです. きれい ends in い but is a な-adjective, so it is きれいな はな, never きれくない.',
+    examples: ['s_machi_kirei', 's_shizukana_machi', 's_nigiyakana_machi', 's_kireina_hana', 's_toshokan_shizuka', 's_hima_janai', 's_shizuka_janai'] },
+  { id: 'napast', title: 'な-adjectives in the past', pattern: '[adjective] でした · [adjective] じゃなかったです',
+    note: 'な-adjectives take the same past endings as nouns: きれいでした, “it was beautiful”; ひまじゃなかったです, “I wasn’t free”.',
+    more: 'So there are two families: い-adjectives change their own ending (かった), and な-adjectives change です (でした).',
+    examples: ['s_machi_kirei_deshita', 's_hima_janakatta', 's_nigiyaka_deshita', 's_genki_deshita'] },
+  { id: 'suki', title: 'X が すきです · I like X', pattern: '[thing] が すき / きらい / だいすき です',
+    note: 'すき (like) and きらい (dislike) are な-adjectives, and the thing you like takes が: すしが すきです, “I like sushi”. だいすき means “love, like a lot”.',
+    more: 'きらい is strong. To be polite, say あまり すきじゃないです, “I don’t like it much”. なにが すきですか asks “what do you like?”.',
+    examples: ['s_sushi_suki', 's_niku_kirai', 's_ongaku_daisuki', 's_nani_suki', 's_koohii_amari_suki'] },
+  { id: 'donna', title: 'どんな · what kind of', pattern: 'どんな [thing] ですか',
+    note: 'どんな (donna) asks “what kind of?”: どんな まちですか, “what kind of town is it?”. Answer with an adjective: しずかな まちです.',
+    more: 'どんな always comes right before a thing. どんな ひと asks what someone is like: やさしい ひとです, “a kind person”.',
+    examples: ['s_donna_eiga', 's_omoshiroi_eiga_suki', 's_donna_machi', 's_donna_hito', 's_yasashii_hito'] },
+  { id: 'totemo', title: 'とても and あまり · very, not very', pattern: 'とても [adjective] · あまり [adjective in the negative]',
+    note: 'とても (very) goes before an adjective: とても おいしいです. あまり, “not very”, only goes with a negative: あまり たかくないです, “it isn’t very expensive”.',
+    more: 'It is the same あまり as with verbs: あまり みません. Japanese often answers modestly, so あまり is very common.',
+    examples: ['s_totemo_oishii', 's_totemo_kirei', 's_amari_takakunai', 's_amari_omoshirokunai'] },
 );
 export const grammar = (id: string) => GRAMMAR.find((g) => g.id === id)!;
 
@@ -267,7 +309,7 @@ export interface Step {
 export interface Chapter { title: string; can: string; story: string; cover: Scene; sign?: { scene: Scene; title: string; text: string }; steps: Step[] }
 
 const K1 = 'あいうえおかきくけこ', K2 = K1 + 'さしすせそ', K3 = K2 + 'たちつてと', K4 = K3 + 'なにぬねの', K5 = K4 + 'はひふへほ', K6 = K5 + 'まみむめも', K7 = K6 + 'やゆよらりるれろ', K8 = K7 + 'わをん', K9 = K8 + 'がぎぐげござじずぜぞ', K10 = K9 + 'だぢづでどばびぶべぼ', K11 = K10 + 'ぱぴぷぺぽ', K12 = K11 + 'ゃゅょ', K13 = K12 + 'っ';
-const K14 = K13 + 'アイウエオ', K15 = K14 + 'カキクケコー', K16 = K15 + 'サシスセソ', K17 = K16 + 'タチツテト', K18 = K17 + 'ナニヌネノ', K19 = K18 + 'ハヒフヘホ', K20 = K19 + 'マミムメモ', K21 = K20 + 'ヤユヨラリルレロ', K22 = K21 + 'ワヲン', K23 = K22 + 'ガギグゲゴザジズゼゾ', K24 = K23 + 'ダヂヅデドバビブベボ', K25 = K24 + 'パピプペポ', K26 = K25 + 'ャュョ', K27 = K26 + 'ッ', K28 = K27 + '一二三四五', K29 = K28 + '六七八九十', K30 = K29 + '百千万円時', K31 = K30 + '日本人', K32 = K31 + '上下中', K33 = K32 + '月火水', K34 = K33 + '木金土';
+const K14 = K13 + 'アイウエオ', K15 = K14 + 'カキクケコー', K16 = K15 + 'サシスセソ', K17 = K16 + 'タチツテト', K18 = K17 + 'ナニヌネノ', K19 = K18 + 'ハヒフヘホ', K20 = K19 + 'マミムメモ', K21 = K20 + 'ヤユヨラリルレロ', K22 = K21 + 'ワヲン', K23 = K22 + 'ガギグゲゴザジズゼゾ', K24 = K23 + 'ダヂヅデドバビブベボ', K25 = K24 + 'パピプペポ', K26 = K25 + 'ャュョ', K27 = K26 + 'ッ', K28 = K27 + '一二三四五', K29 = K28 + '六七八九十', K30 = K29 + '百千万円時', K31 = K30 + '日本人', K32 = K31 + '上下中', K33 = K32 + '月火水', K34 = K33 + '木金土', K35 = K34 + '大小山', K36 = K35 + '川天口', K37 = K36 + '女男子', K38 = K37 + '今私何';
 const ks = (s: string) => [...s].map((k) => `k:${k}`);
 export const CHAPTERS: Chapter[] = [
   { title: 'First words', can: 'greet people, say thank you and excuse me, and read ten letters', cover: 'morning',
@@ -621,6 +663,79 @@ export const CHAPTERS: Chapter[] = [
         kana: K34, items: [], scene: 'park', tags: ['speak'] },
       { title: 'The big check', sub: 'A test on chapters 20 to 23', mins: 12, can: '', next: '', story: 'Mr Katō handed back the tests on 金ようび. Mika’s had 百 on it again.',
         kana: K34, items: [], scene: 'test', tags: ['read', 'listen'] },
+    ] },
+  { title: 'Big and small', can: 'describe things with adjectives, say what they are not, and read 大, 小 and 山', cover: 'big',
+    story: 'Mika is looking for a new flat. Every one is too big, too small, too old or too expensive, and the estate agent speaks no English.',
+    sign: { scene: 'kanji8', title: 'You can read this', text: 'Station names are full of 山 (mountain) and 大 (big): 大山 is “big mountain”. Supermarket packs say 大 and 小 for large and small.' },
+    steps: [
+      { title: 'Big, small, new, old', sub: 'おおきい, ちいさい, あたらしい, ふるい', mins: 10, can: 'You can describe a thing as big, small, new or old', story: 'The first flat was big and new. The second was small and old.', next: 'Next: cheap, expensive and good.',
+        kana: K34, items: ['w:ookii', 'w:chiisai', 'w:atarashii', 'w:furui', 'g:adj'], scene: 'big', tags: ['listen', 'read'] },
+      { title: 'Cheap and good', sub: 'やすい, たかい, いい', mins: 9, can: 'You can say if something is cheap, expensive or good', story: '“やすいです!” said the agent about the third flat. It was not.', next: 'Next: three kanji.',
+        kana: K34, items: ['w:yasui', 'w:ii'], scene: 'cheap', tags: ['listen', 'speak'] },
+      { title: 'Big, small, mountain', sub: '大 小 山', mins: 11, can: 'You can read and write 大, 小 and 山', story: 'The fourth flat had a view of a 山 from the window.', next: 'Next: saying it isn’t.',
+        kana: K35, items: [...'大小山'].map((k) => `k:${k}`), scene: 'kanji8', tags: ['read'] },
+      { title: 'It isn’t big', sub: '…くないです', mins: 10, can: 'You can say something isn’t big, new or expensive', story: '“たかくないです,” Mika said, hopefully. The agent smiled: “よくないですよ.”', next: 'Next: the flat hunt aloud, then the chapter check.',
+        kana: K35, items: ['g:kunai'], scene: 'small', tags: ['listen', 'speak'] },
+      { title: 'Put it together', sub: 'The flat hunt and the chapter check', mins: 9, can: '', next: '', story: 'Mika took the small old flat with the mountain view. It was not expensive.',
+        kana: K35, items: [], scene: 'newthing', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'Hot and cold', can: 'talk about the weather and how things were, and read 川, 天 and 口', cover: 'hot',
+    story: 'Summer in Japan is hot; Mika’s first winter will be cold. Her mother calls every week to ask about the weather and her classes.',
+    sign: { scene: 'kanji9', title: 'You can read this', text: 'Rivers on maps end in 川: 川口 is “river mouth”, a common place name. 天 is the sky, and it begins 天ぷら, tempura.' },
+    steps: [
+      { title: 'Hot and cold', sub: 'あつい and さむい', mins: 8, can: 'You can say it is hot or cold', story: '“きょうは あついです,” Mika told her mother. It was thirty-five degrees.', next: 'Next: interesting, difficult and easy.',
+        kana: K35, items: ['w:atsui', 'w:samui'], scene: 'hot', tags: ['listen', 'speak'] },
+      { title: 'Interesting and difficult', sub: 'おもしろい, むずかしい, やさしい', mins: 10, can: 'You can say if something is interesting, difficult or easy', story: '“にほんごは おもしろいです.” A pause. “テストは むずかしいです.”', next: 'Next: three kanji.',
+        kana: K35, items: ['w:omoshiroi', 'w:muzukashii', 'w:yasashii'], scene: 'hard', tags: ['listen', 'speak'] },
+      { title: 'River, sky, mouth', sub: '川 天 口', mins: 11, can: 'You can read and write 川, 天 and 口', story: 'On the train home she passed a station called 川口.', next: 'Next: how it was.',
+        kana: K36, items: [...'川天口'].map((k) => `k:${k}`), scene: 'kanji9', tags: ['read'] },
+      { title: 'It was hot', sub: '…かったです', mins: 10, can: 'You can say how things were', story: '“テストは どうでしたか?” her mother asked. “むずかしかったです.”', next: 'Next: the phone call aloud, then the chapter check.',
+        kana: K36, items: ['g:katta'], scene: 'cold', tags: ['listen', 'speak'] },
+      { title: 'Put it together', sub: 'The weekly call and the chapter check', mins: 9, can: '', next: '', story: 'Her mother said: “よかったですね.” It was the first Japanese she had learned.',
+        kana: K36, items: [], scene: 'funny', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'Quiet and lively', can: 'describe places and people with な-adjectives, and read 女, 男 and 子', cover: 'town',
+    story: 'Mika takes a day trip to an old town in the mountains. It is quiet and beautiful, and on the way back she meets a lively festival.',
+    sign: { scene: 'kanji10', title: 'You can read this', text: 'Toilet and bath doors are marked 女 (women) and 男 (men). Learn these two early: they matter. 子 appears in many girls’ names, like はなこ.' },
+    steps: [
+      { title: 'Beautiful and quiet', sub: 'きれい, しずか, にぎやか, まち', mins: 10, can: 'You can describe a place as beautiful, quiet or lively', story: 'The old town was quiet. The river was beautiful.', next: 'Next: how are you?',
+        kana: K36, items: ['w:kirei', 'w:shizuka', 'w:nigiyaka', 'w:machi', 'g:na'], scene: 'quiet', tags: ['listen', 'read'] },
+      { title: 'How are you?', sub: 'げんき and ひま', mins: 9, can: 'You can ask how someone is, and say if you are free', story: 'Aya called: “げんきですか? あした ひまですか?”', next: 'Next: three kanji.',
+        kana: K36, items: ['w:genki', 'w:hima'], scene: 'energetic', tags: ['listen', 'speak'] },
+      { title: 'Woman, man, child', sub: '女 男 子', mins: 11, can: 'You can read and write 女, 男 and 子', story: 'At the hot spring, two curtains: 女 and 男. Mika chose correctly.', next: 'Next: how it was, again.',
+        kana: K37, items: [...'女男子'].map((k) => `k:${k}`), scene: 'kanji10', tags: ['read'] },
+      { title: 'It was beautiful', sub: 'でした with な-adjectives', mins: 9, can: 'You can say how places and people were', story: 'Back home, she wrote: “まちは きれいでした.”', next: 'Next: the trip aloud, then the chapter check.',
+        kana: K37, items: ['g:napast'], scene: 'pretty', tags: ['listen', 'speak'] },
+      { title: 'Put it together', sub: 'The day trip and the chapter check', mins: 9, can: '', next: '', story: 'The festival was so lively that Mika missed the last train but one.',
+        kana: K37, items: [], scene: 'lively', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'I like it', can: 'say what you like and dislike, ask what kind, say very and not very, and read 今, 私 and 何', cover: 'like',
+    story: 'Kenji wants to know Mika better, so he asks her everything: what films she likes, what food she hates, and what kind of town she comes from.',
+    sign: { scene: 'kanji11', title: 'You can read this', text: '今日 is “today” (now + day) and 何 starts many questions on forms. 私 is how “I” is written in anything formal.' },
+    steps: [
+      { title: 'Like and dislike', sub: 'すき, きらい, だいすき', mins: 10, can: 'You can say what you like, love and dislike', story: '“すしが すきです. にくが きらいです.” Kenji wrote it down.', next: 'Next: what kind?',
+        kana: K37, items: ['w:suki', 'w:kirai', 'w:daisuki', 'g:suki'], scene: 'love', tags: ['listen', 'speak'] },
+      { title: 'What kind?', sub: 'どんな', mins: 9, can: 'You can ask and say what kind of thing or person', story: '“どんな えいがが すきですか?” “おもしろい えいがが すきです.”', next: 'Next: three kanji.',
+        kana: K37, items: ['w:donna', 'g:donna'], scene: 'whatkind', tags: ['listen', 'speak'] },
+      { title: 'Now, I, what', sub: '今 私 何', mins: 11, can: 'You can read and write 今, 私 and 何', story: 'Kenji’s notebook said 私 at the top, and a list of 何.', next: 'Next: very, and not very.',
+        kana: K38, items: [...'今私何'].map((k) => `k:${k}`), scene: 'kanji11', tags: ['read'] },
+      { title: 'Very', sub: 'とても and あまり', mins: 9, can: 'You can say very and not very', story: '“とても おいしいです!” Mika said about Kenji’s ramen. It was not very good.', next: 'Next: Kenji’s questions aloud, then the chapter check.',
+        kana: K38, items: ['w:totemo', 'g:totemo'], scene: 'very', tags: ['listen', 'speak'] },
+      { title: 'Put it together', sub: 'Kenji’s questions and the chapter check', mins: 9, can: '', next: '', story: 'Kenji asked if she was free on Saturday. Mika said: “ちょっと…”. Then she laughed and said yes.',
+        kana: K38, items: [], scene: 'like', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'Review: describing things', can: 'read and follow a postcard, a self-introduction and a description of a town, and describe your own', cover: 'postcard',
+    story: 'End of term. Mr Katō asks the class to write a postcard from a trip, introduce their likes, and describe their home town. Nothing new: just adjectives.',
+    sign: { scene: 'onsen', title: 'You can read this', text: 'Thirty-nine kanji now. At a hot spring you can read 女 and 男 on the curtains, 大 and 小 on the baths, and 山 and 川 on the map outside.' },
+    steps: [
+      { title: 'Read it', sub: 'A postcard, likes, a town', mins: 9, can: 'You can read a short postcard, a self-introduction and a description', story: 'Mika read Aya’s postcard from the mountains.', next: 'Next: the same by ear.',
+        kana: K38, items: [], scene: 'postcard', tags: ['read'] },
+      { title: 'Listen', sub: 'Descriptions by ear', mins: 8, can: 'You can catch descriptions and likes when you hear them', story: 'Then Kenji read his introduction aloud, twice, because nobody believed he disliked coffee.', next: 'Next: your own town.',
+        kana: K38, items: [], scene: 'talk', tags: ['listen'] },
+      { title: 'Your town', sub: 'Build it and say it', mins: 9, can: 'You can describe a place, a thing and what you like', story: 'Mika described her home town: small, quiet, and very beautiful.', next: 'Next: the check for chapters 25 to 28.',
+        kana: K38, items: [], scene: 'town', tags: ['speak'] },
+      { title: 'The big check', sub: 'A test on chapters 25 to 28', mins: 12, can: '', next: '', story: 'Mr Katō wrote on her test: とても いいです.',
+        kana: K38, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
 ];
 
