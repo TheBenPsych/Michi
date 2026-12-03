@@ -6,9 +6,9 @@ import { planReminders, allowReminders, REMIND_TIMES } from './remind';
 import { STEPS, STEP_KANA, WORDS, L, PHRASES, storySoFar, STEP_ITEMS, phrase, CHAPTERS, where, grammar } from './data/content';
 import { markSvg } from './logo';
 import { dev, devOn, devOff, devJump, DEV_CODE } from './store';
-import { ROWS, ALL, kanaOf, ROW_NAMES, MARKED, KROWS, KALL, KMARKED, KANJI, kata, isKata, isKanji } from './data/kana';
+import { ROWS, ALL, kanaOf, ROW_NAMES, MARKED, KROWS, KALL, KMARKED, KANJI, kata, isKata, isKanji, SOUNDALIKE, soundAlike } from './data/kana';
 import { stepCards, kanaLesson } from './lessons';
-import { rl, quizFor, recallSound, recallLetter, writeKana, spell, typeSound, shuffle, pick, sayIt } from './cards';
+import { rl, quizFor, recallSound, recallLetter, writeKana, spell, typeSound, shuffle, pick, sayIt, compareSounds, pairHear } from './cards';
 import { ill } from './art';
 import { sayLine, sayKana, sfx } from './audio';
 import { strokeAnim } from './strokes';
@@ -345,6 +345,7 @@ export function kanaChart(sel?: string) {
     h('p', { class: 'hint c' }, side ? 'The dots show how sure you are. Outlined letters need work. Arrow keys move, Space plays the sound.' : 'The dots show how sure you are. Outlined letters need work. Tap any letter.'),
     h('div', { class: 'row' },
       S.kana.length >= 3 ? h('button', { class: 'btn ghost', onclick: practice }, 'Practise') : null,
+      knownPairs().length ? h('button', { class: 'btn ghost', onclick: soundsAlike }, 'Sounds alike') : null,
       nr >= 0 ? h('button', { class: 'btn', style: { padding: '12px 10px', fontSize: '.92rem' }, onclick: () => learnRow(nr) }, `Learn ahead: ${ROW_NAMES[nr]}`) : null)];
   show(side ? h('div', { class: 'pg split' }, h('div', { class: 'col' }, ...left), h('aside', { class: 'sheet' }, ...kanaSheet(cur!))) : h('div', { class: 'pg' }, ...left), tabs('kana'));
   if (side) {
@@ -376,6 +377,8 @@ function kanaSheet(k: string): Node[] {
     slot,
     words.length ? h('p', { class: 'ey' }, 'Words you know with it') : null,
     ...words.map((w) => h('button', { class: 'wr', onclick: () => sayLine(w.id) }, ill(w.scene), h('b', { lang: 'ja' }, L[w.id].ja), h('span', null, L[w.id].en))),
+    ...soundAlike(k).map((x) => h('div', { class: 'note' }, h('p', null, h('b', null, 'Sounds close to '), jp(x.other), ` (${kanaOf(x.other).r}). `, x.tip),
+      h('div', { class: 'row c' }, ...[k, x.other].map((y) => h('button', { class: 'btn ghost', lang: 'ja', onclick: () => sayKana(y) }, `▶ ${y}`))))),
     d.like ? h('p', { class: 'hint' }, 'Often mixed up with ', jp(d.like), '. ', h('button', { class: 'link', onclick: () => (wide() ? kanaChart(d.like!) : kanaPage(d.like!)) }, `See ${d.like}`)) : null,
   ].filter(Boolean) as Node[];
 }
@@ -412,6 +415,20 @@ function practice() {
     show(h('div', { class: 'pg' }, h('div', { class: 'mid' }, h('p', { class: 'ey' }, 'Practice finished'), h('h2', { class: 'lt' }, `${stats.right} of ${stats.asked} right first time`),
       h('p', { class: 'p muted' }, stats.missed.length ? `Worth another look: ${stats.missed.map(label).join(' · ')}` : 'Every letter was right first time.'))),
     h('div', { class: 'ft' }, parts.length ? h('button', { class: 'btn', onclick: nextPart }, 'Continue') : h('button', { class: 'btn', onclick: () => kanaChart() }, 'Back to the chart')));
+  } });
+}
+/** Sound-alike pairs where the learner knows both letters (hiragana and katakana). */
+const knownPairs = () => SOUNDALIKE.flatMap(([a, b, tip]) => [[a, b, tip], [kata(a), kata(b), tip.replace(/[ぁ-ゖ]/g, (c) => kata(c))]]).filter(([a, b]) => knows(a) && knows(b));
+/** Ear training for sounds that are easy to mix up (え/へ, し/ち...): compare each pair first, then pick by ear. */
+function soundsAlike() {
+  const pairs = shuffle(knownPairs()).slice(0, 5);
+  const cards: Card[] = pairs.map(([a, b, tip]) => compareSounds(a, b, tip));
+  cards.push(...shuffle(pairs.flatMap(([a, b, tip]) => [pairHear(a, b, tip), pairHear(b, a, tip)])));
+  runSession({ cards, onExit: () => kanaChart(), onDone: (stats) => {
+    sfx('done');
+    show(h('div', { class: 'pg' }, h('div', { class: 'mid' }, h('p', { class: 'ey' }, 'Sounds alike'), h('h2', { class: 'lt' }, `${stats.right} of ${stats.asked} right first time`),
+      h('p', { class: 'p muted' }, stats.missed.length ? `Worth another listen: ${stats.missed.map(label).join(' · ')}` : 'Your ear caught every difference.'))),
+    h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: () => kanaChart() }, 'Back to the chart')));
   } });
 }
 function learnRow(i: number) {

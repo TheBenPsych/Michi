@@ -3,7 +3,7 @@ import { TextToSpeech } from '@capacitor-community/text-to-speech';
 import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
 import { S } from './store';
 import { L } from './data/content';
-import { hira, isKanji, kanaOf } from './data/kana';
+import { hira, kata, isKanji, kanaOf } from './data/kana';
 
 const native = Capacitor.isNativePlatform();
 let clip: HTMLAudioElement | null = null;
@@ -12,32 +12,32 @@ function stopAll() {
   clip?.pause(); clip = null;
   try { if (native) TextToSpeech.stop().catch(() => {}); else if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch { /* nothing playing */ }
 }
-/** Play a recorded line (Nanami "f" or Keita "m"). Resolves when it ends, so screens can chain audio. */
-export function sayLine(id: string, kind: 'f' | 'm' = 'f', slow = false): Promise<void> {
+/** Play one recorded clip from the start. Resolves when it ends (or fails), so screens can chain audio. */
+function play(src: string): Promise<boolean> {
   stopAll();
-  const voice = L[id].voices.includes(kind) ? kind : L[id].voices[0];
   return new Promise((resolve) => {
-    const a = new Audio(`voice/${id}-${voice}.mp3`);
-    clip = a; a.playbackRate = slow ? 0.7 : 1;
-    a.onended = () => resolve(); a.onerror = () => resolve();
-    a.play().catch(() => resolve());
+    const a = new Audio(src);
+    clip = a;
+    a.onended = () => resolve(true); a.onerror = () => resolve(false);
+    a.play().catch(() => resolve(false));
   });
 }
-/** Say one kana. On the phone: its own Japanese voice (a lone kana is sent as a tiny sentence so the vowel is not clipped).
- * Elsewhere: a recording by Nanami, because the computer's built-in Japanese voices sound robotic. */
+/** Play a recorded line (Nanami "f" or Keita "m"). Slow plays a real slow recording by the same voice (never sped-down audio,
+ * which changes how the voice sounds). Every line has both; scripts/voice.py records them and a test checks they exist. */
+export async function sayLine(id: string, kind: 'f' | 'm' = 'f', slow = false): Promise<void> {
+  const voice = L[id].voices.includes(kind) ? kind : L[id].voices[0];
+  await play(`voice/${id}-${voice}${slow ? '-s' : ''}.mp3`);
+}
+/** Say one kana, from a recording by Nanami (normal or real slow). Recorded from katakana, so は is "ha" and へ is "he",
+ * not the particles "wa" and "e". Katakana sound exactly like hiragana, so they share the recordings. */
 export async function sayKana(k: string, slow = false) {
-  stopAll();
   // A small っ has no sound of its own: play a word that shows it instead.
   if (k === 'っ') { await sayLine('kitte', 'f', slow); return; }
   if (isKanji(k)) { await sayLine(kanaOf(k).line!, 'f', slow); return; }
   if (k === 'ッ' || k === 'ー') { await sayLine(k === 'ー' ? 'keeki' : 'beddo', 'f', slow); return; }
-  // Katakana sound exactly like hiragana, so they share the recordings.
-  if (!native) {
-    const a = new Audio(`kana/${[...hira(k)].map((c) => c.codePointAt(0)!.toString(16)).join('-')}${slow ? '-s' : ''}.mp3`);
-    clip = a;
-    if (await a.play().then(() => true, () => false)) return;
-  }
-  const text = `${k}。`, rate = slow ? 0.55 : 0.8;
+  if (await play(`kana/${[...hira(k)].map((c) => c.codePointAt(0)!.toString(16)).join('-')}${slow ? '-s' : ''}.mp3`)) return;
+  // Only if a recording is missing: the device's own voice, sent in katakana for the same reason.
+  const text = `${kata(hira(k))}。`, rate = slow ? 0.6 : 0.85;
   try {
     if (native) { await TextToSpeech.speak({ text, lang: 'ja-JP', rate, pitch: 1, volume: 1 }); return; }
     if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(text); u.lang = 'ja-JP'; u.rate = rate; speechSynthesis.speak(u); }

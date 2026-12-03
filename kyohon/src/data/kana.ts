@@ -231,10 +231,33 @@ export const KANJI: Kana[] = [
   { k: '国', r: 'kuni', mean: 'country', line: 'k_kuni', hook: 'A jewel inside a border: a country.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
-const EVERY = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KANJI];
-export const kanaOf = (k: string) => EVERY.find((x) => x.k === k)!;
+export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KANJI];
+export const kanaOf = (k: string) => EVERYKANA.find((x) => x.k === k)!;
 export const ROW_NAMES = ['vowels', 'k row', 's row', 't row', 'n row', 'h row', 'm row', 'y row', 'r row', 'w row and n'];
 /** Is this letter katakana? (ー counts as katakana.) */
 export const isKata = (k: string) => /[ァ-ヶー]/.test(k);
 /** Is this a kanji? */
 export const isKanji = (k: string) => /[\u4e00-\u9fff]/.test(k);
+
+/** Sounds that are easy to mix up by ear, with what to listen for. Hiragana pairs; katakana use the same pairs.
+ * scripts/voice.py checks that each pair's recordings sound clearly different. */
+export const SOUNDALIKE: [string, string, string][] = [
+  ['え', 'へ', 'へ starts with a soft puff of breath, like the h in "hen". え starts straight on the vowel.'],
+  ['あ', 'は', 'は starts with a puff of breath: "ha". あ is the open vowel on its own.'],
+  ['い', 'ひ', 'ひ starts with a light hiss, like the h in "huge". い has no hiss.'],
+  ['お', 'ほ', 'ほ starts with a breath: "ho". お is the round vowel on its own.'],
+  ['う', 'ふ', 'ふ is a soft blow through slightly rounded lips, between f and h. う has no air before it.'],
+  ['し', 'ち', 'ち starts with a tiny t: "chi", like the ch in "cheese". し flows straight in: "shi".'],
+  ['す', 'つ', 'つ starts with a t: "tsu", like the end of "cats". す is a plain hiss: "su".'],
+  ['か', 'が', 'が is voiced: your throat buzzes on the g. か is quiet before the vowel.'],
+  ['き', 'ぎ', 'ぎ is voiced: your throat buzzes. き has a crisp, quiet k.'],
+  ['さ', 'ざ', 'ざ buzzes like the z in "zoo". さ is a quiet s.'],
+  ['た', 'だ', 'だ is voiced, like the d in "dot". た is a crisp, quiet t.'],
+  ['ら', 'だ', 'ら is one light flick of the tongue, softer than d. だ is a full, firm d.'],
+  ['ぬ', 'む', 'ぬ starts with the tongue up behind the teeth (n). む starts with the lips closed (m).'],
+];
+/** The sound-alike pair (if any) for a letter, with the tip. */
+export const soundAlike = (k: string): { other: string; tip: string }[] => {
+  const kt = isKata(k), h = hira(k);
+  return SOUNDALIKE.filter(([a, b]) => a === h || b === h).map(([a, b, tip]) => ({ other: kt ? kata(a === h ? b : a) : a === h ? b : a, tip: kt ? tip.replace(/[ぁ-ゖ]/g, (c) => kata(c)) : tip }));
+};
