@@ -30,6 +30,9 @@ export function wordSet(ids: string[], old: string[] = []): Card[] {
 
 const GREET = ['ohayo', 'konnichiwa', 'konbanwa'], ALLP = [...GREET, 'arigato', 'sumimasen'];
 export function stepCards(n: number, base: string[] = S.kana): Card[] {
+  if (n >= 45) return chapter10(n - 45, base);
+  if (n >= 39) return chapter9(n - 39, base);
+  if (n >= 34) return chapter8(n - 34, base);
   if (n >= 30) return chapter7(n - 30, base);
   if (n >= 25) return chapter6(n - 25, base);
   if (n >= 20) return chapter5(n - 20, base);
@@ -294,5 +297,91 @@ function chapter7(n: number, base: string[]): Card[] {
       hearNumber(pick(NUM, 1)[0], 'g:num'), meaningOf(pick(JI, 1)[0], JI, 'g:ji'), buildLine(pick(NO, 1)[0], NO, 'g:no'), age('sato', 'hear'),
     ]),
     sayIt({ id: 'r_mika', cue: 'Last one: read the introduction aloud.', scene: 'nametag', text: true }),
+  ];
+}
+
+const KA1 = [...'アイウエオ'], KA2 = [...'カキクケコ'], KA3 = [...'サシスセソ'];
+const CAFE = ['keeki', 'kokoa', 'kiwi'], CAFE2 = ['aisu', 'sukii', 'soosu', 'oishii'];
+const KORE = ['s_kore_keeki', 's_sore_kokoa', 's_are_eki', 's_kore_nan', 's_kore_kaban', 's_are_dare'];
+function chapter8(n: number, base: string[]): Card[] {
+  if (n === 0) return [grammarNote('kata'), ...kanaLesson(KA1, [], base)];
+  if (n === 1) return [...kanaLesson(KA2, KA1, base), meetKana('ー', 'Next'), writeKana('ー', 'trace'), ...wordSet(CAFE),
+    practise(typeSound('ケーキ', { item: 'k:ー' })), typeSound('ココア'), typeSound('カー', { item: 'k:ー' }),
+    ...shuffle([spell('keeki', 'pic'), spell('kokoa', 'audio'), spell('kiwi', 'pic')])];
+  if (n === 2) return [
+    grammarNote('kore', ['s_kore_keeki', 's_sore_kokoa', 's_are_eki']),
+    practise(meaningOf('s_kore_nan', KORE, 'g:kore')), practise(buildLine('s_kore_keeki', KORE, 'g:kore')), practise(buildLine('s_are_eki', KORE, 'g:kore')),
+    meaningOf('s_sore_kokoa', KORE, 'g:kore'), buildLine('s_kore_kaban', KORE, 'g:kore'), meaningOf('s_are_dare', KORE, 'g:kore'), buildLine('s_kore_nan', KORE, 'g:kore'),
+    sayIt({ id: 's_kore_nan', cue: 'You pick up something odd from the café counter. Ask what it is.', scene: 'pointing', text: true, item: 'g:kore' }),
+  ];
+  if (n === 3) return [...kanaLesson(KA3, [...KA1, ...KA2], base), ...wordSet(CAFE2, CAFE),
+    typeSound('スキー', { item: 'k:ー' }), ...shuffle([spell('aisu', 'pic'), spell('sukii', 'audio'), spell('soosu', 'pic'), spell('oishii', 'audio')])];
+  return [
+    dialogue('Mika and Aya at the café counter.', [['Mika', 'f', 's_kore_nan'], ['Aya', 'f', 's_sore_aisu'], ['Mika', 'f', 's_oishii']]),
+    ...shuffle<Card>([
+      recallSound(pick([...KA1, ...KA2, ...KA3], 1)[0]), recallLetter(pick(KA2, 1)[0]), recallLetter(pick(KA3, 1)[0]), writeKana(pick(KA1, 1)[0], 'free'), writeKana(pick(KA3, 1)[0], 'free'),
+      spell(pick(CAFE, 1)[0], 'pic'), spell(pick(CAFE2, 1)[0], 'audio'), typeSound(pick(['ケーキ', 'スキー', 'ソース'], 1)[0], { item: 'k:ー' }),
+      buildLine(pick(['s_kore_keeki', 's_sore_aisu'], 1)[0], [...KORE, 's_sore_aisu'], 'g:kore'), meaningOf('s_are_eki', KORE, 'g:kore'), meaningOf(pick(['s_dareno', 's_watashino'], 1)[0], NO, 'g:no'),
+    ]),
+    sayIt({ id: 's_oishii', cue: 'You taste the ice cream. Tell Aya it is delicious.', scene: 'yum', item: 'w:oishii' }),
+  ];
+}
+
+const KA4 = [...'タチツテト'], KA5 = [...'ナニヌネノ'], KA6 = [...'ハヒフヘホ'], KA7 = [...'マミムメモ'];
+const TW9 = ['tesuto', 'takushii', 'seetaa'], NW9 = ['nooto', 'nekutai', 'tenisu'], HW9 = ['koohii', 'haato', 'hiitaa'], MW9 = ['memo', 'hamu', 'hoomu'];
+const KONO = ['s_kono_keeki', 's_sono_nooto', 's_ano_hito', 's_dono_seetaa', 's_kono_kasa', 's_ano_takushii'];
+const rowStep = (row: string[], old: string[], ws: string[], oldW: string[], base: string[]) => [...kanaLesson(row, old, base), ...wordSet(ws, oldW),
+  ...shuffle(ws.map((id, i) => spell(id, i % 2 ? 'audio' : 'pic')))];
+function chapter9(n: number, base: string[]): Card[] {
+  const old = [...KA1, ...KA2, ...KA3];
+  if (n === 0) return rowStep(KA4, old, TW9, CAFE, base);
+  if (n === 1) return rowStep(KA5, [...old, ...KA4], NW9, TW9, base);
+  if (n === 2) return [
+    grammarNote('kono', ['s_kono_keeki', 's_ano_hito', 's_kono_kasa']),
+    practise(meaningOf('s_dono_seetaa', KONO, 'g:kono')), practise(buildLine('s_kono_keeki', KONO, 'g:kono')), practise(buildLine('s_ano_hito', KONO, 'g:kono')),
+    meaningOf('s_sono_nooto', KONO, 'g:kono'), buildLine('s_kono_kasa', KONO, 'g:kono'), meaningOf('s_ano_takushii', KONO, 'g:kono'), buildLine('s_dono_seetaa', KONO, 'g:kono'),
+    choose({ tag: 'read', item: 'g:kono', cols: 1, prompt: 'Which one goes before a thing, as in “___ ノート”?', opts: [{ jp: 'その', ok: true }, { jp: 'それ' }], ok: 'Correct. その ノート: that notebook. それ stands alone.', no: 'It is その. これ, それ and あれ stand alone; この, その and あの go before a thing.' }),
+    sayIt({ id: 's_sono_nooto2', cue: 'Aya asks which notebook you want. It is the one near her. Answer.', partner: { id: 's_dono_nooto', who: 'Aya' }, item: 'g:kono' }),
+  ];
+  if (n === 3) return rowStep(KA6, [...old, ...KA4, ...KA5], HW9, NW9, base);
+  if (n === 4) return rowStep(KA7, [...KA4, ...KA5, ...KA6], MW9, HW9, base);
+  const ks = [...KA4, ...KA5, ...KA6, ...KA7];
+  return [
+    dialogue('Mika and Aya in the stationery shop.', [['Aya', 'f', 's_dono_nooto'], ['Mika', 'f', 's_sono_nooto2']]),
+    ...shuffle<Card>([
+      recallSound(pick(ks, 1)[0]), recallSound(pick(ks, 1)[0]), recallLetter(pick(ks, 1)[0]), recallLetter(pick(['シ', 'ツ', 'ソ'], 1)[0]), writeKana(pick(ks, 1)[0], 'free'), writeKana(pick(ks, 1)[0], 'free'),
+      spell(pick(TW9, 1)[0], 'pic'), spell(pick(NW9, 1)[0], 'audio'), spell(pick(HW9, 1)[0], 'pic'), spell(pick(MW9, 1)[0], 'audio'), typeSound(pick(['テスト', 'ノート', 'メモ', 'ハム'], 1)[0]),
+      buildLine(pick(['s_kono_keeki', 's_ano_hito'], 1)[0], KONO, 'g:kono'), meaningOf('s_koohii_oishii', [...KONO, 's_koohii_oishii'], 'g:kono'), meaningOf(pick(['s_kore_nan', 's_are_eki'], 1)[0], KORE, 'g:kore'),
+    ]),
+    sayIt({ id: 's_dono_seetaa', cue: 'The shop has three sweaters. Ask which one Aya means.', scene: 'sweater', text: true, item: 'g:kono' }),
+  ];
+}
+
+const KA8 = [...'ヤユヨラリルレロ'], KA9 = [...'ワヲン'];
+const RW10 = ['kamera', 'hoteru', 'taoru'], WW10 = ['wain', 'raamen', 'resutoran', 'meron'];
+const HYAKU = ['n_100', 'n_300', 'n_600', 'n_800', 'n_450'], SEN = ['n_1000', 'n_3000', 'n_8000', 'n_10000', 'n_1500'];
+const IKURA = ['s_ikura', 's_500en', 's_kamera_ikura', 's_3000en', 's_raamen_800', 's_wain_ikura', 's_1500en'];
+function chapter10(n: number, base: string[]): Card[] {
+  if (n === 0) return rowStep(KA8, [...KA5, ...KA6, ...KA7], RW10, MW9, base);
+  if (n === 1) return [...kanaLesson(KA9.filter((k) => k !== 'ヲ'), KA8, base), meetKana('ヲ', 'Next'), practise(recallSound('ヲ')), ...wordSet(WW10, RW10),
+    ...shuffle(WW10.map((id, i) => spell(id, i % 2 ? 'audio' : 'pic')))];
+  if (n === 2) return [grammarNote('hyaku', ['n_100', 'n_300', 'n_800']), ...HYAKU.slice(0, 3).map((id) => practise(hearNumber(id, 'g:hyaku'))), ...shuffle(HYAKU).map((id) => hearNumber(id, 'g:hyaku'))];
+  if (n === 3) return [grammarNote('sen', ['n_1000', 'n_3000', 'n_10000']), ...SEN.slice(0, 3).map((id) => practise(hearNumber(id, 'g:sen'))), ...shuffle(SEN).map((id) => hearNumber(id, 'g:sen')), hearNumber(pick(HYAKU, 1)[0], 'g:hyaku')];
+  if (n === 4) return [
+    grammarNote('ikura', ['s_ikura', 's_500en', 's_kamera_ikura']), ...wordSet(['takai']),
+    practise(meaningOf('s_3000en', IKURA, 'g:ikura')), practise(buildLine('s_ikura', IKURA, 'g:ikura')), practise(hearNumber('s_raamen_800', 'g:ikura')),
+    meaningOf('s_wain_ikura', IKURA, 'g:ikura'), buildLine('s_kamera_ikura', IKURA, 'g:ikura'), hearNumber('s_1500en', 'g:ikura'), hearNumber('s_500en', 'g:ikura'),
+    sayIt({ id: 's_kamera_ikura', cue: 'You like the look of a camera. Ask the shop assistant how much it is.', scene: 'camera', text: true, item: 'g:ikura' }),
+    sayIt({ id: 's_takai', cue: 'The price is far too high. Say so.', scene: 'pricey', item: 'w:takai' }),
+  ];
+  return [
+    dialogue('Mika at the camera shop till.', [['Mika', 'f', 's_kamera_ikura'], ['Shop assistant', 'm', 's_3000en'], ['Mika', 'f', 's_takai']]),
+    ...shuffle<Card>([
+      recallSound(pick(KA8, 1)[0]), recallLetter(pick([...KA8, 'ン'], 1)[0]), recallLetter(pick(['ソ', 'ン'], 1)[0]), writeKana(pick(KA8, 1)[0], 'free'), writeKana('ン', 'free'),
+      spell(pick(RW10, 1)[0], 'pic'), spell(pick(WW10, 1)[0], 'audio'), typeSound(pick(['ラーメン', 'メロン', 'ワイン'], 1)[0]),
+      hearNumber(pick(HYAKU, 1)[0], 'g:hyaku'), hearNumber(pick(SEN, 1)[0], 'g:sen'), hearNumber(pick(['s_500en', 's_3000en', 's_raamen_800', 's_1500en'], 1)[0], 'g:ikura'),
+      buildLine('s_wain_ikura', IKURA, 'g:ikura'), meaningOf(pick(['s_kono_keeki', 's_ano_hito'], 1)[0], KONO, 'g:kono'),
+    ]),
+    sayIt({ id: 's_ikura', cue: 'Last one: hold up a towel at the till and ask how much it is.', scene: 'towel', text: true, item: 'g:ikura' }),
   ];
 }

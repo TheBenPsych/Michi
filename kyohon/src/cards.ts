@@ -89,6 +89,8 @@ export const writeKana = (k: string, mode: 'trace' | 'free'): Card => ({
   item: mode === 'free' ? `k:${k}` : undefined,
   build(run, body) {
     const d = kanaOf(k), n = strokesOf(k).length, strokesWord = `${n} stroke${n === 1 ? '' : 's'}`;
+    // Once katakana is in play, say which alphabet: "a" alone could be あ or ア.
+    const name = (d.say ?? d.r) + (isKata(k) && k !== 'ー' ? ' in katakana' : S.kana.some((x) => isKata(x)) && !isKata(k) ? ' in hiragana' : '');
     const practise = (guide: boolean) => {
       body.replaceChildren();
       let tried = false;
@@ -102,12 +104,12 @@ export const writeKana = (k: string, mode: 'trace' | 'free'): Card => ({
         if (mode === 'free' && !tried) { tried = true; run.answer(false, v.msg); slot.append(fb(false, v.msg)); } else { sfx('bad'); slot.append(fb(false, v.msg)); }
         run.footer('Try again', again);
       };
-      body.append(h('p', { class: 'p' }, guide ? 'Trace ' : 'Now write ', h('b', null, d.say ?? d.r), guide ? `. ${strokesWord}, in order.` : ` from memory. ${strokesWord}.`), pad.el, slot,
+      body.append(h('p', { class: 'p' }, guide ? 'Trace ' : 'Now write ', h('b', null, name), guide ? `. ${strokesWord}, in order.` : ` from memory. ${strokesWord}.`), pad.el, slot,
         h('div', { class: 'row' }, h('button', { class: 'btn ghost', onclick: watch }, 'Watch the strokes'), h('button', { class: 'btn ghost', onclick: again }, 'Clear')));
       run.footer('Check my writing', check, false);
     };
     const watch = () => {
-      body.replaceChildren(h('p', { class: 'p' }, 'Watch how ', h('b', null, d.say ?? d.r), ` is written. ${strokesWord}.`), strokeAnim(k), h('p', { class: 'hint c' }, 'Tap the letter to watch again.'));
+      body.replaceChildren(h('p', { class: 'p' }, 'Watch how ', h('b', null, name), ` is written. ${strokesWord}.`), strokeAnim(k), h('p', { class: 'hint c' }, 'Tap the letter to watch again.'));
       run.footer('My turn', () => practise(mode === 'trace'));
     };
     if (mode === 'trace') watch(); else practise(false);
@@ -141,7 +143,8 @@ export const spell = (id: string, cue: 'pic' | 'audio'): Card => ({
   tag: 'read',
   build(run, body) {
     const target = L[id].ja, letters = [...target];
-    const extra = pick(S.kana.filter((k) => !letters.includes(k)), Math.max(0, 5 - letters.length));
+    const kt = letters.some((k) => isKata(k) && k !== 'ー');
+    const extra = pick(S.kana.filter((k) => !letters.includes(k) && (isKata(k) === kt || k === 'ー') && !/[ゃゅょっャュョッー]/.test(k)), Math.max(0, 5 - letters.length));
     let built = '', locked = false;
     const line = h('div', { class: 'built jp', lang: 'ja', 'aria-live': 'polite' });
     const press = (k: string) => {
@@ -317,7 +320,7 @@ export const grammarNote = (gid: string, examples?: string[]): Card => ({
     const g = grammar(gid), more = h('p', { class: 'p muted', hidden: true }, g.more);
     body.append(h('p', { class: 'ey' }, 'Grammar'), h('h3', { class: 'lt' }, g.title), h('div', { class: 'note' }, h('p', null, h('b', null, g.pattern)), h('p', null, g.note), more),
       h('button', { class: 'link', onclick: (e: Event) => { more.hidden = false; (e.target as HTMLElement).remove(); } }, 'More about this'),
-      h('p', { class: 'hint' }, 'Examples. Tap ▶ to hear each one.'),
+      ...((examples ?? g.examples).length ? [h('p', { class: 'hint' }, 'Examples. Tap ▶ to hear each one.')] : []),
       ...(examples ?? g.examples.slice(0, 3)).map((id) => h('div', { class: 'dl' }, h('div', null, rl(id), h('div', { class: 'hint' }, L[id].en)), playRow(id, voiceOf(id)))));
     meet(`g:${gid}`);
     run.footer('Got it', run.next);
