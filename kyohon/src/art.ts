@@ -38,6 +38,21 @@ const norenSign = (label: string, text: string, cloth: string) => svg(label,
 const numCard = (n: number) => svg(`The number ${n}`, `<rect width="280" height="160" fill="#EEE9DD"/><rect x="70" y="14" width="140" height="132" rx="10" fill="#FFFDF8" ${O}/>` +
   `<text x="140" y="84" text-anchor="middle" font-size="58" font-family="Lexend,sans-serif" font-weight="600" fill="#2D2823">${n}</text>` +
   Array.from({ length: n }, (_, i) => `<circle cx="${140 - ((Math.min(n, 5) - 1) * 14) / 2 + (i % 5) * 14}" cy="${108 + Math.floor(i / 5) * 14}" r="5" fill="${RED}"/>`).join(''));
+
+/** Where a red ball is, next to a table or a box: one picture for each position word. */
+const TABLE = `<g ${O}><rect x="90" y="84" width="100" height="10" fill="${WOOD}"/><path d="M98 94v40M182 94v40" stroke-width="5" stroke="${WOOD}"/></g>`;
+const BOX = (x = 110) => `<g ${O}><rect x="${x}" y="70" width="70" height="60" fill="#D9B88F"/><path d="M${x} 70l10-14h50l10 14" fill="#E9CDA4"/></g>`;
+const ball = (x: number, y: number) => `<circle cx="${x}" cy="${y}" r="14" fill="${RED}" ${O}/><path d="M${x - 6} ${y - 6}a8 8 0 0 1 6-3" stroke="#fff" stroke-width="2" fill="none" opacity=".6"/>`;
+const floor = `<rect width="280" height="160" fill="#EFE8DA"/><rect y="134" width="280" height="26" fill="#D8CBB2"/><path d="M0 134h280" stroke="${INK}" stroke-width="2"/>`;
+const posScene = (label: string, body: string) => svg(label, floor + body);
+/** A tear-off calendar page with the day in English, and a week strip with that day marked. */
+const DAYN = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+const dayCard = (i: number) => svg(`A calendar page for ${['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][i]}`,
+  `<rect width="280" height="160" fill="#EEE9DD"/><g ${O}><rect x="80" y="10" width="120" height="104" rx="8" fill="#FFFDF8"/><rect x="80" y="10" width="120" height="28" rx="8" fill="${i > 4 ? RED : SLATE}"/></g>` +
+  `<text x="140" y="88" text-anchor="middle" font-size="34" font-family="Lexend,sans-serif" font-weight="700" fill="${INK}">${DAYN[i]}</text>` +
+  DAYN.map((_, j) => `<rect x="${42 + j * 28}" y="124" width="22" height="24" rx="4" fill="${j === i ? '#F2B23C' : '#E0D8C8'}" stroke="${INK}" stroke-width="${j === i ? 2 : 1}"/>`).join(''));
+const kanjiTrio = (label: string, ks: string[], icons: string[]) => svg(label, `<rect width="280" height="160" fill="#EFE8DA"/>` +
+  ks.map((k, i) => `<g ${O}><rect x="${22 + i * 84}" y="16" width="68" height="128" rx="8" fill="#FFFDF8"/></g>${icons[i].replace(/X/g, String(56 + i * 84))}<text x="${56 + i * 84}" y="128" text-anchor="middle" font-size="38" font-family="Zen Maru Gothic,sans-serif" font-weight="700" fill="${INK}">${k}</text>`).join(''));
 export const SCENES = {
   morning: svg('A quiet street at sunrise',
     `<defs><linearGradient id="am" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7C99A"/><stop offset="1" stop-color="#FBEBD0"/></linearGradient></defs>` +
@@ -699,6 +714,86 @@ export const SCENES = {
   weekchart: svg('A survey sheet with ticks and crosses',
     `<rect width="280" height="160" fill="#EFE8DA"/><g ${O}><rect x="70" y="16" width="140" height="128" rx="4" fill="#FFFDF8"/></g>` +
     [0, 1, 2, 3].map((r) => `<path d="M86 ${44 + r * 26}h60" stroke="${SLATE}" stroke-width="3" stroke-linecap="round"/>` + (r % 2 ? `<path d="M170 ${38 + r * 26}l12 12M182 ${38 + r * 26}l-12 12" stroke="${RED}" stroke-width="3"/>` : `<path d="M168 ${44 + r * 26}l6 6l10-12" stroke="${LEAF}" stroke-width="3" fill="none"/>`)).join('')),
+  freetime: svg('An hourglass beside an empty diary page: free time',
+    `<rect width="280" height="160" fill="#EEF0E2"/><g ${O}><rect x="150" y="24" width="90" height="112" rx="4" fill="#FFFDF8"/><path d="M70 24h50M70 136h50M76 24q0 40 19 56q-19 16-19 56M114 24q0 40-19 56q19 16 19 56" fill="#F6E7B0"/></g>` +
+    `<path d="M84 120q11-12 22 0z" fill="#E0B25C"/><path d="M164 50h60M164 72h60M164 94h60M164 116h60" stroke="#D8D2C6" stroke-width="2"/>`),
+  parttime: svg('A person in an apron working behind a café counter',
+    `<rect width="280" height="160" fill="#F3E3C7"/>` + person(140, 30, '#3F6FA6', HAIR_BACK) + `<g ${O}><path d="M126 66h28v26h-28z" fill="#FFFDF8"/><rect x="40" y="96" width="200" height="64" fill="${WOOD}"/>` +
+    `<path d="M60 96v-16h20v16M200 96v-22h14v22" fill="#FFFDF8"/></g>`),
+  classroom: svg('A classroom with a blackboard and desks',
+    `<rect width="280" height="160" fill="#EDE6D6"/><g ${O}><rect x="50" y="14" width="180" height="70" rx="4" fill="#3E5A4A"/><path d="M50 84h180" stroke-width="5" stroke="${WOOD}"/>` +
+    [0, 1, 2].map((i) => `<rect x="${44 + i * 70}" y="112" width="52" height="10" fill="${WOOD}"/><path d="M${50 + i * 70} 122v26M${90 + i * 70} 122v26" stroke="${WOOD}" stroke-width="4"/>`).join('') + `</g>` +
+    `<path d="M72 40h60M72 58h90" stroke="#E9E2CC" stroke-width="3" stroke-linecap="round"/>`),
+  child: svg('A small child holding an adult’s hand',
+    `<rect width="280" height="160" fill="#E4ECEF"/><rect y="138" width="280" height="22" fill="#A9B08A"/>` + person(110, 50, '#5E8A9A', HAIR_SHORT, 1.4) + person(176, 84, '#F2C14E', HAIR_BACK, 0.85) +
+    `<path d="M130 120q16 10 30 4" stroke="#F1CFAE" stroke-width="6" fill="none" stroke-linecap="round"/>`),
+  bird: svg('A small bird sitting on a branch',
+    `<rect width="280" height="160" fill="#DCEAF2"/><path d="M20 120q120-20 240 6" stroke="${WOOD}" stroke-width="8" fill="none" stroke-linecap="round"/><ellipse cx="200" cy="112" rx="14" ry="6" fill="${LEAF}"/>` +
+    `<g ${O}><ellipse cx="140" cy="92" rx="30" ry="22" fill="#7A9CC6"/><circle cx="164" cy="72" r="14" fill="#7A9CC6"/><path d="M176 70l12 4l-12 4z" fill="#F2B23C"/><path d="M112 88l-22-8l6 16z" fill="#5E7EA6"/><path d="M132 114v8M146 114v8" fill="none"/></g><circle cx="168" cy="68" r="2.5" fill="${INK}"/>`),
+  park: svg('A park with trees, a bench and a path',
+    `<rect width="280" height="160" fill="#DCEAF2"/><rect y="96" width="280" height="64" fill="#A9C88A"/><path d="M110 160q20-40 80-64h20q-50 30-50 64z" fill="#E6D7B8"/>` +
+    `<g ${O}><path d="M50 110V70" stroke-width="6" stroke="${WOOD}"/><circle cx="50" cy="56" r="26" fill="${LEAF}"/><path d="M236 104V70" stroke-width="6" stroke="${WOOD}"/><circle cx="236" cy="56" r="22" fill="#7FA487"/>` +
+    `<rect x="92" y="104" width="54" height="8" fill="${WOOD}"/><rect x="92" y="94" width="54" height="6" fill="${WOOD}"/><path d="M98 112v12M140 112v12" fill="none" stroke-width="3"/></g>`),
+  bank: svg('A bank building with columns and a yen sign',
+    `<rect width="280" height="160" fill="#E4E8EC"/><g ${O}><path d="M60 56L140 22L220 56z" fill="#CFC6B4"/><rect x="66" y="56" width="148" height="12" fill="#E6DFD2"/>` +
+    [0, 1, 2, 3].map((i) => `<rect x="${78 + i * 36}" y="68" width="16" height="62" fill="#FFFDF8"/>`).join('') + `<rect x="56" y="130" width="168" height="12" fill="#E6DFD2"/></g>` +
+    `<text x="140" y="50" text-anchor="middle" font-size="18" font-family="Lexend,sans-serif" font-weight="700" fill="${INK}">¥</text>`),
+  pos_ue: posScene('A red ball on top of a table', TABLE + ball(140, 70)),
+  pos_shita: posScene('A red ball under a table', TABLE + ball(140, 120)),
+  pos_naka: posScene('A red ball inside an open box', `<g ${O}><rect x="96" y="70" width="88" height="64" fill="#B8935F"/></g>` + ball(140, 96) + `<g ${O}><path d="M96 98h88v36H96z" fill="#D9B88F"/><path d="M96 70l-18-18M184 70l18-18" fill="none" stroke-width="3"/></g>`),
+  pos_mae: posScene('A red ball in front of a box', BOX() + ball(145, 124)),
+  pos_ushiro: posScene('A red ball peeking out from behind a box', ball(178, 66) + BOX()),
+  pos_tonari: posScene('A red ball right next to a box', BOX(90) + ball(186, 116)),
+  pos_chikaku: svg('A house a short walk from a station',
+    `<rect width="280" height="160" fill="#E4ECEF"/>${road}` + house(40, 126, 60, 40, RED, CREAM) + `<g ${O}><rect x="170" y="70" width="80" height="56" fill="#E6DFD2"/><rect x="164" y="62" width="92" height="10" fill="${SLATE}"/></g>` +
+    `<path d="M108 108h54" stroke="${LEAF}" stroke-width="4" stroke-dasharray="6 6"/><path d="M108 100v16M162 100v16" stroke="${LEAF}" stroke-width="3"/>`),
+  yesterday: svg('Two calendar pages with an arrow pointing back a day',
+    `<rect width="280" height="160" fill="#EEE9DD"/><g ${O}><rect x="40" y="30" width="80" height="96" rx="6" fill="#FFFDF8"/><rect x="160" y="30" width="80" height="96" rx="6" fill="#FFFDF8"/><rect x="40" y="30" width="80" height="20" rx="6" fill="${RED}"/><rect x="160" y="30" width="80" height="20" rx="6" fill="#B8B2A6"/></g>` +
+    `<text x="80" y="100" text-anchor="middle" font-size="34" font-family="Lexend,sans-serif" font-weight="600" fill="${INK}">3</text><text x="200" y="100" text-anchor="middle" font-size="34" font-family="Lexend,sans-serif" font-weight="600" fill="#8A847A">4</text>` +
+    `<path d="M154 78h-28M134 70l-8 8l8 8" stroke="${INK}" stroke-width="4" fill="none" stroke-linecap="round"/>`),
+  lastweek: svg('A month calendar with last week shaded and an arrow back',
+    `<rect width="280" height="160" fill="#EFE8DA"/><g ${O}><rect x="60" y="16" width="160" height="128" rx="6" fill="#FFFDF8"/><rect x="60" y="16" width="160" height="22" rx="6" fill="${SLATE}"/></g>` +
+    [0, 1, 2, 3].map((r) => Array.from({ length: 7 }, (_, c) => `<rect x="${70 + c * 21}" y="${48 + r * 23}" width="16" height="16" rx="3" fill="${r === 1 ? '#F2B23C' : r === 2 ? '#BFD6E6' : '#E6DFD2'}"/>`).join('')).join('') +
+    `<path d="M232 106v-40M224 74l8-8l8 8" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/>`),
+  dayoff: svg('A deckchair under a sun umbrella: a day off',
+    `<rect width="280" height="160" fill="#DCEAF2"/><rect y="118" width="280" height="42" fill="#EAD9B0"/><circle cx="228" cy="34" r="16" fill="#F5CF6B"/>` +
+    `<g ${O}><path d="M80 120V30" stroke-width="4" fill="none"/><path d="M30 46q50-34 100 0z" fill="${RED}"/><path d="M120 128l30-40h50l-24 40M150 88l40 40" fill="none" stroke-width="4" stroke="${WOOD}"/><path d="M152 90h46l-20 30h-44z" fill="#7A9CC6"/></g>`),
+  mon: dayCard(0), tue: dayCard(1), wed: dayCard(2), thu: dayCard(3), fri: dayCard(4), sat: dayCard(5), sun: dayCard(6),
+  many: svg('A tall pile of many books',
+    `<rect width="280" height="160" fill="#EFE8DA"/><rect y="140" width="280" height="20" fill="${WOOD}"/>` +
+    Array.from({ length: 9 }, (_, i) => `<rect x="${96 + (i % 3) * 4 - 4}" y="${126 - i * 14}" width="${92 - (i % 2) * 10}" height="14" rx="2" fill="${['#C0533A', '#3F6FA6', '#7FA487', '#E0B25C', '#7A9CC6'][i % 5]}" stroke="${INK}" stroke-width="1.5"/>`).join('') +
+    Array.from({ length: 5 }, (_, i) => `<rect x="${206}" y="${126 - i * 14}" width="50" height="14" rx="2" fill="${['#7A9CC6', '#E0B25C', '#C0533A', '#7FA487', '#3F6FA6'][i]}" stroke="${INK}" stroke-width="1.5"/>`).join('')),
+  kanji4: svg('A passport cover reading 日本',
+    `<rect width="280" height="160" fill="#E9E2D6"/><g ${O}><rect x="96" y="12" width="96" height="136" rx="8" fill="#7A2E2E"/><circle cx="144" cy="70" r="18" fill="none" stroke="#E9C46A" stroke-width="2"/></g>` +
+    `<text x="144" y="124" text-anchor="middle" font-size="26" font-family="Zen Maru Gothic,sans-serif" font-weight="700" fill="#E9C46A">日本</text>`),
+  kanji5: svg('Lift buttons marked 上 and 下',
+    `<rect width="280" height="160" fill="#C9CED3"/><g ${O}><rect x="100" y="14" width="80" height="132" rx="8" fill="#E4E8EC"/><circle cx="140" cy="54" r="24" fill="#FFFDF8"/><circle cx="140" cy="108" r="24" fill="#FFFDF8"/></g>` +
+    `<text x="140" y="66" text-anchor="middle" font-size="30" font-family="Zen Maru Gothic,sans-serif" font-weight="700" fill="${INK}">上</text><text x="140" y="120" text-anchor="middle" font-size="30" font-family="Zen Maru Gothic,sans-serif" font-weight="700" fill="${INK}">下</text>`),
+  kanji6: kanjiTrio('A moon, a flame and water drops above the kanji 月, 火 and 水', ['月', '火', '水'], [
+    `<path d="MX 30a22 22 0 1 0 14 38a17 17 0 1 1-14-38z" fill="#F2B23C" stroke="${INK}" stroke-width="2"/>`,
+    `<path d="MX 30q18 22 8 40q-8 8-16 0q-8-18 8-40z" fill="#E8743B" stroke="${INK}" stroke-width="2"/>`,
+    `<path d="MX 30q14 20 0 34q-14-14 0-34z" fill="#7A9CC6" stroke="${INK}" stroke-width="2"/>`]),
+  kanji7: kanjiTrio('A tree, a gold coin and a pile of soil above the kanji 木, 金 and 土', ['木', '金', '土'], [
+    `<path d="MX 78v-20" stroke="${WOOD}" stroke-width="5"/><circle cx="X" cy="46" r="18" fill="${LEAF}" stroke="${INK}" stroke-width="2"/>`,
+    `<circle cx="X" cy="52" r="20" fill="#E9C46A" stroke="${INK}" stroke-width="2"/><circle cx="X" cy="52" r="12" fill="none" stroke="#C9A040" stroke-width="2"/>`,
+    `<path d="M${'X'} 40l-3 12" stroke="${LEAF}" stroke-width="3"/><ellipse cx="X" cy="70" rx="26" ry="12" fill="#9A6A45" stroke="${INK}" stroke-width="2"/>`]),
+  room: svg('A room with a desk, a chair, a bag and a cat under the chair',
+    `<rect width="280" height="160" fill="#EFE6D6"/><rect y="130" width="280" height="30" fill="#D8CBB2"/><path d="M0 130h280" stroke="${INK}" stroke-width="2"/>` +
+    `<g ${O}><rect x="40" y="70" width="110" height="10" fill="${WOOD}"/><path d="M48 80v50M142 80v50" stroke="${WOOD}" stroke-width="5"/><rect x="70" y="56" width="34" height="14" fill="#3F6FA6"/>` +
+    `<path d="M180 96h40v6h-40zM184 102v28M216 102v28M216 96V60" stroke="${WOOD}" stroke-width="4" fill="${WOOD}"/><path d="M234 108h30v22h-30z" fill="${RED}"/><path d="M240 108q9-12 18 0" fill="none"/>` +
+    `<ellipse cx="200" cy="122" rx="14" ry="8" fill="#E0A05C"/><circle cx="188" cy="116" r="6" fill="#E0A05C"/></g>`),
+  streetmap: svg('A town map: a station, a bank in front, a library next door and a park behind a school',
+    `<rect width="280" height="160" fill="#E6EDDA"/><path d="M0 80h280M140 0v160" stroke="#FFFDF8" stroke-width="12"/>` +
+    `<g ${O}><rect x="20" y="92" width="100" height="50" rx="4" fill="${SLATE}"/><rect x="40" y="20" width="60" height="44" rx="4" fill="#CFC6B4"/><rect x="160" y="20" width="44" height="44" rx="4" fill="#E0B25C"/><rect x="214" y="20" width="44" height="44" rx="4" fill="#3F6FA6"/>` +
+    `<rect x="160" y="96" width="98" height="48" rx="8" fill="#A9C88A"/></g><circle cx="190" cy="120" r="10" fill="${LEAF}"/><circle cx="226" cy="118" r="12" fill="${LEAF}"/>` +
+    `<text x="70" y="47" text-anchor="middle" font-size="16" font-family="Lexend,sans-serif" font-weight="700" fill="${INK}">¥</text>`),
+  weekcal: svg('A week calendar headed 月 火 水 木 金 土 日',
+    `<rect width="280" height="160" fill="#EFE8DA"/><g ${O}><rect x="20" y="30" width="240" height="100" rx="6" fill="#FFFDF8"/></g>` +
+    ['月', '火', '水', '木', '金', '土', '日'].map((k, i) => `<text x="${40 + i * 33}" y="58" text-anchor="middle" font-size="20" font-family="Zen Maru Gothic,sans-serif" font-weight="700" fill="${i > 4 ? RED : INK}">${k}</text><rect x="${28 + i * 33}" y="72" width="24" height="44" rx="4" fill="${i === 5 ? '#F2B23C' : '#E6DFD2'}"/>`).join('')),
+  hoursign: svg('A shop sign: 月〜金 open, 土 and 日 closed',
+    `<rect width="280" height="160" fill="#E9DFCF"/><g ${O}><rect x="60" y="20" width="160" height="120" rx="6" fill="#FFFDF8"/></g>` +
+    `<text x="140" y="66" text-anchor="middle" font-size="26" font-family="Zen Maru Gothic,sans-serif" font-weight="700" fill="${INK}">月〜金</text>` +
+    `<text x="140" y="112" text-anchor="middle" font-size="26" font-family="Zen Maru Gothic,sans-serif" font-weight="700" fill="${RED}">土 日 ✕</text>`),
 } as Record<Scene, string>;
 
 export function ill(scene: Scene, cls = ''): HTMLElement {

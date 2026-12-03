@@ -196,6 +196,18 @@ export const KANJI: Kana[] = [
   { k: '万', r: 'man', mean: 'ten thousand', line: 'n_10000', hook: 'A roof with a hook hanging down: ten thousand under one roof.' },
   { k: '円', r: 'en', mean: 'yen; circle', line: 's_500en', hook: 'A coin purse, open at the bottom: yen.' },
   { k: '時', r: 'ji', mean: 'time; o’clock', line: 's_3ji', hook: 'The sun (日) on the left and a temple (寺) on the right: the temple bell tells the time.' },
+  { k: '日', r: 'nichi', mean: 'day; sun', line: 'k_nichi', hook: 'A window with the sun shining through it: a day.' },
+  { k: '本', r: 'hon', mean: 'book; origin', line: 'hon', hook: 'A tree with a mark at its roots: where things begin. Books were once made from trees.' },
+  { k: '人', r: 'hito', mean: 'person', line: 'hito', hook: 'Two legs walking: a person.' },
+  { k: '上', r: 'ue', mean: 'up; above', line: 'ue', hook: 'A post on the ground with a flag pointing up: above.', like: '下' },
+  { k: '下', r: 'shita', mean: 'down; below', line: 'shita', hook: 'A ceiling with something hanging down from it: below.', like: '上' },
+  { k: '中', r: 'naka', mean: 'middle; inside', line: 'naka', hook: 'A box with a line straight through the middle: inside.' },
+  { k: '月', r: 'tsuki', mean: 'moon; month', line: 'k_tsuki', hook: 'A crescent moon standing up, with two lines of light across it.' },
+  { k: '火', r: 'hi', mean: 'fire', line: 'k_hi', hook: 'A person with sparks flying off both sides: fire.' },
+  { k: '水', r: 'mizu', mean: 'water', line: 'mizu', hook: 'A stream down the middle, with drops splashing out to both sides.' },
+  { k: '木', r: 'ki', mean: 'tree', line: 'k_ki', hook: 'A trunk with branches across and roots spreading below: a tree.', like: '本' },
+  { k: '金', r: 'kin', mean: 'gold; money', line: 'k_kin', hook: 'A roof over nuggets of gold buried in the earth.' },
+  { k: '土', r: 'tsuchi', mean: 'earth; soil', line: 'k_tsuchi', hook: 'A sprout pushing up out of the ground: earth.', like: '上' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 const EVERY = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KANJI];
