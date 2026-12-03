@@ -229,6 +229,15 @@ export const KANJI: Kana[] = [
   { k: '北', r: 'kita', mean: 'north', line: 'k_kita', hook: 'Two people sitting back to back, turning away from the cold north wind.' },
   { k: '学', r: 'gaku', mean: 'study; learning', line: 'k_gaku', hook: 'A child (子) under a roof with sparks of ideas above: learning.' },
   { k: '国', r: 'kuni', mean: 'country', line: 'k_kuni', hook: 'A jewel inside a border: a country.' },
+  { k: '父', r: 'chichi', mean: 'father', line: 'chichi', hook: 'Two strokes of a moustache over crossed legs: father.' },
+  { k: '母', r: 'haha', mean: 'mother', line: 'haha', hook: 'A kneeling woman with two dots for the baby she feeds: mother.' },
+  { k: '友', r: 'tomo', mean: 'friend', line: 'k_tomo', hook: 'Two hands reaching for each other: a friend.' },
+  { k: '高', r: 'taka', mean: 'tall; expensive', line: 'takai', hook: 'A tall tower with a roof and a window (口): high, and pricey.' },
+  { k: '安', r: 'yasu', mean: 'cheap; calm', line: 'yasui', hook: 'A woman (女) safe under a roof: calm, and cheap to keep.', like: '女' },
+  { k: '長', r: 'naga', mean: 'long', line: 'nagai', hook: 'Long hair flowing down from a head: long.' },
+  { k: '新', r: 'shin', mean: 'new', line: 'k_shin', hook: 'Wood (木) cut with an axe on the right: fresh, new wood.' },
+  { k: '書', r: 'kaku', mean: 'write', line: 'k_kaku', hook: 'A brush held over a line of writing and the sun (日): write by daylight.' },
+  { k: '毎', r: 'mai', mean: 'every', line: 'k_mai', hook: 'A person over a mother (母): every day, mother is there.', like: '母' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KANJI];
