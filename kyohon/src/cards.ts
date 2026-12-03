@@ -4,7 +4,7 @@ import { Card, Run, fb, Tag } from './engine';
 import { ill, av, SPEAKER } from './art';
 import { sayLine, sayKana, sfx } from './audio';
 import { L, Scene, phrase, word, PHRASES, WORDS, grammar } from './data/content';
-import { ALL, KALL, kanaOf, isKata } from './data/kana';
+import { ALL, KALL, KANJI, kanaOf, isKata, isKanji } from './data/kana';
 import { S, knows, meet, learnKana, confuse } from './store';
 import { strokeAnim, strokesOf } from './strokes';
 import { writePad } from './pad';
@@ -75,7 +75,8 @@ export const meetKana = (k: string, then = 'Write it'): Card => ({
   learn: `k:${k}`,
   build(run, body) {
     const d = kanaOf(k);
-    body.append(h('div', { class: 'kbig jp', lang: 'ja' }, k), h('p', { class: 'p c' }, h('b', null, d.r), d.sound ? ` · ${d.sound}` : ''),
+    body.append(...(d.mean ? [h('p', { class: 'ey c' }, 'New kanji')] : []), h('div', { class: 'kbig jp', lang: 'ja' }, k),
+      h('p', { class: 'p c' }, d.mean ? h('b', null, `${d.mean} · ${d.r}`) : h('b', null, d.r), d.sound ? ` · ${d.sound}` : ''),
       h('div', { class: 'row c' }, playBtn(() => sayKana(k)), playBtn(() => sayKana(k, true), '½')),
       h('div', { class: 'note' }, h('p', null, h('b', null, 'Memory hook. '), d.hook)));
     sayKana(k); learnKana([k]);
@@ -90,7 +91,7 @@ export const writeKana = (k: string, mode: 'trace' | 'free'): Card => ({
   build(run, body) {
     const d = kanaOf(k), n = strokesOf(k).length, strokesWord = `${n} stroke${n === 1 ? '' : 's'}`;
     // Once katakana is in play, say which alphabet: "a" alone could be あ or ア.
-    const name = (d.say ?? d.r) + (isKata(k) && k !== 'ー' ? ' in katakana' : S.kana.some((x) => isKata(x)) && !isKata(k) ? ' in hiragana' : '');
+    const name = d.mean ? `the kanji for ${d.mean} (${d.r})` : (d.say ?? d.r) + (isKata(k) && k !== 'ー' ? ' in katakana' : S.kana.some((x) => isKata(x)) && !isKata(k) ? ' in hiragana' : '');
     const practise = (guide: boolean) => {
       body.replaceChildren();
       let tried = false;
@@ -144,7 +145,7 @@ export const spell = (id: string, cue: 'pic' | 'audio'): Card => ({
   build(run, body) {
     const target = L[id].ja, letters = [...target];
     const kt = letters.some((k) => isKata(k) && k !== 'ー');
-    const extra = pick(S.kana.filter((k) => !letters.includes(k) && (isKata(k) === kt || k === 'ー') && !/[ゃゅょっャュョッー]/.test(k)), Math.max(0, 5 - letters.length));
+    const extra = pick(S.kana.filter((k) => !letters.includes(k) && (isKata(k) === kt || k === 'ー') && !isKanji(k) && [...k].length === 1 && !/[ゃゅょっャュョッー]/.test(k)), Math.max(0, 5 - letters.length));
     let built = '', locked = false;
     const line = h('div', { class: 'built jp', lang: 'ja', 'aria-live': 'polite' });
     const press = (k: string) => {
@@ -260,8 +261,8 @@ export const sayIt = (s: SaySpec): Card => ({
 
 /* ---------- questions built from what the learner knows ---------- */
 const kanaDistractors = (k: string, n = 2): string[] => {
-  const kt = isKata(k), mine = S.kana.filter((x) => isKata(x) === kt && x !== 'ー');
-  const like = kanaOf(k).like, r = kanaOf(k).r, pool = (mine.length >= 3 ? mine : (kt ? KALL : ALL).slice(0, 5).map((x) => x.k)).filter((x) => x !== k && x !== like && kanaOf(x)?.r !== r);
+  const kind = (x: string) => (isKanji(x) ? 2 : isKata(x) ? 1 : 0), kt = kind(k), mine = S.kana.filter((x) => kind(x) === kt && x !== 'ー' && [...x].length === [...k].length);
+  const like = kanaOf(k).like, r = kanaOf(k).r, pool = (mine.length >= 3 ? mine : [ALL, KALL, KANJI][kt].slice(0, 5).map((x) => x.k)).filter((x) => x !== k && x !== like && kanaOf(x)?.r !== r);
   const out = like && (knows(like) || mine.length < 3) ? [like] : [];
   return [...out, ...pick(pool, n)].slice(0, n);
 };
