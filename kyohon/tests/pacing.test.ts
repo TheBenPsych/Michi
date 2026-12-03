@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { L, WORDS, PHRASES, STEP_KANA, STEPS } from '../src/data/content';
+import { L, WORDS, PHRASES, STEP_KANA, STEPS, STEP_ITEMS } from '../src/data/content';
 import { ALL, ROWS } from '../src/data/kana';
 import strokes from '../src/data/strokes.json';
 import { romajiOk } from '../src/cards';
@@ -87,16 +87,19 @@ describe('review schedule', () => {
   });
 });
 
-describe('pacing: new words are studied and practised before they are tested', () => {
-  it('every graded word card in Chapter 1 comes after its study card and at least two practice cards', async () => {
+describe('pacing: everything new is studied and practised before it is tested', () => {
+  it('in every Chapter 1 step, each new item has a study card and practice before its first graded card', async () => {
     const { stepCards } = await import('../src/lessons');
-    S.kana = [...'あいうえおかきくけこ'];
     for (let n = 0; n < STEPS.length; n++) {
-      const cards = stepCards(n, [...'あいうえおかきくけこ']), seen: Record<string, { study: number; practice: number }> = {};
+      S.kana = n >= 3 ? [...'あいうえおかきくけこ'] : n >= 1 ? [...'あいうえお'] : [];
+      const base = n === 1 ? [] : n === 3 ? [...'あいうえお'] : S.kana;
+      const cards = stepCards(n, base), seen: Record<string, { study: number; practice: number }> = {}, isNew = new Set(STEP_ITEMS[n]);
       for (const c of cards) {
         if (c.learn) { const s = (seen[c.learn] ||= { study: 0, practice: 0 }); if (c.practice) s.practice++; else s.study++; }
-        const w = c.item?.startsWith('w:') ? c.item : null, introduced = WORDS.find((x) => `w:${x.id}` === w)?.step === n + 1;
-        if (w && introduced) { expect(seen[w]?.study, `${w} studied before step ${n + 1} test`).toBeGreaterThan(0); expect(seen[w]?.practice ?? 0, `${w} practised`).toBeGreaterThanOrEqual(2); }
+        if (c.item && isNew.has(c.item)) {
+          expect(seen[c.item]?.study ?? 0, `${c.item} studied before it is tested in step ${n + 1}`).toBeGreaterThan(0);
+          expect(seen[c.item]?.practice ?? 0, `${c.item} practised before it is tested in step ${n + 1}`).toBeGreaterThanOrEqual(c.item.startsWith('w:') ? 2 : 1);
+        }
       }
     }
   });

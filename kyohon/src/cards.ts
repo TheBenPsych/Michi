@@ -13,6 +13,9 @@ import { canListen, listenJa, heardWord } from './speech';
 export const shuffle = <T>(a: T[]): T[] => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 export const pick = <T>(a: T[], n: number) => shuffle(a).slice(0, n);
 
+/** Turn a test card into practice: same task, but nothing is recorded, and a miss just comes back a little later. */
+export const practise = (c: Card): Card => ({ ...c, item: undefined, learn: c.item, practice: true });
+
 const playBtn = (fn: () => void, label = '▶', cls = '') => h('button', { class: `play ${cls}`, 'aria-label': label === '▶' ? 'Play' : 'Play slowly', onclick: fn }, label);
 /** Japanese with romaji under any chunk that has a letter the learner has not been taught. Taught letters are in ink. */
 export function rl(id: string): HTMLElement {
@@ -26,6 +29,7 @@ const audioRow = (id: string) => h('div', { class: 'row c' }, playBtn(() => sayL
 /** Hear a phrase, see when it is used, say it aloud. */
 export const hear = (id: string): Card => ({
   tag: 'listen',
+  learn: `p:${id}`,
   build(run, body) {
     const p = phrase(id);
     body.append(ill(p.scene), h('p', { class: 'hint c' }, p.when), rl(id), h('p', { class: 'p c' }, h('b', null, L[id].en)), audioRow(id), h('p', { class: 'hint c' }, 'Listen, then say it aloud.'));
@@ -67,6 +71,7 @@ export const choose = (s: PickSpec): Card => ({
 /** Meet one letter: its shape, its sound and one short memory hook. */
 export const meetKana = (k: string): Card => ({
   tag: 'read',
+  learn: `k:${k}`,
   build(run, body) {
     const d = kanaOf(k);
     body.append(h('div', { class: 'kbig jp', lang: 'ja' }, k), h('p', { class: 'p c' }, h('b', null, d.r), d.sound ? ` · ${d.sound}` : ''),
