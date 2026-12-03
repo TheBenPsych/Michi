@@ -306,13 +306,16 @@ export const recallLetter = (k: string): Card => {
     no: `That sound is ${d.r}, written ${k}.${near ? ` ${near.tip}` : likeNote(k)}` });
 };
 /** Practice (not graded): hear two sound-alike letters side by side, with what to listen for, then pick one by ear. */
-export const compareSounds = (a: string, b: string, tip: string): Card => ({
-  ...choose({ prompt: 'Practice. Tap each letter to hear it. Then listen to the sound below: which one is it?',
-    pre: () => h('div', { class: 'row c', style: { gap: '18px' } }, ...[a, b].map((x) => h('button', { class: 'opt jp', lang: 'ja', style: { minWidth: '96px' }, onclick: () => sayKana(x) }, x, h('small', null, `${kanaOf(x).r} ▶`)))),
-    note: { title: 'What to listen for', text: tip }, audio: () => sayKana(b), opts: [{ jp: a }, { jp: b, ok: true }], ok: `Yes, that was ${b} (${kanaOf(b).r}).`, no: `That was ${b} (${kanaOf(b).r}). ${tip}` }),
-  practice: true,
-  learn: `k:${b}`,
-});
+export const compareSounds = (a: string, b: string, tip: string): Card => {
+  const t = Math.random() < 0.5 ? a : b, r = kanaOf(t).r;
+  return {
+    ...choose({ prompt: 'Practice. Tap each letter to hear it. Then listen to the sound below: which one is it?',
+      pre: () => h('div', { class: 'row c', style: { gap: '18px' } }, ...[a, b].map((x) => h('button', { class: 'opt jp', lang: 'ja', style: { minWidth: '96px' }, onclick: () => sayKana(x) }, x, h('small', null, `${kanaOf(x).r} ▶`)))),
+      note: { title: 'What to listen for', text: tip }, audio: () => sayKana(t), opts: [{ jp: a, ok: t === a }, { jp: b, ok: t === b }], ok: `Yes, that was ${t} (${r}).`, no: `That was ${t} (${r}). ${tip}` }),
+    practice: true,
+    learn: `k:${b}`,
+  };
+};
 /** Graded: hear one of a sound-alike pair, choose which. */
 export const pairHear = (k: string, other: string, tip: string): Card => choose({ item: `k:${k}`, prompt: 'Listen closely. Which one is it?', audio: () => sayKana(k),
   opts: [{ jp: k, ok: true }, { jp: other, conf: other }], ok: `Correct. ${k} is ${kanaOf(k).r}.`, no: `That was ${k} (${kanaOf(k).r}), not ${other} (${kanaOf(other).r}). ${tip}` });

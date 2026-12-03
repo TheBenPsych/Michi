@@ -97,7 +97,10 @@ async def record(name, outdir, text, alt, kind, man, report):
     if alt and alt != text:
         raw2 = await tts(alt, voice, rn, pitch, f"{TMP}/{name}.a.mp3")
         d = dist(raw, raw2)
-        if d > 3.0: raw, used = raw2, alt; report.append(f"{name}: {text} was read another way (diff {d:.1f}); using {alt}")
+        if d > 3.0:
+            raw, used = raw2, alt; report.append(f"{name}: {text} was read another way (diff {d:.1f}); using {alt}")
+            if text.rstrip("。") not in ("何",):  # 何 is なに or なん depending on what follows: leave it to the voice in sentences
+                READINGS[text.rstrip("。")] = alt.rstrip("。")
     rawS = await tts(used, voice, rs, pitch, f"{TMP}/{name}.s.mp3")
     finish(raw, out)
     d = dist(raw, rawS)
@@ -106,31 +109,52 @@ async def record(name, outdir, text, alt, kind, man, report):
     man[name] = sig
     print("recorded", name, used)
 
+READ_FILE = "scripts/voice-readings.json"
+READINGS = {}
+
+def fix_readings(t):
+    """Sentences keep their kanji (better rhythm and accent), but any word the voice is known to misread is sent in kana."""
+    for k in sorted(READINGS, key=len, reverse=True): t = t.replace(k, READINGS[k])
+    return t
+
 async def main():
+    global READINGS
+    # Words the voice reads wrongly on its own. Filled in automatically from single words; add any by hand too.
+    READINGS = json.load(open(READ_FILE, encoding="utf8")) if os.path.exists(READ_FILE) else {}
     man = json.load(open(MANIFEST)) if os.path.exists(MANIFEST) else {}
     lines = json.load(open("src/data/lines.json", encoding="utf8"))
     kts = open("src/data/kana.ts", encoding="utf8").read()
     os.makedirs("public/voice", exist_ok=True); os.makedirs("public/kana", exist_ok=True)
     report, jobs, keep_v, keep_k = [], [], set(), set()
+    word = lambda l: len(l["chunks"]) == 1 or not re.search(r"[、。？！]", l["tts"].rstrip("。？！"))
+    later = []
     for key, l in lines.items():
-        alt = say(l["ja"]) if KANJI.search(l["tts"]) and not KANJI.search(l["ja"]) else None
         for v in l["voices"]:
             n = f"{key}-{v}"; keep_v |= {f"{n}.mp3", f"{n}-s.mp3"}
-            jobs.append(record(n, "public/voice", say(l["tts"]), alt, v, man, report))
+            if word(l) and len(l["chunks"]) <= 2:
+                # A single word in kanji is checked against its kana reading (月 alone can come out as "getsu").
+                alt = say(l["ja"]) if KANJI.search(l["tts"]) and not KANJI.search(l["ja"]) else None
+                jobs.append(record(n, "public/voice", say(l["tts"]), alt, v, man, report))
+            else: later.append((n, l, v))
     for k in dict.fromkeys(hira(k) for k in re.findall(r"k: '(.{1,2})'", kts)):
         if KANJI.search(k) or k in ("っ", "ー"): continue
         n = "-".join(f"{ord(ch):x}" for ch in k); keep_k |= {f"{n}.mp3", f"{n}-s.mp3"}
         text = "オ" if k == "を" else kata(k)  # を is said "o"
         jobs.append(record(n, "public/kana", f"{text}。", None, "k", man, report))
-    for i in range(0, len(jobs), 40):
-        await asyncio.gather(*jobs[i:i + 40]); json.dump(man, open(MANIFEST, "w"), ensure_ascii=False, indent=0, sort_keys=True)
+    async def run(jobs):
+        for i in range(0, len(jobs), 40):
+            await asyncio.gather(*jobs[i:i + 40]); json.dump(man, open(MANIFEST, "w"), ensure_ascii=False, indent=0, sort_keys=True)
+    await run(jobs)
+    json.dump(READINGS, open(READ_FILE, "w", encoding="utf8"), ensure_ascii=False, indent=0, sort_keys=True)
+    await run([record(n, "public/voice", fix_readings(say(l["tts"])), None, v, man, report) for n, l, v in later])
     for d, keep in (("public/voice", keep_v), ("public/kana", keep_k)):
         for f in os.listdir(d):
             if f.endswith(".mp3") and f not in keep: os.remove(f"{d}/{f}"); man.pop(f[:-4], None)
     json.dump(man, open(MANIFEST, "w"), ensure_ascii=False, indent=0, sort_keys=True)
-    # Sound-alike pairs must sound clearly different.
+    # Sound-alike pairs must sound clearly different. Measured for pairs where one letter is a bare vowel (え/へ: the
+    # breath at the start must be there). Consonant pairs (か/が, す/つ) differ in a few milliseconds this measure cannot see.
     pairs = re.findall(r"\['(.)', '(.)', '", kts.split("SOUNDALIKE", 1)[1]) if "SOUNDALIKE" in kts else []
-    for a, b in pairs:
+    for a, b in [p for p in pairs if p[0] in "あいうえお"]:
         fa, fb = (f"public/kana/{'-'.join(f'{ord(ch):x}' for ch in x)}.mp3" for x in (a, b))
         d = dist(fa, fb); report.append(f"pair {a}/{b}: diff {d:.1f}" + ("  <-- TOO CLOSE" if d < 3 else ""))
     print("\n".join(report))
