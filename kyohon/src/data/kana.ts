@@ -77,7 +77,51 @@ export const MARKED: Kana[][] = [
    { k: 'ぺ', r: 'pe', hook: 'へ with a small circle: the h sound becomes p. pe.' },
    { k: 'ぽ', r: 'po', hook: 'ほ with a small circle: the h sound becomes p. po.' }]
 ];
+
+/** Small ゃ ゅ ょ and っ. They never stand alone: ゃ ゅ ょ join the letter before them, っ doubles the sound after it. */
+export const SMALL: Kana[] = [
+  { k: 'ゃ', r: 'ya', hook: 'A small や. It joins the letter before it into one sound: き + ゃ = きゃ, kya.' },
+  { k: 'ゅ', r: 'yu', hook: 'A small ゆ. It joins the letter before it: し + ゅ = しゅ, shu.' },
+  { k: 'ょ', r: 'yo', hook: 'A small よ. It joins the letter before it: ち + ょ = ちょ, cho.' },
+  { k: 'っ', r: '(pause)', say: 'the small っ', hook: 'A small つ is not said as tsu. It is a short pause that doubles the next sound: き っ て = kitte.' },
+];
+/** Letter pairs with a small ゃ ゅ ょ, read as one sound. */
+export const COMBOS: Kana[] = [
+  { k: 'きゃ', r: 'kya', hook: 'き plus a small ゃ: one quick sound, kya.' },
+  { k: 'きゅ', r: 'kyu', hook: 'き plus a small ゅ: one quick sound, kyu.' },
+  { k: 'きょ', r: 'kyo', hook: 'き plus a small ょ: one quick sound, kyo.' },
+  { k: 'しゃ', r: 'sha', hook: 'し plus a small ゃ: one quick sound, sha.' },
+  { k: 'しゅ', r: 'shu', hook: 'し plus a small ゅ: one quick sound, shu.' },
+  { k: 'しょ', r: 'sho', hook: 'し plus a small ょ: one quick sound, sho.' },
+  { k: 'ちゃ', r: 'cha', hook: 'ち plus a small ゃ: one quick sound, cha.' },
+  { k: 'ちゅ', r: 'chu', hook: 'ち plus a small ゅ: one quick sound, chu.' },
+  { k: 'ちょ', r: 'cho', hook: 'ち plus a small ょ: one quick sound, cho.' },
+  { k: 'にゃ', r: 'nya', hook: 'に plus a small ゃ: one quick sound, nya.' },
+  { k: 'にゅ', r: 'nyu', hook: 'に plus a small ゅ: one quick sound, nyu.' },
+  { k: 'にょ', r: 'nyo', hook: 'に plus a small ょ: one quick sound, nyo.' },
+  { k: 'ひゃ', r: 'hya', hook: 'ひ plus a small ゃ: one quick sound, hya.' },
+  { k: 'ひゅ', r: 'hyu', hook: 'ひ plus a small ゅ: one quick sound, hyu.' },
+  { k: 'ひょ', r: 'hyo', hook: 'ひ plus a small ょ: one quick sound, hyo.' },
+  { k: 'みゃ', r: 'mya', hook: 'み plus a small ゃ: one quick sound, mya.' },
+  { k: 'みゅ', r: 'myu', hook: 'み plus a small ゅ: one quick sound, myu.' },
+  { k: 'みょ', r: 'myo', hook: 'み plus a small ょ: one quick sound, myo.' },
+  { k: 'りゃ', r: 'rya', hook: 'り plus a small ゃ: one quick sound, rya.' },
+  { k: 'りゅ', r: 'ryu', hook: 'り plus a small ゅ: one quick sound, ryu.' },
+  { k: 'りょ', r: 'ryo', hook: 'り plus a small ょ: one quick sound, ryo.' },
+  { k: 'ぎゃ', r: 'gya', hook: 'ぎ plus a small ゃ: one quick sound, gya.' },
+  { k: 'ぎゅ', r: 'gyu', hook: 'ぎ plus a small ゅ: one quick sound, gyu.' },
+  { k: 'ぎょ', r: 'gyo', hook: 'ぎ plus a small ょ: one quick sound, gyo.' },
+  { k: 'じゃ', r: 'ja', hook: 'じ plus a small ゃ: one quick sound, ja.' },
+  { k: 'じゅ', r: 'ju', hook: 'じ plus a small ゅ: one quick sound, ju.' },
+  { k: 'じょ', r: 'jo', hook: 'じ plus a small ょ: one quick sound, jo.' },
+  { k: 'びゃ', r: 'bya', hook: 'び plus a small ゃ: one quick sound, bya.' },
+  { k: 'びゅ', r: 'byu', hook: 'び plus a small ゅ: one quick sound, byu.' },
+  { k: 'びょ', r: 'byo', hook: 'び plus a small ょ: one quick sound, byo.' },
+  { k: 'ぴゃ', r: 'pya', hook: 'ぴ plus a small ゃ: one quick sound, pya.' },
+  { k: 'ぴゅ', r: 'pyu', hook: 'ぴ plus a small ゅ: one quick sound, pyu.' },
+  { k: 'ぴょ', r: 'pyo', hook: 'ぴ plus a small ょ: one quick sound, pyo.' }
+];
 export const ALL: Kana[] = ROWS.flat();
-const EVERY = [...ALL, ...MARKED.flat()];
+const EVERY = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS];
 export const kanaOf = (k: string) => EVERY.find((x) => x.k === k)!;
 export const ROW_NAMES = ['vowels', 'k row', 's row', 't row', 'n row', 'h row', 'm row', 'y row', 'r row', 'w row and n'];

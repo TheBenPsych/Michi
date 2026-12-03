@@ -6,7 +6,8 @@ export type Scene = 'morning' | 'day' | 'evening' | 'gift' | 'excuse' | 'house' 
   | 'sushi' | 'umbrella' | 'chair' | 'meet' | 'octopus' | 'mouth' | 'hand' | 'desk' | 'me' | 'student' | 'teacher' | 'noren'
   | 'cat' | 'dog' | 'meat' | 'crab' | 'flower' | 'person' | 'boat' | 'star' | 'yes' | 'no' | 'ear' | 'peach' | 'insect' | 'nametag' | 'catcafe'
   | 'mountain' | 'snow' | 'sakura' | 'cake' | 'yu' | 'num1' | 'num2' | 'num3' | 'num4' | 'num5' | 'num6' | 'num7' | 'num8' | 'num9' | 'num10'
-  | 'key' | 'water' | 'map' | 'wind' | 'phone' | 'friends' | 'bag' | 'soba' | 'pencil' | 'walk' | 'tempura' | 'clock' | 'sobaya';
+  | 'key' | 'water' | 'map' | 'wind' | 'phone' | 'friends' | 'bag' | 'soba' | 'pencil' | 'walk' | 'tempura' | 'clock' | 'sobaya'
+  | 'doctor' | 'train' | 'photo' | 'calendar' | 'stamp' | 'magazine' | 'school' | 'mother' | 'father' | 'brother' | 'sister' | 'family' | 'postbox';
 
 export interface Phrase { id: string; scene: Scene; when: string; cue: string }
 export const PHRASES: Phrase[] = [
@@ -39,6 +40,9 @@ export const WORDS: Word[] = [
   { id: 'denwa', scene: 'phone', step: 22 }, { id: 'tomodachi', scene: 'friends', step: 22 }, { id: 'kaban', scene: 'bag', step: 22 }, { id: 'soba', scene: 'soba', step: 22 },
   { id: 'enpitsu', scene: 'pencil', step: 23 }, { id: 'sanpo', scene: 'walk', step: 23 }, { id: 'tenpura', scene: 'tempura', step: 23 },
   { id: 'gozen', scene: 'morning', step: 24 }, { id: 'gogo', scene: 'day', step: 24 },
+  { id: 'isha', scene: 'doctor', step: 26 }, { id: 'densha', scene: 'train', step: 26 }, { id: 'shashin', scene: 'photo', step: 26 }, { id: 'kyou', scene: 'calendar', step: 26 },
+  { id: 'kitte', scene: 'stamp', step: 27 }, { id: 'zasshi', scene: 'magazine', step: 27 }, { id: 'gakkou', scene: 'school', step: 27 },
+  { id: 'okaasan', scene: 'mother', step: 28 }, { id: 'otousan', scene: 'father', step: 28 }, { id: 'oniisan', scene: 'brother', step: 28 }, { id: 'oneesan', scene: 'sister', step: 28 },
 ];
 export const word = (id: string) => WORDS.find((w) => w.id === id)!;
 
@@ -73,6 +77,14 @@ export const GRAMMAR: Grammar[] = [
     note: 'Add じ (ji) to a number for the hour: さんじです, “it is three o’clock”. Add はん for half past, and put ごぜん (a.m.) or ごご (p.m.) in front.',
     more: 'Three hours have their own sound: 4 o’clock is よじ, 7 is しちじ and 9 is くじ. To ask the time, say なんじですか.',
     examples: ['s_nanji', 's_3ji', 's_4ji', 's_9jihan', 's_gogo2ji', 's_gozen10', 's_gogo7han'] },
+  { id: 'long', title: 'Long sounds', pattern: 'おかあさん · おとうさん · おにいさん · おねえさん',
+    note: 'A vowel letter after a sound makes it long: か + あ is kā, held for two beats. Length changes meaning, so hold it fully.',
+    more: 'Long o is usually written with う (おとうさん, がっこう), and long e usually with い (せんせい). Romaji shows long vowels with a line: ō, ē.',
+    examples: [] },
+  { id: 'no', title: 'A の B · B of A, A’s B', pattern: '[owner or kind] の [thing]',
+    note: 'の (no) joins two nouns. The first one says whose or what kind: わたしの かばん, “my bag”; にほんごの せんせい, “a Japanese teacher”.',
+    more: 'The order is the opposite of English “of”: the owner comes first. To ask whose, use だれの (dare no, “whose”). にほんご means the Japanese language.',
+    examples: ['s_watashino', 's_nihongono', 's_dareno', 's_mikano', 's_tomodachino', 's_gakkouno'] },
 ];
 export const grammar = (id: string) => GRAMMAR.find((g) => g.id === id)!;
 
@@ -86,7 +98,7 @@ export interface Step {
 }
 export interface Chapter { title: string; can: string; story: string; cover: Scene; sign?: { scene: Scene; title: string; text: string }; steps: Step[] }
 
-const K1 = 'あいうえおかきくけこ', K2 = K1 + 'さしすせそ', K3 = K2 + 'たちつてと', K4 = K3 + 'なにぬねの', K5 = K4 + 'はひふへほ', K6 = K5 + 'まみむめも', K7 = K6 + 'やゆよらりるれろ', K8 = K7 + 'わをん', K9 = K8 + 'がぎぐげござじずぜぞ', K10 = K9 + 'だぢづでどばびぶべぼ', K11 = K10 + 'ぱぴぷぺぽ';
+const K1 = 'あいうえおかきくけこ', K2 = K1 + 'さしすせそ', K3 = K2 + 'たちつてと', K4 = K3 + 'なにぬねの', K5 = K4 + 'はひふへほ', K6 = K5 + 'まみむめも', K7 = K6 + 'やゆよらりるれろ', K8 = K7 + 'わをん', K9 = K8 + 'がぎぐげござじずぜぞ', K10 = K9 + 'だぢづでどばびぶべぼ', K11 = K10 + 'ぱぴぷぺぽ', K12 = K11 + 'ゃゅょ', K13 = K12 + 'っ';
 const ks = (s: string) => [...s].map((k) => `k:${k}`);
 export const CHAPTERS: Chapter[] = [
   { title: 'First words', can: 'greet people, say thank you and excuse me, and read ten letters', cover: 'morning',
@@ -163,6 +175,21 @@ export const CHAPTERS: Chapter[] = [
         kana: K11, items: ['w:gozen', 'w:gogo', 'g:ji'], scene: 'clock', tags: ['listen', 'speak'] },
       { title: 'Put it together', sub: 'Times by ear and the chapter check', mins: 8, can: '', next: '', story: 'From then on, Mika was always first to class.',
         kana: K11, items: [], scene: 'walk', tags: ['listen', 'read'] },
+    ] },
+  { title: 'My family', can: 'read every hiragana spelling, and talk about your family and your things', cover: 'family',
+    story: 'Mika’s mother and father are coming to Tokyo for a week. Aya wants to see photos, and Mika wants to write them a card in Japanese.',
+    sign: { scene: 'postbox', title: 'You can read this', text: 'Japanese post boxes are red, and the shops that sell stamps put up a small sign: きって. The little っ makes it kitte, not kitsute.' },
+    steps: [
+      { title: 'Small ya, yu, yo', sub: 'きゃ しゃ ちょ … and four words', mins: 11, can: 'You can read letters joined with a small ゃ ゅ ょ', story: 'Aya showed Mika a photo of her sister, a doctor, on the train to work.', next: 'Next: the small っ.',
+        kana: K12, items: ['k:ゃ', 'k:ゅ', 'k:ょ', ...['きゃ', 'きゅ', 'きょ', 'しゃ', 'しゅ', 'しょ', 'ちゃ', 'ちゅ', 'ちょ'].map((k) => `k:${k}`), 'w:isha', 'w:densha', 'w:shashin', 'w:kyou'], scene: 'photo', tags: ['read'] },
+      { title: 'The small tsu', sub: 'っ and three words', mins: 8, can: 'You can read the double sounds made with っ', story: 'Mika bought a card and a stamp at the shop by the school.', next: 'Next: long sounds and the family words.',
+        kana: K13, items: ['k:っ', 'w:kitte', 'w:zasshi', 'w:gakkou'], scene: 'stamp', tags: ['read', 'listen'] },
+      { title: 'Long sounds', sub: 'おかあさん, おとうさん and family', mins: 9, can: 'You can hear and read long sounds, and name a family', story: 'In the photo were Aya’s mother, father, brother and sister, all at the beach.', next: 'Next: の, for my, your and whose.',
+        kana: K13, items: ['g:long', 'w:okaasan', 'w:otousan', 'w:oniisan', 'w:oneesan'], scene: 'family', tags: ['listen', 'read'] },
+      { title: 'Whose is it?', sub: 'わたしの, だれの', mins: 9, can: 'You can say whose something is, and what kind it is', story: 'Then Aya found an umbrella by the door. だれの かさですか?', next: 'Next: a conversation about family, then the chapter check.',
+        kana: K13, items: ['g:no'], scene: 'umbrella', tags: ['listen', 'speak'] },
+      { title: 'Put it together', sub: 'Family photos and the chapter check', mins: 9, can: '', next: '', story: 'When her parents arrived, Mika introduced them to Mr Sato next door, in Japanese.',
+        kana: K13, items: [], scene: 'mother', tags: ['speak', 'read'] },
     ] },
 ];
 

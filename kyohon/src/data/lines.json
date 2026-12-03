@@ -107,5 +107,22 @@
   "s_9jihan": {"ja": "くじはんです", "tts": "九時半です。", "en": "It’s half past nine.", "chunks": [["く", "ku"], ["じ", "ji"], ["はん", "han"], ["です", "desu"]], "heard": ["くじはんです", "9時半です", "九時半です"], "voices": ["f"]},
   "s_gogo2ji": {"ja": "ごごにじです", "tts": "午後二時です。", "en": "It’s two p.m.", "chunks": [["ごご", "gogo"], ["に", "ni"], ["じ", "ji"], ["です", "desu"]], "heard": ["ごごにじです", "午後2時です", "午後二時です"], "voices": ["m"]},
   "s_gozen10": {"ja": "ごぜんじゅうじです", "tts": "午前十時です。", "en": "It’s ten a.m.", "chunks": [["ごぜん", "gozen"], ["じゅう", "jū"], ["じ", "ji"], ["です", "desu"]], "heard": ["ごぜんじゅうじです", "午前10時です", "午前十時です"], "voices": ["f"]},
-  "s_gogo7han": {"ja": "ごごしちじはんです", "tts": "午後七時半です。", "en": "It’s half past seven in the evening.", "chunks": [["ごご", "gogo"], ["しち", "shichi"], ["じ", "ji"], ["はん", "han"], ["です", "desu"]], "heard": ["ごごしちじはんです", "午後7時半です", "午後七時半です"], "voices": ["m"]}
+  "s_gogo7han": {"ja": "ごごしちじはんです", "tts": "午後七時半です。", "en": "It’s half past seven in the evening.", "chunks": [["ごご", "gogo"], ["しち", "shichi"], ["じ", "ji"], ["はん", "han"], ["です", "desu"]], "heard": ["ごごしちじはんです", "午後7時半です", "午後七時半です"], "voices": ["m"]},
+  "isha": {"ja": "いしゃ", "tts": "医者", "en": "doctor", "chunks": [["いしゃ", "isha"]], "heard": ["いしゃ", "医者"], "voices": ["f"]},
+  "densha": {"ja": "でんしゃ", "tts": "電車", "en": "train", "chunks": [["でんしゃ", "densha"]], "heard": ["でんしゃ", "電車"], "voices": ["f"]},
+  "shashin": {"ja": "しゃしん", "tts": "写真", "en": "photo", "chunks": [["しゃしん", "shashin"]], "heard": ["しゃしん", "写真"], "voices": ["f"]},
+  "kyou": {"ja": "きょう", "tts": "今日", "en": "today", "chunks": [["きょう", "kyō"]], "heard": ["きょう", "今日"], "voices": ["f"]},
+  "kitte": {"ja": "きって", "tts": "切手", "en": "stamp", "chunks": [["きって", "kitte"]], "heard": ["きって", "切手"], "voices": ["f"]},
+  "zasshi": {"ja": "ざっし", "tts": "雑誌", "en": "magazine", "chunks": [["ざっし", "zasshi"]], "heard": ["ざっし", "雑誌"], "voices": ["f"]},
+  "gakkou": {"ja": "がっこう", "tts": "学校", "en": "school", "chunks": [["がっこう", "gakkō"]], "heard": ["がっこう", "学校"], "voices": ["f"]},
+  "okaasan": {"ja": "おかあさん", "tts": "お母さん", "en": "mother", "chunks": [["おかあさん", "okāsan"]], "heard": ["おかあさん", "お母さん"], "voices": ["f"]},
+  "otousan": {"ja": "おとうさん", "tts": "お父さん", "en": "father", "chunks": [["おとうさん", "otōsan"]], "heard": ["おとうさん", "お父さん"], "voices": ["f"]},
+  "oniisan": {"ja": "おにいさん", "tts": "お兄さん", "en": "older brother", "chunks": [["おにいさん", "onīsan"]], "heard": ["おにいさん", "お兄さん"], "voices": ["f"]},
+  "oneesan": {"ja": "おねえさん", "tts": "お姉さん", "en": "older sister", "chunks": [["おねえさん", "onēsan"]], "heard": ["おねえさん", "お姉さん"], "voices": ["f"]},
+  "s_watashino": {"ja": "わたしのかばんです", "tts": "私のかばんです。", "en": "It’s my bag.", "chunks": [["わたし", "watashi"], ["の", "no"], ["かばん", "kaban"], ["です", "desu"]], "heard": ["わたしのかばんです", "私のかばんです", "私の鞄です"], "voices": ["f"]},
+  "s_nihongono": {"ja": "にほんごのせんせいです", "tts": "日本語の先生です。", "en": "She’s a Japanese teacher.", "chunks": [["にほんご", "nihongo"], ["の", "no"], ["せんせい", "sensei"], ["です", "desu"]], "heard": ["にほんごのせんせいです", "日本語の先生です"], "voices": ["m"]},
+  "s_dareno": {"ja": "だれのかさですか", "tts": "誰の傘ですか？", "en": "Whose umbrella is it?", "chunks": [["だれ", "dare"], ["の", "no"], ["かさ", "kasa"], ["ですか", "desu ka"]], "heard": ["だれのかさですか", "誰の傘ですか", "だれの傘ですか"], "voices": ["m"]},
+  "s_mikano": {"ja": "みかさんのおかあさんです", "tts": "ミカさんのお母さんです。", "en": "It’s Mika’s mother.", "chunks": [["みかさん", "mika-san"], ["の", "no"], ["おかあさん", "okāsan"], ["です", "desu"]], "heard": ["みかさんのおかあさんです", "ミカさんのお母さんです"], "voices": ["f"]},
+  "s_tomodachino": {"ja": "ともだちのしゃしんです", "tts": "友達の写真です。", "en": "It’s a photo of my friend.", "chunks": [["ともだち", "tomodachi"], ["の", "no"], ["しゃしん", "shashin"], ["です", "desu"]], "heard": ["ともだちのしゃしんです", "友達の写真です"], "voices": ["f"]},
+  "s_gakkouno": {"ja": "がっこうのせんせいです", "tts": "学校の先生です。", "en": "He’s a school teacher.", "chunks": [["がっこう", "gakkō"], ["の", "no"], ["せんせい", "sensei"], ["です", "desu"]], "heard": ["がっこうのせんせいです", "学校の先生です"], "voices": ["m"]}
 }

@@ -70,7 +70,7 @@ export const choose = (s: PickSpec): Card => ({
 });
 
 /** Meet one letter: its shape, its sound and one short memory hook. */
-export const meetKana = (k: string): Card => ({
+export const meetKana = (k: string, then = 'Write it'): Card => ({
   tag: 'read',
   learn: `k:${k}`,
   build(run, body) {
@@ -79,7 +79,7 @@ export const meetKana = (k: string): Card => ({
       h('div', { class: 'row c' }, playBtn(() => sayKana(k)), playBtn(() => sayKana(k, true), '½')),
       h('div', { class: 'note' }, h('p', null, h('b', null, 'Memory hook. '), d.hook)));
     sayKana(k); learnKana([k]);
-    run.footer('Write it', run.next);
+    run.footer(then, run.next);
   },
 });
 
@@ -163,13 +163,26 @@ export const spell = (id: string, cue: 'pic' | 'audio'): Card => ({
   },
 });
 
-const ALT: Record<string, string[]> = { shi: ['si'], chi: ['ti'], tsu: ['tu'], fu: ['hu'], n: ['nn'], o: ['wo'] };
+const ALT: Record<string, string[]> = { shi: ['si'], chi: ['ti'], tsu: ['tu'], fu: ['hu'], n: ['nn'], o: ['wo'], ji: ['zi', 'di'], zu: ['du'], sha: ['sya'], shu: ['syu'], sho: ['syo'], cha: ['tya'], chu: ['tyu'], cho: ['tyo'], ja: ['zya', 'jya'], ju: ['zyu', 'jyu'], jo: ['zyo', 'jyo'] };
+/** Split kana into sound units: a letter with a small ゃ ゅ ょ after it counts as one (きゃ), and っ stays on its own. */
+export const units = (kana: string): string[] => {
+  const cs = [...kana], out: string[] = [];
+  for (let i = 0; i < cs.length; i++) {
+    if (/[ゃゅょ]/.test(cs[i + 1] ?? '') && kanaOf(cs[i] + cs[i + 1])) { out.push(cs[i] + cs[i + 1]); i++; } else out.push(cs[i]);
+  }
+  return out;
+};
+const optsOf = (u: string[], i: number): string[] => {
+  if (u[i] === 'っ') { const nx = kanaOf(u[i + 1] ?? '')?.r ?? ''; return nx ? [nx.startsWith('ch') ? 't' : nx[0]] : ['']; }
+  const r = kanaOf(u[i]).r; return [r, ...(ALT[r] ?? [])];
+};
+/** The romaji for some kana, for example きって → kitte, しゃしん → shashin. */
+export const romaOf = (kana: string) => { const u = units(kana); return u.map((_, i) => optsOf(u, i)[0]).join(''); };
 export const romajiOk = (kana: string, typed: string) => {
-  const t = typed.toLowerCase().replace(/[^a-z]/g, '');
+  const t = typed.toLowerCase().replace(/[^a-z]/g, ''), u = units(kana);
   const walk = (i: number, rest: string): boolean => {
-    if (i === [...kana].length) return rest === '';
-    const r = kanaOf([...kana][i]).r;
-    return [r, ...(ALT[r] ?? [])].some((x) => rest.startsWith(x) && walk(i + 1, rest.slice(x.length)));
+    if (i === u.length) return rest === '';
+    return optsOf(u, i).some((x) => rest.startsWith(x) && walk(i + 1, rest.slice(x.length)));
   };
   return walk(0, t);
 };
@@ -178,7 +191,7 @@ export const typeSound = (kana: string, o: { item?: string; skip?: (run: Run) =>
   item: o.item,
   tag: 'read',
   build(run, body) {
-    const many = [...kana].length > 1, want = [...kana].map((k) => kanaOf(k).r).join(' ');
+    const many = units(kana).length > 1, want = units(kana).length > 1 ? romaOf(kana) : kanaOf(kana).r;
     const input = h('input', { class: 'in', type: 'text', autocapitalize: 'none', autocomplete: 'off', autocorrect: 'off', spellcheck: 'false', placeholder: many ? 'for example: a ka' : 'for example: ka', 'aria-label': 'The sound in English letters' });
     const check = () => {
       if (!input.value.trim()) return;
@@ -274,13 +287,13 @@ export const whichPhrase = (id: string, pool: string[]): Card => {
   return choose({ item: `p:${id}`, prompt: p.cue, pre: () => ill(p.scene), cols: 1,
     opts: [{ label: roma(id), ok: true }, ...others(id, pool).map((x) => ({ label: roma(x) }))], ok: `Correct. ${roma(id)}.`, no: `Here you would say ${roma(id)}.` });
 };
-const GLUE = new Set(['です', 'ですか', 'は', 'さん', 'みか', 'かとう', 'はい、', 'いいえ、', 'なん', 'おなまえ', 'さい', 'みかさん', 'にじゅうご', 'じゅうきゅう', 'さんじゅうに', 'にじゅうろく', 'じ', 'はん', 'さん', 'よ', 'く', 'に', 'しち', 'じゅう']);
+const GLUE = new Set(['です', 'ですか', 'は', 'さん', 'みか', 'かとう', 'はい、', 'いいえ、', 'なん', 'おなまえ', 'さい', 'みかさん', 'にじゅうご', 'じゅうきゅう', 'さんじゅうに', 'にじゅうろく', 'じ', 'はん', 'さん', 'よ', 'く', 'に', 'しち', 'じゅう', 'の', 'にほんご', 'だれ']);
 /** A sentence is fair to test once every word in it has been met (names and grammar words aside). */
 export const lineKnown = (id: string) => L[id].chunks.every(([ja]) => GLUE.has(ja.replace('。', '')) || WORDS.some((w) => L[w.id].ja === ja && S.items[`w:${w.id}`]));
 /** One review question for any item, used by the warm-up and by practice. */
 export function quizFor(item: string): Card | null {
   const [kind, id] = item.split(':');
-  if (kind === 'k') return Math.random() < 0.5 ? recallSound(id) : recallLetter(id);
+  if (kind === 'k') return /^[ゃゅょっ]$/.test(id) ? null : Math.random() < 0.5 ? recallSound(id) : recallLetter(id);
   if (kind === 'w') {
     if ([...L[id].ja].every(knows)) return spell(id, Math.random() < 0.5 ? 'pic' : 'audio');
     const pool = WORDS.map((w) => w.id).filter((x) => S.items[`w:${x}`]);

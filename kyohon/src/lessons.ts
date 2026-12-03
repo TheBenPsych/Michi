@@ -28,6 +28,7 @@ export function wordSet(ids: string[], old: string[] = []): Card[] {
 
 const GREET = ['ohayo', 'konnichiwa', 'konbanwa'], ALLP = [...GREET, 'arigato', 'sumimasen'];
 export function stepCards(n: number, base: string[] = S.kana): Card[] {
+  if (n >= 25) return chapter6(n - 25, base);
   if (n >= 20) return chapter5(n - 20, base);
   if (n >= 15) return chapter4(n - 15, base);
   if (n >= 10) return chapter3(n - 10, base);
@@ -204,5 +205,42 @@ function chapter5(n: number, base: string[]): Card[] {
       hearNumber(pick(['n_35', 'n_47'], 1)[0], 'g:num'),
     ]),
     sayIt({ id: 's_nanji', cue: 'Ask someone what time it is.', scene: 'clock', text: true, item: 'g:ji' }),
+  ];
+}
+
+/* ---------- Chapter 6: My family ---------- */
+const YOON = ['きゃ', 'きゅ', 'きょ', 'しゃ', 'しゅ', 'しょ', 'ちゃ', 'ちゅ', 'ちょ'];
+const SW6 = ['isha', 'densha', 'shashin', 'kyou'], TSU = ['kitte', 'zasshi', 'gakkou'], FAM = ['okaasan', 'otousan', 'oniisan', 'oneesan'];
+const NO = ['s_watashino', 's_nihongono', 's_dareno', 's_mikano', 's_tomodachino', 's_gakkouno'];
+/** Letters joined with a small ゃ ゅ ょ: meet each (they are read, not written as new shapes), practise in threes, then the graded mix. */
+function comboLesson(combos: string[]): Card[] {
+  const cards: Card[] = [];
+  for (let i = 0; i < combos.length; i += 3) {
+    const three = combos.slice(i, i + 3);
+    cards.push(...three.map((k) => meetKana(k, 'Next')), ...shuffle(three).map((k) => practise(recallSound(k))));
+  }
+  return [...cards, ...shuffle(combos).map((k, i) => (i % 2 ? recallLetter(k) : recallSound(k)))];
+}
+function chapter6(n: number, base: string[]): Card[] {
+  if (n === 0) return [meetKana('ゃ', 'Next'), meetKana('ゅ', 'Next'), meetKana('ょ', 'Next'), ...comboLesson(YOON), ...wordSet(SW6, PW),
+    typeSound('しゃしん'), ...shuffle([spell('isha', 'pic'), spell('densha', 'audio'), spell('shashin', 'pic'), spell('kyou', 'audio')])];
+  if (n === 1) return [meetKana('っ'), writeKana('っ', 'trace'), ...wordSet(TSU, SW6),
+    practise(typeSound('きって', { item: 'k:っ' })), typeSound('ざっし', { item: 'k:っ' }), ...shuffle([spell('kitte', 'pic'), spell('zasshi', 'audio'), spell('gakkou', 'pic')])];
+  if (n === 2) return [grammarNote('long', ['okaasan', 'otousan', 'gakkou']), ...wordSet(FAM, ['isha', 'gakkou']),
+    ...shuffle([spell('okaasan', 'audio'), spell('otousan', 'pic'), spell('oniisan', 'audio'), spell('oneesan', 'pic')])];
+  if (n === 3) return [
+    grammarNote('no', ['s_watashino', 's_nihongono', 's_dareno']),
+    practise(meaningOf('s_mikano', NO, 'g:no')), practise(buildLine('s_watashino', NO, 'g:no')), practise(buildLine('s_tomodachino', NO, 'g:no')),
+    meaningOf('s_gakkouno', NO, 'g:no'), buildLine('s_dareno', NO, 'g:no'), meaningOf('s_tomodachino', NO, 'g:no'), buildLine('s_nihongono', NO, 'g:no'),
+    sayIt({ id: 's_watashino', cue: 'Aya holds up a bag and asks whose it is. Say it is yours.', scene: 'bag', text: true, item: 'g:no' }),
+  ];
+  return [
+    dialogue('Aya looks at Mika’s photos.', [['Aya', 'f', 's_dareno'], ['Mika', 'f', 's_mikano'], ['Aya', 'f', 's_tomodachino']]),
+    ...shuffle<Card>([
+      recallSound(pick(YOON, 1)[0]), recallLetter(pick(YOON, 1)[0]), typeSound(pick(['きって', 'がっこう', 'でんしゃ'], 1)[0], { item: 'k:っ' }),
+      spell(pick(SW6, 1)[0], 'pic'), spell(pick(TSU, 1)[0], 'audio'), spell(pick(FAM, 1)[0], 'pic'), spell(pick(FAM, 1)[0], 'audio'),
+      buildLine(pick(['s_mikano', 's_gakkouno'], 1)[0], NO, 'g:no'), meaningOf('s_dareno', NO, 'g:no'), meaningOf(pick(['s_9jihan', 's_gogo2ji'], 1)[0], JI, 'g:ji'),
+    ]),
+    sayIt({ id: 's_dareno', cue: 'You find an umbrella by the door. Ask whose it is.', scene: 'umbrella', text: true, item: 'g:no' }),
   ];
 }
