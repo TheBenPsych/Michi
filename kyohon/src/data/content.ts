@@ -22,6 +22,8 @@ export type Scene = 'morning' | 'day' | 'evening' | 'gift' | 'excuse' | 'house' 
   | 'like' | 'dislike' | 'love' | 'whatkind' | 'very' | 'kanji8' | 'kanji9' | 'kanji10' | 'kanji11' | 'onsen' | 'postcard'
   | 'openwin' | 'closedoor' | 'window' | 'waiting' | 'sitdown' | 'standup' | 'writing' | 'right' | 'left' | 'straight' | 'turn' | 'takephoto' | 'enter' | 'usepen'
   | 'showerhead' | 'showering' | 'helping' | 'carrying' | 'lending' | 'borrowing' | 'kanji12' | 'kanji13' | 'kanji14' | 'directions' | 'nophoto' | 'routine' | 'exitsign'
+  | 'rain' | 'livehere' | 'office' | 'wedding' | 'hair' | 'eye' | 'height' | 'longthing' | 'shortthing' | 'young' | 'cute' | 'shopping' | 'oneperson' | 'twopeople' | 'siblings'
+  | 'kanji15' | 'kanji16' | 'kanji17' | 'portrait' | 'everydaysign'
   | 'cafe' | 'cocoa' | 'kiwi' | 'icecream' | 'ski' | 'sauce' | 'yum' | 'cakesign' | 'menu' | 'pointing';
 
 export interface Phrase { id: string; scene: Scene; when: string; cue: string }
@@ -106,6 +108,11 @@ export const WORDS: Word[] = [
   { id: 'torimasu', scene: 'takephoto', step: 146 }, { id: 'hairimasu', scene: 'enter', step: 146 }, { id: 'tsukaimasu', scene: 'usepen', step: 146 },
   { id: 'shawaa', scene: 'showerhead', step: 151 }, { id: 'abimasu', scene: 'showering', step: 151 }, { id: 'tetsudaimasu', scene: 'helping', step: 152 }, { id: 'mochimasu', scene: 'carrying', step: 152 },
   { id: 'kashimasu', scene: 'lending', step: 154 }, { id: 'karimasu', scene: 'borrowing', step: 154 },
+  { id: 'ame', scene: 'rain', step: 160 }, { id: 'chichi', scene: 'father', step: 161 }, { id: 'haha', scene: 'mother', step: 161 }, { id: 'ani', scene: 'brother', step: 161 }, { id: 'ane', scene: 'sister', step: 161 }, { id: 'kazoku', scene: 'family', step: 161 },
+  { id: 'sumimasu', scene: 'livehere', step: 163 }, { id: 'hatarakimasu', scene: 'office', step: 163 }, { id: 'kekkon', scene: 'wedding', step: 163 },
+  { id: 'kami', scene: 'hair', step: 165 }, { id: 'me', scene: 'eye', step: 165 }, { id: 'se', scene: 'height', step: 165 }, { id: 'nagai', scene: 'longthing', step: 165 }, { id: 'mijikai', scene: 'shortthing', step: 165 },
+  { id: 'wakai', scene: 'young', step: 166 }, { id: 'kawaii', scene: 'cute', step: 166 }, { id: 'kaimono', scene: 'shopping', step: 168 },
+  { id: 'hitori', scene: 'oneperson', step: 170 }, { id: 'futari', scene: 'twopeople', step: 170 }, { id: 'kyoudai', scene: 'siblings', step: 170 },
   { id: 'okaasan', scene: 'mother', step: 28 }, { id: 'otousan', scene: 'father', step: 28 }, { id: 'oniisan', scene: 'brother', step: 28 }, { id: 'oneesan', scene: 'sister', step: 28 },
 ];
 export const word = (id: string) => WORDS.find((w) => w.id === id)!;
@@ -335,6 +342,34 @@ GRAMMAR.push(
     note: 'ましょうか also offers help: もちましょうか, “shall I carry it?”. Accept with おねがいします, “yes, please”, or decline with だいじょうぶです, “I’m fine”.',
     more: 'It is the same ending as “shall we?”: the situation shows whether you mean “I” or “we”.',
     examples: ['s_mochimashouka', 's_tetsudaimashouka', 's_onegaishimasu', 's_mado_akemashouka', 's_daijoubu'] },
+  { id: 'teiru', title: '…ています · doing right now', pattern: '[verb]て います',
+    note: 'The て form plus います says what is happening now: テレビを みています, “I am watching TV”. いま なにを していますか asks “what are you doing now?”.',
+    more: 'In speech the い often drops: みてます. It is the same いる as “to be there”, so literally “I am, watching TV”.',
+    examples: ['s_ima_terebi', 's_nani_shiteimasu', 's_hon_yondeimasu', 's_ame_futteimasu', 's_aya_matteimasu'] },
+  { id: 'kazoku', title: 'My family, your family', pattern: 'ちち, はは (mine) · おとうさん, おかあさん (yours)',
+    note: 'Japanese uses plain words for your own family and polite ones for someone else’s: ちち is “my father”, おとうさん “your father”. はは, あに and あね are my mother, brother and sister.',
+    more: 'Within the family, people call each other by the polite words: a child says “おかあさん!”, never “はは!”. To others, use the plain ones about your own family.',
+    examples: ['s_kazoku_shashin', 's_chichi_terebi', 's_haha_hon', 's_ani_tenisu', 's_okaasan_genki'] },
+  { id: 'teiru2', title: '…ています · a lasting state', pattern: 'すんでいます · はたらいています · けっこんしています',
+    note: 'Some verbs with ています describe a lasting state, not an action now: とうきょうに すんでいます, “I live in Tokyo”; けっこんしています, “I am married”.',
+    more: 'Where you live and work take different particles: とうきょうに すんでいます, but ぎんこうで はたらいています.',
+    examples: ['s_tokyo_sundeimasu', 's_ginkou_hataraite', 's_ane_kekkon', 's_doko_sundeimasu'] },
+  { id: 'gaga', title: 'X は Y が … · describing people', pattern: '[person] は [part] が [adjective]',
+    note: 'To describe someone, say the person with は and the feature with が: あやさんは かみが ながいです, “Aya has long hair” (literally “as for Aya, the hair is long”).',
+    more: 'せが たかい means tall (the height is high); せが ひくい, short. The same pattern describes anything: ねこは めが おおきいです.',
+    examples: ['s_kami_nagai', 's_se_takai', 's_me_ookii', 's_kami_mijikai'] },
+  { id: 'kute', title: '…くて, …で · and (adjectives)', pattern: '[い-adj without い]くて · [な-adj]で',
+    note: 'To join two adjectives, change the first: い-adjectives drop い and add くて (やさしくて おもしろい, “kind and funny”), な-adjectives and nouns add で (きれいで しずか).',
+    more: 'いい becomes よくて. The last adjective shows the tense: やすくて おいしかったです, “it was cheap and tasty”.',
+    examples: ['s_yasashikute', 's_wakakute', 's_kirei_de', 's_kawaikute', 's_yasukute'] },
+  { id: 'nini', title: '…に いきます · going to do', pattern: '[thing] を [verb stem] に いきます',
+    note: 'To say why you go somewhere, take the ます form, drop ます, add に and いきます: えいがを みに いきます, “I am going to see a film”.',
+    more: 'Activity nouns go straight before に: かいものに いきます, “I go shopping”. くる and かえる work too: たべに きます.',
+    examples: ['s_eiga_mini', 's_kaimono_ni', 's_hon_kari_ni', 's_tabe_ni'] },
+  { id: 'nin', title: 'Counting people · …にん', pattern: 'ひとり, ふたり, さんにん, よにん …',
+    note: 'People are counted with にん: さんにん is three people. The first two are special: ひとり (one person) and ふたり (two). Four is よにん.',
+    more: 'なんにん asks “how many people?”. Use it with います: きょうだいが ふたり います, “I have two brothers and sisters”.',
+    examples: ['s_kazoku_yonin', 's_kyoudai_futari', 's_nannin', 's_hitori_desu', 's_gonin_kazoku'] },
 );
 export const grammar = (id: string) => GRAMMAR.find((g) => g.id === id)!;
 
@@ -349,7 +384,7 @@ export interface Step {
 export interface Chapter { title: string; can: string; story: string; cover: Scene; sign?: { scene: Scene; title: string; text: string }; steps: Step[] }
 
 const K1 = 'あいうえおかきくけこ', K2 = K1 + 'さしすせそ', K3 = K2 + 'たちつてと', K4 = K3 + 'なにぬねの', K5 = K4 + 'はひふへほ', K6 = K5 + 'まみむめも', K7 = K6 + 'やゆよらりるれろ', K8 = K7 + 'わをん', K9 = K8 + 'がぎぐげござじずぜぞ', K10 = K9 + 'だぢづでどばびぶべぼ', K11 = K10 + 'ぱぴぷぺぽ', K12 = K11 + 'ゃゅょ', K13 = K12 + 'っ';
-const K14 = K13 + 'アイウエオ', K15 = K14 + 'カキクケコー', K16 = K15 + 'サシスセソ', K17 = K16 + 'タチツテト', K18 = K17 + 'ナニヌネノ', K19 = K18 + 'ハヒフヘホ', K20 = K19 + 'マミムメモ', K21 = K20 + 'ヤユヨラリルレロ', K22 = K21 + 'ワヲン', K23 = K22 + 'ガギグゲゴザジズゼゾ', K24 = K23 + 'ダヂヅデドバビブベボ', K25 = K24 + 'パピプペポ', K26 = K25 + 'ャュョ', K27 = K26 + 'ッ', K28 = K27 + '一二三四五', K29 = K28 + '六七八九十', K30 = K29 + '百千万円時', K31 = K30 + '日本人', K32 = K31 + '上下中', K33 = K32 + '月火水', K34 = K33 + '木金土', K35 = K34 + '大小山', K36 = K35 + '川天口', K37 = K36 + '女男子', K38 = K37 + '今私何', K39 = K38 + '右左外', K40 = K39 + '東西南', K41 = K40 + '北学国';
+const K14 = K13 + 'アイウエオ', K15 = K14 + 'カキクケコー', K16 = K15 + 'サシスセソ', K17 = K16 + 'タチツテト', K18 = K17 + 'ナニヌネノ', K19 = K18 + 'ハヒフヘホ', K20 = K19 + 'マミムメモ', K21 = K20 + 'ヤユヨラリルレロ', K22 = K21 + 'ワヲン', K23 = K22 + 'ガギグゲゴザジズゼゾ', K24 = K23 + 'ダヂヅデドバビブベボ', K25 = K24 + 'パピプペポ', K26 = K25 + 'ャュョ', K27 = K26 + 'ッ', K28 = K27 + '一二三四五', K29 = K28 + '六七八九十', K30 = K29 + '百千万円時', K31 = K30 + '日本人', K32 = K31 + '上下中', K33 = K32 + '月火水', K34 = K33 + '木金土', K35 = K34 + '大小山', K36 = K35 + '川天口', K37 = K36 + '女男子', K38 = K37 + '今私何', K39 = K38 + '右左外', K40 = K39 + '東西南', K41 = K40 + '北学国', K42 = K41 + '父母友', K43 = K42 + '高安長', K44 = K43 + '新書毎';
 const ks = (s: string) => [...s].map((k) => `k:${k}`);
 export const CHAPTERS: Chapter[] = [
   { title: 'First words', can: 'greet people, say thank you and excuse me, and read ten letters', cover: 'morning',
@@ -834,6 +869,60 @@ export const CHAPTERS: Chapter[] = [
         kana: K41, items: [], scene: 'helping', tags: ['speak'] },
       { title: 'The big check', sub: 'A test on chapters 30 to 32', mins: 12, can: '', next: '', story: 'Mr Katō wrote on her test: よく できました, “well done”.',
         kana: K41, items: [], scene: 'test', tags: ['read', 'listen'] },
+    ] },
+  { title: 'Right now', can: 'say what people are doing now, talk about your family, where they live and work, and read 父, 母 and 友', cover: 'rain',
+    story: 'It rains all weekend. Mika video-calls her family, then Aya, then Kenji: what is everyone doing?',
+    sign: { scene: 'kanji15', title: 'You can read this', text: '父 and 母 appear on Father’s Day and Mother’s Day cards: 父の日 and 母の日. 友 is the friend in 友だち.' },
+    steps: [
+      { title: 'What are you doing?', sub: '…ています and あめ', mins: 10, can: 'You can say what someone is doing right now', story: '“いま なにを していますか?” Aya asked. “ほんを よんでいます. あめが ふっていますから.”', next: 'Next: your family.',
+        kana: K41, items: ['w:ame', 'g:teiru'], scene: 'rain', tags: ['listen', 'speak'] },
+      { title: 'My family', sub: 'ちち, はは, あに, あね, かぞく', mins: 10, can: 'You can talk about your own family politely', story: 'On the call, Mika’s father was watching TV and her mother was reading.', next: 'Next: three kanji.',
+        kana: K41, items: ['w:chichi', 'w:haha', 'w:ani', 'w:ane', 'w:kazoku', 'g:kazoku'], scene: 'family', tags: ['listen', 'speak'] },
+      { title: 'Father, mother, friend', sub: '父 母 友', mins: 11, can: 'You can read and write 父, 母 and 友', story: 'Mika wrote a card for her mother: 母へ.', next: 'Next: where they live and work.',
+        kana: K42, items: [...'父母友'].map((k) => `k:${k}`), scene: 'kanji15', tags: ['read'] },
+      { title: 'Live and work', sub: 'すんでいます, はたらいています, けっこんしています', mins: 10, can: 'You can say where people live and work, and if they are married', story: 'Kenji asked about her family. “あねは けっこんしています.”', next: 'Next: the rainy day aloud, then the chapter check.',
+        kana: K42, items: ['w:sumimasu', 'w:hatarakimasu', 'w:kekkon', 'g:teiru2'], scene: 'office', tags: ['listen', 'speak'] },
+      { title: 'Put it together', sub: 'The rainy weekend and the chapter check', mins: 9, can: '', next: '', story: 'By Sunday evening the rain stopped. Everyone was still on the call.',
+        kana: K42, items: [], scene: 'family', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'What do they look like?', can: 'describe how people look, join adjectives, say why you go somewhere, and read 高, 安 and 長', cover: 'portrait',
+    story: 'Aya has a new boyfriend, and Mika wants every detail: is he tall? What is he like? Where are they going this weekend?',
+    sign: { scene: 'kanji16', title: 'You can read this', text: 'Shops shout 安い! (cheap) on their signs, and 高い is on the price tags you avoid. 長 begins words like 社長, a company president.' },
+    steps: [
+      { title: 'Long hair, tall', sub: 'かみ, め, せ, ながい, みじかい', mins: 10, can: 'You can describe someone’s hair, eyes and height', story: '“かれは せが たかいです,” Aya said. “かみが みじかいです.”', next: 'Next: kind and funny.',
+        kana: K42, items: ['w:kami', 'w:me', 'w:se', 'w:nagai', 'w:mijikai', 'g:gaga'], scene: 'hair', tags: ['listen', 'speak'] },
+      { title: 'Kind and funny', sub: '…くて, …で', mins: 10, can: 'You can join two adjectives', story: '“やさしくて おもしろいです.” Mika rolled her eyes. Of course he was.', next: 'Next: three kanji.',
+        kana: K42, items: ['w:wakai', 'w:kawaii', 'g:kute'], scene: 'cute', tags: ['listen', 'speak'] },
+      { title: 'Tall, cheap, long', sub: '高 安 長', mins: 11, can: 'You can read and write 高, 安 and 長', story: 'The shop window said 安い! in red.', next: 'Next: going to do something.',
+        kana: K43, items: [...'高安長'].map((k) => `k:${k}`), scene: 'kanji16', tags: ['read'] },
+      { title: 'Going shopping', sub: '…に いきます', mins: 9, can: 'You can say what you are going somewhere to do', story: '“しゅうまつ えいがを みに いきます.” Aya was going on a date.', next: 'Next: the gossip aloud, then the chapter check.',
+        kana: K43, items: ['w:kaimono', 'g:nini'], scene: 'shopping', tags: ['listen', 'speak'] },
+      { title: 'Put it together', sub: 'The new boyfriend and the chapter check', mins: 9, can: '', next: '', story: 'Mika met him on Monday. He was tall, kind and funny, and he was Kenji’s brother.',
+        kana: K43, items: [], scene: 'portrait', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'How many?', can: 'count people, talk about the size of your family, and read 新, 書 and 毎', cover: 'family',
+    story: 'Mr Katō asks everyone to bring a family photo. How many people? Brothers and sisters? Mika counts carefully.',
+    sign: { scene: 'everydaysign', title: 'You can read this', text: '毎日 is “every day”, and 新 is on everything new: 新しい, and 新聞 (newspaper). 書 is the writing in 書いて ください on forms.' },
+    steps: [
+      { title: 'How many people?', sub: 'ひとり, ふたり, …にん', mins: 10, can: 'You can count people and say how many are in your family', story: '“かぞくは なんにんですか?” “よにんです.” Kenji has five.', next: 'Next: three kanji.',
+        kana: K43, items: ['w:hitori', 'w:futari', 'w:kyoudai', 'g:nin'], scene: 'twopeople', tags: ['listen', 'speak'] },
+      { title: 'New, write, every', sub: '新 書 毎', mins: 11, can: 'You can read and write 新, 書 and 毎', story: 'The photo board said 新しい クラス. Mika wrote her name under hers.', next: 'Next: the photos aloud, then the chapter check.',
+        kana: K44, items: [...'新書毎'].map((k) => `k:${k}`), scene: 'kanji17', tags: ['read'] },
+      { title: 'Put it together', sub: 'The family photos and the chapter check', mins: 9, can: '', next: '', story: 'Kenji’s photo had six people in it. One was Aya.',
+        kana: K44, items: [], scene: 'family', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'Review: people', can: 'read and follow a family description, a scene and a description of a person, and describe your own family', cover: 'portrait',
+    story: 'End of term. Mr Katō asks for a description of someone you know, your family, and what you are doing right now. Nothing new: just people.',
+    sign: { scene: 'kanji17', title: 'You can read this', text: 'Fifty-seven kanji now. You can read 父 and 母 on cards, 安い and 高い on price tags, and 毎日 on every timetable.' },
+    steps: [
+      { title: 'Read it', sub: 'A family, a scene, a friend', mins: 9, can: 'You can read short descriptions of people and scenes', story: 'Mika read the descriptions pinned to the board.', next: 'Next: the same by ear.',
+        kana: K44, items: [], scene: 'family', tags: ['read'] },
+      { title: 'Listen', sub: 'People and actions by ear', mins: 8, can: 'You can catch descriptions of people when you hear them', story: 'Then Mr Katō read them aloud, and the class guessed who was who.', next: 'Next: your own family.',
+        kana: K44, items: [], scene: 'talk', tags: ['listen'] },
+      { title: 'Your family', sub: 'Build it and say it', mins: 9, can: 'You can describe your family and what people are doing', story: 'Mika described her family. Her sister, she said, is tall and kind.', next: 'Next: the check for chapters 34 to 36.',
+        kana: K44, items: [], scene: 'portrait', tags: ['speak'] },
+      { title: 'The big check', sub: 'A test on chapters 34 to 36', mins: 12, can: '', next: '', story: 'Mr Katō handed back the test. On top: よく できました.',
+        kana: K44, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
 ];
 

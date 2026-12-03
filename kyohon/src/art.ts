@@ -962,6 +962,55 @@ export const SCENES = {
   exitsign: svg('A green exit sign reading 東口 with an arrow',
     `<rect width="280" height="160" fill="#D8E0E6"/><g ${O}><rect x="40" y="46" width="200" height="66" rx="6" fill="#3E8A5A"/></g>` +
     `<text x="120" y="92" text-anchor="middle" font-size="34" font-family="Zen Maru Gothic,sans-serif" font-weight="700" fill="#FFFDF8">東口</text><path d="M184 80h36M208 68l12 12l-12 12" stroke="#FFFDF8" stroke-width="5" fill="none" stroke-linecap="round"/>`),
+  rain: svg('Rain falling on a street with an umbrella',
+    `<rect width="280" height="160" fill="#B9C6D2"/><rect y="130" width="280" height="30" fill="#8E9AA6"/><g ${O}><path d="M100 80q40-44 80 0z" fill="${RED}"/></g><path d="M140 80v40q0 8 8 8" stroke="${INK}" stroke-width="3" fill="none"/>` +
+    Array.from({ length: 24 }, (_, i) => `<path d="M${(i * 37) % 280} ${(i * 23) % 120}l-4 12" stroke="#5E7FA6" stroke-width="2" stroke-linecap="round"/>`).join('')),
+  livehere: svg('A person in front of their apartment building',
+    `<rect width="280" height="160" fill="#DDEBF2"/><rect y="140" width="280" height="20" fill="#C9C1B2"/><g ${O}><rect x="150" y="20" width="100" height="120" fill="${CREAM}"/>` +
+    [36, 66, 96].map((y) => `<rect x="164" y="${y}" width="22" height="18" fill="${GLASS}"/><rect x="214" y="${y}" width="22" height="18" fill="${GLASS}"/>`).join('') + `<rect x="188" y="114" width="24" height="26" fill="${WOOD}"/></g>` + person(80, 40, '#C0533A', HAIR_BACK)),
+  office: svg('A person working at a desk with a computer',
+    `<rect width="280" height="160" fill="#E6EAF0"/>` + person(110, 30, SLATE, HAIR_SHORT) + `<g ${O}><rect x="40" y="112" width="200" height="12" fill="${WOOD}"/><rect x="150" y="70" width="64" height="42" rx="4" fill="#2F3A4A"/><rect x="156" y="76" width="52" height="30" fill="${GLASS}"/></g>`),
+  wedding: svg('A couple on their wedding day under a bell',
+    `<rect width="280" height="160" fill="#F4EBDD"/>` + person(110, 40, '#2F3A4A', HAIR_SHORT) + person(170, 44, '#FFFDF8', 'M-14 20c-2-14 6-20 14-20s16 6 14 20c-2-8-6-12-14-12s-12 4-14 12zM12 6c10 2 14 12 10 22') +
+    `<g ${O}><path d="M128 18q12-14 24 0v10h-24z" fill="#F2C14E"/></g><path d="M100 34l-8-6M180 34l8-6" stroke="${RED}" stroke-width="3" stroke-linecap="round"/>`),
+  hair: svg('A woman with long hair',
+    `<rect width="280" height="160" fill="#F2E6E6"/><rect y="140" width="280" height="20" fill="#E3D3D3"/>` + person(140, 36, '#5E8A9A', 'M-16 22c-3-16 5-22 16-22s19 6 16 22c-2-9-6-14-16-14s-14 5-16 14zM-16 22c-4 20-2 40 2 56M16 22c4 20 2 40-2 56', 1.6)),
+  eye: svg('A big eye',
+    `<rect width="280" height="160" fill="#EFE8DA"/><g ${O}><path d="M60 80q80-70 160 0q-80 70-160 0z" fill="#FFFDF8"/><circle cx="140" cy="80" r="26" fill="#6B4A2E"/><circle cx="140" cy="80" r="12" fill="${INK}"/></g><circle cx="148" cy="72" r="5" fill="#FFFDF8"/>`),
+  height: svg('A tall person next to a short person, with a height mark',
+    `<rect width="280" height="160" fill="#E4EEE4"/><rect y="146" width="280" height="14" fill="#CFDDCF"/>` + person(110, 14, '#4C8A6A', HAIR_SHORT, 1.3) + person(180, 70, '#E0B25C', 'M-14 20c-2-14 6-20 14-20s16 6 14 20c-2-8-6-12-14-12s-12 4-14 12zM12 6c10 2 14 12 10 22', 0.8) +
+    `<path d="M60 14v130M54 14h12M54 144h12" stroke="${RED}" stroke-width="3"/>`),
+  longthing: svg('A long scarf stretched out',
+    `<rect width="280" height="160" fill="#EFE8DA"/><g ${O}><rect x="20" y="66" width="240" height="28" rx="6" fill="${RED}"/></g><path d="M40 66v28M240 66v28" stroke="#FFFDF8" stroke-width="3"/><path d="M20 120h240M20 114v12M260 114v12" stroke="${INK}" stroke-width="2"/>`),
+  shortthing: svg('A short pencil',
+    `<rect width="280" height="160" fill="#EFE8DA"/><g ${O}><rect x="110" y="70" width="44" height="20" fill="#F2C14E"/><path d="M154 70l20 10l-20 10z" fill="#F1CFAE"/></g><path d="M110 120h64M110 114v12M174 114v12" stroke="${INK}" stroke-width="2"/>`),
+  young: svg('A young student with a backpack',
+    `<rect width="280" height="160" fill="#DDEBF2"/><rect y="140" width="280" height="20" fill="#C9D6DD"/>` + person(140, 46, '#5E8A9A', HAIR_SHORT, 1.3) + `<g ${O}><rect x="168" y="96" width="22" height="32" rx="5" fill="${RED}"/></g>`),
+  cute: svg('A cute kitten',
+    `<rect width="280" height="160" fill="#F4EBDD"/><g ${O}><ellipse cx="140" cy="118" rx="44" ry="28" fill="#E3A15C"/><circle cx="140" cy="74" r="34" fill="#E3A15C"/><path d="M112 54l-4-26l22 14zM168 54l4-26l-22 14z" fill="#E3A15C"/></g>` +
+    `<circle cx="128" cy="72" r="5" fill="${INK}"/><circle cx="152" cy="72" r="5" fill="${INK}"/><path d="M136 84q4 4 8 0" stroke="${INK}" stroke-width="2" fill="none"/>`),
+  shopping: svg('A person carrying shopping bags',
+    `<rect width="280" height="160" fill="#F2E6E6"/><rect y="140" width="280" height="20" fill="#E3D3D3"/>` + person(140, 36, '#A45A7A', HAIR_BACK) + `<g ${O}><rect x="88" y="96" width="30" height="36" fill="#F2C14E"/><rect x="164" y="100" width="30" height="32" fill="#7FA487"/></g>`),
+  oneperson: svg('One person standing alone',
+    `<rect width="280" height="160" fill="#EFE7DA"/><rect y="140" width="280" height="20" fill="#E0D3BE"/>` + person(140, 46, '#C0533A', HAIR_BACK, 1.2) + ``),
+  twopeople: svg('Two people side by side',
+    `<rect width="280" height="160" fill="#EFE7DA"/><rect y="140" width="280" height="20" fill="#E0D3BE"/>` + person(110, 46, '#C0533A', HAIR_BACK, 1.2) + person(170, 46, '#5E8A9A', HAIR_SHORT, 1.2) + ``),
+  siblings: svg('A brother and two sisters',
+    `<rect width="280" height="160" fill="#F4EBDD"/><rect y="140" width="280" height="20" fill="#E6D8C2"/>` + person(84, 50, '#4C8A6A', HAIR_SHORT, 1.15) + person(140, 58, '#E0B25C', 'M-14 20c-2-14 6-20 14-20s16 6 14 20c-2-8-6-12-14-12s-12 4-14 12zM12 6c10 2 14 12 10 22', 1.05) + person(196, 66, '#A45A7A', HAIR_BACK, 0.95)),
+  portrait: svg('A framed portrait of a tall young man',
+    `<rect width="280" height="160" fill="#EFE8DA"/><g ${O}><rect x="80" y="10" width="120" height="140" fill="#D9B88F"/><rect x="92" y="22" width="96" height="116" fill="#DDEBF2"/></g>` + person(140, 34, SLATE, HAIR_SHORT, 1.1)),
+  kanji15: svg('Two greeting cards reading 父の日 and 母の日',
+    `<rect width="280" height="160" fill="#F2E6E6"/><g ${O}><rect x="26" y="34" width="106" height="92" rx="6" fill="#DDEBF2"/><rect x="148" y="34" width="106" height="92" rx="6" fill="#F7D6DC"/></g>` +
+    `<text x="79" y="90" text-anchor="middle" font-size="26" font-family="Zen Maru Gothic,sans-serif" font-weight="700" fill="${INK}">父の日</text><text x="201" y="90" text-anchor="middle" font-size="26" font-family="Zen Maru Gothic,sans-serif" font-weight="700" fill="${INK}">母の日</text>`),
+  kanji16: svg('A shop sign shouting 安い! next to a price tag marked 高',
+    `<rect width="280" height="160" fill="#F4EBDD"/><g ${O}><rect x="24" y="30" width="140" height="80" rx="6" fill="${RED}"/><path d="M190 50h60v60h-60l-14-30z" fill="#F2C14E"/></g>` +
+    `<text x="94" y="84" text-anchor="middle" font-size="36" font-family="Zen Maru Gothic,sans-serif" font-weight="700" fill="#FFFDF8">安い!</text><text x="220" y="92" text-anchor="middle" font-size="30" font-family="Zen Maru Gothic,sans-serif" font-weight="700" fill="${INK}">高</text>`),
+  kanji17: svg('A notebook cover reading 新 and a calendar reading 毎日',
+    `<rect width="280" height="160" fill="#EFE8DA"/><g ${O}><rect x="30" y="24" width="96" height="116" rx="4" fill="#7FA487"/><rect x="154" y="36" width="100" height="92" rx="4" fill="#FFFDF8"/><rect x="154" y="36" width="100" height="22" fill="${RED}"/></g>` +
+    `<text x="78" y="96" text-anchor="middle" font-size="44" font-family="Zen Maru Gothic,sans-serif" font-weight="700" fill="#FFFDF8">新</text><text x="204" y="106" text-anchor="middle" font-size="30" font-family="Zen Maru Gothic,sans-serif" font-weight="700" fill="${INK}">毎日</text>`),
+  everydaysign: svg('A banner reading 毎日 and a form saying 書いて',
+    `<rect width="280" height="160" fill="#DDEBF2"/><g ${O}><rect x="20" y="30" width="130" height="60" rx="6" fill="#F2C14E"/><rect x="170" y="40" width="90" height="100" fill="#FFFDF8"/></g>` +
+    `<text x="85" y="72" text-anchor="middle" font-size="32" font-family="Zen Maru Gothic,sans-serif" font-weight="700" fill="${INK}">毎日</text><text x="215" y="72" text-anchor="middle" font-size="20" font-family="Zen Maru Gothic,sans-serif" font-weight="700" fill="${INK}">書いて</text><path d="M184 96h62M184 116h62" stroke="${INK}" stroke-width="2"/>`),
 } as Record<Scene, string>;
 
 export function ill(scene: Scene, cls = ''): HTMLElement {
