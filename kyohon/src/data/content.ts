@@ -21,9 +21,9 @@ export const WORDS: Word[] = [
 export const word = (id: string) => WORDS.find((w) => w.id === id)!;
 
 export const STEPS = [
-  { title: 'Hello', sub: 'Three greetings by ear', mins: 4, can: 'You can greet someone at any time of day', story: 'Mika met Mr Sato from next door on her first morning, and managed a polite Ohayō gozaimasu.', next: 'Next: the five vowel sounds, and your first Japanese letters.' },
+  { title: 'Hello', sub: 'Three greetings by ear', mins: 5, can: 'You can greet someone at any time of day', story: 'Mika met Mr Sato from next door on her first morning, and managed a polite Ohayō gozaimasu.', next: 'Next: the five vowel sounds, and your first Japanese letters.' },
   { title: 'The five vowels', sub: 'あ い う え お and two words', mins: 8, can: 'You can read and write the five vowels', story: 'Back home, she started on the letters she kept seeing on signs: the five vowels.', next: 'Next: the greetings come back, plus thank you and excuse me.' },
-  { title: 'Thank you', sub: 'Greetings again, and two new phrases', mins: 5, can: 'You can thank someone and get their attention', story: 'Mr Sato brought round a small welcome gift. She thanked him properly.', next: 'Next: five more letters, the k row.' },
+  { title: 'Thank you', sub: 'Greetings again, and two new phrases', mins: 6, can: 'You can thank someone and get their attention', story: 'Mr Sato brought round a small welcome gift. She thanked him properly.', next: 'Next: five more letters, the k row.' },
   { title: 'The k row', sub: 'か き く け こ and four words', mins: 10, can: 'You can read and write ten letters', story: 'On the walk to the station, she read her first real words on the signs.', next: 'Next: short exchanges aloud, then the chapter check.' },
   { title: 'Put it together', sub: 'Speaking and the chapter check', mins: 7, can: '', next: '', story: 'By the end of the week she could greet the whole street, and say thank you and excuse me without thinking.' },
 ];
