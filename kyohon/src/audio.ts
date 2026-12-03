@@ -26,8 +26,10 @@ export function sayLine(id: string, kind: 'f' | 'm' = 'f', slow = false): Promis
  * Elsewhere: a recording by Nanami, because the computer's built-in Japanese voices sound robotic. */
 export async function sayKana(k: string, slow = false) {
   stopAll();
+  // A small っ has no sound of its own: play a word that shows it instead.
+  if (k === 'っ') { await sayLine('kitte', 'f', slow); return; }
   if (!native) {
-    const a = new Audio(`kana/${k.codePointAt(0)!.toString(16)}${slow ? '-s' : ''}.mp3`);
+    const a = new Audio(`kana/${[...k].map((c) => c.codePointAt(0)!.toString(16)).join('-')}${slow ? '-s' : ''}.mp3`);
     clip = a;
     if (await a.play().then(() => true, () => false)) return;
   }

@@ -3,10 +3,12 @@ import { h, jp, ic } from './ui';
 import { show, runSession, Stats, Card, nav, tagEl, Tag, help } from './engine';
 import { S, save, reset, learnKana, knows, dueItems, today, weak, grade, away, fadeSample, applyFadeCheck, fadingFirst, fadingCount, strength, needsRescue, markRescued, Size, Strength } from './store';
 import { planReminders, allowReminders, REMIND_TIMES } from './remind';
-import { STEPS, STEP_KANA, WORDS, L, PHRASES, Scene, storySoFar, STEP_ITEMS, phrase } from './data/content';
-import { ROWS, ALL, kanaOf, ROW_NAMES } from './data/kana';
+import { STEPS, STEP_KANA, WORDS, L, PHRASES, storySoFar, STEP_ITEMS, phrase, CHAPTERS, where, grammar } from './data/content';
+import { markSvg } from './logo';
+import { dev, devOn, devOff, devJump, DEV_CODE } from './store';
+import { ROWS, ALL, kanaOf, ROW_NAMES, MARKED } from './data/kana';
 import { stepCards, kanaLesson } from './lessons';
-import { quizFor, recallSound, recallLetter, writeKana, spell, typeSound, shuffle, pick, sayIt } from './cards';
+import { rl, quizFor, recallSound, recallLetter, writeKana, spell, typeSound, shuffle, pick, sayIt } from './cards';
 import { ill } from './art';
 import { sayLine, sayKana, sfx } from './audio';
 import { strokeAnim } from './strokes';
@@ -18,15 +20,16 @@ import { saveProgress, openProgress } from './transfer';
 const top = (title: string, back: () => void = home) => h('div', { class: 'top' }, h('button', { class: 'x', 'aria-label': 'Back', onclick: back }, ic('back', '')), h('h2', null, title), h('span', { class: 'sp' }));
 /** The bottom bar on the five main screens. */
 type TabName = 'today' | 'course' | 'kana' | 'words' | 'me';
-const tabs = (cur: TabName) => h('nav', { class: 'tabs', 'aria-label': 'Main' }, h('div', { class: 'brand', 'aria-hidden': 'true' }, h('span', { class: 'jp' }, '教本'), 'Kyōhon'), ...([
+const tabs = (cur: TabName) => h('nav', { class: 'tabs', 'aria-label': 'Main' }, h('div', { class: 'brand', 'aria-hidden': 'true' }, logo(), 'Shirube', dev.on ? h('span', { class: 'devtag' }, 'DEV') : null), ...([
   ['today', 'Today', ic('home'), home], ['course', 'Course', ic('book'), chapterCover], ['kana', 'Kana', h('span', { class: 'ka', 'aria-hidden': 'true' }, 'あ'), kanaChart],
   ['words', 'Words', ic('cards'), wordList], ['me', 'Me', ic('user'), me],
 ] as [TabName, string, Node, () => void][]).map(([k, name, icon, go], i) => h('button', { 'aria-current': k === cur ? 'page' : null, onclick: () => { if (k !== cur) go(); } }, icon, h('span', null, name), h('kbd', null, String(i + 1)))));
-const SEAL = ['一', '二', '三', '四', '五'];
-const STEP_SCENE: Scene[] = ['morning', 'house', 'gift', 'face', 'excuse'];
-const STEP_TAGS: Tag[][] = [['listen'], ['read'], ['speak', 'listen'], ['read'], ['speak', 'read']];
-const CHAPTER = { title: 'First words', can: 'greet people, say thank you and excuse me, and read ten letters',
-  story: 'Mika has just moved to a small street in Tokyo. On her first morning she meets Mr Sato from next door, and has no idea what to say.' };
+const SEAL = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+/** The way-marker logo, drawn in the current theme's colours. */
+const logo = () => { const s = h('span', { class: 'logo' }); s.innerHTML = markSvg(null, 'var(--accent)', 'var(--raise)', 'var(--hair)', 'var(--fg)'); return s; };
+/** The chapter the learner is in (or the last one, once everything is finished). */
+const here = () => where(Math.min(S.step, STEPS.length - 1));
+const allDone = () => S.step >= STEPS.length;
 const segs = (n: number, on: number) => h('div', { class: 'segs', 'aria-hidden': 'true' }, ...Array.from({ length: n }, (_, i) => h('i', { class: i < on ? 'on' : '' })));
 export function applySettings() {
   const dark = S.settings.theme === 'dark' || (S.settings.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
@@ -42,8 +45,8 @@ export function onResize() { if (document.querySelector('#app .view .kc')) kanaC
 export function welcome() {
   const feat = (cls: string, icon: string, text: string) => h('div', { class: 'row', style: { gap: '12px' } }, h('span', { class: `ib ${cls}`, style: { width: '36px', height: '36px', borderRadius: '12px', display: 'grid', placeItems: 'center' } }, ic(icon)), h('span', null, text));
   show(h('div', { class: 'pg' },
-    h('div', { style: { position: 'relative' } }, ill('morning'), h('span', { class: 'jp', 'aria-hidden': 'true', style: { position: 'absolute', left: '14px', top: '14px', width: '54px', height: '54px', borderRadius: '18px', background: 'var(--accent)', color: 'var(--on-accent)', display: 'grid', placeItems: 'center', fontSize: '30px', fontWeight: '700', boxShadow: '0 6px 16px rgba(0,0,0,.18)' } }, '教')),
-    h('p', { class: 'ey', style: { marginTop: '8px' } }, 'Kyōhon'),
+    h('div', { style: { position: 'relative' } }, ill('morning'), h('span', { class: 'jp', 'aria-hidden': 'true', style: { position: 'absolute', left: '14px', top: '14px', width: '54px', height: '54px', borderRadius: '18px', background: 'var(--raise)', color: 'var(--on-accent)', display: 'grid', placeItems: 'center', fontSize: '30px', fontWeight: '700', boxShadow: '0 6px 16px rgba(0,0,0,.18)' } }, logo())),
+    h('p', { class: 'ey', style: { marginTop: '8px' } }, 'Shirube 標'),
     h('h1', { class: 'lt', style: { fontSize: '1.85rem', lineHeight: '1.15', letterSpacing: '-.015em' } }, 'Learn Japanese properly, a few minutes at a time.'),
     feat('listen', 'ear', 'Hear real Japanese voices'), feat('speak', 'mic', 'Speak, and see what was understood'), feat('read', 'pen', 'Write every letter with your finger')),
   h('div', { class: 'ft' },
@@ -66,12 +69,12 @@ let parts: (() => void)[] = [];
 function nextPart() { const f = parts.shift(); if (f) f(); else home(); }
 const quit = () => { parts = []; home(); };
 function planOf(size: Size) {
-  const done = S.step >= STEPS.length, due = S.warmDay === today() ? [] : dueItems(reviewCap(size));
+  const done = allDone(), due = S.warmDay === today() ? [] : dueItems(reviewCap(size));
   const out: [string, string, () => void][] = [];
   if (size === 2) { const ids = due.length ? due : fadingFirst(6); if (ids.length) out.push(['redo', `Review · ${ids.length} items most likely to fade`, () => review(ids, 'Two-minute review')]); return out; }
   if (due.length) out.push(['redo', `Warm-up · ${due.length} items, the most faded first`, () => review(due, 'Warm-up')]);
   if (!done && holdNew()) out.push(['redo', 'Extra review · new material waits until these settle', () => review(fadingFirst(8), 'Extra review')]);
-  else if (!done) out.push(['book', `Step ${S.step + 1} · ${STEPS[S.step].title}`, startStep]);
+  else if (!done) out.push(['book', `Chapter ${here().ch + 1}, step ${here().i + 1} · ${STEPS[S.step].title}`, startStep]);
   else out.push(['pen', 'Kana practice', practice]);
   if (size === 15 && knownPhrases().length) out.push(['mic', 'Speaking · say three phrases aloud', speakPractice]);
   return out;
@@ -82,16 +85,16 @@ export function home() {
   if (!S.started) return welcome();
   planReminders();
   if (away() >= 3 && S.backDay !== today() && Object.values(S.items).filter((i) => i.seen).length >= 4) return welcomeBack();
-  const done = S.step >= STEPS.length, n = Math.min(S.step, STEPS.length - 1), st = STEPS[n], size = S.settings.size, plan = planOf(size);
+  const done = allDone(), n = Math.min(S.step, STEPS.length - 1), st = STEPS[n], w = here(), size = S.settings.size, plan = planOf(size);
   const setSize = (v: Size) => { S.settings.size = v; save(); home(); };
   const hero = done
-    ? h('div', { class: 'hero' }, ill('sign'), h('div', { class: 'in2' }, h('p', { class: 'ey' }, 'Chapter 1 · complete'), h('h2', null, 'Chapter 2 is being written'),
+    ? h('div', { class: 'hero' }, ill('sign'), h('div', { class: 'in2' }, h('p', { class: 'ey' }, `Chapter ${CHAPTERS.length} · complete`), h('h2', null, `Chapter ${CHAPTERS.length + 1} is being written`),
         h('p', { class: 'hint' }, 'Until then, your daily session and the kana trainer keep everything fresh, and you can learn more rows of letters ahead.')))
-    : h('div', { class: 'hero' }, ill(STEP_SCENE[n]), h('div', { class: 'in2' },
-        h('div', { class: 'hh' }, h('p', { class: 'ey' }, 'Up next · Chapter 1'), h('span', { class: 'hint' }, `Step ${n + 1} of ${STEPS.length}`)),
+    : h('div', { class: 'hero' }, ill(st.scene), h('div', { class: 'in2' },
+        h('div', { class: 'hh' }, h('p', { class: 'ey' }, `Up next · Chapter ${w.ch + 1}`), h('span', { class: 'hint' }, `Step ${w.i + 1} of ${w.count}`)),
         h('h2', null, st.title),
-        h('div', { class: 'chips' }, h('span', { class: 'chip' }, `${st.mins} min`), ...STEP_TAGS[n].map(tagEl)),
-        segs(STEPS.length, S.step)));
+        h('div', { class: 'chips' }, h('span', { class: 'chip' }, `${st.mins} min`), ...st.tags.map(tagEl)),
+        segs(w.count, w.i)));
   show(h('div', { class: 'pg today' },
     h('div', { class: 'hello' }, h('div', null, h('p', { class: 'ey', style: { color: 'var(--muted)' } }, new Date().toLocaleDateString('en', { weekday: 'long' })), h('h1', null, part()))),
     hero,
@@ -110,16 +113,16 @@ export function home() {
 
 /* ---------- welcome back and the quick fade check ---------- */
 function welcomeBack() {
-  const done = S.step >= STEPS.length, story = storySoFar(Math.min(S.step, STEPS.length));
+  const done = allDone(), story = storySoFar(Math.min(S.step, STEPS.length)), w = here();
   show(h('div', { class: 'pg' },
     h('p', { class: 'ey', style: { color: 'var(--muted)' } }, 'Today'), h('h1', { class: 'lt', style: { fontSize: '1.75rem' } }, 'Good to see you'),
     h('div', { class: 'card', style: { gap: '6px' } }, h('span', { class: 'hint' }, 'Where you were'),
-      h('b', null, done ? 'Chapter 1 · complete' : `Chapter 1 · Step ${S.step + 1} of ${STEPS.length}: ${STEPS[S.step].title}`),
+      h('b', null, done ? `Chapter ${CHAPTERS.length} · complete` : `Chapter ${w.ch + 1} · Step ${w.i + 1} of ${w.count}: ${STEPS[S.step].title}`),
       story.length ? h('div', { class: 'sofar' }, ...story.map((t) => h('p', null, t))) : null),
     h('p', { class: 'p muted' }, 'A quick check of eight things finds what is still there. Anything that faded comes back a few at a time, never as a pile.')),
   h('div', { class: 'ft' },
     h('button', { class: 'btn', onclick: fadeCheck }, 'Quick catch-up · 3 min'),
-    h('button', { class: 'link c', onclick: () => { S.backDay = today(); save(); home(); } }, done ? 'Skip for now' : `Skip, carry on with step ${S.step + 1}`)));
+    h('button', { class: 'link c', onclick: () => { S.backDay = today(); save(); home(); } }, done ? 'Skip for now' : `Skip, carry on with step ${w.i + 1}`)));
   nav.home = true;
 }
 function fadeCheck() {
@@ -173,20 +176,25 @@ function speakPractice() {
 }
 
 /* ---------- chapter cover (Course) ---------- */
-function chapterCover() {
-  const done = S.step >= STEPS.length;
+function chapterCover(ch = here().ch) {
+  const c = CHAPTERS[ch], first = where(STEPS.indexOf(c.steps[0])).first, cur = S.step - first, inThis = cur >= 0 && cur < c.steps.length;
   show(h('div', { class: 'pg' },
-    h('div', { class: 'cover' }, ill('morning')),
-    h('p', { class: 'ey' }, 'Chapter 1'), h('h1', { class: 'lt', style: { fontSize: '1.75rem' } }, CHAPTER.title),
-    h('p', { class: 'story' }, CHAPTER.story),
-    S.step ? h('div', { class: 'sofar' }, h('span', { class: 'ey' }, 'Story so far'), ...storySoFar(Math.min(S.step, STEPS.length)).map((t) => h('p', null, t))) : null,
-    h('p', { class: 'p' }, h('b', null, 'By the end '), `you can ${CHAPTER.can}.`),
-    h('ol', { class: 'steps' }, ...STEPS.map((st, i) => {
-      const state = i < S.step ? 'done' : i === S.step ? 'now' : 'next';
+    h('div', { class: 'cover' }, ill(c.cover)),
+    h('p', { class: 'ey' }, `Chapter ${ch + 1}`), h('h1', { class: 'lt', style: { fontSize: '1.75rem' } }, c.title),
+    h('p', { class: 'story' }, c.story),
+    inThis && S.step ? h('div', { class: 'sofar' }, h('span', { class: 'ey' }, 'Story so far'), ...storySoFar(S.step).map((t) => h('p', null, t))) : null,
+    h('p', { class: 'p' }, h('b', null, 'By the end '), `you can ${c.can}.`),
+    h('ol', { class: 'steps' }, ...c.steps.map((st, i) => {
+      const state = i < cur ? 'done' : i === cur ? 'now' : 'next';
       return h('li', { class: state }, h('span', { class: 'n' }, state === 'done' ? ic('check', '') : String(i + 1)),
         h('span', { class: 't' }, h('b', null, st.title), h('small', null, st.sub)), h('span', { class: 'hint' }, state === 'now' ? `${st.mins} min` : state === 'done' ? 'Done' : ''));
-    }))),
-  done ? null : h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: startStep }, S.step === 0 && S.pos === 0 ? 'Start step 1' : `Continue step ${S.step + 1}`)),
+    })),
+    h('div', { class: 'grp' }, h('span', null, 'All chapters'), h('div', { class: 'list2' }, ...CHAPTERS.map((x, i) => {
+      const f = where(STEPS.indexOf(x.steps[0])).first, state = S.step >= f + x.steps.length ? 'Done' : S.step >= f ? 'In progress' : dev.on ? 'Open (dev)' : 'Later';
+      return h('button', { class: 'li', 'aria-current': i === ch ? 'page' : null, onclick: () => chapterCover(i) }, h('span', null, h('b', null, `${i + 1}. `), x.title), h('span', { class: 'hint' }, state));
+    }), h('div', { class: 'li' }, h('span', { class: 'hint' }, `Chapters ${CHAPTERS.length + 1} to 6 finish Batch 1 (all hiragana and introductions). Being written.`))))),
+  inThis ? h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: startStep }, S.step === 0 && S.pos === 0 ? 'Start step 1' : `Continue step ${cur + 1}`))
+    : dev.on ? h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: () => { devJump(first, STEP_KANA[first - 1] ?? ''); startStep(); } }, 'Dev: jump here')) : null,
   tabs('course'));
 }
 
@@ -197,11 +205,12 @@ function startStep() {
   const fresh0 = S.pos === 0;
   if (fresh0) { S.base = [...S.kana]; save(); }
   const t0 = Date.now(), recap = fresh0 ? lastTime(n) : [];
-  runSession({ cards: [...recap, ...stepCards(n, S.base)], start: S.pos, notes: () => notesFor(STEP_ITEMS[n], `Step ${n + 1} · ${STEPS[n].title}`), onPos: (i) => { S.pos = Math.max(0, i - recap.length); save(); }, onExit: quit, onDone: (stats) => {
+  runSession({ cards: [...recap, ...stepCards(n, S.base)], start: S.pos, notes: () => notesFor(STEP_ITEMS[n], `Step ${where(n).i + 1} · ${STEPS[n].title}`), onPos: (i) => { S.pos = Math.max(0, i - recap.length); save(); }, onExit: quit, onDone: (stats) => {
     const fresh = [...STEP_KANA[n]].filter((k) => !S.base.includes(k)).length;
     learnKana([...STEP_KANA[n]]);
     S.step = n + 1; S.pos = 0; save(); sfx('done');
-    if (S.step >= STEPS.length) chapterResult(stats); else stepDone(n, stats, fresh, Math.max(1, Math.round((Date.now() - t0) / 60000)));
+    const w = where(n);
+    if (w.i === w.count - 1) chapterResult(stats, w.ch); else stepDone(n, stats, fresh, Math.max(1, Math.round((Date.now() - t0) / 60000)));
   } });
 }
 /** Two or three quick questions from the step before, so new work builds on what is still there. */
@@ -217,16 +226,16 @@ function notesFor(ids: string[], title: string): Node[] {
   if (!met.length) return [h('h4', null, title), h('p', { class: 'hint' }, 'What you learn in this lesson collects here, like a page of notes.')];
   return [h('h4', null, title),
     ks.length ? h('div', { class: 'nl' }, ...ks.map((k) => h('button', { class: 'nr', onclick: () => sayKana(k) }, h('b', { class: 'jp', lang: 'ja' }, k), h('span', null, kanaOf(k).r), h('small', null, S.hooks[`k:${k}`] ?? kanaOf(k).hook)))) : null,
-    ws.length ? h('div', { class: 'nl' }, ...ws.map((id) => { const [t, key] = id.split(':'); return h('button', { class: 'nr', onclick: () => sayLine(key) },
+    ws.length ? h('div', { class: 'nl' }, ...ws.map((id) => { const [t, key] = id.split(':'); if (t === 'g') return h('div', { class: 'nr' }, h('b', null, grammar(key).pattern), h('small', null, grammar(key).note)); return h('button', { class: 'nr', onclick: () => sayLine(key) },
       // Phrases are shown in romaji: they use letters the course has not taught yet.
       t === 'w' ? h('b', { class: 'jp', lang: 'ja' }, L[key].ja) : h('b', null, label(id)), h('small', null, L[key].en)); })) : null,
   ].filter(Boolean) as Node[];
 }
 function stepDone(n: number, stats: Stats, letters: number, mins: number) {
-  const st = STEPS[n];
+  const st = STEPS[n], w = where(n);
   show(h('div', { class: 'pg' }, h('div', { class: 'mid', style: { alignItems: 'center', textAlign: 'center' } },
-    h('div', { class: 'seal', 'aria-hidden': 'true' }, SEAL[n]),
-    h('p', { class: 'ey' }, `Step ${n + 1} of ${STEPS.length} · done`), h('h2', { class: 'lt' }, st.title),
+    h('div', { class: 'seal', 'aria-hidden': 'true' }, SEAL[w.i]),
+    h('p', { class: 'ey' }, `Step ${w.i + 1} of ${w.count} · done`), h('h2', { class: 'lt' }, st.title),
     h('p', { class: 'p muted' }, `${st.can}.`),
     h('div', { class: 'card stats', style: { width: '100%' } },
       h('div', null, h('b', null, `${stats.right}/${stats.asked}`), h('span', null, 'right first time')),
@@ -234,35 +243,40 @@ function stepDone(n: number, stats: Stats, letters: number, mins: number) {
       h('div', null, h('b', null, `${mins} min`), h('span', null, 'spent'))),
     h('p', { class: 'hint' }, st.next))),
   parts.length ? h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: nextPart }, 'Continue'), h('button', { class: 'link c', onclick: quit }, 'Stop here for today'))
-    : h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: startStep }, `Continue to step ${n + 2}`), h('button', { class: 'link c', onclick: home }, 'Stop here for today')));
+    : h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: startStep }, `Continue to step ${w.i + 2}`), h('button', { class: 'link c', onclick: home }, 'Stop here for today')));
 }
-const label = (item: string) => { const [k, id] = item.split(':'); return k === 'k' ? id : k === 'w' ? `${L[id].ja} (${L[id].en})` : L[id].chunks.map((c) => c[1]).join(' ').replace(/^./, (c) => c.toUpperCase()); };
-function chapterResult(stats: Stats) {
+const label = (item: string) => { const [k, id] = item.split(':'); return k === 'k' ? id : k === 'g' ? grammar(id).title : k === 'w' ? `${L[id].ja} (${L[id].en})` : L[id].chunks.map((c) => c[1]).join(' ').replace(/^./, (c) => c.toUpperCase()); };
+function chapterResult(stats: Stats, ch: number) {
+  const c = CHAPTERS[ch], newKana = [...(c.steps[c.steps.length - 1].kana)].filter((k) => !(ch ? CHAPTERS[ch - 1].steps.at(-1)!.kana : '').includes(k));
   const missed = Object.keys(S.items).filter(weak).slice(0, 4);
   const date = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
   show(h('div', { class: 'pg' },
     h('div', { class: 'cert' },
-      h('p', { class: 'ey', style: { color: 'var(--muted)' } }, 'Chapter 1 · complete'), h('h2', { class: 'lt' }, CHAPTER.title),
-      h('p', { class: 'p muted' }, `You can now ${CHAPTER.can}.`),
-      h('div', { class: 'kg5', lang: 'ja', style: { width: '100%' } }, ...[...'あいうえおかきくけこ'].map((k) => h('span', null, k))),
-      h('div', { class: 'foot' }, h('span', { class: 'hint', style: { textAlign: 'left' } }, 'Finished', h('br'), h('b', { style: { color: 'var(--fg)' } }, date)), h('div', { class: 'seal sm', 'aria-hidden': 'true' }, '一'))),
+      h('p', { class: 'ey', style: { color: 'var(--muted)' } }, `Chapter ${ch + 1} · complete`), h('h2', { class: 'lt' }, c.title),
+      h('p', { class: 'p muted' }, `You can now ${c.can}.`),
+      newKana.length ? h('div', { class: 'kg5', lang: 'ja', style: { width: '100%' } }, ...newKana.map((k) => h('span', null, k))) : null,
+      h('div', { class: 'foot' }, h('span', { class: 'hint', style: { textAlign: 'left' } }, 'Finished', h('br'), h('b', { style: { color: 'var(--fg)' } }, date)), h('div', { class: 'seal sm', 'aria-hidden': 'true' }, SEAL[ch] ?? '終'))),
     stats.asked ? h('p', { class: 'hint c' }, `Chapter check: ${stats.right} of ${stats.asked} right on the first try.`) : null,
     missed.length ? h('div', { class: 'res' }, h('span', { class: 'ey' }, 'Worth another look'), h('span', { class: 'p' }, missed.map(label).join(' · ')), h('span', { class: 'hint' }, 'These open tomorrow’s warm-up.')) : null),
-  h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: signMoment }, 'Next')));
+  h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: () => (c.sign ? signMoment(c.sign) : nextPart()) }, 'Next')));
 }
-function signMoment() {
-  show(h('div', { class: 'pg' }, ill('sign'),
-    h('span', { class: 'tag', style: { background: 'var(--goodbg)', color: 'var(--good)' } }, 'Real Japan'), h('h2', { class: 'lt', style: { fontSize: '1.3rem' } }, 'You can read this sign'),
-    h('p', { class: 'p' }, 'Station signs in Japan show the name in hiragana. Every letter on this one is yours: ', jp('あ · お · き'), '. It says Aoki.')),
+function signMoment(sg: NonNullable<(typeof CHAPTERS)[number]['sign']>) {
+  show(h('div', { class: 'pg' }, ill(sg.scene),
+    h('span', { class: 'tag', style: { background: 'var(--goodbg)', color: 'var(--good)' } }, 'Real Japan'), h('h2', { class: 'lt', style: { fontSize: '1.3rem' } }, sg.title),
+    h('p', { class: 'p' }, sg.text)),
   h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: nextPart }, parts.length ? 'Continue' : 'Done for today')));
 }
 
 /* ---------- kana trainer ---------- */
-const CHART = ['あいうえお', 'かきくけこ', 'さしすせそ', 'たちつてと', 'なにぬねの', 'はひふへほ', 'まみむめも', 'や ゆ よ', 'らりるれろ', 'わ を ん'];
+const BASE_CHART = ['あいうえお', 'かきくけこ', 'さしすせそ', 'たちつてと', 'なにぬねの', 'はひふへほ', 'まみむめも', 'や ゆ よ', 'らりるれろ', 'わ を ん'];
+/** The rows with the two marks join the chart once the course has taught the first of them. */
+let CHART = BASE_CHART;
+const chartRows = () => (CHART = MARKED.some((r) => r.some((k) => knows(k.k))) ? [...BASE_CHART, ...MARKED.map((r) => r.map((k) => k.k).join(''))] : BASE_CHART);
 function nextRow() { return ROWS.findIndex((r) => r.some((k) => !knows(k.k))); }
 const sure = (k: string) => { const it = S.items[`k:${k}`]; return it ? Math.min(3, 1 + it.box) : 0; };
 /** The kana chart. On a wide screen the letter page stays open beside it (arrow keys move through the chart). */
 export function kanaChart(sel?: string) {
+  chartRows();
   const nr = nextRow(), side = wide();
   const cur = side ? sel ?? S.kana[S.kana.length - 1] ?? 'あ' : undefined;
   const open = (k: string) => (side ? (kanaChart(k), sayKana(k)) : kanaPage(k));
@@ -361,11 +375,11 @@ function wordList() {
   show(h('div', { class: 'pg' },
     h('div', { class: 'hello' }, h('h1', null, 'Words'), h('span', { class: 'hint' }, `${ws.length} words · ${ps.length} phrases`)),
     !ws.length && !ps.length ? h('p', { class: 'p muted' }, 'Words and phrases appear here as you meet them in the chapters.') : null,
-    ws.length ? h('div', { class: 'wg' }, ...ws.map((w) => h('button', { class: 'wc', onclick: () => sayLine(w.id) }, ill(w.scene), h('b', { lang: 'ja' }, L[w.id].ja), h('small', null, L[w.id].en), h('span', { class: 'pb' }, ic('sound', ''))))) : null,
+    ws.length ? h('div', { class: 'wg' }, ...ws.map((w) => h('button', { class: 'wc', onclick: () => sayLine(w.id) }, ill(w.scene), [...L[w.id].ja].every(knows) ? h('b', { lang: 'ja' }, L[w.id].ja) : rl(w.id), h('small', null, L[w.id].en), h('span', { class: 'pb' }, ic('sound', ''))))) : null,
     ps.length ? h('p', { class: 'ey', style: { marginTop: '6px' } }, 'Phrases') : null,
     ps.length ? h('div', { class: 'list2' }, ...ps.map((p) => h('button', { class: 'rowcard', style: { boxShadow: 'none', borderRadius: '0' }, onclick: () => sayLine(p.id) },
       h('span', { class: 'ib listen' }, ic('sound')), h('span', { class: 'tx' }, h('b', null, label(`p:${p.id}`)), h('span', { class: 'hint' }, L[p.id].en))))) : null,
-    ws.length >= 2 ? h('button', { class: 'btn ghost', onclick: () => runSession({ cards: shuffle(ws).map((w, i) => spell(w.id, i % 2 ? 'audio' : 'pic')), onExit: wordList, onDone: wordList }) }, 'Quiz me on the words') : null),
+    ws.length >= 2 ? h('button', { class: 'btn ghost', onclick: () => runSession({ cards: shuffle(ws).map((w, i) => ([...L[w.id].ja].every(knows) ? spell(w.id, i % 2 ? 'audio' : 'pic') : quizFor(`w:${w.id}`))).filter((c): c is Card => !!c), onExit: wordList, onDone: wordList }) }, 'Quiz me on the words') : null),
   tabs('words'));
 }
 
@@ -410,7 +424,7 @@ function transferRow() {
     const ok = await openProgress();
     armed = false; openBtn.textContent = 'Open a progress file';
     if (ok === null) return;
-    if (!ok) { msg.textContent = 'That file is not Kyōhon progress. Choose a file saved from Kyōhon.'; return; }
+    if (!ok) { msg.textContent = 'That file is not Shirube progress. Choose a file saved from Shirube or Kyōhon.'; return; }
     applySettings(); sfx('done'); home();
   } }, 'Open a progress file');
   return h('div', { class: 'li', style: { flexDirection: 'column', alignItems: 'stretch', gap: '10px' } },
@@ -437,7 +451,7 @@ function me() {
       h('div', { class: 'stats', style: { padding: '4px 0' } },
         h('div', null, h('b', null, String(S.kana.length)), h('span', null, 'letters')),
         h('div', null, h('b', null, String(wordsMet)), h('span', null, 'words and phrases')),
-        h('div', null, h('b', null, `${Math.min(S.step, STEPS.length)}/${STEPS.length}`), h('span', null, 'steps of Chapter 1'))),
+        h('div', null, h('b', null, allDone() ? `${CHAPTERS.length}` : `${here().ch + 1}.${here().i + 1}`), h('span', null, allDone() ? 'chapters done' : 'chapter and step'))),
       h('span', { class: 'hint' }, 'Missing a day costs nothing. After a break, a short catch-up picks up where you left off.')),
     memoryMap(),
     grp('Study',
@@ -463,6 +477,33 @@ function me() {
     h('button', { class: 'link c', onclick: levelCheck }, 'Take the level check'),
     wipe,
     h('p', { class: 'hint' }, `Your progress is kept on this ${DEVICE} only, until you save it to a file above. Stroke order data: KanjiVG, by Ulrich Apel (CC BY-SA 3.0). Voices: Nanami and Keita.`),
-    h('p', { class: 'hint' }, `Version ${__APP_VERSION__}`)),
+    dev.on ? devTools() : null,
+    versionLine()),
   tabs('me'));
+}
+
+/* ---------- dev tools (unlocked with a secret code) ---------- */
+/** Tapping the version five times shows a box for the dev-tools code. */
+function versionLine() {
+  let taps = 0;
+  const box = h('div', { class: 'row', hidden: true });
+  const input = h('input', { class: 'in', type: 'text', autocapitalize: 'none', autocomplete: 'off', spellcheck: 'false', placeholder: 'Code', 'aria-label': 'Code' }) as HTMLInputElement;
+  const msg = h('p', { class: 'hint' });
+  const go = () => { if (input.value.trim().toLowerCase() === DEV_CODE) { devOn(); sfx('done'); me(); } else { msg.textContent = 'That code is not right.'; sfx('bad'); } };
+  input.addEventListener('keydown', (e) => { if ((e as KeyboardEvent).key === 'Enter') go(); });
+  box.append(input, h('button', { class: 'btn ghost', onclick: go }, 'Unlock'));
+  const v = h('p', { class: 'hint', onclick: () => { if (dev.on) return; if (++taps >= 5) { box.hidden = false; input.focus(); } } }, `Version ${__APP_VERSION__}`);
+  return h('div', null, v, box, msg);
+}
+function devTools() {
+  const btn = (t: string, fn: () => void) => h('button', { class: 'li', onclick: fn }, h('span', null, t));
+  const jump = (n: number) => { devJump(n, STEP_KANA[n - 1] ?? ''); startStep(); };
+  return h('div', { class: 'grp' }, h('span', null, 'Dev tools (sandbox)'), h('div', { class: 'list2' },
+    h('div', { class: 'li' }, h('span', { class: 'hint' }, 'You are in a sandbox copy of your progress. Nothing here changes your real progress. Turning dev tools off puts you back exactly where you were.')),
+    ...CHAPTERS.flatMap((c, ci) => c.steps.map((st, i) => { const n = STEPS.indexOf(st); return btn(`Open ${ci + 1}.${i + 1} · ${st.title}${n === S.step ? ' (current)' : ''}`, () => jump(n)); })),
+    btn('Mark every chapter finished', () => { devJump(STEPS.length, STEP_KANA[STEPS.length - 1]); home(); }),
+    btn('Teach every hiragana', () => { learnKana(ALL.map((k) => k.k)); me(); }),
+    btn('Make everything due today', () => { const t = today(); for (const it of Object.values(S.items)) it.due = t; S.warmDay = 0; save(); home(); }),
+    btn('Pretend I was away for 5 days', () => { const t = today(); for (const it of Object.values(S.items)) { it.last -= 5; it.due -= 5; } S.lastDay = t - 5; S.backDay = 0; save(); home(); }),
+    h('button', { class: 'li', onclick: () => { devOff(); applySettings(); sfx('done'); home(); } }, h('b', null, 'Turn off dev tools and return to my progress'))));
 }

@@ -1,9 +1,9 @@
 /** Every kind of lesson card. Each one asks the learner to do something: hear, say, write, spell or choose. */
 import { h, jp, ic } from './ui';
-import { Card, Run, fb } from './engine';
+import { Card, Run, fb, Tag } from './engine';
 import { ill, av, SPEAKER } from './art';
 import { sayLine, sayKana, sfx } from './audio';
-import { L, Scene, phrase, word, PHRASES } from './data/content';
+import { L, Scene, phrase, word, PHRASES, WORDS, grammar } from './data/content';
 import { ALL, kanaOf } from './data/kana';
 import { S, knows, meet, learnKana, confuse } from './store';
 import { strokeAnim, strokesOf } from './strokes';
@@ -21,8 +21,8 @@ const playBtn = (fn: () => void, label = '▶', cls = '') => h('button', { class
 /** Japanese with romaji under any chunk that has a letter the learner has not been taught. Taught letters are in ink. */
 export function rl(id: string): HTMLElement {
   return h('div', { class: 'rl', lang: 'ja' }, ...L[id].chunks.map(([ja, ro]) => {
-    const all = [...ja].every(knows);
-    return h('span', null, h('span', { style: { flexDirection: 'row' } }, ...[...ja].map((c) => (knows(c) ? c : h('i', null, c)))), h('small', { lang: 'en' }, all ? '' : ro));
+    const all = [...ja].every((c) => knows(c) || /[。、？！]/.test(c));
+    return h('span', null, h('span', { style: { flexDirection: 'row' } }, ...[...ja].map((c) => (knows(c) || /[。、？！]/.test(c) ? c : h('i', null, c)))), h('small', { lang: 'en' }, all ? '' : ro));
   }));
 }
 const audioRow = (id: string) => h('div', { class: 'row c' }, playBtn(() => sayLine(id)), playBtn(() => sayLine(id, 'f', true), '½'));
@@ -40,16 +40,16 @@ export const hear = (id: string): Card => ({
 });
 
 export interface Opt { conf?: string; label?: string; jp?: string; scene?: Scene; small?: string; ok?: boolean; play?: () => void }
-export interface PickSpec { item?: string; prompt: string; audio?: () => void; big?: string; opts: Opt[]; ok: string; no: string; delay?: boolean; note?: { title: string; text: string }; cols?: 1 | 2 | 3; pre?: () => Node }
+export interface PickSpec { tag?: Tag; item?: string; prompt: string; audio?: () => void; big?: string; opts: Opt[]; ok: string; no: string; delay?: boolean; note?: { title: string; text: string }; cols?: 1 | 2 | 3; pre?: () => Node }
 /** Choose one of two or three answers. With delay, the choices appear a moment later so the learner recalls first. */
 export const choose = (s: PickSpec): Card => ({
   item: s.item,
-  tag: s.big ? 'read' : 'listen',
+  tag: s.tag ?? (s.big ? 'read' : 'listen'),
   build(run, body) {
     const opts = shuffle(s.opts), cols = s.cols ?? (opts.length === 2 ? 2 : 3);
     const grid = h('div', { class: `opts ${cols === 1 ? 'one' : cols === 2 ? 'two' : ''} ${s.delay ? 'wait' : ''}` });
     if (s.note) body.append(h('div', { class: 'note' }, h('h4', null, s.note.title), h('p', null, s.note.text)));
-    body.append(h('p', { class: 'p' }, s.prompt));
+    body.append(h('p', { class: 'p' }, (this as Card).practice && !s.prompt.startsWith('Practice') ? `Practice. ${s.prompt}` : s.prompt));
     if (s.pre) body.append(s.pre());
     if (s.audio) { body.append(h('div', { class: 'row c' }, playBtn(s.audio))); s.audio(); }
     if (s.big) body.append(h('div', { class: `kbig jp ${[...s.big].length > 1 ? 'two' : ''}`, lang: 'ja' }, s.big));
@@ -70,7 +70,7 @@ export const choose = (s: PickSpec): Card => ({
 });
 
 /** Meet one letter: its shape, its sound and one short memory hook. */
-export const meetKana = (k: string): Card => ({
+export const meetKana = (k: string, then = 'Write it'): Card => ({
   tag: 'read',
   learn: `k:${k}`,
   build(run, body) {
@@ -79,7 +79,7 @@ export const meetKana = (k: string): Card => ({
       h('div', { class: 'row c' }, playBtn(() => sayKana(k)), playBtn(() => sayKana(k, true), '½')),
       h('div', { class: 'note' }, h('p', null, h('b', null, 'Memory hook. '), d.hook)));
     sayKana(k); learnKana([k]);
-    run.footer('Write it', run.next);
+    run.footer(then, run.next);
   },
 });
 
@@ -102,12 +102,12 @@ export const writeKana = (k: string, mode: 'trace' | 'free'): Card => ({
         if (mode === 'free' && !tried) { tried = true; run.answer(false, v.msg); slot.append(fb(false, v.msg)); } else { sfx('bad'); slot.append(fb(false, v.msg)); }
         run.footer('Try again', again);
       };
-      body.append(h('p', { class: 'p' }, guide ? 'Trace ' : 'Now write ', h('b', null, d.r), guide ? `. ${strokesWord}, in order.` : ` from memory. ${strokesWord}.`), pad.el, slot,
+      body.append(h('p', { class: 'p' }, guide ? 'Trace ' : 'Now write ', h('b', null, d.say ?? d.r), guide ? `. ${strokesWord}, in order.` : ` from memory. ${strokesWord}.`), pad.el, slot,
         h('div', { class: 'row' }, h('button', { class: 'btn ghost', onclick: watch }, 'Watch the strokes'), h('button', { class: 'btn ghost', onclick: again }, 'Clear')));
       run.footer('Check my writing', check, false);
     };
     const watch = () => {
-      body.replaceChildren(h('p', { class: 'p' }, 'Watch how ', h('b', null, d.r), ` is written. ${strokesWord}.`), strokeAnim(k), h('p', { class: 'hint c' }, 'Tap the letter to watch again.'));
+      body.replaceChildren(h('p', { class: 'p' }, 'Watch how ', h('b', null, d.say ?? d.r), ` is written. ${strokesWord}.`), strokeAnim(k), h('p', { class: 'hint c' }, 'Tap the letter to watch again.'));
       run.footer('My turn', () => practise(mode === 'trace'));
     };
     if (mode === 'trace') watch(); else practise(false);
@@ -119,18 +119,19 @@ export const meetWord = (id: string, n?: [number, number]): Card => ({
   tag: 'listen',
   learn: `w:${id}`,
   build(run, body) {
-    if (n) body.append(h('p', { class: 'hint c' }, `New word ${n[0]} of ${n[1]}, made from letters you know`));
-    body.append(ill(word(id).scene), h('div', { class: 'kbig jp two', lang: 'ja' }, L[id].ja), h('p', { class: 'p c' }, h('b', null, L[id].en)), audioRow(id),
+    if (n) body.append(h('p', { class: 'hint c' }, `New word ${n[0]} of ${n[1]}${[...L[id].ja].every(knows) ? ', made from letters you know' : ''}`));
+    const all = [...L[id].ja].every(knows);
+    body.append(ill(word(id).scene), all ? h('div', { class: 'kbig jp two', lang: 'ja' }, L[id].ja) : rl(id), h('p', { class: 'p c' }, h('b', null, L[id].en)), audioRow(id),
       h('p', { class: 'hint c' }, 'Listen, then say it aloud.'));
     sayLine(id); meet(`w:${id}`);
     run.footer('I said it', run.next);
   },
 });
 /** Practice, not a test: hear a word or read it, then pick its picture. Misses come back, but nothing is recorded. */
-export const pickPic = (id: string, pool: string[], by: 'hear' | 'read'): Card => {
+export const pickPic = (id: string, pool: string[], by: 'hear' | 'read', graded = false): Card => {
   const opts: Opt[] = [{ scene: word(id).scene, small: L[id].en, ok: true }, ...pick(pool.filter((x) => x !== id), 2).map((x) => ({ scene: word(x).scene, small: L[x].en }))];
-  return { ...choose({ prompt: by === 'hear' ? 'Practice. Listen, then pick the picture.' : 'Practice. Read the word, then pick the picture.', audio: by === 'hear' ? () => sayLine(id) : undefined,
-    big: by === 'read' ? L[id].ja : undefined, cols: opts.length === 2 ? 2 : 3, opts,
+  return { ...choose({ tag: by === 'hear' ? 'listen' : 'read', prompt: `${graded ? '' : 'Practice. '}${by === 'hear' ? 'Listen, then pick the picture.' : 'Read the word, then pick the picture.'}`, audio: by === 'hear' ? () => sayLine(id) : undefined,
+    big: by === 'read' && [...L[id].ja].every(knows) ? L[id].ja : undefined, pre: by === 'read' && ![...L[id].ja].every(knows) ? () => rl(id) : undefined, cols: opts.length === 2 ? 2 : 3, opts,
     ok: `Correct. ${L[id].ja} · ${L[id].en}`, no: `${L[id].ja} means ${L[id].en}.` }), learn: `w:${id}`, practice: true };
 };
 
@@ -162,13 +163,26 @@ export const spell = (id: string, cue: 'pic' | 'audio'): Card => ({
   },
 });
 
-const ALT: Record<string, string[]> = { shi: ['si'], chi: ['ti'], tsu: ['tu'], fu: ['hu'], n: ['nn'], o: ['wo'] };
+const ALT: Record<string, string[]> = { shi: ['si'], chi: ['ti'], tsu: ['tu'], fu: ['hu'], n: ['nn'], o: ['wo'], ji: ['zi', 'di'], zu: ['du'], sha: ['sya'], shu: ['syu'], sho: ['syo'], cha: ['tya'], chu: ['tyu'], cho: ['tyo'], ja: ['zya', 'jya'], ju: ['zyu', 'jyu'], jo: ['zyo', 'jyo'] };
+/** Split kana into sound units: a letter with a small ゃ ゅ ょ after it counts as one (きゃ), and っ stays on its own. */
+export const units = (kana: string): string[] => {
+  const cs = [...kana], out: string[] = [];
+  for (let i = 0; i < cs.length; i++) {
+    if (/[ゃゅょ]/.test(cs[i + 1] ?? '') && kanaOf(cs[i] + cs[i + 1])) { out.push(cs[i] + cs[i + 1]); i++; } else out.push(cs[i]);
+  }
+  return out;
+};
+const optsOf = (u: string[], i: number): string[] => {
+  if (u[i] === 'っ') { const nx = kanaOf(u[i + 1] ?? '')?.r ?? ''; return nx ? [nx.startsWith('ch') ? 't' : nx[0]] : ['']; }
+  const r = kanaOf(u[i]).r; return [r, ...(ALT[r] ?? [])];
+};
+/** The romaji for some kana, for example きって → kitte, しゃしん → shashin. */
+export const romaOf = (kana: string) => { const u = units(kana); return u.map((_, i) => optsOf(u, i)[0]).join(''); };
 export const romajiOk = (kana: string, typed: string) => {
-  const t = typed.toLowerCase().replace(/[^a-z]/g, '');
+  const t = typed.toLowerCase().replace(/[^a-z]/g, ''), u = units(kana);
   const walk = (i: number, rest: string): boolean => {
-    if (i === [...kana].length) return rest === '';
-    const r = kanaOf([...kana][i]).r;
-    return [r, ...(ALT[r] ?? [])].some((x) => rest.startsWith(x) && walk(i + 1, rest.slice(x.length)));
+    if (i === u.length) return rest === '';
+    return optsOf(u, i).some((x) => rest.startsWith(x) && walk(i + 1, rest.slice(x.length)));
   };
   return walk(0, t);
 };
@@ -177,7 +191,7 @@ export const typeSound = (kana: string, o: { item?: string; skip?: (run: Run) =>
   item: o.item,
   tag: 'read',
   build(run, body) {
-    const many = [...kana].length > 1, want = [...kana].map((k) => kanaOf(k).r).join(' ');
+    const many = units(kana).length > 1, want = units(kana).length > 1 ? romaOf(kana) : kanaOf(kana).r;
     const input = h('input', { class: 'in', type: 'text', autocapitalize: 'none', autocomplete: 'off', autocorrect: 'off', spellcheck: 'false', placeholder: many ? 'for example: a ka' : 'for example: ka', 'aria-label': 'The sound in English letters' });
     const check = () => {
       if (!input.value.trim()) return;
@@ -242,7 +256,7 @@ export const sayIt = (s: SaySpec): Card => ({
 
 /* ---------- questions built from what the learner knows ---------- */
 const kanaDistractors = (k: string, n = 2): string[] => {
-  const like = kanaOf(k).like, pool = (S.kana.length >= 3 ? S.kana : ALL.slice(0, 5).map((x) => x.k)).filter((x) => x !== k && x !== like);
+  const like = kanaOf(k).like, r = kanaOf(k).r, pool = (S.kana.length >= 3 ? S.kana : ALL.slice(0, 5).map((x) => x.k)).filter((x) => x !== k && x !== like && kanaOf(x)?.r !== r);
   const out = like && (knows(like) || S.kana.length < 3) ? [like] : [];
   return [...out, ...pick(pool, n)].slice(0, n);
 };
@@ -273,11 +287,103 @@ export const whichPhrase = (id: string, pool: string[]): Card => {
   return choose({ item: `p:${id}`, prompt: p.cue, pre: () => ill(p.scene), cols: 1,
     opts: [{ label: roma(id), ok: true }, ...others(id, pool).map((x) => ({ label: roma(x) }))], ok: `Correct. ${roma(id)}.`, no: `Here you would say ${roma(id)}.` });
 };
+const GLUE = new Set(['です', 'ですか', 'は', 'さん', 'みか', 'かとう', 'はい、', 'いいえ、', 'なん', 'おなまえ', 'さい', 'みかさん', 'にじゅうご', 'じゅうきゅう', 'さんじゅうに', 'にじゅうろく', 'じ', 'はん', 'さん', 'よ', 'く', 'に', 'しち', 'じゅう', 'の', 'にほんご', 'だれ']);
+/** A sentence is fair to test once every word in it has been met (names and grammar words aside). */
+export const lineKnown = (id: string) => L[id].chunks.every(([ja]) => GLUE.has(ja.replace('。', '')) || WORDS.some((w) => L[w.id].ja === ja && S.items[`w:${w.id}`]));
 /** One review question for any item, used by the warm-up and by practice. */
 export function quizFor(item: string): Card | null {
   const [kind, id] = item.split(':');
-  if (kind === 'k') return Math.random() < 0.5 ? recallSound(id) : recallLetter(id);
-  if (kind === 'w') return [...L[id].ja].every(knows) ? spell(id, Math.random() < 0.5 ? 'pic' : 'audio') : null;
+  if (kind === 'k') return /^[ゃゅょっ]$/.test(id) ? null : Math.random() < 0.5 ? recallSound(id) : recallLetter(id);
+  if (kind === 'w') {
+    if ([...L[id].ja].every(knows)) return spell(id, Math.random() < 0.5 ? 'pic' : 'audio');
+    const pool = WORDS.map((w) => w.id).filter((x) => S.items[`w:${x}`]);
+    return pool.length >= 3 ? pickPic(id, pool, 'hear', true) : null;
+  }
+  if (kind === 'g') { const ex = grammar(id).examples, pool = ex.filter(lineKnown); const l = pick(pool, 1)[0]; return l ? (Math.random() < 0.5 ? buildLine(l, ex, item) : meaningOf(l, ex, item)) : null; }
   if (kind === 'p') { const pool = PHRASES.map((p) => p.id).filter((x) => S.items[`p:${x}`]); return pool.length >= 3 ? (Math.random() < 0.5 ? whenPhrase(id, pool) : whichPhrase(id, pool)) : null; }
   return null;
 }
+
+/* ---------- grammar and sentences ---------- */
+const playRow = (id: string, kind: 'f' | 'm' = 'f') => playBtn(() => sayLine(id, kind));
+const voiceOf = (id: string): 'f' | 'm' => (L[id].voices.includes('f') ? 'f' : 'm');
+/** Study a grammar point: the pattern, a two-sentence note with an optional "more", and examples to hear. Nothing is graded. */
+export const grammarNote = (gid: string, examples?: string[]): Card => ({
+  tag: 'read',
+  learn: `g:${gid}`,
+  build(run, body) {
+    const g = grammar(gid), more = h('p', { class: 'p muted', hidden: true }, g.more);
+    body.append(h('p', { class: 'ey' }, 'Grammar'), h('h3', { class: 'lt' }, g.title), h('div', { class: 'note' }, h('p', null, h('b', null, g.pattern)), h('p', null, g.note), more),
+      h('button', { class: 'link', onclick: (e: Event) => { more.hidden = false; (e.target as HTMLElement).remove(); } }, 'More about this'),
+      h('p', { class: 'hint' }, 'Examples. Tap ▶ to hear each one.'),
+      ...(examples ?? g.examples.slice(0, 3)).map((id) => h('div', { class: 'dl' }, h('div', null, rl(id), h('div', { class: 'hint' }, L[id].en)), playRow(id, voiceOf(id)))));
+    meet(`g:${gid}`);
+    run.footer('Got it', run.next);
+  },
+});
+/** Build a sentence from tiles, from its English meaning. Distractor tiles come from the other examples. */
+export const buildLine = (id: string, pool: string[], item?: string): Card => ({
+  item,
+  tag: 'read',
+  build(run, body) {
+    const want = L[id].chunks, have = new Set(want.map((c) => c[0]));
+    const extra = pick(pool.filter((x) => x !== id).flatMap((x) => L[x].chunks).filter((c) => !have.has(c[0])).filter((c, i, a) => a.findIndex((d) => d[0] === c[0]) === i), 2);
+    const tiles = shuffle([...want, ...extra]);
+    let built: string[][] = [], locked = false;
+    const line = h('div', { class: 'built jp', lang: 'ja', 'aria-live': 'polite' });
+    const tileEl = (c: string[]) => h('span', { style: { display: 'inline-flex', flexDirection: 'column', alignItems: 'center' } }, c[0], [...c[0]].every((k) => knows(k) || /[。、]/.test(k)) ? null : h('small', { lang: 'en', style: { fontSize: '.6em', color: 'var(--muted)' } }, c[1]));
+    const draw = () => line.replaceChildren(...built.map(tileEl));
+    const grid = h('div', { class: 'tiles' });
+    tiles.forEach((c) => {
+      const b = h('button', { class: 'tile', lang: 'ja', style: { width: 'auto', padding: '6px 12px' }, onclick: () => {
+        if (locked || b.disabled) return; sfx('tap'); b.disabled = true; built.push(c); draw();
+        if (built.length === want.length) {
+          locked = true;
+          const ok = built.map((x) => x[0]).join('') === L[id].ja;
+          sayLine(id, voiceOf(id));
+          run.answer(ok, ok ? `Correct. ${L[id].ja}: ${L[id].en}` : `It is ${want.map((x) => x[0]).join(' ')} (${want.map((x) => x[1]).join(' ')}).`, { undo: true });
+        }
+      } }, tileEl(c));
+      grid.append(b);
+    });
+    const undo = h('button', { class: 'tile', 'aria-label': 'Take back the last tile', onclick: () => { if (locked || !built.length) return; const c = built.pop()!; [...grid.children].find((b, i) => tiles[i] === c)?.removeAttribute('disabled'); draw(); } }, '⌫');
+    body.append(h('p', { class: 'p' }, (this as Card).practice ? 'Practice. Put the tiles in order to say:' : 'Put the tiles in order to say:'), h('p', { class: 'p' }, h('b', null, L[id].en)), line, grid, h('div', { class: 'row c' }, undo));
+    run.footer('Next', run.next, false);
+  },
+});
+/** Hear and read a sentence, then choose what it means. */
+export const meaningOf = (id: string, pool: string[], item?: string): Card => {
+  const others = pick(pool.filter((x) => x !== id && L[x].en !== L[id].en), 2);
+  return choose({ item, tag: 'listen', prompt: 'Listen and read. What does it mean?', audio: () => sayLine(id, voiceOf(id)), pre: () => rl(id), cols: 1,
+    opts: [{ label: L[id].en, ok: true }, ...others.map((x) => ({ label: L[x].en }))], ok: `Correct. ${L[id].en}`, no: `It means: ${L[id].en}` });
+};
+/** Listen to a short exchange, line by line, with romaji under any letter not yet taught. */
+export const dialogue = (title: string, lines: [string, 'f' | 'm', string][]): Card => ({
+  tag: 'listen',
+  build(run, body) {
+    body.append(h('p', { class: 'ey' }, 'Listen'), h('p', { class: 'p' }, title));
+    lines.forEach(([who, v, id]) => body.append(h('div', { class: 'dl' }, av(v), h('div', null, h('div', { class: 'who' }, who), h('div', { class: 'ja' }, rl(id)), h('div', { class: 'hint' }, L[id].en)), playBtn(() => sayLine(id, v), '▶', 'sm'))));
+    (async () => { for (const [, v, id] of lines) await sayLine(id, v); })();
+    run.footer('Next', run.next);
+  },
+});
+
+/** Hear a number, type it in digits. */
+export const hearNumber = (id: string, item?: string): Card => ({
+  item,
+  tag: 'listen',
+  build(run, body) {
+    const want = L[id].en.replace(/\D/g, '');
+    const input = h('input', { class: 'in', type: 'text', inputmode: 'numeric', autocomplete: 'off', placeholder: 'for example: 42', 'aria-label': 'The number in digits' }) as HTMLInputElement;
+    const check = () => {
+      if (!input.value.trim()) return;
+      const ok = input.value.replace(/\D/g, '') === want; input.disabled = true;
+      run.answer(ok, ok ? `Correct. ${L[id].ja} is ${want}.` : `That was ${want}: ${L[id].chunks.map((c) => c[1]).join(' ')}.`, { undo: true });
+    };
+    input.addEventListener('input', () => run.enable(!!input.value.trim()));
+    input.addEventListener('keydown', (e) => { if ((e as KeyboardEvent).key === 'Enter' && !input.disabled) check(); });
+    body.append(h('p', { class: 'p' }, (this as Card).practice ? 'Practice. Listen, then type the number.' : 'Listen, then type the number.'), h('div', { class: 'row c' }, playBtn(() => sayLine(id)), playBtn(() => sayLine(id, 'f', true), '½')), h('div', { class: 'row' }, input));
+    sayLine(id);
+    run.footer('Check', check, false);
+  },
+});

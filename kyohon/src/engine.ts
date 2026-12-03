@@ -1,7 +1,7 @@
 /** Runs a list of cards one at a time: progress bar on top, one thing in the middle, one main button at the bottom. */
 import { h, clear, ic } from './ui';
 import { sfx } from './audio';
-import { grade, ungrade, S } from './store';
+import { grade, ungrade, S, dev } from './store';
 import { resetKeys } from './desk';
 
 export interface Card {
@@ -39,6 +39,7 @@ export function show(...kids: (Node | null | false)[]) {
   const v = h('div', { class: 'view' }, ...kids);
   nav.home = false; resetKeys();
   clear(root); root.classList.toggle('motion', S.settings.motion); root.appendChild(v);
+  if (dev.on) root.appendChild(h('div', { class: 'devbar', 'aria-hidden': 'true' }, 'DEV'));
   return v;
 }
 /** Feedback: a mark, a one-word verdict and the explanation. */

@@ -1,4 +1,4 @@
-# Kyōhon (教本)
+# Shirube (標, formerly Kyōhon)
 
 A serious, textbook-grade Japanese course for Android: hear it, say it, write it, read it, a few minutes at a time. No points, streaks or mascots.
 

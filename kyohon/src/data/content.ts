@@ -1,7 +1,13 @@
 import LINES from './lines.json';
+import type { Tag } from '../engine';
 export interface Line { ja: string; tts: string; en: string; chunks: string[][]; heard: string[]; voices: string[] }
 export const L = LINES as Record<string, Line>;
-export type Scene = 'morning' | 'day' | 'evening' | 'gift' | 'excuse' | 'house' | 'blue' | 'station' | 'face' | 'red' | 'pond' | 'sign';
+export type Scene = 'morning' | 'day' | 'evening' | 'gift' | 'excuse' | 'house' | 'blue' | 'station' | 'face' | 'red' | 'pond' | 'sign'
+  | 'sushi' | 'umbrella' | 'chair' | 'meet' | 'octopus' | 'mouth' | 'hand' | 'desk' | 'me' | 'student' | 'teacher' | 'noren'
+  | 'cat' | 'dog' | 'meat' | 'crab' | 'flower' | 'person' | 'boat' | 'star' | 'yes' | 'no' | 'ear' | 'peach' | 'insect' | 'nametag' | 'catcafe'
+  | 'mountain' | 'snow' | 'sakura' | 'cake' | 'yu' | 'num1' | 'num2' | 'num3' | 'num4' | 'num5' | 'num6' | 'num7' | 'num8' | 'num9' | 'num10'
+  | 'key' | 'water' | 'map' | 'wind' | 'phone' | 'friends' | 'bag' | 'soba' | 'pencil' | 'walk' | 'tempura' | 'clock' | 'sobaya'
+  | 'doctor' | 'train' | 'photo' | 'calendar' | 'stamp' | 'magazine' | 'school' | 'mother' | 'father' | 'brother' | 'sister' | 'family' | 'postbox';
 
 export interface Phrase { id: string; scene: Scene; when: string; cue: string }
 export const PHRASES: Phrase[] = [
@@ -10,33 +16,210 @@ export const PHRASES: Phrase[] = [
   { id: 'konbanwa', scene: 'evening', when: 'In the evening', cue: 'It is evening. Greet someone.' },
   { id: 'arigato', scene: 'gift', when: 'Someone gives you something', cue: 'Someone hands you a gift. Thank them.' },
   { id: 'sumimasen', scene: 'excuse', when: 'To get attention or apologise', cue: 'You need to get past someone. What do you say?' },
+  { id: 'hajimemashite', scene: 'meet', when: 'Meeting someone for the first time', cue: 'You meet someone for the first time. What do you say first?' },
+  { id: 'yoroshiku', scene: 'meet', when: 'After you introduce yourself', cue: 'You have just said your name to someone new. How do you finish?' },
 ];
 export const phrase = (id: string) => PHRASES.find((p) => p.id === id)!;
 
-export interface Word { id: string; scene: Scene; step: number }
+/** step is the course-wide step number (1-based) that introduces the word. mixed: has letters not taught yet, so it is always shown with romaji and never spelled. */
+export interface Word { id: string; scene: Scene; step: number; mixed?: boolean }
 export const WORDS: Word[] = [
   { id: 'ie', scene: 'house', step: 2 }, { id: 'ao', scene: 'blue', step: 2 },
   { id: 'eki', scene: 'station', step: 4 }, { id: 'kao', scene: 'face', step: 4 }, { id: 'aka', scene: 'red', step: 4 }, { id: 'ike', scene: 'pond', step: 4 },
+  { id: 'sushi', scene: 'sushi', step: 6 }, { id: 'kasa', scene: 'umbrella', step: 6 }, { id: 'isu', scene: 'chair', step: 6 }, { id: 'asa', scene: 'morning', step: 6 },
+  { id: 'tako', scene: 'octopus', step: 8 }, { id: 'kuchi', scene: 'mouth', step: 8 }, { id: 'te', scene: 'hand', step: 8 }, { id: 'tsukue', scene: 'desk', step: 8 },
+  { id: 'watashi', scene: 'me', step: 9, mixed: true }, { id: 'gakusei', scene: 'student', step: 9, mixed: true }, { id: 'sensei', scene: 'teacher', step: 9, mixed: true },
+  { id: 'neko', scene: 'cat', step: 11 }, { id: 'inu', scene: 'dog', step: 11 }, { id: 'niku', scene: 'meat', step: 11 }, { id: 'kani', scene: 'crab', step: 11 },
+  { id: 'hana', scene: 'flower', step: 12 }, { id: 'hito', scene: 'person', step: 12 }, { id: 'fune', scene: 'boat', step: 12 }, { id: 'hoshi', scene: 'star', step: 12 },
+  { id: 'hai', scene: 'yes', step: 13 }, { id: 'iie', scene: 'no', step: 13 },
+  { id: 'mimi', scene: 'ear', step: 14 }, { id: 'momo', scene: 'peach', step: 14 }, { id: 'mushi', scene: 'insect', step: 14 }, { id: 'namae', scene: 'nametag', step: 14 },
+  { id: 'yama', scene: 'mountain', step: 16 }, { id: 'yuki', scene: 'snow', step: 16 }, { id: 'yoru', scene: 'evening', step: 16 }, { id: 'sakura', scene: 'sakura', step: 16 },
+  { id: 'num1', scene: 'num1', step: 17 }, { id: 'num2', scene: 'num2', step: 17 }, { id: 'num3', scene: 'num3', step: 17 }, { id: 'num4', scene: 'num4', step: 17 }, { id: 'num5', scene: 'num5', step: 17, mixed: true },
+  { id: 'num6', scene: 'num6', step: 18 }, { id: 'num7', scene: 'num7', step: 18 }, { id: 'num8', scene: 'num8', step: 18 }, { id: 'num9', scene: 'num9', step: 18, mixed: true }, { id: 'num10', scene: 'num10', step: 18, mixed: true },
+  { id: 'kagi', scene: 'key', step: 21 }, { id: 'mizu', scene: 'water', step: 21 }, { id: 'chizu', scene: 'map', step: 21 }, { id: 'kaze', scene: 'wind', step: 21 },
+  { id: 'denwa', scene: 'phone', step: 22 }, { id: 'tomodachi', scene: 'friends', step: 22 }, { id: 'kaban', scene: 'bag', step: 22 }, { id: 'soba', scene: 'soba', step: 22 },
+  { id: 'enpitsu', scene: 'pencil', step: 23 }, { id: 'sanpo', scene: 'walk', step: 23 }, { id: 'tenpura', scene: 'tempura', step: 23 },
+  { id: 'gozen', scene: 'morning', step: 24 }, { id: 'gogo', scene: 'day', step: 24 },
+  { id: 'isha', scene: 'doctor', step: 26 }, { id: 'densha', scene: 'train', step: 26 }, { id: 'shashin', scene: 'photo', step: 26 }, { id: 'kyou', scene: 'calendar', step: 26 },
+  { id: 'kitte', scene: 'stamp', step: 27 }, { id: 'zasshi', scene: 'magazine', step: 27 }, { id: 'gakkou', scene: 'school', step: 27 },
+  { id: 'okaasan', scene: 'mother', step: 28 }, { id: 'otousan', scene: 'father', step: 28 }, { id: 'oniisan', scene: 'brother', step: 28 }, { id: 'oneesan', scene: 'sister', step: 28 },
 ];
 export const word = (id: string) => WORDS.find((w) => w.id === id)!;
 
-export const STEPS = [
-  { title: 'Hello', sub: 'Three greetings by ear', mins: 5, can: 'You can greet someone at any time of day', story: 'Mika met Mr Sato from next door on her first morning, and managed a polite Ohayō gozaimasu.', next: 'Next: the five vowel sounds, and your first Japanese letters.' },
-  { title: 'The five vowels', sub: 'あ い う え お and two words', mins: 8, can: 'You can read and write the five vowels', story: 'Back home, she started on the letters she kept seeing on signs: the five vowels.', next: 'Next: the greetings come back, plus thank you and excuse me.' },
-  { title: 'Thank you', sub: 'Greetings again, and two new phrases', mins: 6, can: 'You can thank someone and get their attention', story: 'Mr Sato brought round a small welcome gift. She thanked him properly.', next: 'Next: five more letters, the k row.' },
-  { title: 'The k row', sub: 'か き く け こ and four words', mins: 10, can: 'You can read and write ten letters', story: 'On the walk to the station, she read her first real words on the signs.', next: 'Next: short exchanges aloud, then the chapter check.' },
-  { title: 'Put it together', sub: 'Speaking and the chapter check', mins: 7, can: '', next: '', story: 'By the end of the week she could greet the whole street, and say thank you and excuse me without thinking.' },
+/** A grammar point: a short note, and example sentences (line ids) used for study, practice and tests. */
+export interface Grammar { id: string; title: string; pattern: string; note: string; more: string; examples: string[] }
+export const GRAMMAR: Grammar[] = [
+  { id: 'desu', title: 'X です · it is X, I am X', pattern: '[thing or name] です',
+    note: 'Put です (desu) after a word to say “it is” or “I am”. Japanese often leaves out who or what, because it is clear from the situation.',
+    more: 'The u at the end of desu is very soft, so it sounds like “dess”. です does not change for I, you, he or it, or for one or many.',
+    examples: ['s_sushi', 's_kasa', 's_isu', 's_tako', 's_tsukue', 's_kato', 's_mika'] },
+  { id: 'wa', title: 'X は Y です · X is Y', pattern: '[topic] は [description] です',
+    note: 'は marks what you are talking about, the topic. In this job it is read wa, not ha. わたしは がくせいです means “I am a student”.',
+    more: 'The letter は is ha in every other word, for example in はじめまして. Only the topic marker is read wa. Once the topic is clear, Japanese speakers drop it: just がくせいです.',
+    examples: ['s_wgaku', 's_wsensei', 's_wmika', 's_katosensei'] },
+  { id: 'ka', title: '… ですか · questions', pattern: '[sentence] か',
+    note: 'To ask a question, put か (ka) at the end of the sentence. There is no change in word order, and the voice rises a little at the end.',
+    more: 'Answer with はい (yes) or いいえ (no), then the sentence: はい、がくせいです. Written Japanese often uses no question mark at all, because か already shows it is a question.',
+    examples: ['s_neko_ka', 's_inu_ka', 's_gaku_ka', 's_hai_gaku', 's_iie_sensei', 's_hai_neko', 's_iie_inu'] },
+  { id: 'nan', title: 'なんですか · what is it?', pattern: '[topic] は なんですか',
+    note: 'なん (nan) means “what”. Put it where the answer will go: なんですか, “what is it?”. The answer has the same shape: ももです.',
+    more: 'Before です the word for what is said なん. You will meet its other form, なに, later. おなまえ is “name” with the polite お in front, used for someone else’s name, never your own.',
+    examples: ['s_nan', 's_onamae', 's_momo_desu', 's_mushi_desu', 's_namae_mika'] },
+  { id: 'num', title: 'Numbers 11 to 99', pattern: '[tens] じゅう [ones]',
+    note: 'Bigger numbers are built like sums. 11 is じゅう いち (ten one), 20 is に じゅう (two ten), and 35 is さん じゅう ご (three ten five).',
+    more: 'Nothing new to learn after ten: every number up to 99 is made from the ten words you know. 4 is usually よん and 7 usually なな in bigger numbers.',
+    examples: ['n_11', 'n_20', 'n_35', 'n_47', 'n_99'] },
+  { id: 'sai', title: '… さい · years old', pattern: '[number] さいです',
+    note: 'Add さい (sai) to a number for age: にじゅうご さいです, “I am 25”. To ask, use なん: なんさいですか, “how old are you?”.',
+    more: 'A few ages change their sound: 1 is いっさい, 8 is はっさい, 10 and 20 years are じゅっさい and はたち. Those come later; the ages here are all regular.',
+    examples: ['s_nansai', 's_25sai', 's_19sai', 's_32sai', 's_mika_sai'] },
+  { id: 'ji', title: '… じ · o’clock', pattern: '[ごぜん / ごご] [number] じ [はん] です',
+    note: 'Add じ (ji) to a number for the hour: さんじです, “it is three o’clock”. Add はん for half past, and put ごぜん (a.m.) or ごご (p.m.) in front.',
+    more: 'Three hours have their own sound: 4 o’clock is よじ, 7 is しちじ and 9 is くじ. To ask the time, say なんじですか.',
+    examples: ['s_nanji', 's_3ji', 's_4ji', 's_9jihan', 's_gogo2ji', 's_gozen10', 's_gogo7han'] },
+  { id: 'long', title: 'Long sounds', pattern: 'おかあさん · おとうさん · おにいさん · おねえさん',
+    note: 'A vowel letter after a sound makes it long: か + あ is kā, held for two beats. Length changes meaning, so hold it fully.',
+    more: 'Long o is usually written with う (おとうさん, がっこう), and long e usually with い (せんせい). Romaji shows long vowels with a line: ō, ē.',
+    examples: [] },
+  { id: 'no', title: 'A の B · B of A, A’s B', pattern: '[owner or kind] の [thing]',
+    note: 'の (no) joins two nouns. The first one says whose or what kind: わたしの かばん, “my bag”; にほんごの せんせい, “a Japanese teacher”.',
+    more: 'The order is the opposite of English “of”: the owner comes first. To ask whose, use だれの (dare no, “whose”). にほんご means the Japanese language.',
+    examples: ['s_watashino', 's_nihongono', 's_dareno', 's_mikano', 's_tomodachino', 's_gakkouno'] },
 ];
-/** Kana each step expects the learner to know once it is finished. */
-export const STEP_KANA = ['', 'あいうえお', 'あいうえお', 'あいうえおかきくけこ', 'あいうえおかきくけこ'];
+export const grammar = (id: string) => GRAMMAR.find((g) => g.id === id)!;
+
+export interface Step {
+  title: string; sub: string; mins: number; can: string; story: string; next: string;
+  /** Every kana the learner is expected to know once the step is finished. */
+  kana: string;
+  /** Items introduced in this step (k: kana, w: word, p: phrase, g: grammar), for the pacing check and the "last time" look-back. */
+  items: string[];
+  scene: Scene; tags: Tag[];
+}
+export interface Chapter { title: string; can: string; story: string; cover: Scene; sign?: { scene: Scene; title: string; text: string }; steps: Step[] }
+
+const K1 = 'あいうえおかきくけこ', K2 = K1 + 'さしすせそ', K3 = K2 + 'たちつてと', K4 = K3 + 'なにぬねの', K5 = K4 + 'はひふへほ', K6 = K5 + 'まみむめも', K7 = K6 + 'やゆよらりるれろ', K8 = K7 + 'わをん', K9 = K8 + 'がぎぐげござじずぜぞ', K10 = K9 + 'だぢづでどばびぶべぼ', K11 = K10 + 'ぱぴぷぺぽ', K12 = K11 + 'ゃゅょ', K13 = K12 + 'っ';
+const ks = (s: string) => [...s].map((k) => `k:${k}`);
+export const CHAPTERS: Chapter[] = [
+  { title: 'First words', can: 'greet people, say thank you and excuse me, and read ten letters', cover: 'morning',
+    story: 'Mika has just moved to a small street in Tokyo. On her first morning she meets Mr Sato from next door, and has no idea what to say.',
+    sign: { scene: 'sign', title: 'You can read this sign', text: 'Station signs in Japan show the name in hiragana. Every letter on this one is yours: あ · お · き. It says Aoki.' },
+    steps: [
+      { title: 'Hello', sub: 'Three greetings by ear', mins: 5, can: 'You can greet someone at any time of day', story: 'Mika met Mr Sato from next door on her first morning, and managed a polite Ohayō gozaimasu.', next: 'Next: the five vowel sounds, and your first Japanese letters.',
+        kana: '', items: ['p:ohayo', 'p:konnichiwa', 'p:konbanwa'], scene: 'morning', tags: ['listen'] },
+      { title: 'The five vowels', sub: 'あ い う え お and two words', mins: 8, can: 'You can read and write the five vowels', story: 'Back home, she started on the letters she kept seeing on signs: the five vowels.', next: 'Next: the greetings come back, plus thank you and excuse me.',
+        kana: 'あいうえお', items: [...ks('あいうえお'), 'w:ie', 'w:ao'], scene: 'house', tags: ['read'] },
+      { title: 'Thank you', sub: 'Greetings again, and two new phrases', mins: 6, can: 'You can thank someone and get their attention', story: 'Mr Sato brought round a small welcome gift. She thanked him properly.', next: 'Next: five more letters, the k row.',
+        kana: 'あいうえお', items: ['p:arigato', 'p:sumimasen'], scene: 'gift', tags: ['speak', 'listen'] },
+      { title: 'The k row', sub: 'か き く け こ and four words', mins: 10, can: 'You can read and write ten letters', story: 'On the walk to the station, she read her first real words on the signs.', next: 'Next: short exchanges aloud, then the chapter check.',
+        kana: K1, items: [...ks('かきくけこ'), 'w:eki', 'w:kao', 'w:aka', 'w:ike'], scene: 'face', tags: ['read'] },
+      { title: 'Put it together', sub: 'Speaking and the chapter check', mins: 7, can: '', next: '', story: 'By the end of the week she could greet the whole street, and say thank you and excuse me without thinking.',
+        kana: K1, items: [], scene: 'excuse', tags: ['speak', 'read'] },
+    ] },
+  { title: 'Nice to meet you', can: 'introduce yourself, say what you are, and read twenty letters', cover: 'meet',
+    story: 'Mika has signed up for an evening Japanese class near the station. On the first night everyone has to introduce themselves, in Japanese.',
+    sign: { scene: 'noren', title: 'You can read this curtain', text: 'Restaurants hang a short cloth curtain over the door, called a noren, with the name or the food on it. This one says すし: sushi is served here.' },
+    steps: [
+      { title: 'The s row', sub: 'さ し す せ そ and four words', mins: 10, can: 'You can read and write the s row', story: 'Before class she ate at a small sushi bar by the station, and could read the curtain over its door.', next: 'Next: how to say “I am” and “it is”, and meeting someone new.',
+        kana: K2, items: [...ks('さしすせそ'), 'w:sushi', 'w:kasa', 'w:isu', 'w:asa'], scene: 'sushi', tags: ['read'] },
+      { title: 'Nice to meet you', sub: 'はじめまして, よろしく and です', mins: 9, can: 'You can greet someone new and say who you are', story: 'At the door of the class, the teacher bowed and said Hajimemashite. Katō desu. Mika answered the same way.', next: 'Next: the t row, and four more words.',
+        kana: K2, items: ['p:hajimemashite', 'p:yoroshiku', 'g:desu'], scene: 'meet', tags: ['listen', 'speak'] },
+      { title: 'The t row', sub: 'た ち つ て と and four words', mins: 10, can: 'You can read and write twenty letters', story: 'The classroom had rows of small desks. Mr Katō wrote the t row on the board.', next: 'Next: わたしは and the words for student and teacher.',
+        kana: K3, items: [...ks('たちつてと'), 'w:tako', 'w:kuchi', 'w:te', 'w:tsukue'], scene: 'desk', tags: ['read'] },
+      { title: 'I am a student', sub: 'わたしは … です', mins: 9, can: 'You can say what you are, and what someone else is', story: 'Then it was her turn. She stood up, and the words came: わたしは がくせいです.', next: 'Next: the whole introduction aloud, then the chapter check.',
+        kana: K3, items: ['w:watashi', 'w:gakusei', 'w:sensei', 'g:wa'], scene: 'student', tags: ['listen', 'speak'] },
+      { title: 'Put it together', sub: 'Your introduction and the chapter check', mins: 8, can: '', next: '', story: 'At the station, Mr Sato from next door asked how class went. She told him, in Japanese.',
+        kana: K3, items: [], scene: 'teacher', tags: ['speak', 'read'] },
+    ] },
+  { title: 'Questions', can: 'ask and answer simple questions, ask someone’s name, and read thirty-five letters', cover: 'cat',
+    story: 'In the second week of class, Mr Katō stops explaining and starts asking. Every answer has to be in Japanese.',
+    sign: { scene: 'catcafe', title: 'You can read this sign', text: 'Cat cafés are popular in Japanese cities: you have a drink while the cats wander about. Many simply hang a sign that says ねこ.' },
+    steps: [
+      { title: 'The n row', sub: 'な に ぬ ね の and four words', mins: 10, can: 'You can read and write the n row', story: 'On the way to class Mika passed a café full of cats, with a sign she could read.', next: 'Next: the h row.',
+        kana: K4, items: [...ks('なにぬねの'), 'w:neko', 'w:inu', 'w:niku', 'w:kani'], scene: 'cat', tags: ['read'] },
+      { title: 'The h row', sub: 'は ひ ふ へ ほ and four words', mins: 10, can: 'You can read and write the h row', story: 'Mr Katō drew a boat under the stars on the board and wrote ふね and ほし under it.', next: 'Next: yes, no, and asking questions with か.',
+        kana: K5, items: [...ks('はひふへほ'), 'w:hana', 'w:hito', 'w:fune', 'w:hoshi'], scene: 'boat', tags: ['read'] },
+      { title: 'Is it a cat?', sub: 'はい, いいえ and か', mins: 9, can: 'You can ask yes-or-no questions and answer them', story: 'He held up pictures and asked: ねこですか? The class answered はい or いいえ.', next: 'Next: the m row, and asking “what is it?”.',
+        kana: K5, items: ['w:hai', 'w:iie', 'g:ka'], scene: 'yes', tags: ['listen', 'speak'] },
+      { title: 'What is it?', sub: 'ま み む め も and なんですか', mins: 11, can: 'You can ask what something is, and ask someone’s name', story: 'Then a harder one: おなまえは なんですか. Mika knew the answer.', next: 'Next: a short conversation aloud, then the chapter check.',
+        kana: K6, items: [...ks('まみむめも'), 'w:mimi', 'w:momo', 'w:mushi', 'w:namae', 'g:nan'], scene: 'nametag', tags: ['read', 'listen'] },
+      { title: 'Put it together', sub: 'A conversation and the chapter check', mins: 8, can: '', next: '', story: 'After class a new student asked Mika her name. This time she asked him back.',
+        kana: K6, items: [], scene: 'person', tags: ['speak', 'read'] },
+    ] },
+  { title: 'Numbers', can: 'count to 99, ask and give an age, and read every basic hiragana letter', cover: 'mountain',
+    story: 'Spring comes to Tokyo. The class plans a trip to see the cherry blossom, and Mr Katō needs everyone’s age for the train tickets.',
+    sign: { scene: 'yu', title: 'You can read this curtain', text: 'A curtain with the single letter ゆ hangs over the door of a public bath or hot spring. ゆ means hot water.' },
+    steps: [
+      { title: 'The y and r rows', sub: 'や ゆ よ ら り る れ ろ and four words', mins: 11, can: 'You can read and write the y and r rows', story: 'Mr Katō showed photos of the mountain they would visit: snow on top, cherry blossom below.', next: 'Next: the last three letters, and counting to five.',
+        kana: K7, items: [...ks('やゆよらりるれろ'), 'w:yama', 'w:yuki', 'w:yoru', 'w:sakura'], scene: 'sakura', tags: ['read'] },
+      { title: 'The last letters', sub: 'わ を ん and numbers 1 to 5', mins: 10, can: 'You can read every basic hiragana letter and count to five', story: 'With わ, を and ん, Mika had every basic letter. Then the class started counting.', next: 'Next: six to ten.',
+        kana: K8, items: [...ks('わをん'), 'w:num1', 'w:num2', 'w:num3', 'w:num4', 'w:num5'], scene: 'num3', tags: ['read', 'listen'] },
+      { title: 'Six to ten', sub: 'ろく なな はち きゅう じゅう', mins: 8, can: 'You can count to ten', story: 'They counted the train stops on the map: ten exactly.', next: 'Next: every number up to 99.',
+        kana: K8, items: ['w:num6', 'w:num7', 'w:num8', 'w:num9', 'w:num10'], scene: 'num10', tags: ['listen', 'read'] },
+      { title: 'How old are you?', sub: 'Numbers to 99, and さい', mins: 10, can: 'You can say any number to 99 and give your age', story: 'Mr Katō went round the room: なんさいですか? Mika answered first.', next: 'Next: listening to numbers, then the chapter check.',
+        kana: K8, items: ['g:num', 'g:sai'], scene: 'cake', tags: ['listen', 'speak'] },
+      { title: 'Put it together', sub: 'Numbers by ear and the chapter check', mins: 8, can: '', next: '', story: 'On the day of the trip they ended up at a hot spring under the snowy mountain.',
+        kana: K8, items: [], scene: 'mountain', tags: ['listen', 'read'] },
+    ] },
+  { title: 'What time is it?', can: 'read every letter with the two marks, and ask and tell the time', cover: 'clock',
+    story: 'Mika starts meeting a classmate, Aya, for lunch before class. Getting the time right is suddenly important.',
+    sign: { scene: 'sobaya', title: 'You can read this curtain', text: 'Soba shops hang a curtain with そば on it. Every letter is yours now, including ば with its two marks.' },
+    steps: [
+      { title: 'Two small marks', sub: 'が and ざ rows, and four words', mins: 11, can: 'You can read and write the g and z sounds', story: 'Aya drew Mika a map to her favourite noodle shop, and gave her the key to the bike shed.', next: 'Next: the d and b sounds.',
+        kana: K9, items: [...ks('がぎぐげござじずぜぞ'), 'w:kagi', 'w:mizu', 'w:chizu', 'w:kaze'], scene: 'map', tags: ['read'] },
+      { title: 'More marks', sub: 'だ and ば rows, and four words', mins: 11, can: 'You can read and write the d and b sounds', story: 'At the shop, Aya’s phone kept ringing. “ともだち,” she said, and ordered two bowls of soba.', next: 'Next: the small circle, and the p sound.',
+        kana: K10, items: [...ks('だぢづでどばびぶべぼ'), 'w:denwa', 'w:tomodachi', 'w:kaban', 'w:soba'], scene: 'soba', tags: ['read'] },
+      { title: 'The small circle', sub: 'ぱ ぴ ぷ ぺ ぽ and three words', mins: 8, can: 'You can read every hiragana letter with marks', story: 'Next time they had tempura, then went for a walk by the river.', next: 'Next: telling the time.',
+        kana: K11, items: [...ks('ぱぴぷぺぽ'), 'w:enpitsu', 'w:sanpo', 'w:tenpura'], scene: 'tempura', tags: ['read'] },
+      { title: 'What time is it?', sub: 'じ, はん, ごぜん and ごご', mins: 11, can: 'You can ask the time and say it', story: '“なんじですか?” Aya asked. They were late for class.', next: 'Next: times by ear, then the chapter check.',
+        kana: K11, items: ['w:gozen', 'w:gogo', 'g:ji'], scene: 'clock', tags: ['listen', 'speak'] },
+      { title: 'Put it together', sub: 'Times by ear and the chapter check', mins: 8, can: '', next: '', story: 'From then on, Mika was always first to class.',
+        kana: K11, items: [], scene: 'walk', tags: ['listen', 'read'] },
+    ] },
+  { title: 'My family', can: 'read every hiragana spelling, and talk about your family and your things', cover: 'family',
+    story: 'Mika’s mother and father are coming to Tokyo for a week. Aya wants to see photos, and Mika wants to write them a card in Japanese.',
+    sign: { scene: 'postbox', title: 'You can read this', text: 'Japanese post boxes are red, and the shops that sell stamps put up a small sign: きって. The little っ makes it kitte, not kitsute.' },
+    steps: [
+      { title: 'Small ya, yu, yo', sub: 'きゃ しゃ ちょ … and four words', mins: 11, can: 'You can read letters joined with a small ゃ ゅ ょ', story: 'Aya showed Mika a photo of her sister, a doctor, on the train to work.', next: 'Next: the small っ.',
+        kana: K12, items: ['k:ゃ', 'k:ゅ', 'k:ょ', ...['きゃ', 'きゅ', 'きょ', 'しゃ', 'しゅ', 'しょ', 'ちゃ', 'ちゅ', 'ちょ'].map((k) => `k:${k}`), 'w:isha', 'w:densha', 'w:shashin', 'w:kyou'], scene: 'photo', tags: ['read'] },
+      { title: 'The small tsu', sub: 'っ and three words', mins: 8, can: 'You can read the double sounds made with っ', story: 'Mika bought a card and a stamp at the shop by the school.', next: 'Next: long sounds and the family words.',
+        kana: K13, items: ['k:っ', 'w:kitte', 'w:zasshi', 'w:gakkou'], scene: 'stamp', tags: ['read', 'listen'] },
+      { title: 'Long sounds', sub: 'おかあさん, おとうさん and family', mins: 9, can: 'You can hear and read long sounds, and name a family', story: 'In the photo were Aya’s mother, father, brother and sister, all at the beach.', next: 'Next: の, for my, your and whose.',
+        kana: K13, items: ['g:long', 'w:okaasan', 'w:otousan', 'w:oniisan', 'w:oneesan'], scene: 'family', tags: ['listen', 'read'] },
+      { title: 'Whose is it?', sub: 'わたしの, だれの', mins: 9, can: 'You can say whose something is, and what kind it is', story: 'Then Aya found an umbrella by the door. だれの かさですか?', next: 'Next: a conversation about family, then the chapter check.',
+        kana: K13, items: ['g:no'], scene: 'umbrella', tags: ['listen', 'speak'] },
+      { title: 'Put it together', sub: 'Family photos and the chapter check', mins: 9, can: '', next: '', story: 'When her parents arrived, Mika introduced them to Mr Sato next door, in Japanese.',
+        kana: K13, items: [], scene: 'mother', tags: ['speak', 'read'] },
+    ] },
+  { title: 'Review: the first six', can: 'read and understand a short self-introduction, and give your own', cover: 'meet',
+    story: 'A month in, Mr Katō asks everyone to write a short introduction for the class wall. Nothing new this time: just everything so far, put to use.',
+    sign: { scene: 'nametag', title: 'You can read this', text: 'At a first class or a meeting in Japan you often get a name badge. Mika’s says みか. You can now write your own.' },
+    steps: [
+      { title: 'Read it', sub: 'Three short introductions', mins: 8, can: 'You can read a short introduction and find the facts', story: 'The first introductions went up on the class wall: Aya’s, Mr Katō’s, and one from Mr Sato.', next: 'Next: the same introductions by ear.',
+        kana: K13, items: [], scene: 'teacher', tags: ['read'] },
+      { title: 'Listen', sub: 'Names, jobs and ages by ear', mins: 8, can: 'You can pick out names, jobs and ages when you hear them', story: 'Then everyone read theirs aloud, and Mika listened for the ages.', next: 'Next: your own introduction.',
+        kana: K13, items: [], scene: 'meet', tags: ['listen'] },
+      { title: 'Your introduction', sub: 'Build it, write it, say it', mins: 9, can: 'You can introduce yourself in four short sentences', story: 'Mika wrote hers on a card and read it to the class without looking.', next: 'Next: the test for the first six chapters.',
+        kana: K13, items: [], scene: 'nametag', tags: ['speak', 'read'] },
+      { title: 'The big check', sub: 'A test on chapters 1 to 6', mins: 12, can: '', next: '', story: 'Mr Katō gave a short test on everything so far. Mika passed, and the class went for soba.',
+        kana: K13, items: [], scene: 'student', tags: ['read', 'listen'] },
+    ] },
+];
+
+/** All steps of the course in order. S.step counts finished steps across chapters. */
+export const STEPS: Step[] = CHAPTERS.flatMap((c) => c.steps);
+export const STEP_KANA = STEPS.map((s) => s.kana);
+export const STEP_ITEMS = STEPS.map((s) => s.items);
+/** Which chapter a course-wide step belongs to, its place in that chapter, and the chapter's first step. */
+export function where(step: number) {
+  let first = 0;
+  for (let c = 0; c < CHAPTERS.length; c++) {
+    const n = CHAPTERS[c].steps.length;
+    if (step < first + n || c === CHAPTERS.length - 1) return { ch: c, chapter: CHAPTERS[c], i: step - first, first, count: n };
+    first += n;
+  }
+  throw new Error('no chapters');
+}
 
 /** The story so far after a number of finished steps: the last three lines, so it still makes sense after a break. */
 export const storySoFar = (done: number) => STEPS.slice(0, done).map((s) => s.story).slice(-3);
-/** Items introduced in each step, for the "last time" look-back at the start of the next one. */
-export const STEP_ITEMS: string[][] = [
-  ['p:ohayo', 'p:konnichiwa', 'p:konbanwa'],
-  ['k:あ', 'k:い', 'k:う', 'k:え', 'k:お', 'w:ie', 'w:ao'],
-  ['p:arigato', 'p:sumimasen'],
-  ['k:か', 'k:き', 'k:く', 'k:け', 'k:こ', 'w:eki', 'w:kao', 'w:aka', 'w:ike'],
-  [],
-];

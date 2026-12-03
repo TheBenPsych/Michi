@@ -1,4 +1,4 @@
-name: Build Kyohon (Android APK and Windows installer)
+name: Build Shirube (Android APK and Windows installer)
 
 on:
   push:
@@ -49,12 +49,12 @@ jobs:
         run: ./gradlew assembleDebug -PversionCode=${{ github.run_number }} --no-daemon
 
       - name: Rename APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk Kyohon.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Shirube.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Kyohon-apk
-          path: kyohon/Kyohon.apk
+          name: Shirube-apk
+          path: kyohon/Shirube.apk
 
   windows:
     runs-on: windows-latest
@@ -88,12 +88,12 @@ jobs:
       - name: Build the Windows installer
         run: |
           npx tauri build --config '{"version":"0.1.${{ github.run_number }}"}'
-          cp src-tauri/target/release/bundle/nsis/*-setup.exe Kyohon-Setup.exe
+          cp src-tauri/target/release/bundle/nsis/*-setup.exe Shirube-Setup.exe
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Kyohon-windows
-          path: kyohon/Kyohon-Setup.exe
+          name: Shirube-windows
+          path: kyohon/Shirube-Setup.exe
 
   # On main, publish a GitHub Release so the APK and the Windows installer can be downloaded.
   release:
@@ -108,12 +108,12 @@ jobs:
 
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: kyohon-${{ github.run_number }}
-          name: Kyōhon 0.1.${{ github.run_number }}
+          tag_name: shirube-${{ github.run_number }}
+          name: Shirube 0.1.${{ github.run_number }}
           body: |
-            Phone: install Kyohon.apk on your Android phone. It installs next to Michi, updates over earlier Kyōhon versions and keeps your progress.
-            Windows: run Kyohon-Setup.exe. If Windows shows "Windows protected your PC", click More info, then Run anyway. Updates install over the old version and keep your progress.
+            Phone: install Shirube.apk on your Android phone. It installs next to Michi, updates over earlier Kyōhon and Shirube versions and keeps your progress.
+            Windows: run Shirube-Setup.exe. If Windows shows "Windows protected your PC", click More info, then Run anyway. Updates install over the old version and keep your progress. If the old Kyōhon app is still installed, remove it in Windows Settings > Apps; your progress stays.
           files: |
-            out/Kyohon.apk
-            out/Kyohon-Setup.exe
+            out/Shirube.apk
+            out/Shirube-Setup.exe
           make_latest: true
