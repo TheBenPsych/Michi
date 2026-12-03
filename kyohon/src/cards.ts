@@ -92,21 +92,45 @@ export const writeKana = (k: string, mode: 'trace' | 'free'): Card => ({
     const d = kanaOf(k), n = strokesOf(k).length, strokesWord = `${n} stroke${n === 1 ? '' : 's'}`;
     // Once katakana is in play, say which alphabet: "a" alone could be あ or ア.
     const name = d.mean ? `the kanji for ${d.mean} (${d.r})` : (d.say ?? d.r) + (isKata(k) && k !== 'ー' ? ' in katakana' : S.kana.some((x) => isKata(x)) && !isKata(k) ? ' in hiragana' : '');
+    const graded = mode === 'free';
+    let tried = false;
+    /** Self-check for anyone writing on paper: show the model, then they say whether theirs matched. */
+    const paperCheck = () => {
+      body.replaceChildren(h('p', { class: 'p' }, 'Compare with yours: ', h('b', null, name), `. ${strokesWord}.`), strokeAnim(k),
+        h('p', { class: 'hint c' }, 'Same strokes, same order and direction? Tap the letter to watch again.'),
+        h('div', { class: 'row c' }, h('button', { class: 'btn ghost', onclick: () => {
+          if (graded && !tried) { tried = true; run.answer(false, 'No problem. It is marked for review and will come back.'); } else if (graded) run.next(); else watch();
+        } }, 'Missed it')));
+      run.footer('Got it', () => { if (graded && !tried) { tried = true; run.answer(true, 'Good. Same strokes, same order.'); } else run.next(); });
+    };
+    const paperLink = () => h('button', { class: 'link c', onclick: paperCheck }, 'I wrote it on paper');
     const practise = (guide: boolean) => {
       body.replaceChildren();
-      let tried = false;
+      if (S.settings.paper) {
+        body.append(h('p', { class: 'p' }, guide ? 'Copy ' : 'Write ', h('b', null, name), guide ? ` on paper. ${strokesWord}, in order.` : ` from memory on paper. ${strokesWord}.`),
+          guide ? strokeAnim(k) : h('div', { class: 'note' }, h('p', null, 'Write it in your notebook, then check it against the model.')));
+        run.footer(guide ? 'I copied it' : 'Show the answer', guide ? run.next : paperCheck);
+        return;
+      }
+      let misses = 0;
       const pad = writePad(k, guide, () => run.enable(true));
       const slot = h('div', null);
       const again = () => { pad.clear(); slot.replaceChildren(); run.footer('Check my writing', check, false); };
       const check = () => {
         const v = pad.check();
         slot.replaceChildren();
-        if (v.ok) { if (mode === 'free' && !tried) run.answer(true, v.msg); else { sfx('good'); slot.append(fb(true, v.msg)); run.footer('Next', run.next); } return; }
-        if (mode === 'free' && !tried) { tried = true; run.answer(false, v.msg); slot.append(fb(false, v.msg)); } else { sfx('bad'); slot.append(fb(false, v.msg)); }
-        run.footer('Try again', again);
+        if (v.ok) { if (graded && !tried) run.answer(true, v.msg); else { sfx('good'); slot.append(fb(true, v.msg)); run.footer('Next', run.next); } return; }
+        misses++;
+        if (graded && !tried) { tried = true; run.answer(false, v.msg); slot.append(fb(false, v.msg)); } else { sfx('bad'); slot.append(fb(false, v.msg)); }
+        // Three tries at most: then show how it goes and move on. A graded miss is already marked for review.
+        if (misses >= 3) {
+          pad.el.replaceWith(strokeAnim(k));
+          slot.append(h('p', { class: 'hint c' }, 'Here is how it goes. No problem: ', graded ? 'it is marked for review.' : 'you will write it again soon.'));
+          run.footer('Next', run.next);
+        } else run.footer(`Try again (${misses} of 3)`, again);
       };
       body.append(h('p', { class: 'p' }, guide ? 'Trace ' : 'Now write ', h('b', null, name), guide ? `. ${strokesWord}, in order.` : ` from memory. ${strokesWord}.`), pad.el, slot,
-        h('div', { class: 'row' }, h('button', { class: 'btn ghost', onclick: watch }, 'Watch the strokes'), h('button', { class: 'btn ghost', onclick: again }, 'Clear')));
+        h('div', { class: 'row' }, h('button', { class: 'btn ghost', onclick: watch }, 'Watch the strokes'), h('button', { class: 'btn ghost', onclick: again }, 'Clear')), paperLink());
       run.footer('Check my writing', check, false);
     };
     const watch = () => {

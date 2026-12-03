@@ -14,8 +14,9 @@ async def main():
         out = "public/kana/" + "-".join(f"{ord(c):x}" for c in k) + ".mp3"
         if os.path.exists(out): continue
         # A lone kana is sent as a tiny sentence so the vowel is not clipped.
-        await edge_tts.Communicate(f"{k}。", "ja-JP-NanamiNeural", rate="-10%").save(out)
-        await edge_tts.Communicate(f"{k}。", "ja-JP-NanamiNeural", rate="-45%").save(out.replace(".mp3", "-s.mp3"))
+        await edge_tts.Communicate(f"{k}、" if k == "こ" else f"{k}。", "ja-JP-NanamiNeural", rate="-10%").save(out)
+        await edge_tts.Communicate(f"{k}、" if k == "こ" else f"{k}。", "ja-JP-NanamiNeural", rate="-45%").save(out.replace(".mp3", "-s.mp3"))
         print("recorded", k)
+    # Then run scripts/kana_check.py: 「こ。」 came back silent once, so every clip is measured.
 
 asyncio.run(main())
