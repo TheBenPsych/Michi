@@ -95,18 +95,58 @@ export function home() {
         h('h2', null, st.title),
         h('div', { class: 'chips' }, h('span', { class: 'chip' }, `${st.mins} min`), ...st.tags.map(tagEl)),
         segs(w.count, w.i)));
+  const known = (id: string) => !!S.items[id];
+  const wordsKnown = WORDS.filter((x) => known(`w:${x.id}`)), phrasesKnown = PHRASES.filter((p) => known(`p:${p.id}`));
+  const grammarKnown = Object.keys(S.items).filter((id) => id.startsWith('g:')).length;
+  const due = dueItems(9999), mem = { solid: 0, fading: 0, new: 0 } as Record<Strength, number>;
+  for (const id of Object.keys(S.items)) mem[strength(id)]++;
+  const memTotal = mem.solid + mem.fading + mem.new, story = S.step ? storySoFar(S.step) : [];
+  const ch = CHAPTERS[w.ch], chFirst = where(STEPS.indexOf(ch.steps[0])).first;
+  const t0 = today(), days = Array.from({ length: 14 }, (_, i) => t0 - 13 + i), busy = days.filter((d) => (S.log[d] ?? 0) > 0).length;
+  const most = Math.max(1, ...days.map((d) => S.log[d] ?? 0));
+  const tile = (n: number | string, name: string) => h('div', null, h('b', null, String(n)), h('span', null, name));
   show(h('div', { class: 'pg today' },
     h('div', { class: 'hello' }, h('div', null, h('p', { class: 'ey', style: { color: 'var(--muted)' } }, new Date().toLocaleDateString('en', { weekday: 'long' })), h('h1', null, part()))),
-    hero,
-    h('div', { class: 'card', style: { gap: '12px' } },
-      h('b', null, 'How long have you got?'),
-      h('div', { class: 'radio', role: 'group', 'aria-label': 'Session length' }, ...([2, 6, 15] as const).map((m) => h('button', { 'aria-pressed': String(size === m), onclick: () => setSize(m) }, `${m} min`))),
-      plan.length ? h('div', { class: 'plan' }, ...plan.map(([icon, t]) => h('span', null, ic(icon), t))) : h('p', { class: 'hint' }, 'Nothing is due. Learn a new row of letters in the kana trainer, or come back tomorrow.'),
-      plan.length ? h('button', { class: 'btn', onclick: () => startToday(size) }, 'Start') : null,
-      !done && holdNew() ? h('p', { class: 'hint' }, 'Quite a lot has faded, so today is review first. You can still open the next step from Course.') : null),
-    h('button', { class: 'card', style: { gap: '12px', textAlign: 'left' }, onclick: () => kanaChart() },
-      h('span', { class: 'hh' }, h('b', null, 'Your letters'), h('span', { class: 'hint' }, `${S.kana.length} of ${ALL.length}`)),
-      h('span', { class: 'mini', lang: 'ja', 'aria-hidden': 'true' }, ...ALL.map((k) => h('span', { class: knows(k.k) ? 'on' : '' }, k.k))))),
+    h('div', { class: 'dcol c1' },
+      hero,
+      done ? null : h('div', { class: 'card dsk', style: { gap: '10px' } },
+        h('span', { class: 'hh' }, h('b', null, `Chapter ${w.ch + 1} · ${ch.title}`), h('button', { class: 'link', onclick: () => chapterCover(w.ch) }, 'Open chapter')),
+        h('ol', { class: 'steps' }, ...ch.steps.map((x, i) => {
+          const state = chFirst + i < S.step ? 'done' : chFirst + i === S.step ? 'now' : 'next';
+          return h('li', { class: state }, h('span', { class: 'n' }, state === 'done' ? ic('check', '') : String(i + 1)), h('span', { class: 't' }, h('b', null, x.title), h('small', null, x.sub)),
+            h('span', { class: 'hint' }, state === 'done' ? 'Done' : `${x.mins} min`));
+        })),
+        h('p', { class: 'hint' }, h('b', null, 'By the end '), `you can ${ch.can}.`)),
+      story.length ? h('div', { class: 'card dsk', style: { gap: '8px' } }, h('span', { class: 'ey' }, 'Story so far'), ...story.map((t) => h('p', { class: 'muted' }, t))) : null),
+    h('div', { class: 'dcol side' },
+      h('div', { class: 'dcol c2' },
+        h('div', { class: 'card', style: { gap: '12px' } },
+          h('b', null, 'How long have you got?'),
+          h('div', { class: 'radio', role: 'group', 'aria-label': 'Session length' }, ...([2, 6, 15] as const).map((m) => h('button', { 'aria-pressed': String(size === m), onclick: () => setSize(m) }, `${m} min`))),
+          plan.length ? h('div', { class: 'plan' }, ...plan.map(([icon, t]) => h('span', null, ic(icon), t))) : h('p', { class: 'hint' }, 'Nothing is due. Learn a new row of letters in the kana trainer, or come back tomorrow.'),
+          plan.length ? h('button', { class: 'btn', onclick: () => startToday(size) }, 'Start') : null,
+          !done && holdNew() ? h('p', { class: 'hint' }, 'Quite a lot has faded, so today is review first. You can still open the next step from Course.') : null),
+        memTotal ? h('div', { class: 'card dsk', style: { gap: '10px' } },
+          h('span', { class: 'hh' }, h('b', null, 'Your memory'), h('span', { class: 'hint' }, due.length ? `${due.length} due for review` : 'Nothing due today')),
+          h('div', { class: 'mbar', 'aria-hidden': 'true' }, h('i', { class: 'g', style: { width: `${(100 * mem.solid) / memTotal}%` } }), h('i', { class: 'a', style: { width: `${(100 * mem.fading) / memTotal}%` } })),
+          h('div', { class: 'legend' }, h('span', null, h('i', { class: 'g' }), `Solid ${mem.solid}`), h('span', null, h('i', { class: 'a' }), `Fading ${mem.fading}`), h('span', null, h('i', null), `Just met ${mem.new}`)),
+          due.length ? h('button', { class: 'btn ghost', onclick: () => review(due.slice(0, 12), 'Review', home) }, `Review ${Math.min(12, due.length)} now`) : null) : null,
+        h('div', { class: 'card dsk', style: { gap: '10px' } },
+          h('span', { class: 'hh' }, h('b', null, 'Your progress'), h('span', { class: 'hint' }, `${Math.min(S.step, STEPS.length)} of ${STEPS.length} steps`)),
+          h('div', { class: 'prog' }, h('i', { style: { width: `${(100 * Math.min(S.step, STEPS.length)) / STEPS.length}%` } })),
+          h('div', { class: 'stats' }, tile(S.kana.length, 'letters'), tile(wordsKnown.length, 'words'), tile(phrasesKnown.length, 'phrases'), tile(grammarKnown, 'grammar')))),
+      h('div', { class: 'dcol c3' },
+        h('button', { class: 'card', style: { gap: '12px', textAlign: 'left' }, onclick: () => kanaChart() },
+          h('span', { class: 'hh' }, h('b', null, 'Your letters'), h('span', { class: 'hint' }, `${S.kana.length} of ${ALL.length}`)),
+          h('span', { class: 'mini', lang: 'ja', 'aria-hidden': 'true' }, ...ALL.map((k) => h('span', { class: knows(k.k) ? 'on' : '' }, k.k)))),
+        wordsKnown.length || phrasesKnown.length ? h('div', { class: 'card dsk', style: { gap: '8px' } },
+          h('span', { class: 'hh' }, h('b', null, 'Words you know'), h('button', { class: 'link', onclick: wordList }, 'See all')),
+          h('div', { class: 'wl' }, ...[...wordsKnown].reverse().slice(0, 8).map((x) => h('button', { onclick: () => sayLine(x.id) },
+            [...L[x.id].ja].every(knows) ? h('b', { class: 'jp', lang: 'ja' }, L[x.id].ja) : rl(x.id), h('span', null, L[x.id].en), ic('sound', 'ico sm'))))) : null,
+        h('div', { class: 'card dsk', style: { gap: '10px' } },
+          h('span', { class: 'hh' }, h('b', null, 'Last two weeks'), h('span', { class: 'hint' }, busy ? `Studied on ${busy} ${busy === 1 ? 'day' : 'days'}` : 'Your study days show here')),
+          h('div', { class: 'days', 'aria-hidden': 'true' }, ...days.map((d) => { const n = S.log[d] ?? 0; return h('i', { class: d === t0 ? 'now' : '', title: `${n} answers`, style: { opacity: n ? String(0.35 + (0.65 * n) / most) : '' }, 'data-on': n ? '1' : null }); })),
+          h('span', { class: 'hint' }, 'Missing a day costs nothing. Short and often works best.'))))),
   tabs('today'));
   nav.home = true;
 }
@@ -178,21 +218,25 @@ function speakPractice() {
 /* ---------- chapter cover (Course) ---------- */
 function chapterCover(ch = here().ch) {
   const c = CHAPTERS[ch], first = where(STEPS.indexOf(c.steps[0])).first, cur = S.step - first, inThis = cur >= 0 && cur < c.steps.length;
-  show(h('div', { class: 'pg' },
-    h('div', { class: 'cover' }, ill(c.cover)),
-    h('p', { class: 'ey' }, `Chapter ${ch + 1}`), h('h1', { class: 'lt', style: { fontSize: '1.75rem' } }, c.title),
-    h('p', { class: 'story' }, c.story),
-    inThis && S.step ? h('div', { class: 'sofar' }, h('span', { class: 'ey' }, 'Story so far'), ...storySoFar(S.step).map((t) => h('p', null, t))) : null,
-    h('p', { class: 'p' }, h('b', null, 'By the end '), `you can ${c.can}.`),
-    h('ol', { class: 'steps' }, ...c.steps.map((st, i) => {
-      const state = i < cur ? 'done' : i === cur ? 'now' : 'next';
-      return h('li', { class: state }, h('span', { class: 'n' }, state === 'done' ? ic('check', '') : String(i + 1)),
-        h('span', { class: 't' }, h('b', null, st.title), h('small', null, st.sub)), h('span', { class: 'hint' }, state === 'now' ? `${st.mins} min` : state === 'done' ? 'Done' : ''));
-    })),
-    h('div', { class: 'grp' }, h('span', null, 'All chapters'), h('div', { class: 'list2' }, ...CHAPTERS.map((x, i) => {
-      const f = where(STEPS.indexOf(x.steps[0])).first, state = S.step >= f + x.steps.length ? 'Done' : S.step >= f ? 'In progress' : dev.on ? 'Open (dev)' : 'Later';
-      return h('button', { class: 'li', 'aria-current': i === ch ? 'page' : null, onclick: () => chapterCover(i) }, h('span', null, h('b', null, `${i + 1}. `), x.title), h('span', { class: 'hint' }, state));
-    }), h('div', { class: 'li' }, h('span', { class: 'hint' }, `Chapters ${CHAPTERS.length + 1} to 6 finish Batch 1 (all hiragana and introductions). Being written.`))))),
+  show(h('div', { class: 'pg course' },
+    h('div', { class: 'dcol c1' },
+      h('div', { class: 'cover' }, ill(c.cover)),
+      h('p', { class: 'ey' }, `Chapter ${ch + 1}`), h('h1', { class: 'lt', style: { fontSize: '1.75rem' } }, c.title),
+      h('p', { class: 'story' }, c.story),
+      inThis && S.step ? h('div', { class: 'sofar' }, h('span', { class: 'ey' }, 'Story so far'), ...storySoFar(S.step).map((t) => h('p', null, t))) : null,
+      h('p', { class: 'p' }, h('b', null, 'By the end '), `you can ${c.can}.`),
+      h('ol', { class: 'steps' }, ...c.steps.map((st, i) => {
+        const state = i < cur ? 'done' : i === cur ? 'now' : 'next';
+        return h('li', { class: state }, h('span', { class: 'n' }, state === 'done' ? ic('check', '') : String(i + 1)),
+          h('span', { class: 't' }, h('b', null, st.title), h('small', null, st.sub)), h('span', { class: 'hint' }, state === 'now' ? `${st.mins} min` : state === 'done' ? 'Done' : ''));
+      }))),
+    h('div', { class: 'dcol c2' },
+      h('div', { class: 'grp chl' }, h('span', null, 'All chapters'), h('div', { class: 'list2' }, ...CHAPTERS.map((x, i) => {
+        const f = where(STEPS.indexOf(x.steps[0])).first, end = f + x.steps.length;
+        const state = S.step >= end ? 'Done' : S.step >= f ? 'In progress' : dev.on ? 'Open (dev)' : i === here().ch + 1 ? 'Up next' : `${x.steps.length} steps`;
+        return h('button', { class: `li${state === 'Done' ? ' done' : ''}`, 'aria-current': i === ch ? 'page' : null, onclick: () => chapterCover(i) },
+          h('span', { class: 'n' }, S.step >= end ? ic('check', '') : String(i + 1)), h('span', { class: 't' }, x.title), h('span', { class: 'hint' }, state));
+      }), h('div', { class: 'li' }, h('span', { class: 'hint' }, `Chapter ${CHAPTERS.length + 1} onward is being written. Katakana comes next.`)))))),
   inThis ? h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: startStep }, S.step === 0 && S.pos === 0 ? 'Start step 1' : `Continue step ${cur + 1}`))
     : dev.on ? h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: () => { devJump(first, STEP_KANA[first - 1] ?? ''); startStep(); } }, 'Dev: jump here')) : null,
   tabs('course'));
@@ -372,7 +416,7 @@ function learnRow(i: number) {
 /* ---------- words ---------- */
 function wordList() {
   const ws = WORDS.filter((w) => S.items[`w:${w.id}`]), ps = PHRASES.filter((p) => S.items[`p:${p.id}`]);
-  show(h('div', { class: 'pg' },
+  show(h('div', { class: 'pg wpg' },
     h('div', { class: 'hello' }, h('h1', null, 'Words'), h('span', { class: 'hint' }, `${ws.length} words · ${ps.length} phrases`)),
     !ws.length && !ps.length ? h('p', { class: 'p muted' }, 'Words and phrases appear here as you meet them in the chapters.') : null,
     ws.length ? h('div', { class: 'wg' }, ...ws.map((w) => h('button', { class: 'wc', onclick: () => sayLine(w.id) }, ill(w.scene), [...L[w.id].ja].every(knows) ? h('b', { lang: 'ja' }, L[w.id].ja) : rl(w.id), h('small', null, L[w.id].en), h('span', { class: 'pb' }, ic('sound', ''))))) : null,
@@ -445,15 +489,17 @@ function me() {
   const wipe = h('button', { class: 'link c', onclick: () => { if (!armed) { armed = true; wipe.textContent = 'Tap again to erase all progress'; return; } reset(); applySettings(); welcome(); } }, 'Start over from the beginning');
   const li = (name: string, ctl: Node) => h('div', { class: 'li' }, name, ctl);
   const grp = (name: string, ...rows: Node[]) => h('div', { class: 'grp' }, h('span', null, name), h('div', { class: 'list2' }, ...rows));
-  show(h('div', { class: 'pg' },
+  show(h('div', { class: 'pg mepg' },
     h('div', { class: 'hello' }, h('h1', null, 'Me')),
+    h('div', { class: 'dcol c1' },
     h('div', { class: 'card', style: { gap: '10px' } },
       h('div', { class: 'stats', style: { padding: '4px 0' } },
         h('div', null, h('b', null, String(S.kana.length)), h('span', null, 'letters')),
         h('div', null, h('b', null, String(wordsMet)), h('span', null, 'words and phrases')),
         h('div', null, h('b', null, allDone() ? `${CHAPTERS.length}` : `${here().ch + 1}.${here().i + 1}`), h('span', null, allDone() ? 'chapters done' : 'chapter and step'))),
       h('span', { class: 'hint' }, 'Missing a day costs nothing. After a break, a short catch-up picks up where you left off.')),
-    memoryMap(),
+    memoryMap()),
+    h('div', { class: 'dcol c2' },
     grp('Study',
       h('div', { class: 'li', style: { flexDirection: 'column', alignItems: 'stretch', gap: '8px' } }, h('span', null, 'How often do you study?'),
         seg(s.rhythm, [['daily', 'Most days'], ['often', 'Weekly'], ['sometimes', 'When I can']], (v) => { s.rhythm = v; }),
@@ -478,7 +524,7 @@ function me() {
     wipe,
     h('p', { class: 'hint' }, `Your progress is kept on this ${DEVICE} only, until you save it to a file above. Stroke order data: KanjiVG, by Ulrich Apel (CC BY-SA 3.0). Voices: Nanami and Keita.`),
     dev.on ? devTools() : null,
-    versionLine()),
+    versionLine())),
   tabs('me'));
 }
 
