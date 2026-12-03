@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { L, WORDS, PHRASES, STEP_KANA, STEPS, STEP_ITEMS, GRAMMAR, CHAPTERS, where } from '../src/data/content';
-import { ALL, ROWS } from '../src/data/kana';
+import { ALL, ROWS, KALL, KMARKED, KSMALL, LONG } from '../src/data/kana';
 import strokes from '../src/data/strokes.json';
 import { romajiOk } from '../src/cards';
 import { judge } from '../src/pad';
@@ -51,11 +51,18 @@ describe('content is complete', () => {
     for (const k of ALL) { expect((strokes as Record<string, string[]>)[k.k]?.length, k.k).toBeGreaterThan(0); expect(k.hook.length).toBeGreaterThan(8); }
     for (const k of ALL) if (k.like) expect(ALL.some((x) => x.k === k.like)).toBe(true);
   });
+  it('all 46 katakana, ー and the marked and small ones have strokes, a sound and a hook, with lookalikes in the same script', () => {
+    expect(KALL).toHaveLength(46);
+    for (const k of [...KALL, ...KMARKED.flat(), ...KSMALL, LONG]) { expect((strokes as Record<string, string[]>)[k.k]?.length, k.k).toBeGreaterThan(0); expect(k.hook.length).toBeGreaterThan(8); expect(k.r).toBeTruthy(); }
+    for (const k of KALL) if (k.like) expect(KALL.some((x) => x.k === k.like), k.k).toBe(true);
+  });
 });
 describe('answer checking', () => {
   it('accepts common romaji spellings', () => {
     expect(romajiOk('いこ', 'i ko')).toBe(true); expect(romajiOk('いこ', 'IKO')).toBe(true); expect(romajiOk('し', 'si')).toBe(true);
-    expect(romajiOk('つ', 'tsu')).toBe(true); expect(romajiOk('いこ', 'ko i')).toBe(false); expect(romajiOk('あ', 'o')).toBe(false);
+    expect(romajiOk('つ', 'tsu')).toBe(true);
+    expect(romajiOk('ケーキ', 'keeki')).toBe(true); expect(romajiOk('ケーキ', 'kēki')).toBe(true); expect(romajiOk('ケーキ', 'keki')).toBe(true); expect(romajiOk('ベッド', 'beddo')).toBe(true);
+    expect(romajiOk('メニュー', 'menyuu')).toBe(true); expect(romajiOk('シャツ', 'shatsu')).toBe(true); expect(romajiOk('ケーキ', 'kaki')).toBe(false); expect(romajiOk('いこ', 'ko i')).toBe(false); expect(romajiOk('あ', 'o')).toBe(false);
   });
   it('judges handwriting by count, direction and shape', () => {
     const line = (x0: number, y0: number, x1: number, y1: number) => Array.from({ length: 16 }, (_, i) => [x0 + ((x1 - x0) * i) / 15, y0 + ((y1 - y0) * i) / 15] as [number, number]);

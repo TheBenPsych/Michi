@@ -6,7 +6,7 @@ import { planReminders, allowReminders, REMIND_TIMES } from './remind';
 import { STEPS, STEP_KANA, WORDS, L, PHRASES, storySoFar, STEP_ITEMS, phrase, CHAPTERS, where, grammar } from './data/content';
 import { markSvg } from './logo';
 import { dev, devOn, devOff, devJump, DEV_CODE } from './store';
-import { ROWS, ALL, kanaOf, ROW_NAMES, MARKED } from './data/kana';
+import { ROWS, ALL, kanaOf, ROW_NAMES, MARKED, KROWS, KALL, KMARKED, kata, isKata } from './data/kana';
 import { stepCards, kanaLesson } from './lessons';
 import { rl, quizFor, recallSound, recallLetter, writeKana, spell, typeSound, shuffle, pick, sayIt } from './cards';
 import { ill } from './art';
@@ -314,21 +314,30 @@ function signMoment(sg: NonNullable<(typeof CHAPTERS)[number]['sign']>) {
 /* ---------- kana trainer ---------- */
 const BASE_CHART = ['あいうえお', 'かきくけこ', 'さしすせそ', 'たちつてと', 'なにぬねの', 'はひふへほ', 'まみむめも', 'や ゆ よ', 'らりるれろ', 'わ を ん'];
 /** The rows with the two marks join the chart once the course has taught the first of them. */
-let CHART = BASE_CHART;
-const chartRows = () => (CHART = MARKED.some((r) => r.some((k) => knows(k.k))) ? [...BASE_CHART, ...MARKED.map((r) => r.map((k) => k.k).join(''))] : BASE_CHART);
-function nextRow() { return ROWS.findIndex((r) => r.some((k) => !knows(k.k))); }
+let CHART = BASE_CHART, KT = false;
+/** Which script the chart shows. Katakana appears once the first katakana letter is taught. */
+const chartRows = () => {
+  const base = KT ? BASE_CHART.map(kata) : BASE_CHART, marked = KT ? KMARKED : MARKED;
+  return (CHART = marked.some((r) => r.some((k) => knows(k.k))) ? [...base, ...marked.map((r) => r.map((k) => k.k).join(''))] : base);
+};
+const rowsOf = () => (KT ? KROWS : ROWS);
+function nextRow() { return rowsOf().findIndex((r) => r.some((k) => !knows(k.k))); }
 const sure = (k: string) => { const it = S.items[`k:${k}`]; return it ? Math.min(3, 1 + it.box) : 0; };
 /** The kana chart. On a wide screen the letter page stays open beside it (arrow keys move through the chart). */
 export function kanaChart(sel?: string) {
+  if (sel) KT = isKata(sel);
   chartRows();
   const nr = nextRow(), side = wide();
-  const cur = side ? sel ?? S.kana[S.kana.length - 1] ?? 'あ' : undefined;
+  const cur = side ? sel ?? [...S.kana].reverse().find((k) => CHART.join('').includes(k)) ?? CHART[0][0] : undefined;
   const open = (k: string) => (side ? (kanaChart(k), sayKana(k)) : kanaPage(k));
   const chart = h('div', { class: 'kc', lang: 'ja' }, ...CHART.flatMap((r) => [...r].map((k) => (k === ' ' ? h('span', null)
       : h('button', { class: `${knows(k) ? (weak(`k:${k}`) ? 'wk' : '') : 'un'}${k === cur ? ' sel' : ''}`, 'aria-label': `${k}, ${kanaOf(k).r}`, 'aria-pressed': side ? String(k === cur) : null, onclick: () => open(k) }, h('span', null, k),
           knows(k) ? h('span', { class: 'dots3', 'aria-hidden': 'true' }, ...[0, 1, 2].map((d) => h('i', { class: d < sure(k) ? 'on' : '' }))) : null)))));
   const left = [
-    h('div', { class: 'hello' }, h('h1', null, 'Kana'), h('span', { class: 'hint' }, `${S.kana.length} of ${ALL.length} met`)),
+    h('div', { class: 'hello' }, h('h1', null, 'Kana'), h('span', { class: 'hint' }, `${(KT ? KALL : ALL).filter((k) => knows(k.k)).length} of ${(KT ? KALL : ALL).length} met`)),
+    KALL.some((k) => knows(k.k)) || KT ? h('div', { class: 'radio', role: 'group', 'aria-label': 'Script' },
+      h('button', { 'aria-pressed': String(!KT), onclick: () => { KT = false; kanaChart(); } }, 'Hiragana'),
+      h('button', { 'aria-pressed': String(KT), onclick: () => { KT = true; kanaChart(); } }, 'Katakana')) : null,
     chart,
     h('p', { class: 'hint c' }, side ? 'The dots show how sure you are. Outlined letters need work. Arrow keys move, Space plays the sound.' : 'The dots show how sure you are. Outlined letters need work. Tap any letter.'),
     h('div', { class: 'row' },
@@ -403,7 +412,7 @@ function practice() {
   } });
 }
 function learnRow(i: number) {
-  const row = ROWS[i].map((k) => k.k), before = [...S.kana];
+  const row = rowsOf()[i].map((k) => k.k), before = [...S.kana];
   runSession({ cards: kanaLesson(row, before, before), notes: () => notesFor(row.map((k) => `k:${k}`), `The ${ROW_NAMES[i]}`), onExit: () => kanaChart(), onDone: () => {
     learnKana(row); sfx('done');
     show(h('div', { class: 'pg' }, h('div', { class: 'mid' }, h('p', { class: 'ey' }, 'Row finished'), h('h2', { class: 'lt' }, `You can read and write the ${ROW_NAMES[i]}`),
@@ -549,6 +558,7 @@ function devTools() {
     ...CHAPTERS.flatMap((c, ci) => c.steps.map((st, i) => { const n = STEPS.indexOf(st); return btn(`Open ${ci + 1}.${i + 1} · ${st.title}${n === S.step ? ' (current)' : ''}`, () => jump(n)); })),
     btn('Mark every chapter finished', () => { devJump(STEPS.length, STEP_KANA[STEPS.length - 1]); home(); }),
     btn('Teach every hiragana', () => { learnKana(ALL.map((k) => k.k)); me(); }),
+    btn('Teach every katakana', () => { learnKana([...KALL, ...KMARKED.flat()].map((k) => k.k).concat([...'ャュョッー'])); me(); }),
     btn('Make everything due today', () => { const t = today(); for (const it of Object.values(S.items)) it.due = t; S.warmDay = 0; save(); home(); }),
     btn('Pretend I was away for 5 days', () => { const t = today(); for (const it of Object.values(S.items)) { it.last -= 5; it.due -= 5; } S.lastDay = t - 5; S.backDay = 0; save(); home(); }),
     h('button', { class: 'li', onclick: () => { devOff(); applySettings(); sfx('done'); home(); } }, h('b', null, 'Turn off dev tools and return to my progress'))));

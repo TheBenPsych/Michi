@@ -4,7 +4,7 @@ import { Card, Run, fb, Tag } from './engine';
 import { ill, av, SPEAKER } from './art';
 import { sayLine, sayKana, sfx } from './audio';
 import { L, Scene, phrase, word, PHRASES, WORDS, grammar } from './data/content';
-import { ALL, kanaOf } from './data/kana';
+import { ALL, KALL, kanaOf, isKata } from './data/kana';
 import { S, knows, meet, learnKana, confuse } from './store';
 import { strokeAnim, strokesOf } from './strokes';
 import { writePad } from './pad';
@@ -89,6 +89,8 @@ export const writeKana = (k: string, mode: 'trace' | 'free'): Card => ({
   item: mode === 'free' ? `k:${k}` : undefined,
   build(run, body) {
     const d = kanaOf(k), n = strokesOf(k).length, strokesWord = `${n} stroke${n === 1 ? '' : 's'}`;
+    // Once katakana is in play, say which alphabet: "a" alone could be あ or ア.
+    const name = (d.say ?? d.r) + (isKata(k) && k !== 'ー' ? ' in katakana' : S.kana.some((x) => isKata(x)) && !isKata(k) ? ' in hiragana' : '');
     const practise = (guide: boolean) => {
       body.replaceChildren();
       let tried = false;
@@ -102,12 +104,12 @@ export const writeKana = (k: string, mode: 'trace' | 'free'): Card => ({
         if (mode === 'free' && !tried) { tried = true; run.answer(false, v.msg); slot.append(fb(false, v.msg)); } else { sfx('bad'); slot.append(fb(false, v.msg)); }
         run.footer('Try again', again);
       };
-      body.append(h('p', { class: 'p' }, guide ? 'Trace ' : 'Now write ', h('b', null, d.say ?? d.r), guide ? `. ${strokesWord}, in order.` : ` from memory. ${strokesWord}.`), pad.el, slot,
+      body.append(h('p', { class: 'p' }, guide ? 'Trace ' : 'Now write ', h('b', null, name), guide ? `. ${strokesWord}, in order.` : ` from memory. ${strokesWord}.`), pad.el, slot,
         h('div', { class: 'row' }, h('button', { class: 'btn ghost', onclick: watch }, 'Watch the strokes'), h('button', { class: 'btn ghost', onclick: again }, 'Clear')));
       run.footer('Check my writing', check, false);
     };
     const watch = () => {
-      body.replaceChildren(h('p', { class: 'p' }, 'Watch how ', h('b', null, d.say ?? d.r), ` is written. ${strokesWord}.`), strokeAnim(k), h('p', { class: 'hint c' }, 'Tap the letter to watch again.'));
+      body.replaceChildren(h('p', { class: 'p' }, 'Watch how ', h('b', null, name), ` is written. ${strokesWord}.`), strokeAnim(k), h('p', { class: 'hint c' }, 'Tap the letter to watch again.'));
       run.footer('My turn', () => practise(mode === 'trace'));
     };
     if (mode === 'trace') watch(); else practise(false);
@@ -141,7 +143,8 @@ export const spell = (id: string, cue: 'pic' | 'audio'): Card => ({
   tag: 'read',
   build(run, body) {
     const target = L[id].ja, letters = [...target];
-    const extra = pick(S.kana.filter((k) => !letters.includes(k)), Math.max(0, 5 - letters.length));
+    const kt = letters.some((k) => isKata(k) && k !== 'ー');
+    const extra = pick(S.kana.filter((k) => !letters.includes(k) && (isKata(k) === kt || k === 'ー') && !/[ゃゅょっャュョッー]/.test(k)), Math.max(0, 5 - letters.length));
     let built = '', locked = false;
     const line = h('div', { class: 'built jp', lang: 'ja', 'aria-live': 'polite' });
     const press = (k: string) => {
@@ -168,18 +171,19 @@ const ALT: Record<string, string[]> = { shi: ['si'], chi: ['ti'], tsu: ['tu'], f
 export const units = (kana: string): string[] => {
   const cs = [...kana], out: string[] = [];
   for (let i = 0; i < cs.length; i++) {
-    if (/[ゃゅょ]/.test(cs[i + 1] ?? '') && kanaOf(cs[i] + cs[i + 1])) { out.push(cs[i] + cs[i + 1]); i++; } else out.push(cs[i]);
+    if (/[ゃゅょャュョ]/.test(cs[i + 1] ?? '') && kanaOf(cs[i] + cs[i + 1])) { out.push(cs[i] + cs[i + 1]); i++; } else out.push(cs[i]);
   }
   return out;
 };
 const optsOf = (u: string[], i: number): string[] => {
-  if (u[i] === 'っ') { const nx = kanaOf(u[i + 1] ?? '')?.r ?? ''; return nx ? [nx.startsWith('ch') ? 't' : nx[0]] : ['']; }
+  if (u[i] === 'っ' || u[i] === 'ッ') { const nx = kanaOf(u[i + 1] ?? '')?.r ?? ''; return nx ? [nx.startsWith('ch') ? 't' : nx[0]] : ['']; }
+  if (u[i] === 'ー') { const v = (kanaOf(u[i - 1] ?? '')?.r ?? '').slice(-1); return [v, '']; }
   const r = kanaOf(u[i]).r; return [r, ...(ALT[r] ?? [])];
 };
 /** The romaji for some kana, for example きって → kitte, しゃしん → shashin. */
 export const romaOf = (kana: string) => { const u = units(kana); return u.map((_, i) => optsOf(u, i)[0]).join(''); };
 export const romajiOk = (kana: string, typed: string) => {
-  const t = typed.toLowerCase().replace(/[^a-z]/g, ''), u = units(kana);
+  const t = typed.toLowerCase().replace(/[āīūēō]/g, (c) => { const v = 'aiueo'['āīūēō'.indexOf(c)]; return v + v; }).replace(/[^a-z]/g, ''), u = units(kana);
   const walk = (i: number, rest: string): boolean => {
     if (i === u.length) return rest === '';
     return optsOf(u, i).some((x) => rest.startsWith(x) && walk(i + 1, rest.slice(x.length)));
@@ -256,8 +260,9 @@ export const sayIt = (s: SaySpec): Card => ({
 
 /* ---------- questions built from what the learner knows ---------- */
 const kanaDistractors = (k: string, n = 2): string[] => {
-  const like = kanaOf(k).like, r = kanaOf(k).r, pool = (S.kana.length >= 3 ? S.kana : ALL.slice(0, 5).map((x) => x.k)).filter((x) => x !== k && x !== like && kanaOf(x)?.r !== r);
-  const out = like && (knows(like) || S.kana.length < 3) ? [like] : [];
+  const kt = isKata(k), mine = S.kana.filter((x) => isKata(x) === kt && x !== 'ー');
+  const like = kanaOf(k).like, r = kanaOf(k).r, pool = (mine.length >= 3 ? mine : (kt ? KALL : ALL).slice(0, 5).map((x) => x.k)).filter((x) => x !== k && x !== like && kanaOf(x)?.r !== r);
+  const out = like && (knows(like) || mine.length < 3) ? [like] : [];
   return [...out, ...pick(pool, n)].slice(0, n);
 };
 const likeNote = (k: string) => { const d = kanaOf(k); return d.like ? ` ${d.hook}` : ''; };
@@ -315,7 +320,7 @@ export const grammarNote = (gid: string, examples?: string[]): Card => ({
     const g = grammar(gid), more = h('p', { class: 'p muted', hidden: true }, g.more);
     body.append(h('p', { class: 'ey' }, 'Grammar'), h('h3', { class: 'lt' }, g.title), h('div', { class: 'note' }, h('p', null, h('b', null, g.pattern)), h('p', null, g.note), more),
       h('button', { class: 'link', onclick: (e: Event) => { more.hidden = false; (e.target as HTMLElement).remove(); } }, 'More about this'),
-      h('p', { class: 'hint' }, 'Examples. Tap ▶ to hear each one.'),
+      ...((examples ?? g.examples).length ? [h('p', { class: 'hint' }, 'Examples. Tap ▶ to hear each one.')] : []),
       ...(examples ?? g.examples.slice(0, 3)).map((id) => h('div', { class: 'dl' }, h('div', null, rl(id), h('div', { class: 'hint' }, L[id].en)), playRow(id, voiceOf(id)))));
     meet(`g:${gid}`);
     run.footer('Got it', run.next);

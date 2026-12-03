@@ -121,7 +121,67 @@ export const COMBOS: Kana[] = [
   { k: 'ぴゅ', r: 'pyu', hook: 'ぴ plus a small ゅ: one quick sound, pyu.' },
   { k: 'ぴょ', r: 'pyo', hook: 'ぴ plus a small ょ: one quick sound, pyo.' }
 ];
+/** Katakana: the same sounds as hiragana, in a sharper, straighter hand. Used for words from other languages, names and emphasis. */
+export const kata = (s: string) => s.replace(/[ぁ-ゖ]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60));
+export const hira = (s: string) => s.replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
+export const KROWS: Kana[][] = [
+  [{ k: 'ア', r: 'a', hook: 'An axe swinging down from the top left.', like: 'マ' },
+   { k: 'イ', r: 'i', hook: 'A person leaning on a post: "Easy".' },
+   { k: 'ウ', r: 'u', hook: 'Like う, but with a straight wall on each side.', like: 'ワ' },
+   { k: 'エ', r: 'e', hook: 'An I-beam lying flat: an "elevator" girder.' },
+   { k: 'オ', r: 'o', hook: 'A cross with a slash. An oar with a handle.' }],
+  [{ k: 'カ', r: 'ka', hook: 'Just like か, without the little chip.' },
+   { k: 'キ', r: 'ki', hook: 'Like き without the bottom curl: a plain key.' },
+   { k: 'ク', r: 'ku', hook: 'A cook’s knife edge bent once.', like: 'ケ' },
+   { k: 'ケ', r: 'ke', hook: 'Like ク, but the long stroke runs on past the corner: a ‘K’ on its side.', like: 'ク' },
+   { k: 'コ', r: 'ko', hook: 'A corner of a box: two straight sides.', like: 'ユ' }],
+  [{ k: 'サ', r: 'sa', hook: 'Like さ, made of three straight lines.' },
+   { k: 'シ', r: 'shi', hook: 'Two drops and a stroke rising up from the bottom left: a smiling face looking up. Its rival ツ looks down.', like: 'ツ' },
+   { k: 'ス', r: 'su', hook: 'A person running with one leg kicked out.', like: 'ヌ' },
+   { k: 'セ', r: 'se', hook: 'Like せ, with the hook folded back.' },
+   { k: 'ソ', r: 'so', hook: 'One drop and a long stroke falling from the top: like ツ with one drop.', like: 'ン' }],
+  [{ k: 'タ', r: 'ta', hook: 'Like ク with a small line inside.', like: 'ク' },
+   { k: 'チ', r: 'chi', hook: 'A tall cheerleader with arms out.', like: 'テ' },
+   { k: 'ツ', r: 'tsu', hook: 'Three strokes; the long one falls from the top right. Like シ, but the drops sit on top.', like: 'シ' },
+   { k: 'テ', r: 'te', hook: 'A T with a short roof on top: a telegraph pole.', like: 'チ' },
+   { k: 'ト', r: 'to', hook: 'A totem post with one branch.' }],
+  [{ k: 'ナ', r: 'na', hook: 'A cross with a long sweep: a knife on a table.', like: 'メ' },
+   { k: 'ニ', r: 'ni', hook: 'Two lines, like the number two. Same as に without the post.' },
+   { k: 'ヌ', r: 'nu', hook: 'Like ス with a small extra stroke: noodles on chopsticks.', like: 'ス' },
+   { k: 'ネ', r: 'ne', hook: 'A little person with a cap on: neko in disguise.' },
+   { k: 'ノ', r: 'no', hook: 'One sweep down to the left: a firm "no".' }],
+  [{ k: 'ハ', r: 'ha', hook: 'Two lines spreading out: "ha ha" with arms open.' },
+   { k: 'ヒ', r: 'hi', hook: 'A heel with a short spur on the side.' },
+   { k: 'フ', r: 'fu', hook: 'One stroke across and down: like a corner of Mount Fuji.', like: 'ワ' },
+   { k: 'ヘ', r: 'he', hook: 'Exactly like へ: the same low hill.' },
+   { k: 'ホ', r: 'ho', hook: 'A cross with two small legs: like the post in ほ.' }],
+  [{ k: 'マ', r: 'ma', hook: 'A mama’s nose, seen from the side.', like: 'ア' },
+   { k: 'ミ', r: 'mi', hook: 'Three short strokes slanting down: three "me"s.' },
+   { k: 'ム', r: 'mu', hook: 'A cow’s face: "moo".' },
+   { k: 'メ', r: 'me', hook: 'An X crossed out: "me? no".', like: 'ナ' },
+   { k: 'モ', r: 'mo', hook: 'Like も without the curl.' }],
+  [{ k: 'ヤ', r: 'ya', hook: 'Like や: a yak’s horn.' },
+   { k: 'ユ', r: 'yu', hook: 'A U-shaped hook on a floor.', like: 'コ' },
+   { k: 'ヨ', r: 'yo', hook: 'A backwards E: three yo-yo strings.' }],
+  [{ k: 'ラ', r: 'ra', hook: 'Like フ with a lid on top.', like: 'ヲ' },
+   { k: 'リ', r: 'ri', hook: 'Two reeds, just like り.' },
+   { k: 'ル', r: 'ru', hook: 'Two roots, one kicking up.', like: 'レ' },
+   { k: 'レ', r: 're', hook: 'One stroke down and up: a check mark.', like: 'ル' },
+   { k: 'ロ', r: 'ro', hook: 'A square box: a road sign.' }],
+  [{ k: 'ワ', r: 'wa', hook: 'Like ウ without the top stroke: a wide cup.', like: 'ウ' },
+   { k: 'ヲ', r: 'o', say: 'o (the grammar marker)', hook: 'Like フ with a line through: the katakana grammar marker, said "o". Rare.', like: 'ラ' },
+   { k: 'ン', r: 'n', hook: 'One drop and a stroke rising from the bottom left: like シ with one drop.', like: 'ソ' }],
+];
+/** Marked katakana, made from the hiragana ones: the hook explains the mark. */
+export const KMARKED: Kana[][] = MARKED.map((r) => r.map((x) => ({ ...x, k: kata(x.k), hook: x.hook.replace(/^(.)/, (c) => kata(c)) })));
+export const KSMALL: Kana[] = SMALL.map((x) => ({ ...x, k: kata(x.k), say: x.say && kata(x.say), hook: x.hook.replace(/[ぁ-ゖ]/g, (c) => kata(c)) }));
+export const KCOMBOS: Kana[] = COMBOS.map((x) => ({ ...x, k: kata(x.k), hook: x.hook.replace(/[ぁ-ゖ]/g, (c) => kata(c)) }));
+/** The long mark ー: it stretches the vowel before it. */
+export const LONG: Kana = { k: 'ー', r: '(long)', say: 'the long mark ー', hook: 'A plain line that makes the sound before it twice as long: ケーキ = kēki. Written down the page, it turns to run downward.' };
+export const KALL: Kana[] = KROWS.flat();
 export const ALL: Kana[] = ROWS.flat();
-const EVERY = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS];
+const EVERY = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG];
 export const kanaOf = (k: string) => EVERY.find((x) => x.k === k)!;
 export const ROW_NAMES = ['vowels', 'k row', 's row', 't row', 'n row', 'h row', 'm row', 'y row', 'r row', 'w row and n'];
+/** Is this letter katakana? (ー counts as katakana.) */
+export const isKata = (k: string) => /[ァ-ヶー]/.test(k);

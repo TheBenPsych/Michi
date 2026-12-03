@@ -7,7 +7,12 @@ export type Scene = 'morning' | 'day' | 'evening' | 'gift' | 'excuse' | 'house' 
   | 'cat' | 'dog' | 'meat' | 'crab' | 'flower' | 'person' | 'boat' | 'star' | 'yes' | 'no' | 'ear' | 'peach' | 'insect' | 'nametag' | 'catcafe'
   | 'mountain' | 'snow' | 'sakura' | 'cake' | 'yu' | 'num1' | 'num2' | 'num3' | 'num4' | 'num5' | 'num6' | 'num7' | 'num8' | 'num9' | 'num10'
   | 'key' | 'water' | 'map' | 'wind' | 'phone' | 'friends' | 'bag' | 'soba' | 'pencil' | 'walk' | 'tempura' | 'clock' | 'sobaya'
-  | 'doctor' | 'train' | 'photo' | 'calendar' | 'stamp' | 'magazine' | 'school' | 'mother' | 'father' | 'brother' | 'sister' | 'family' | 'postbox';
+  | 'doctor' | 'train' | 'photo' | 'calendar' | 'stamp' | 'magazine' | 'school' | 'mother' | 'father' | 'brother' | 'sister' | 'family' | 'postbox'
+  | 'shirt' | 'juice' | 'chocolate' | 'bed' | 'cup' | 'cookie' | 'football' | 'metoo' | 'notmine' | 'agree' | 'menusign' | 'picnic'
+  | 'game' | 'gum' | 'cheese' | 'dessert' | 'tv' | 'bus' | 'door' | 'pen' | 'bread' | 'deptstore' | 'piano' | 'toilet' | 'shopwelcome' | 'handover' | 'bakery' | 'toiletsign'
+  | 'camera' | 'hotel' | 'towel' | 'wine' | 'ramen' | 'restaurant' | 'melon' | 'pricey' | 'coins' | 'notes' | 'pricetag' | 'ramensign' | 'till'
+  | 'test' | 'taxi' | 'sweater' | 'notebook' | 'tie' | 'tennis' | 'coffee' | 'heart' | 'heater' | 'memo' | 'ham' | 'platform' | 'taxisign' | 'stationery' | 'whichone'
+  | 'cafe' | 'cocoa' | 'kiwi' | 'icecream' | 'ski' | 'sauce' | 'yum' | 'cakesign' | 'menu' | 'pointing';
 
 export interface Phrase { id: string; scene: Scene; when: string; cue: string }
 export const PHRASES: Phrase[] = [
@@ -17,6 +22,8 @@ export const PHRASES: Phrase[] = [
   { id: 'arigato', scene: 'gift', when: 'Someone gives you something', cue: 'Someone hands you a gift. Thank them.' },
   { id: 'sumimasen', scene: 'excuse', when: 'To get attention or apologise', cue: 'You need to get past someone. What do you say?' },
   { id: 'hajimemashite', scene: 'meet', when: 'Meeting someone for the first time', cue: 'You meet someone for the first time. What do you say first?' },
+  { id: 'irasshaimase', scene: 'shopwelcome', when: 'Shop staff greeting you as you come in', cue: 'You work in a shop. A customer walks in. Greet them.' },
+  { id: 's_douzo', scene: 'handover', when: 'Handing something to someone', cue: 'You hand a customer their change. What do you say?' },
   { id: 'yoroshiku', scene: 'meet', when: 'After you introduce yourself', cue: 'You have just said your name to someone new. How do you finish?' },
 ];
 export const phrase = (id: string) => PHRASES.find((p) => p.id === id)!;
@@ -42,6 +49,21 @@ export const WORDS: Word[] = [
   { id: 'gozen', scene: 'morning', step: 24 }, { id: 'gogo', scene: 'day', step: 24 },
   { id: 'isha', scene: 'doctor', step: 26 }, { id: 'densha', scene: 'train', step: 26 }, { id: 'shashin', scene: 'photo', step: 26 }, { id: 'kyou', scene: 'calendar', step: 26 },
   { id: 'kitte', scene: 'stamp', step: 27 }, { id: 'zasshi', scene: 'magazine', step: 27 }, { id: 'gakkou', scene: 'school', step: 27 },
+  { id: 'keeki', scene: 'cake', step: 36 }, { id: 'kokoa', scene: 'cocoa', step: 36 }, { id: 'kiwi', scene: 'kiwi', step: 36 },
+  { id: 'aisu', scene: 'icecream', step: 38 }, { id: 'sukii', scene: 'ski', step: 38 }, { id: 'soosu', scene: 'sauce', step: 38 }, { id: 'oishii', scene: 'yum', step: 38 },
+  { id: 'tesuto', scene: 'test', step: 40 }, { id: 'takushii', scene: 'taxi', step: 40 }, { id: 'seetaa', scene: 'sweater', step: 40 },
+  { id: 'nooto', scene: 'notebook', step: 41 }, { id: 'nekutai', scene: 'tie', step: 41 }, { id: 'tenisu', scene: 'tennis', step: 41 },
+  { id: 'koohii', scene: 'coffee', step: 43 }, { id: 'haato', scene: 'heart', step: 43 }, { id: 'hiitaa', scene: 'heater', step: 43 },
+  { id: 'memo', scene: 'memo', step: 44 }, { id: 'hamu', scene: 'ham', step: 44 }, { id: 'hoomu', scene: 'platform', step: 44 },
+  { id: 'kamera', scene: 'camera', step: 46 }, { id: 'hoteru', scene: 'hotel', step: 46 }, { id: 'taoru', scene: 'towel', step: 46 },
+  { id: 'wain', scene: 'wine', step: 47 }, { id: 'raamen', scene: 'ramen', step: 47 }, { id: 'resutoran', scene: 'restaurant', step: 47 }, { id: 'meron', scene: 'melon', step: 47 },
+  { id: 'takai', scene: 'pricey', step: 50 },
+  { id: 'geemu', scene: 'game', step: 52 }, { id: 'gamu', scene: 'gum', step: 52 }, { id: 'chiizu', scene: 'cheese', step: 52 },
+  { id: 'dezaato', scene: 'dessert', step: 53 }, { id: 'terebi', scene: 'tv', step: 53 }, { id: 'basu', scene: 'bus', step: 53 }, { id: 'doa', scene: 'door', step: 53 },
+  { id: 'pen', scene: 'pen', step: 54 }, { id: 'pan', scene: 'bread', step: 54 }, { id: 'depaato', scene: 'deptstore', step: 54 }, { id: 'piano', scene: 'piano', step: 54 },
+  { id: 'toire', scene: 'toilet', step: 55 },
+  { id: 'shatsu', scene: 'shirt', step: 58 }, { id: 'juusu', scene: 'juice', step: 58 }, { id: 'menyuu', scene: 'menu', step: 58 }, { id: 'chokoreeto', scene: 'chocolate', step: 58 },
+  { id: 'beddo', scene: 'bed', step: 59 }, { id: 'kappu', scene: 'cup', step: 59 }, { id: 'kukkii', scene: 'cookie', step: 59 }, { id: 'sakkaa', scene: 'football', step: 59 },
   { id: 'okaasan', scene: 'mother', step: 28 }, { id: 'otousan', scene: 'father', step: 28 }, { id: 'oniisan', scene: 'brother', step: 28 }, { id: 'oneesan', scene: 'sister', step: 28 },
 ];
 export const word = (id: string) => WORDS.find((w) => w.id === id)!;
@@ -86,6 +108,52 @@ export const GRAMMAR: Grammar[] = [
     more: 'The order is the opposite of English “of”: the owner comes first. To ask whose, use だれの (dare no, “whose”). にほんご means the Japanese language.',
     examples: ['s_watashino', 's_nihongono', 's_dareno', 's_mikano', 's_tomodachino', 's_gakkouno'] },
 ];
+GRAMMAR.push(
+  { id: 'kata', title: 'Katakana', pattern: 'The second alphabet: same sounds, new letters',
+    note: 'Katakana is the second alphabet. It has the same 46 sounds as hiragana, written with sharper, straighter strokes. It is used mainly for words from other languages, like kēki (cake) and aisu (ice cream).',
+    more: 'Japanese also uses katakana for foreign names, brand names, and to make a word stand out, the way English uses capitals. A few letters look like their hiragana twin; most do not, so each one gets its own memory hook.',
+    examples: [] },
+  { id: 'kore', title: 'これ, それ, あれ · this, that', pattern: 'これ / それ / あれ は X です',
+    note: 'これ (kore) is something near you, それ (sore) is something near the person you talk to, and あれ (are) is something far from you both. どれ (dore) asks “which one?”.',
+    more: 'They stand on their own like nouns: これは ケーキです, “this is cake”. The same こ, そ, あ, ど pattern comes back in many words you will meet soon.',
+    examples: ['s_kore_keeki', 's_sore_kokoa', 's_are_eki', 's_kore_nan', 's_kore_kaban', 's_are_dare'] },
+  { id: 'kono', title: 'この, その, あの + thing', pattern: 'この / その / あの [thing]',
+    note: 'これ, それ and あれ stand alone. To put a thing after them, use この, その and あの: このケーキ, “this cake”; あのひと, “that person over there”. どの asks “which?”.',
+    more: 'Near me, near you, far from us both: the same idea as これ, それ, あれ. To say “mine”, drop the thing: このかさは わたしのです, “this umbrella is mine”.',
+    examples: ['s_kono_keeki', 's_sono_nooto', 's_ano_hito', 's_dono_seetaa', 's_kono_kasa'] },
+  { id: 'hyaku', title: 'Hundreds · ひゃく', pattern: '[number] ひゃく',
+    note: 'ひゃく (hyaku) is a hundred. 200 is にひゃく, 500 is ごひゃく: the number, then ひゃく. 450 is よんひゃく ごじゅう.',
+    more: 'Three hundreds change their sound: 300 is さんびゃく, 600 is ろっぴゃく and 800 is はっぴゃく. A plain 100 is just ひゃく, never いちひゃく.',
+    examples: ['n_100', 'n_300', 'n_600', 'n_800', 'n_450'] },
+  { id: 'sen', title: 'Thousands · せん, and まん', pattern: '[number] せん · いちまん',
+    note: 'せん (sen) is a thousand: 2000 is にせん, 5000 is ごせん. 3000 is さんぜん and 8000 is はっせん. A plain 1000 is just せん.',
+    more: 'Japanese counts in ten-thousands: 10,000 is いちまん (one man), not “ten thousand”. 1500 is せん ごひゃく: thousands first, then hundreds, then the rest.',
+    examples: ['n_1000', 'n_3000', 'n_8000', 'n_10000', 'n_1500'] },
+  { id: 'ikura', title: 'いくらですか · how much?', pattern: '[thing] は いくらですか · [price] えんです',
+    note: 'いくら (ikura) means “how much”. このカメラは いくらですか: “how much is this camera?” The answer puts えん (yen) after the number: さんぜんえんです.',
+    more: 'Prices are often written with the sign ¥ or the kanji 円, both read えん. When something costs a lot, you can say たかいです, “it is expensive”.',
+    examples: ['s_ikura', 's_500en', 's_kamera_ikura', 's_3000en', 's_raamen_800', 's_wain_ikura', 's_1500en'] },
+  { id: 'koko', title: 'ここ, そこ, あそこ · here, there', pattern: '[thing] は どこですか · ここ / そこ / あそこ です',
+    note: 'ここ (koko) is here, near me; そこ (soko) is there, near you; あそこ (asoko) is over there, away from us both. どこ (doko) asks “where?”: トイレは どこですか.',
+    more: 'The same こ, そ, あ, ど as これ and この. To answer, swap どこ for the place: あそこです. Pointing with an open hand is politer than pointing with one finger.',
+    examples: ['s_toire_doko', 's_asoko', 's_koko_depaato', 's_basu_soko', 's_pan_doko', 's_koko'] },
+  { id: 'kudasai', title: 'X を ください · X, please', pattern: '[thing] を ください / おねがいします',
+    note: 'To ask for something in a shop or café, say the thing, then を ください (o kudasai): コーヒーを ください, “a coffee, please”. を is read o.',
+    more: 'を おねがいします means the same and is a little softer; you know おねがいします from よろしく おねがいします. じゃあ (jā) at the start means “right then”, when you have decided.',
+    examples: ['s_kore_kudasai', 's_koohii_kudasai', 's_pen_onegai', 's_jaa_kudasai'] },
+  { id: 'mo', title: 'X も · X too', pattern: '[thing or person] も …',
+    note: 'も (mo) means “too” or “also”. It takes the place of は or を: わたしも がくせいです, “I am a student too”; これも ください, “this too, please”.',
+    more: 'Never put は and も together: わたしは も is wrong, just わたしも. In a negative sentence も means “either”: わたしも がくせいじゃないです, “I am not a student either”.',
+    examples: ['s_watashi_mo', 's_kore_mo', 's_juusu_mo', 's_aya_mo'] },
+  { id: 'janai', title: '… じゃないです · is not', pattern: '[thing] じゃないです',
+    note: 'To say something is not so, swap です for じゃないです (ja nai desu): がくせいじゃないです, “I am not a student”. Answer いいえ, then the negative.',
+    more: 'In writing and formal speech you will also see ではありません, which means the same. じゃないです is what people actually say day to day.',
+    examples: ['s_janai', 's_gaku_janai', 's_koohii_janai'] },
+  { id: 'ne', title: '… ね and … よ', pattern: '… ですね · … ですよ',
+    note: 'ね (ne) at the end asks the listener to agree: おいしいですね, “it is delicious, isn’t it?”. よ (yo) tells them something they may not know: たかいですよ, “it is expensive, you know”.',
+    more: 'ね is friendly and very common; そうですね, “that’s right”, is one of the most used phrases in Japanese. Use よ gently: too much can sound pushy.',
+    examples: ['s_oishii_ne', 's_takai_yo', 's_sou_desu_ne', 's_menyuu_yo'] },
+);
 export const grammar = (id: string) => GRAMMAR.find((g) => g.id === id)!;
 
 export interface Step {
@@ -99,6 +167,7 @@ export interface Step {
 export interface Chapter { title: string; can: string; story: string; cover: Scene; sign?: { scene: Scene; title: string; text: string }; steps: Step[] }
 
 const K1 = 'あいうえおかきくけこ', K2 = K1 + 'さしすせそ', K3 = K2 + 'たちつてと', K4 = K3 + 'なにぬねの', K5 = K4 + 'はひふへほ', K6 = K5 + 'まみむめも', K7 = K6 + 'やゆよらりるれろ', K8 = K7 + 'わをん', K9 = K8 + 'がぎぐげござじずぜぞ', K10 = K9 + 'だぢづでどばびぶべぼ', K11 = K10 + 'ぱぴぷぺぽ', K12 = K11 + 'ゃゅょ', K13 = K12 + 'っ';
+const K14 = K13 + 'アイウエオ', K15 = K14 + 'カキクケコー', K16 = K15 + 'サシスセソ', K17 = K16 + 'タチツテト', K18 = K17 + 'ナニヌネノ', K19 = K18 + 'ハヒフヘホ', K20 = K19 + 'マミムメモ', K21 = K20 + 'ヤユヨラリルレロ', K22 = K21 + 'ワヲン', K23 = K22 + 'ガギグゲゴザジズゼゾ', K24 = K23 + 'ダヂヅデドバビブベボ', K25 = K24 + 'パピプペポ', K26 = K25 + 'ャュョ', K27 = K26 + 'ッ';
 const ks = (s: string) => [...s].map((k) => `k:${k}`);
 export const CHAPTERS: Chapter[] = [
   { title: 'First words', can: 'greet people, say thank you and excuse me, and read ten letters', cover: 'morning',
@@ -203,6 +272,102 @@ export const CHAPTERS: Chapter[] = [
         kana: K13, items: [], scene: 'nametag', tags: ['speak', 'read'] },
       { title: 'The big check', sub: 'A test on chapters 1 to 6', mins: 12, can: '', next: '', story: 'Mr Katō gave a short test on everything so far. Mika passed, and the class went for soba.',
         kana: K13, items: [], scene: 'student', tags: ['read', 'listen'] },
+    ] },
+  { title: 'At the café', can: 'read the first fifteen katakana, and point things out with これ, それ and あれ', cover: 'cafe',
+    story: 'Aya takes Mika to a small café near the station. The menu on the wall is written in a script Mika cannot read yet: katakana.',
+    sign: { scene: 'cakesign', title: 'You can read this sign', text: 'Cake shops and cafés often put a board out on the street. This one says ケーキ: cake. The line in the middle is the long mark.' },
+    steps: [
+      { title: 'A second alphabet', sub: 'ア イ ウ エ オ', mins: 9, can: 'You know what katakana is for, and can read its five vowels', story: 'Mika looked at the menu. Aya laughed: “That is katakana. Same sounds, different letters.”', next: 'Next: the カ row and the long mark.',
+        kana: K14, items: ['g:kata', ...[...'アイウエオ'].map((k) => `k:${k}`)], scene: 'menu', tags: ['read'] },
+      { title: 'Cake and cocoa', sub: 'カ キ ク ケ コ, ー and three words', mins: 10, can: 'You can read the カ row and the long mark', story: 'The first word she could read on the menu was ケーキ. She ordered it straight away.', next: 'Next: this, that and that over there.',
+        kana: K15, items: [...'カキクケコー'].map((k) => `k:${k}`).concat(['w:keeki', 'w:kokoa', 'w:kiwi']), scene: 'cake', tags: ['read', 'listen'] },
+      { title: 'This and that', sub: 'これ, それ, あれ, どれ', mins: 9, can: 'You can point things out and ask which one', story: 'Aya pointed at Mika’s cup: “それは ココアですか?”', next: 'Next: the サ row, and four words.',
+        kana: K15, items: ['g:kore'], scene: 'pointing', tags: ['listen', 'speak'] },
+      { title: 'Ice cream and skiing', sub: 'サ シ ス セ ソ and four words', mins: 10, can: 'You can read fifteen katakana, and say something is tasty', story: 'On the wall was a poster of a ski trip, and under it, アイス: ice cream.', next: 'Next: ordering at the café aloud, then the chapter check.',
+        kana: K16, items: [...'サシスセソ'].map((k) => `k:${k}`).concat(['w:aisu', 'w:sukii', 'w:soosu', 'w:oishii']), scene: 'icecream', tags: ['read', 'listen'] },
+      { title: 'Put it together', sub: 'At the café and the chapter check', mins: 8, can: '', next: '', story: 'Mika read the whole board out to Aya, letter by letter, and they ordered two ice creams.',
+        kana: K16, items: [], scene: 'cafe', tags: ['speak', 'read'] },
+    ] },
+  { title: 'Which one?', can: 'read thirty-five katakana, and say which thing you mean with この, その and あの', cover: 'stationery',
+    story: 'Mika needs things for class: a notebook, a pen, a memo pad. Aya knows a stationery shop where every label is in katakana.',
+    sign: { scene: 'taxisign', title: 'You can read this sign', text: 'Japanese taxis carry a small lit sign on the roof. Many simply say タクシー. When the light by the windscreen is red, the taxi is free.' },
+    steps: [
+      { title: 'Tests and taxis', sub: 'タ チ ツ テ ト and three words', mins: 10, can: 'You can read and write the タ row', story: 'On the way, a taxi with a lit タクシー sign pulled up beside them.', next: 'Next: the ナ row.',
+        kana: K17, items: [...'タチツテト'].map((k) => `k:${k}`).concat(['w:tesuto', 'w:takushii', 'w:seetaa']), scene: 'taxi', tags: ['read', 'listen'] },
+      { title: 'Notebooks', sub: 'ナ ニ ヌ ネ ノ and three words', mins: 10, can: 'You can read and write the ナ row', story: 'The shop had a whole wall of ノート in every colour.', next: 'Next: this cake, that notebook.',
+        kana: K18, items: [...'ナニヌネノ'].map((k) => `k:${k}`).concat(['w:nooto', 'w:nekutai', 'w:tenisu']), scene: 'notebook', tags: ['read', 'listen'] },
+      { title: 'This one, that one', sub: 'この, その, あの, どの', mins: 9, can: 'You can say which thing you mean', story: '“どの ノートですか?” Aya asked. Mika pointed: “その ノートです.”', next: 'Next: the ハ row.',
+        kana: K18, items: ['g:kono'], scene: 'whichone', tags: ['listen', 'speak'] },
+      { title: 'Coffee', sub: 'ハ ヒ フ ヘ ホ and three words', mins: 10, can: 'You can read and write the ハ row', story: 'After the shop they warmed up by a heater with two cups of コーヒー.', next: 'Next: the マ row.',
+        kana: K19, items: [...'ハヒフヘホ'].map((k) => `k:${k}`).concat(['w:koohii', 'w:haato', 'w:hiitaa']), scene: 'coffee', tags: ['read', 'listen'] },
+      { title: 'Memos', sub: 'マ ミ ム メ モ and three words', mins: 10, can: 'You can read thirty-five katakana', story: 'Mika wrote a メモ of what to buy next time, all in katakana.', next: 'Next: in the shop aloud, then the chapter check.',
+        kana: K20, items: [...'マミムメモ'].map((k) => `k:${k}`).concat(['w:memo', 'w:hamu', 'w:hoomu']), scene: 'memo', tags: ['read', 'listen'] },
+      { title: 'Put it together', sub: 'In the shop and the chapter check', mins: 8, can: '', next: '', story: 'On the platform home, Mika read every sign she passed.',
+        kana: K20, items: [], scene: 'platform', tags: ['speak', 'read'] },
+    ] },
+  { title: 'How much is it?', can: 'read every basic katakana, count to 10,000, and ask and give prices', cover: 'till',
+    story: 'Mika’s camera breaks the week before a trip. Aya takes her to the big electronics street, where every price is shouted, printed and haggled over.',
+    sign: { scene: 'ramensign', title: 'You can read this curtain', text: 'Ramen shops often hang a curtain with ラーメン in katakana, even though ramen is Japanese food: the word came from Chinese.' },
+    steps: [
+      { title: 'Cameras and hotels', sub: 'ヤ ユ ヨ ラ リ ル レ ロ and three words', mins: 11, can: 'You can read and write the ヤ and ラ rows', story: 'The first shop had cameras stacked to the ceiling, next to a hotel.', next: 'Next: the last three katakana.',
+        kana: K21, items: [...'ヤユヨラリルレロ'].map((k) => `k:${k}`).concat(['w:kamera', 'w:hoteru', 'w:taoru']), scene: 'camera', tags: ['read', 'listen'] },
+      { title: 'Ramen', sub: 'ワ ヲ ン and four words', mins: 10, can: 'You can read every basic katakana', story: 'At lunch they found a ramen restaurant with a menu Mika could read from top to bottom.', next: 'Next: counting in hundreds.',
+        kana: K22, items: [...'ワヲン'].map((k) => `k:${k}`).concat(['w:wain', 'w:raamen', 'w:resutoran', 'w:meron']), scene: 'ramen', tags: ['read', 'listen'] },
+      { title: 'Hundreds', sub: 'ひゃく, さんびゃく, ろっぴゃく, はっぴゃく', mins: 9, can: 'You can say any number up to 999', story: 'The ramen was はっぴゃくえん. Mika counted the coins out on the counter.', next: 'Next: thousands, and ten thousand.',
+        kana: K22, items: ['g:hyaku'], scene: 'coins', tags: ['listen'] },
+      { title: 'Thousands', sub: 'せん, さんぜん, はっせん, いちまん', mins: 9, can: 'You can say prices up to 10,000', story: 'The cameras were much more: さんまん, ごまん… Mika stopped looking at the labels.', next: 'Next: asking how much.',
+        kana: K22, items: ['g:sen'], scene: 'notes', tags: ['listen'] },
+      { title: 'How much is it?', sub: 'いくらですか and えん', mins: 10, can: 'You can ask how much something is and understand the answer', story: '“この カメラは いくらですか?” The man at the till told her, and she said: “たかいです.”', next: 'Next: prices by ear, then the chapter check.',
+        kana: K22, items: ['g:ikura', 'w:takai'], scene: 'pricetag', tags: ['listen', 'speak'] },
+      { title: 'Put it together', sub: 'Prices by ear and the chapter check', mins: 9, can: '', next: '', story: 'In the end she found a good second-hand camera for せん ごひゃく えん less than the rest.',
+        kana: K22, items: [], scene: 'till', tags: ['listen', 'speak'] },
+    ] },
+  { title: 'In the shop', can: 'read every katakana with the two marks, ask where things are, and ask for what you want', cover: 'deptstore',
+    story: 'Mika’s mother arrives for a week, and she wants to see a real Japanese department store. Mika has to do all the talking.',
+    sign: { scene: 'toiletsign', title: 'You can read this sign', text: 'In stations and shops the sign for the restroom often says トイレ, with arrows. You will also see お手洗い, a politer word in kanji, later in the course.' },
+    steps: [
+      { title: 'Games and cheese', sub: 'ガ and ザ rows and three words', mins: 12, can: 'You can read the ガ and ザ rows', story: 'The ground floor sold sweets and gum; the top floor sold games.', next: 'Next: the ダ and バ rows.',
+        kana: K23, items: [...'ガギグゲゴザジズゼゾ'].map((k) => `k:${k}`).concat(['w:geemu', 'w:gamu', 'w:chiizu']), scene: 'game', tags: ['read', 'listen'] },
+      { title: 'Buses and doors', sub: 'ダ and バ rows and four words', mins: 12, can: 'You can read the ダ and バ rows', story: 'They came by bus, and the doors of the store opened on their own.', next: 'Next: the small circle.',
+        kana: K24, items: [...'ダヂヅデドバビブベボ'].map((k) => `k:${k}`).concat(['w:dezaato', 'w:terebi', 'w:basu', 'w:doa']), scene: 'bus', tags: ['read', 'listen'] },
+      { title: 'Bread and pens', sub: 'パ ピ プ ペ ポ and four words', mins: 10, can: 'You can read every katakana with marks', story: 'In the basement there was a bakery, and Mika’s mother wanted everything.', next: 'Next: here, there and where.',
+        kana: K25, items: [...'パピプペポ'].map((k) => `k:${k}`).concat(['w:pen', 'w:pan', 'w:depaato', 'w:piano']), scene: 'bread', tags: ['read', 'listen'] },
+      { title: 'Where is it?', sub: 'ここ, そこ, あそこ, どこ', mins: 10, can: 'You can ask where something is and understand the answer', story: '“トイレは どこですか?” The man at the counter pointed: “あそこです.”', next: 'Next: asking for what you want.',
+        kana: K25, items: ['g:koko', 'w:toire'], scene: 'toilet', tags: ['listen', 'speak'] },
+      { title: 'This one, please', sub: 'を ください, おねがいします', mins: 10, can: 'You can greet a shop and ask for what you want', story: 'At the bakery counter Mika pointed and said: “これを ください.”', next: 'Next: a shopping trip aloud, then the chapter check.',
+        kana: K25, items: ['p:irasshaimase', 'p:s_douzo', 'g:kudasai'], scene: 'bakery', tags: ['listen', 'speak'] },
+      { title: 'Put it together', sub: 'A shopping trip and the chapter check', mins: 9, can: '', next: '', story: 'Her mother went home with three bags, and said Mika’s Japanese sounded like a local’s.',
+        kana: K25, items: [], scene: 'deptstore', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'Not this one', can: 'read every katakana spelling, and say too, not, and isn’t it', cover: 'picnic',
+    story: 'Aya, Mika and her mother take a picnic to the park. There is a mix-up over whose things are whose.',
+    sign: { scene: 'menusign', title: 'You can read this', text: 'Cafés in Japan often stand a small board by the door that says メニュー, with the day’s set lunch. Every letter is yours now, including the small ュ and the long mark.' },
+    steps: [
+      { title: 'Small ya, yu, yo', sub: 'シャ, チョ, ニュ … and four words', mins: 11, can: 'You can read katakana joined with a small ャ ュ ョ', story: 'Mika packed juice, chocolate, and a spare T-shirt.', next: 'Next: the small ッ.',
+        kana: K26, items: ['k:ャ', 'k:ュ', 'k:ョ', ...['シャ', 'シュ', 'ショ', 'チャ', 'チュ', 'チョ', 'ジャ', 'ジュ', 'ニュ'].map((k) => `k:${k}`), 'w:shatsu', 'w:juusu', 'w:menyuu', 'w:chokoreeto'], scene: 'juice', tags: ['read'] },
+      { title: 'The small tsu', sub: 'ッ and four words', mins: 9, can: 'You can read double sounds in katakana', story: 'In the park, some students were playing football, and someone had brought cookies in a big cup.', next: 'Next: too, with も.',
+        kana: K27, items: ['k:ッ', 'w:beddo', 'w:kappu', 'w:kukkii', 'w:sakkaa'], scene: 'football', tags: ['read', 'listen'] },
+      { title: 'Me too', sub: 'も', mins: 9, can: 'You can say “too” and “also”', story: 'One of the football players was a student at Mika’s school. “わたしも!” said Mika.', next: 'Next: saying something is not so.',
+        kana: K27, items: ['g:mo'], scene: 'metoo', tags: ['listen', 'speak'] },
+      { title: 'It isn’t mine', sub: 'じゃないです', mins: 9, can: 'You can say something is not so', story: 'Someone handed Mika a cup. “これは わたしのじゃないです,” she said.', next: 'Next: ね and よ.',
+        kana: K27, items: ['g:janai'], scene: 'notmine', tags: ['listen', 'speak'] },
+      { title: 'Isn’t it?', sub: 'ね and よ', mins: 8, can: 'You can ask someone to agree, and tell them something', story: 'Mika’s mother tried a cookie. “おいしいですね!” Aya smiled: “そうですね.”', next: 'Next: the picnic aloud, then the chapter check.',
+        kana: K27, items: ['g:ne'], scene: 'agree', tags: ['listen', 'speak'] },
+      { title: 'Put it together', sub: 'The picnic and the chapter check', mins: 9, can: '', next: '', story: 'By evening they had swapped back every cup and shirt, and made two new friends.',
+        kana: K27, items: [], scene: 'picnic', tags: ['speak', 'read'] },
+    ] },
+  { title: 'Review: shopping', can: 'read a menu and price list, follow a shop announcement, and order for yourself', cover: 'cafe',
+    story: 'At the end of term Mr Katō sets a task: go to a café on your own, read the menu, order, and pay. Nothing new, just everything since the first katakana.',
+    sign: { scene: 'menusign', title: 'You can read this', text: 'Look out for katakana on every street: メニュー, ケーキ, タクシー, トイレ. Many of them are English words in Japanese sounds, so once you can read them, you can often guess them.' },
+    steps: [
+      { title: 'Read it', sub: 'A menu, a shop and a mix-up', mins: 8, can: 'You can read a menu, a shop notice and a short note', story: 'Mika read the café menu on the street before going in.', next: 'Next: the same by ear.',
+        kana: K27, items: [], scene: 'menu', tags: ['read'] },
+      { title: 'Listen', sub: 'Prices and places by ear', mins: 8, can: 'You can catch prices and places when you hear them', story: 'Inside, the radio announced the day’s offers. Mika caught every price.', next: 'Next: your own order.',
+        kana: K27, items: [], scene: 'till', tags: ['listen'] },
+      { title: 'Your order', sub: 'Order, ask the price, pay', mins: 9, can: 'You can order, ask how much, and thank the staff', story: 'She ordered, asked the price, and paid without a word of English.', next: 'Next: the check for chapters 8 to 12.',
+        kana: K27, items: [], scene: 'bakery', tags: ['speak'] },
+      { title: 'The big check', sub: 'A test on chapters 8 to 12', mins: 12, can: '', next: '', story: 'Mr Katō read her report and wrote one word on it, in katakana: パーフェクト.',
+        kana: K27, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
 ];
 
