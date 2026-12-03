@@ -20,6 +20,8 @@ export type Scene = 'morning' | 'day' | 'evening' | 'gift' | 'excuse' | 'house' 
   | 'yesterday' | 'lastweek' | 'dayoff' | 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun' | 'many' | 'kanji4' | 'kanji5' | 'kanji6' | 'kanji7' | 'room' | 'streetmap' | 'weekcal' | 'hoursign'
   | 'big' | 'small' | 'newthing' | 'oldthing' | 'cheap' | 'good' | 'hot' | 'cold' | 'funny' | 'hard' | 'easy' | 'pretty' | 'quiet' | 'lively' | 'town' | 'energetic' | 'free'
   | 'like' | 'dislike' | 'love' | 'whatkind' | 'very' | 'kanji8' | 'kanji9' | 'kanji10' | 'kanji11' | 'onsen' | 'postcard'
+  | 'openwin' | 'closedoor' | 'window' | 'waiting' | 'sitdown' | 'standup' | 'writing' | 'right' | 'left' | 'straight' | 'turn' | 'takephoto' | 'enter' | 'usepen'
+  | 'showerhead' | 'showering' | 'helping' | 'carrying' | 'lending' | 'borrowing' | 'kanji12' | 'kanji13' | 'kanji14' | 'directions' | 'nophoto' | 'routine' | 'exitsign'
   | 'cafe' | 'cocoa' | 'kiwi' | 'icecream' | 'ski' | 'sauce' | 'yum' | 'cakesign' | 'menu' | 'pointing';
 
 export interface Phrase { id: string; scene: Scene; when: string; cue: string }
@@ -98,6 +100,12 @@ export const WORDS: Word[] = [
   { id: 'genki', scene: 'energetic', step: 128 }, { id: 'hima', scene: 'free', step: 128 },
   { id: 'suki', scene: 'like', step: 132 }, { id: 'kirai', scene: 'dislike', step: 132 }, { id: 'daisuki', scene: 'love', step: 132 },
   { id: 'donna', scene: 'whatkind', step: 133 }, { id: 'totemo', scene: 'very', step: 135 },
+  { id: 'akemasu', scene: 'openwin', step: 141 }, { id: 'shimemasu', scene: 'closedoor', step: 141 }, { id: 'mado', scene: 'window', step: 141 },
+  { id: 'machimasu', scene: 'waiting', step: 142 }, { id: 'suwarimasu', scene: 'sitdown', step: 142 }, { id: 'tachimasu', scene: 'standup', step: 142 }, { id: 'kakimasu', scene: 'writing', step: 142 },
+  { id: 'migi', scene: 'right', step: 144 }, { id: 'hidari', scene: 'left', step: 144 }, { id: 'massugu', scene: 'straight', step: 144 }, { id: 'magarimasu', scene: 'turn', step: 144 },
+  { id: 'torimasu', scene: 'takephoto', step: 146 }, { id: 'hairimasu', scene: 'enter', step: 146 }, { id: 'tsukaimasu', scene: 'usepen', step: 146 },
+  { id: 'shawaa', scene: 'showerhead', step: 151 }, { id: 'abimasu', scene: 'showering', step: 151 }, { id: 'tetsudaimasu', scene: 'helping', step: 152 }, { id: 'mochimasu', scene: 'carrying', step: 152 },
+  { id: 'kashimasu', scene: 'lending', step: 154 }, { id: 'karimasu', scene: 'borrowing', step: 154 },
   { id: 'okaasan', scene: 'mother', step: 28 }, { id: 'otousan', scene: 'father', step: 28 }, { id: 'oniisan', scene: 'brother', step: 28 }, { id: 'oneesan', scene: 'sister', step: 28 },
 ];
 export const word = (id: string) => WORDS.find((w) => w.id === id)!;
@@ -295,6 +303,38 @@ GRAMMAR.push(
     note: 'とても (very) goes before an adjective: とても おいしいです. あまり, “not very”, only goes with a negative: あまり たかくないです, “it isn’t very expensive”.',
     more: 'It is the same あまり as with verbs: あまり みません. Japanese often answers modestly, so あまり is very common.',
     examples: ['s_totemo_oishii', 's_totemo_kirei', 's_amari_takakunai', 's_amari_omoshirokunai'] },
+  { id: 'te', title: 'The て form · …てください', pattern: '[verb]て ください',
+    note: 'The て form joins verbs to other words. For verbs like たべます and みます, drop ます and add て: たべて, みて. Add ください to ask politely: まどを あけてください, “please open the window”.',
+    more: 'These verbs, whose stem ends in an e or i sound, are the easy group: あけます → あけて, おきます → おきて. The next steps cover the others.',
+    examples: ['s_mado_akete', 's_doa_shimete', 's_mite_kudasai', 's_tabete_kudasai', 's_okite_kudasai'] },
+  { id: 'teu', title: 'The て form: the other verbs', pattern: 'まちます → まって · よみます → よんで · かきます → かいて',
+    note: 'For most other verbs, the sound before ます decides the て form. ち, り and い become って: まって, すわって. み, び and に become んで: よんで. き becomes いて: かいて. し stays: はなして.',
+    more: 'Say them aloud until they feel natural: まって, すわって, たって, よんで, かいて, きいて. The small っ is a short pause.',
+    examples: ['s_matte', 's_suwatte', 's_tatte', 's_yonde', 's_kaite', 's_kiite'] },
+  { id: 'teirr', title: 'いって, きて, して · directions', pattern: 'いきます → いって · きます → きて · します → して',
+    note: 'Three verbs are special: いきます becomes いって, きます becomes きて, and します becomes して: べんきょうしてください.',
+    more: 'With みぎ, ひだり and まっすぐ you can now give directions: みぎに まがってください, “please turn right”.',
+    examples: ['s_migi_magatte', 's_hidari_magatte', 's_massugu', 's_kite_kudasai', 's_benkyou_shite'] },
+  { id: 'temo', title: '…ても いいですか · may I?', pattern: '[verb]ても いいですか',
+    note: 'To ask permission, add も いいですか to the て form: しゃしんを とっても いいですか, “may I take a photo?”. Answer ええ、どうぞ or はい、いいですよ.',
+    more: 'Literally it is “even if I take a photo, is it good?”. To refuse politely, say すみません、ちょっと…',
+    examples: ['s_shashin_totte', 's_haitte_ii', 's_pen_tsukatte', 's_ee_douzo', 's_hai_iidesuyo', 's_terebi_mitemo'] },
+  { id: 'tewa', title: '…ては いけません · must not', pattern: '[verb]ては いけません',
+    note: 'To say something is not allowed, add は いけません to the て form: ここで たべては いけません, “you must not eat here”. The は is read wa.',
+    more: 'It is strong, so you will see it on signs and hear it from teachers and staff, not from friends.',
+    examples: ['s_totte_wa', 's_haitte_wa', 's_tabete_wa', 's_tsukatte_wa'] },
+  { id: 'kara', title: '…から · because, so', pattern: '[reason] から [result]',
+    note: 'から after a sentence gives the reason: さむいですから、まどを しめてください, “it’s cold, so please close the window”. The reason comes first.',
+    more: 'どうしてですか asks “why?”. You can answer with just the reason and から: アルバイトが ありますから, “because I have work”.',
+    examples: ['s_tesuto_kara', 's_samui_kara', 's_hima_kara', 's_doushite', 's_arubaito_kara'] },
+  { id: 'tesq', title: '…て, … · and then', pattern: '[verb]て [verb]ます',
+    note: 'The て form also joins actions in order: おきて、あさごはんを たべます, “I get up and eat breakfast”. Only the last verb shows the time: いって … しました is all past.',
+    more: 'You can chain as many as you like: うちに かえって、シャワーを あびて、ねます.',
+    examples: ['s_okite_tabete', 's_shawaa_abite', 's_toshokan_itte', 's_uchi_kaette', 's_kouen_itte'] },
+  { id: 'mashouka', title: '…ましょうか · shall I?', pattern: '[verb]ましょうか',
+    note: 'ましょうか also offers help: もちましょうか, “shall I carry it?”. Accept with おねがいします, “yes, please”, or decline with だいじょうぶです, “I’m fine”.',
+    more: 'It is the same ending as “shall we?”: the situation shows whether you mean “I” or “we”.',
+    examples: ['s_mochimashouka', 's_tetsudaimashouka', 's_onegaishimasu', 's_mado_akemashouka', 's_daijoubu'] },
 );
 export const grammar = (id: string) => GRAMMAR.find((g) => g.id === id)!;
 
@@ -309,7 +349,7 @@ export interface Step {
 export interface Chapter { title: string; can: string; story: string; cover: Scene; sign?: { scene: Scene; title: string; text: string }; steps: Step[] }
 
 const K1 = 'あいうえおかきくけこ', K2 = K1 + 'さしすせそ', K3 = K2 + 'たちつてと', K4 = K3 + 'なにぬねの', K5 = K4 + 'はひふへほ', K6 = K5 + 'まみむめも', K7 = K6 + 'やゆよらりるれろ', K8 = K7 + 'わをん', K9 = K8 + 'がぎぐげござじずぜぞ', K10 = K9 + 'だぢづでどばびぶべぼ', K11 = K10 + 'ぱぴぷぺぽ', K12 = K11 + 'ゃゅょ', K13 = K12 + 'っ';
-const K14 = K13 + 'アイウエオ', K15 = K14 + 'カキクケコー', K16 = K15 + 'サシスセソ', K17 = K16 + 'タチツテト', K18 = K17 + 'ナニヌネノ', K19 = K18 + 'ハヒフヘホ', K20 = K19 + 'マミムメモ', K21 = K20 + 'ヤユヨラリルレロ', K22 = K21 + 'ワヲン', K23 = K22 + 'ガギグゲゴザジズゼゾ', K24 = K23 + 'ダヂヅデドバビブベボ', K25 = K24 + 'パピプペポ', K26 = K25 + 'ャュョ', K27 = K26 + 'ッ', K28 = K27 + '一二三四五', K29 = K28 + '六七八九十', K30 = K29 + '百千万円時', K31 = K30 + '日本人', K32 = K31 + '上下中', K33 = K32 + '月火水', K34 = K33 + '木金土', K35 = K34 + '大小山', K36 = K35 + '川天口', K37 = K36 + '女男子', K38 = K37 + '今私何';
+const K14 = K13 + 'アイウエオ', K15 = K14 + 'カキクケコー', K16 = K15 + 'サシスセソ', K17 = K16 + 'タチツテト', K18 = K17 + 'ナニヌネノ', K19 = K18 + 'ハヒフヘホ', K20 = K19 + 'マミムメモ', K21 = K20 + 'ヤユヨラリルレロ', K22 = K21 + 'ワヲン', K23 = K22 + 'ガギグゲゴザジズゼゾ', K24 = K23 + 'ダヂヅデドバビブベボ', K25 = K24 + 'パピプペポ', K26 = K25 + 'ャュョ', K27 = K26 + 'ッ', K28 = K27 + '一二三四五', K29 = K28 + '六七八九十', K30 = K29 + '百千万円時', K31 = K30 + '日本人', K32 = K31 + '上下中', K33 = K32 + '月火水', K34 = K33 + '木金土', K35 = K34 + '大小山', K36 = K35 + '川天口', K37 = K36 + '女男子', K38 = K37 + '今私何', K39 = K38 + '右左外', K40 = K39 + '東西南', K41 = K40 + '北学国';
 const ks = (s: string) => [...s].map((k) => `k:${k}`);
 export const CHAPTERS: Chapter[] = [
   { title: 'First words', can: 'greet people, say thank you and excuse me, and read ten letters', cover: 'morning',
@@ -736,6 +776,64 @@ export const CHAPTERS: Chapter[] = [
         kana: K38, items: [], scene: 'town', tags: ['speak'] },
       { title: 'The big check', sub: 'A test on chapters 25 to 28', mins: 12, can: '', next: '', story: 'Mr Katō wrote on her test: とても いいです.',
         kana: K38, items: [], scene: 'test', tags: ['read', 'listen'] },
+    ] },
+  { title: 'Please', can: 'ask people to do things with the て form, give directions, and read 右, 左 and 外', cover: 'directions',
+    story: 'Mika starts helping at Mr Katō’s evening class for children. She has to give instructions all evening: sit down, stand up, open the window, listen.',
+    sign: { scene: 'kanji12', title: 'You can read this', text: 'Station exits are marked 右 and 左 with arrows, and 外 means outside: you will see it on doors and garden gates.' },
+    steps: [
+      { title: 'Open the window', sub: 'The て form, and てください', mins: 11, can: 'You can ask someone to open, close, look and eat', story: '“まどを あけてください,” Mr Katō said. A boy opened the door instead.', next: 'Next: the other verbs.',
+        kana: K38, items: ['w:akemasu', 'w:shimemasu', 'w:mado', 'g:te'], scene: 'openwin', tags: ['listen', 'speak'] },
+      { title: 'Wait, sit, write', sub: 'まって, すわって, かいて', mins: 11, can: 'You can make the て form of most verbs', story: '“すわってください. なまえを かいてください.” The children wrote their names, some in katakana.', next: 'Next: three kanji.',
+        kana: K38, items: ['w:machimasu', 'w:suwarimasu', 'w:tachimasu', 'w:kakimasu', 'g:teu'], scene: 'writing', tags: ['listen', 'speak'] },
+      { title: 'Right, left, outside', sub: '右 左 外', mins: 11, can: 'You can read and write 右, 左 and 外', story: 'At the station, the exits said 右 and 左. Mika took the right one.', next: 'Next: giving directions.',
+        kana: K39, items: [...'右左外'].map((k) => `k:${k}`), scene: 'kanji12', tags: ['read'] },
+      { title: 'Turn right', sub: 'みぎ, ひだり, まっすぐ, and いって', mins: 10, can: 'You can give and follow directions', story: 'A tourist asked the way. “まっすぐ いってください. みぎに まがってください.”', next: 'Next: the class aloud, then the chapter check.',
+        kana: K39, items: ['w:migi', 'w:hidari', 'w:massugu', 'w:magarimasu', 'g:teirr'], scene: 'turn', tags: ['listen', 'speak'] },
+      { title: 'Put it together', sub: 'The children’s class and the chapter check', mins: 9, can: '', next: '', story: 'By the end of the class, the children were giving Mika instructions.',
+        kana: K39, items: [], scene: 'directions', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'May I?', can: 'ask for permission, say what is not allowed, give reasons, and read 東, 西 and 南', cover: 'nophoto',
+    story: 'Mika and Aya visit an old temple. There are signs everywhere, and Mika wants to know what she may and may not do.',
+    sign: { scene: 'kanji13', title: 'You can read this', text: 'Big stations have exits named by direction: 東口 (east exit), 西口 and 南口. Tell a friend “meet me at the 東口” and they will find you.' },
+    steps: [
+      { title: 'May I take a photo?', sub: '…ても いいですか', mins: 10, can: 'You can ask for permission and give it', story: '“しゃしんを とっても いいですか?” The monk smiled: “ええ、どうぞ.”', next: 'Next: what is not allowed.',
+        kana: K39, items: ['w:torimasu', 'w:hairimasu', 'w:tsukaimasu', 'g:temo'], scene: 'takephoto', tags: ['listen', 'speak'] },
+      { title: 'Not allowed', sub: '…ては いけません', mins: 9, can: 'You can say and understand what is not allowed', story: 'Inside the hall, a sign said no photos. Mika put her camera away.', next: 'Next: three kanji.',
+        kana: K39, items: ['g:tewa'], scene: 'nophoto', tags: ['listen', 'read'] },
+      { title: 'East, west, south', sub: '東 西 南', mins: 11, can: 'You can read and write 東, 西 and 南', story: 'The temple map showed the gates: 東, 西 and 南.', next: 'Next: because.',
+        kana: K40, items: [...'東西南'].map((k) => `k:${k}`), scene: 'kanji13', tags: ['read'] },
+      { title: 'Because', sub: '…から', mins: 10, can: 'You can give a reason, and ask why', story: 'Aya wanted to stay longer. “どうしてですか?” “さむいですから.” Mika won.', next: 'Next: the temple aloud, then the chapter check.',
+        kana: K40, items: ['g:kara'], scene: 'cold', tags: ['listen', 'speak'] },
+      { title: 'Put it together', sub: 'The temple visit and the chapter check', mins: 9, can: '', next: '', story: 'On the way out, they asked if they could ring the bell. They could.',
+        kana: K40, items: [], scene: 'nophoto', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'And then', can: 'tell a series of actions, offer help, lend and borrow, and read 北, 学 and 国', cover: 'routine',
+    story: 'Aya’s grandmother is moving house, and everyone helps. Then Kenji forgets his notebook, as usual.',
+    sign: { scene: 'kanji14', title: 'You can read this', text: '大学 is a university: big + learning. 国 means country, and 北 is north, as in 北口, the north exit.' },
+    steps: [
+      { title: 'And then', sub: '…て, … · actions in order', mins: 10, can: 'You can say what you do, one thing after another', story: '“あさ おきて、シャワーを あびて、がっこうに いきます.” Mika’s morning, in one breath.', next: 'Next: offering help.',
+        kana: K40, items: ['w:shawaa', 'w:abimasu', 'g:tesq'], scene: 'showering', tags: ['listen', 'speak'] },
+      { title: 'Shall I help?', sub: 'てつだいます, もちます, …ましょうか', mins: 9, can: 'You can offer to help, and accept or decline', story: '“もちましょうか?” Kenji asked Aya’s grandmother. “おねがいします.”', next: 'Next: three kanji.',
+        kana: K40, items: ['w:tetsudaimasu', 'w:mochimasu', 'g:mashouka'], scene: 'carrying', tags: ['listen', 'speak'] },
+      { title: 'North, learning, country', sub: '北 学 国', mins: 11, can: 'You can read and write 北, 学 and 国', story: 'The removal box said 北, for the north room.', next: 'Next: lending and borrowing.',
+        kana: K41, items: [...'北学国'].map((k) => `k:${k}`), scene: 'kanji14', tags: ['read'] },
+      { title: 'Lend and borrow', sub: 'かします and かります', mins: 9, can: 'You can ask to borrow something and offer to lend', story: '“ノートを かしてください,” said Kenji. Of course.', next: 'Next: moving day aloud, then the chapter check.',
+        kana: K41, items: ['w:kashimasu', 'w:karimasu'], scene: 'lending', tags: ['listen', 'speak'] },
+      { title: 'Put it together', sub: 'Moving day and the chapter check', mins: 9, can: '', next: '', story: 'Aya’s grandmother made them all dinner, and lent Kenji an umbrella to go home.',
+        kana: K41, items: [], scene: 'routine', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'Review: the て form', can: 'read and follow signs, a routine and directions, and make requests and offers', cover: 'directions',
+    story: 'End of term. Mr Katō hands out signs, timetables and maps, and asks the class to find their way, follow the rules, and help each other. Everything uses the て form.',
+    sign: { scene: 'exitsign', title: 'You can read this', text: 'Forty-eight kanji now. A station exit sign like 東口 or 北口, with an arrow to 右 or 左, is something you can read at a glance.' },
+    steps: [
+      { title: 'Read it', sub: 'A sign, a routine, directions', mins: 9, can: 'You can read a notice, a routine and directions', story: 'Mika read the temple notice, Aya’s morning and Kenji’s directions.', next: 'Next: the same by ear.',
+        kana: K41, items: [], scene: 'nophoto', tags: ['read'] },
+      { title: 'Listen', sub: 'Rules, routines and directions by ear', mins: 8, can: 'You can catch rules and directions when you hear them', story: 'Then she followed the directions with her eyes closed. Nearly.', next: 'Next: your own requests.',
+        kana: K41, items: [], scene: 'talk', tags: ['listen'] },
+      { title: 'Ask and offer', sub: 'Build it and say it', mins: 9, can: 'You can ask, offer, and give directions', story: 'Mika asked, offered and explained, all in the て form.', next: 'Next: the check for chapters 30 to 32.',
+        kana: K41, items: [], scene: 'helping', tags: ['speak'] },
+      { title: 'The big check', sub: 'A test on chapters 30 to 32', mins: 12, can: '', next: '', story: 'Mr Katō wrote on her test: よく できました, “well done”.',
+        kana: K41, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
 ];
 
