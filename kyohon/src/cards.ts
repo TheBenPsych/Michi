@@ -4,7 +4,7 @@ import { Card, Run, fb, Tag } from './engine';
 import { ill, av, SPEAKER } from './art';
 import { sayLine, sayKana, sfx } from './audio';
 import { L, Scene, phrase, word, PHRASES, WORDS, grammar } from './data/content';
-import { ALL, kanaOf } from './data/kana';
+import { ALL, KALL, kanaOf, isKata } from './data/kana';
 import { S, knows, meet, learnKana, confuse } from './store';
 import { strokeAnim, strokesOf } from './strokes';
 import { writePad } from './pad';
@@ -168,18 +168,19 @@ const ALT: Record<string, string[]> = { shi: ['si'], chi: ['ti'], tsu: ['tu'], f
 export const units = (kana: string): string[] => {
   const cs = [...kana], out: string[] = [];
   for (let i = 0; i < cs.length; i++) {
-    if (/[ゃゅょ]/.test(cs[i + 1] ?? '') && kanaOf(cs[i] + cs[i + 1])) { out.push(cs[i] + cs[i + 1]); i++; } else out.push(cs[i]);
+    if (/[ゃゅょャュョ]/.test(cs[i + 1] ?? '') && kanaOf(cs[i] + cs[i + 1])) { out.push(cs[i] + cs[i + 1]); i++; } else out.push(cs[i]);
   }
   return out;
 };
 const optsOf = (u: string[], i: number): string[] => {
-  if (u[i] === 'っ') { const nx = kanaOf(u[i + 1] ?? '')?.r ?? ''; return nx ? [nx.startsWith('ch') ? 't' : nx[0]] : ['']; }
+  if (u[i] === 'っ' || u[i] === 'ッ') { const nx = kanaOf(u[i + 1] ?? '')?.r ?? ''; return nx ? [nx.startsWith('ch') ? 't' : nx[0]] : ['']; }
+  if (u[i] === 'ー') { const v = (kanaOf(u[i - 1] ?? '')?.r ?? '').slice(-1); return [v, '']; }
   const r = kanaOf(u[i]).r; return [r, ...(ALT[r] ?? [])];
 };
 /** The romaji for some kana, for example きって → kitte, しゃしん → shashin. */
 export const romaOf = (kana: string) => { const u = units(kana); return u.map((_, i) => optsOf(u, i)[0]).join(''); };
 export const romajiOk = (kana: string, typed: string) => {
-  const t = typed.toLowerCase().replace(/[^a-z]/g, ''), u = units(kana);
+  const t = typed.toLowerCase().replace(/[āīūēō]/g, (c) => { const v = 'aiueo'['āīūēō'.indexOf(c)]; return v + v; }).replace(/[^a-z]/g, ''), u = units(kana);
   const walk = (i: number, rest: string): boolean => {
     if (i === u.length) return rest === '';
     return optsOf(u, i).some((x) => rest.startsWith(x) && walk(i + 1, rest.slice(x.length)));
@@ -256,8 +257,9 @@ export const sayIt = (s: SaySpec): Card => ({
 
 /* ---------- questions built from what the learner knows ---------- */
 const kanaDistractors = (k: string, n = 2): string[] => {
-  const like = kanaOf(k).like, r = kanaOf(k).r, pool = (S.kana.length >= 3 ? S.kana : ALL.slice(0, 5).map((x) => x.k)).filter((x) => x !== k && x !== like && kanaOf(x)?.r !== r);
-  const out = like && (knows(like) || S.kana.length < 3) ? [like] : [];
+  const kt = isKata(k), mine = S.kana.filter((x) => isKata(x) === kt && x !== 'ー');
+  const like = kanaOf(k).like, r = kanaOf(k).r, pool = (mine.length >= 3 ? mine : (kt ? KALL : ALL).slice(0, 5).map((x) => x.k)).filter((x) => x !== k && x !== like && kanaOf(x)?.r !== r);
+  const out = like && (knows(like) || mine.length < 3) ? [like] : [];
   return [...out, ...pick(pool, n)].slice(0, n);
 };
 const likeNote = (k: string) => { const d = kanaOf(k); return d.like ? ` ${d.hook}` : ''; };
