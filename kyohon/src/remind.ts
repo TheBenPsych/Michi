@@ -25,6 +25,6 @@ export async function planReminders() {
       return { id, at, skip: at.getTime() <= now.getTime() + 60000 || (i === 0 && studiedToday),
         body: off >= 3 ? 'A 2-minute catch-up is ready whenever you are.' : `Your ${S.settings.size}-minute session is ready.` };
     }).filter((n) => !n.skip);
-    if (list.length) await LocalNotifications.schedule({ notifications: list.map((n) => ({ id: n.id, title: 'Kyōhon', body: n.body, schedule: { at: n.at, allowWhileIdle: true } })) });
+    if (list.length) await LocalNotifications.schedule({ notifications: list.map((n) => ({ id: n.id, title: 'Shirube', body: n.body, schedule: { at: n.at, allowWhileIdle: true } })) });
   } catch { /* notifications unavailable */ }
 }

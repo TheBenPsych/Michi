@@ -92,6 +92,62 @@ export const SCENES: Record<Scene, string> = {
     `<path d="M64 124v36M216 124v36" stroke="${SLATE}" stroke-width="7"/><rect x="26" y="28" width="228" height="98" rx="6" fill="#FFFDF8" ${O} stroke-width="2.5"/>` +
     `<text x="143" y="72" text-anchor="middle" font-size="36" font-family="Zen Maru Gothic,sans-serif" font-weight="700" fill="#2D2823" letter-spacing="6">あおき</text>` +
     `<rect x="27" y="84" width="226" height="9" fill="${LEAF}"/><text x="141" y="114" text-anchor="middle" font-size="13" font-family="Lexend,sans-serif" font-weight="700" fill="#2D2823" letter-spacing="3">AOKI</text>`),
+  sushi: svg('Two pieces of sushi on a wooden board',
+    `<rect width="280" height="160" fill="#F4E6D2"/><rect y="116" width="280" height="44" fill="#D9B88F"/><path d="M0 116h280" stroke="${INK}" stroke-width="2"/>` +
+    `<g ${O}><rect x="56" y="92" width="168" height="26" rx="4" fill="#C79B62"/><path d="M76 118v12M204 118v12" stroke-width="5"/>` +
+    `<rect x="78" y="70" width="52" height="24" rx="11" fill="#FFFDF5"/><path d="M74 74c10-14 50-14 60 0c-4 8-56 8-60 0z" fill="#F08A5D"/><path d="M90 66l6 8M106 64l4 9M120 66l2 8" stroke="#FBD3BF" stroke-width="2.5"/>` +
+    `<rect x="150" y="70" width="52" height="24" rx="11" fill="#FFFDF5"/><path d="M146 74c10-14 50-14 60 0c-4 8-56 8-60 0z" fill="#E4574B"/><rect x="170" y="66" width="12" height="28" fill="#2F3A33"/></g>` +
+    `<g ${O}><path d="M236 104q10-6 18 0q-8 6-18 0z" fill="#9BC27A"/></g>`),
+  umbrella: svg('An open red umbrella in the rain',
+    `<rect width="280" height="160" fill="#D6E2EA"/><g stroke="#8FA9BC" stroke-width="2" stroke-linecap="round"><path d="M30 20l-6 14M60 50l-6 14M220 26l-6 14M250 60l-6 14M40 100l-6 14M236 108l-6 14"/></g>` +
+    `<g ${O}><path d="M70 82Q140 6 210 82q-12-8-23 0q-12-8-23 0q-12-8-24 0q-12-8-23 0q-12-8-23 0q-11-8-24 0z" fill="${RED}"/><path d="M140 30V82" fill="none"/>` +
+    `<path d="M140 82v54q0 10 10 10t10-10" fill="none" stroke-width="4"/><path d="M140 22v-8" stroke-width="4"/></g>` +
+    `<rect y="148" width="280" height="12" fill="#B9C9D4"/>`),
+  chair: svg('A simple wooden chair',
+    `<rect width="280" height="160" fill="#EFE6D6"/><rect y="132" width="280" height="28" fill="#D8C7A8"/><path d="M0 132h280" stroke="${INK}" stroke-width="2"/>` +
+    `<g ${O} stroke-width="2.5"><path d="M112 30v108M168 30v108" stroke-width="7"/><rect x="108" y="28" width="64" height="12" rx="3" fill="${WOOD}"/><rect x="112" y="50" width="56" height="8" rx="2" fill="${WOOD}"/>` +
+    `<path d="M102 92h86l-6 14H108z" fill="${WOOD}"/><path d="M110 106v34M180 106v34" stroke-width="7"/></g>` +
+    `<path d="M112 30v108M168 30v108M110 106v34M180 106v34" stroke="${WOOD}" stroke-width="3" stroke-linecap="round"/>`),
+  meet: svg('Two people bowing to each other',
+    `<rect width="280" height="160" fill="#EAE3F0"/><rect y="136" width="280" height="24" fill="#D6CCE0"/><path d="M0 136h280" stroke="${INK}" stroke-width="2"/>` +
+    `<g transform="rotate(12 84 136)">${person(84, 43, RED, HAIR_SHORT, 1.5)}</g><g transform="rotate(-12 196 136)">${person(196, 43, SLATE, HAIR_SHORT, 1.5)}</g>`),
+  octopus: svg('An orange octopus',
+    `<rect width="280" height="160" fill="#CFE6EE"/><path d="M0 132q40-8 80 0t80 0t80 0t40 0V160H0z" fill="#E8D9B5"/>` +
+    `<g ${O}><path d="M108 96c-14 8-18 28-6 34M122 104c-6 12-8 26 2 34M140 106c0 12 0 24 8 30M158 104c6 12 10 24 2 32M172 96c14 8 18 26 6 32" fill="none" stroke="#E07A3F" stroke-width="10"/>` +
+    `<path d="M108 96c-14 8-18 28-6 34M122 104c-6 12-8 26 2 34M140 106c0 12 0 24 8 30M158 104c6 12 10 24 2 32M172 96c14 8 18 26 6 32" fill="none"/>` +
+    `<path d="M140 30c-30 0-44 22-40 50c2 18 18 28 40 28s38-10 40-28c4-28-10-50-40-50z" fill="#E07A3F"/>` +
+    `<circle cx="126" cy="72" r="4" fill="${INK}"/><circle cx="154" cy="72" r="4" fill="${INK}"/><path d="M134 86q6 5 12 0" fill="none"/></g>` +
+    `<g fill="#fff" opacity=".7"><circle cx="208" cy="40" r="5"/><circle cx="220" cy="24" r="3.5"/><circle cx="214" cy="12" r="2.5"/></g>`),
+  mouth: svg('A smiling mouth',
+    `<rect width="280" height="160" fill="#F6E3D3"/><ellipse cx="140" cy="80" rx="96" ry="58" fill="#F1CFAE"/>` +
+    `<g ${O}><path d="M84 70q56 50 112 0q-56 14-112 0z" fill="#B84A4A"/><path d="M92 72q48 10 96 0v6q-48 10-96 0z" fill="#fff"/><path d="M84 70q28-14 56-4q28-10 56 4" fill="none" stroke-width="2.5"/></g>`),
+  hand: svg('An open hand',
+    `<rect width="280" height="160" fill="#E4EEE2"/>` +
+    `<g ${O}><path d="M120 150v-40l-20-26c-6-8 4-16 12-10l12 12V34c0-10 14-10 14 0v40V24c0-10 14-10 14 0v50V32c0-10 14-10 14 0v46V46c0-10 14-10 14 0v58c0 26-14 46-38 46z" fill="#F1CFAE"/>` +
+    `<path d="M138 74v-8M152 74v-8M166 78v-8" fill="none"/></g>`),
+  desk: svg('A school desk with a book and a pencil',
+    `<rect width="280" height="160" fill="#E8EEF2"/><rect x="20" y="14" width="240" height="56" rx="4" fill="#3F5B4C" stroke="${INK}" stroke-width="2"/><path d="M40 30h60M40 44h90M150 34q20-10 40 0" stroke="#E8EEF2" stroke-width="2" stroke-linecap="round" fill="none" opacity=".7"/>` +
+    `<rect y="138" width="280" height="22" fill="#D3C6AD"/><path d="M0 138h280" stroke="${INK}" stroke-width="2"/>` +
+    `<g ${O}><path d="M60 96h160l-8 12H68z" fill="#C79B62"/><path d="M72 108v32M208 108v32M92 108v26M188 108v26" stroke-width="5"/>` +
+    `<path d="M96 96l6-12h40l2 12z" fill="${CREAM}"/><path d="M120 84v12" fill="none"/><path d="M160 92l40-8" stroke-width="5" stroke="#E0B25C"/></g>`),
+  me: svg('A woman with her hand on her chest, talking about herself',
+    `<rect width="280" height="160" fill="#F3E7D8"/><rect y="140" width="280" height="20" fill="#E3D3BC"/>` + person(140, 40, RED, HAIR_SHORT, 1.6) +
+    `<path d="M164 138c4-18-2-30-18-34" stroke="${INK}" stroke-width="13" stroke-linecap="round" fill="none"/><path d="M164 138c4-18-2-30-18-34" stroke="#C9583D" stroke-width="9" stroke-linecap="round" fill="none"/>` +
+    `<g ${O}><ellipse cx="143" cy="104" rx="9" ry="7" fill="#F1CFAE"/></g>`),
+  student: svg('A student with a backpack and books',
+    `<rect width="280" height="160" fill="#E2ECF4"/><rect y="136" width="280" height="24" fill="#C9D6CC"/><path d="M0 136h280" stroke="${INK}" stroke-width="2"/>` +
+    `<g ${O}><rect x="150" y="72" width="34" height="44" rx="8" fill="#E0B25C"/></g>` + person(140, 44, '#3E6B9A', HAIR_SHORT, 1.4) +
+    `<g ${O}><rect x="104" y="104" width="30" height="22" rx="2" fill="${LEAF}"/><rect x="108" y="98" width="30" height="8" rx="2" fill="${RED}"/></g>`),
+  teacher: svg('A teacher at a blackboard',
+    `<rect width="280" height="160" fill="#EFE8DA"/><rect x="24" y="16" width="160" height="88" rx="4" fill="#3F5B4C" stroke="${INK}" stroke-width="2"/>` +
+    `<text x="104" y="74" text-anchor="middle" font-size="40" font-family="Zen Maru Gothic,sans-serif" font-weight="700" fill="#F3EDE0">あいう</text>` +
+    `<rect y="136" width="280" height="24" fill="#D8C7A8"/><path d="M0 136h280" stroke="${INK}" stroke-width="2"/>` + person(214, 52, SLATE, HAIR_SHORT, 1.35) +
+    `<path d="M196 104L172 74" stroke="${INK}" stroke-width="11" stroke-linecap="round"/><path d="M196 104L172 74" stroke="${SLATE}" stroke-width="7" stroke-linecap="round"/>`),
+  noren: svg('A shop doorway with a short cloth curtain that reads すし',
+    `<rect width="280" height="160" fill="#E9DCC6"/><rect x="40" y="10" width="200" height="150" fill="#7A5A3C" stroke="${INK}" stroke-width="2"/><rect x="58" y="70" width="164" height="90" fill="#4A3B30"/>` +
+    `<path d="M50 22h180" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>` +
+    `<g ${O}><path d="M56 24h54v62h-54z" fill="#2E4A6B"/><path d="M113 24h54v62h-54z" fill="#2E4A6B"/><path d="M170 24h54v62h-54z" fill="#2E4A6B"/></g>` +
+    `<text x="140" y="68" text-anchor="middle" font-size="40" font-family="Zen Maru Gothic,sans-serif" font-weight="700" fill="#FFF7E8" letter-spacing="30">すし</text>`)
 };
 
 export function ill(scene: Scene, cls = ''): HTMLElement {

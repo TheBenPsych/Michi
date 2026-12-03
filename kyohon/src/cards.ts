@@ -1,9 +1,9 @@
 /** Every kind of lesson card. Each one asks the learner to do something: hear, say, write, spell or choose. */
 import { h, jp, ic } from './ui';
-import { Card, Run, fb } from './engine';
+import { Card, Run, fb, Tag } from './engine';
 import { ill, av, SPEAKER } from './art';
 import { sayLine, sayKana, sfx } from './audio';
-import { L, Scene, phrase, word, PHRASES } from './data/content';
+import { L, Scene, phrase, word, PHRASES, WORDS, grammar } from './data/content';
 import { ALL, kanaOf } from './data/kana';
 import { S, knows, meet, learnKana, confuse } from './store';
 import { strokeAnim, strokesOf } from './strokes';
@@ -40,16 +40,16 @@ export const hear = (id: string): Card => ({
 });
 
 export interface Opt { conf?: string; label?: string; jp?: string; scene?: Scene; small?: string; ok?: boolean; play?: () => void }
-export interface PickSpec { item?: string; prompt: string; audio?: () => void; big?: string; opts: Opt[]; ok: string; no: string; delay?: boolean; note?: { title: string; text: string }; cols?: 1 | 2 | 3; pre?: () => Node }
+export interface PickSpec { tag?: Tag; item?: string; prompt: string; audio?: () => void; big?: string; opts: Opt[]; ok: string; no: string; delay?: boolean; note?: { title: string; text: string }; cols?: 1 | 2 | 3; pre?: () => Node }
 /** Choose one of two or three answers. With delay, the choices appear a moment later so the learner recalls first. */
 export const choose = (s: PickSpec): Card => ({
   item: s.item,
-  tag: s.big ? 'read' : 'listen',
+  tag: s.tag ?? (s.big ? 'read' : 'listen'),
   build(run, body) {
     const opts = shuffle(s.opts), cols = s.cols ?? (opts.length === 2 ? 2 : 3);
     const grid = h('div', { class: `opts ${cols === 1 ? 'one' : cols === 2 ? 'two' : ''} ${s.delay ? 'wait' : ''}` });
     if (s.note) body.append(h('div', { class: 'note' }, h('h4', null, s.note.title), h('p', null, s.note.text)));
-    body.append(h('p', { class: 'p' }, s.prompt));
+    body.append(h('p', { class: 'p' }, (this as Card).practice && !s.prompt.startsWith('Practice') ? `Practice. ${s.prompt}` : s.prompt));
     if (s.pre) body.append(s.pre());
     if (s.audio) { body.append(h('div', { class: 'row c' }, playBtn(s.audio))); s.audio(); }
     if (s.big) body.append(h('div', { class: `kbig jp ${[...s.big].length > 1 ? 'two' : ''}`, lang: 'ja' }, s.big));
@@ -119,18 +119,19 @@ export const meetWord = (id: string, n?: [number, number]): Card => ({
   tag: 'listen',
   learn: `w:${id}`,
   build(run, body) {
-    if (n) body.append(h('p', { class: 'hint c' }, `New word ${n[0]} of ${n[1]}, made from letters you know`));
-    body.append(ill(word(id).scene), h('div', { class: 'kbig jp two', lang: 'ja' }, L[id].ja), h('p', { class: 'p c' }, h('b', null, L[id].en)), audioRow(id),
+    if (n) body.append(h('p', { class: 'hint c' }, `New word ${n[0]} of ${n[1]}${[...L[id].ja].every(knows) ? ', made from letters you know' : ''}`));
+    const all = [...L[id].ja].every(knows);
+    body.append(ill(word(id).scene), all ? h('div', { class: 'kbig jp two', lang: 'ja' }, L[id].ja) : rl(id), h('p', { class: 'p c' }, h('b', null, L[id].en)), audioRow(id),
       h('p', { class: 'hint c' }, 'Listen, then say it aloud.'));
     sayLine(id); meet(`w:${id}`);
     run.footer('I said it', run.next);
   },
 });
 /** Practice, not a test: hear a word or read it, then pick its picture. Misses come back, but nothing is recorded. */
-export const pickPic = (id: string, pool: string[], by: 'hear' | 'read'): Card => {
+export const pickPic = (id: string, pool: string[], by: 'hear' | 'read', graded = false): Card => {
   const opts: Opt[] = [{ scene: word(id).scene, small: L[id].en, ok: true }, ...pick(pool.filter((x) => x !== id), 2).map((x) => ({ scene: word(x).scene, small: L[x].en }))];
-  return { ...choose({ prompt: by === 'hear' ? 'Practice. Listen, then pick the picture.' : 'Practice. Read the word, then pick the picture.', audio: by === 'hear' ? () => sayLine(id) : undefined,
-    big: by === 'read' ? L[id].ja : undefined, cols: opts.length === 2 ? 2 : 3, opts,
+  return { ...choose({ tag: by === 'hear' ? 'listen' : 'read', prompt: `${graded ? '' : 'Practice. '}${by === 'hear' ? 'Listen, then pick the picture.' : 'Read the word, then pick the picture.'}`, audio: by === 'hear' ? () => sayLine(id) : undefined,
+    big: by === 'read' && [...L[id].ja].every(knows) ? L[id].ja : undefined, pre: by === 'read' && ![...L[id].ja].every(knows) ? () => rl(id) : undefined, cols: opts.length === 2 ? 2 : 3, opts,
     ok: `Correct. ${L[id].ja} · ${L[id].en}`, no: `${L[id].ja} means ${L[id].en}.` }), learn: `w:${id}`, practice: true };
 };
 
@@ -273,11 +274,83 @@ export const whichPhrase = (id: string, pool: string[]): Card => {
   return choose({ item: `p:${id}`, prompt: p.cue, pre: () => ill(p.scene), cols: 1,
     opts: [{ label: roma(id), ok: true }, ...others(id, pool).map((x) => ({ label: roma(x) }))], ok: `Correct. ${roma(id)}.`, no: `Here you would say ${roma(id)}.` });
 };
+const GLUE = new Set(['です', 'は', 'さん', 'みか', 'かとう']);
+/** A sentence is fair to test once every word in it has been met (names and grammar words aside). */
+export const lineKnown = (id: string) => L[id].chunks.every(([ja]) => GLUE.has(ja.replace('。', '')) || WORDS.some((w) => L[w.id].ja === ja && S.items[`w:${w.id}`]));
 /** One review question for any item, used by the warm-up and by practice. */
 export function quizFor(item: string): Card | null {
   const [kind, id] = item.split(':');
   if (kind === 'k') return Math.random() < 0.5 ? recallSound(id) : recallLetter(id);
-  if (kind === 'w') return [...L[id].ja].every(knows) ? spell(id, Math.random() < 0.5 ? 'pic' : 'audio') : null;
+  if (kind === 'w') {
+    if ([...L[id].ja].every(knows)) return spell(id, Math.random() < 0.5 ? 'pic' : 'audio');
+    const pool = WORDS.map((w) => w.id).filter((x) => S.items[`w:${x}`]);
+    return pool.length >= 3 ? pickPic(id, pool, 'hear', true) : null;
+  }
+  if (kind === 'g') { const ex = grammar(id).examples, pool = ex.filter(lineKnown); const l = pick(pool, 1)[0]; return l ? (Math.random() < 0.5 ? buildLine(l, ex, item) : meaningOf(l, ex, item)) : null; }
   if (kind === 'p') { const pool = PHRASES.map((p) => p.id).filter((x) => S.items[`p:${x}`]); return pool.length >= 3 ? (Math.random() < 0.5 ? whenPhrase(id, pool) : whichPhrase(id, pool)) : null; }
   return null;
 }
+
+/* ---------- grammar and sentences ---------- */
+const playRow = (id: string, kind: 'f' | 'm' = 'f') => playBtn(() => sayLine(id, kind));
+const voiceOf = (id: string): 'f' | 'm' => (L[id].voices.includes('f') ? 'f' : 'm');
+/** Study a grammar point: the pattern, a two-sentence note with an optional "more", and examples to hear. Nothing is graded. */
+export const grammarNote = (gid: string, examples?: string[]): Card => ({
+  tag: 'read',
+  learn: `g:${gid}`,
+  build(run, body) {
+    const g = grammar(gid), more = h('p', { class: 'p muted', hidden: true }, g.more);
+    body.append(h('p', { class: 'ey' }, 'Grammar'), h('h3', { class: 'lt' }, g.title), h('div', { class: 'note' }, h('p', null, h('b', null, g.pattern)), h('p', null, g.note), more),
+      h('button', { class: 'link', onclick: (e: Event) => { more.hidden = false; (e.target as HTMLElement).remove(); } }, 'More about this'),
+      h('p', { class: 'hint' }, 'Examples. Tap ▶ to hear each one.'),
+      ...(examples ?? g.examples.slice(0, 3)).map((id) => h('div', { class: 'dl' }, h('div', null, rl(id), h('div', { class: 'hint' }, L[id].en)), playRow(id, voiceOf(id)))));
+    meet(`g:${gid}`);
+    run.footer('Got it', run.next);
+  },
+});
+/** Build a sentence from tiles, from its English meaning. Distractor tiles come from the other examples. */
+export const buildLine = (id: string, pool: string[], item?: string): Card => ({
+  item,
+  tag: 'read',
+  build(run, body) {
+    const want = L[id].chunks, have = new Set(want.map((c) => c[0]));
+    const extra = pick(pool.filter((x) => x !== id).flatMap((x) => L[x].chunks).filter((c) => !have.has(c[0])).filter((c, i, a) => a.findIndex((d) => d[0] === c[0]) === i), 2);
+    const tiles = shuffle([...want, ...extra]);
+    let built: string[][] = [], locked = false;
+    const line = h('div', { class: 'built jp', lang: 'ja', 'aria-live': 'polite' });
+    const tileEl = (c: string[]) => h('span', { style: { display: 'inline-flex', flexDirection: 'column', alignItems: 'center' } }, c[0], [...c[0]].every((k) => knows(k) || /[。、]/.test(k)) ? null : h('small', { lang: 'en', style: { fontSize: '.6em', color: 'var(--muted)' } }, c[1]));
+    const draw = () => line.replaceChildren(...built.map(tileEl));
+    const grid = h('div', { class: 'tiles' });
+    tiles.forEach((c) => {
+      const b = h('button', { class: 'tile', lang: 'ja', style: { width: 'auto', padding: '6px 12px' }, onclick: () => {
+        if (locked || b.disabled) return; sfx('tap'); b.disabled = true; built.push(c); draw();
+        if (built.length === want.length) {
+          locked = true;
+          const ok = built.map((x) => x[0]).join('') === L[id].ja;
+          sayLine(id, voiceOf(id));
+          run.answer(ok, ok ? `Correct. ${L[id].ja}: ${L[id].en}` : `It is ${want.map((x) => x[0]).join(' ')} (${want.map((x) => x[1]).join(' ')}).`, { undo: true });
+        }
+      } }, tileEl(c));
+      grid.append(b);
+    });
+    const undo = h('button', { class: 'tile', 'aria-label': 'Take back the last tile', onclick: () => { if (locked || !built.length) return; const c = built.pop()!; [...grid.children].find((b, i) => tiles[i] === c)?.removeAttribute('disabled'); draw(); } }, '⌫');
+    body.append(h('p', { class: 'p' }, (this as Card).practice ? 'Practice. Put the tiles in order to say:' : 'Put the tiles in order to say:'), h('p', { class: 'p' }, h('b', null, L[id].en)), line, grid, h('div', { class: 'row c' }, undo));
+    run.footer('Next', run.next, false);
+  },
+});
+/** Hear and read a sentence, then choose what it means. */
+export const meaningOf = (id: string, pool: string[], item?: string): Card => {
+  const others = pick(pool.filter((x) => x !== id && L[x].en !== L[id].en), 2);
+  return choose({ item, tag: 'listen', prompt: 'Listen and read. What does it mean?', audio: () => sayLine(id, voiceOf(id)), pre: () => rl(id), cols: 1,
+    opts: [{ label: L[id].en, ok: true }, ...others.map((x) => ({ label: L[x].en }))], ok: `Correct. ${L[id].en}`, no: `It means: ${L[id].en}` });
+};
+/** Listen to a short exchange, line by line, with romaji under any letter not yet taught. */
+export const dialogue = (title: string, lines: [string, 'f' | 'm', string][]): Card => ({
+  tag: 'listen',
+  build(run, body) {
+    body.append(h('p', { class: 'ey' }, 'Listen'), h('p', { class: 'p' }, title));
+    lines.forEach(([who, v, id]) => body.append(h('div', { class: 'dl' }, av(v), h('div', null, h('div', { class: 'who' }, who), h('div', { class: 'ja' }, rl(id)), h('div', { class: 'hint' }, L[id].en)), playBtn(() => sayLine(id, v), '▶', 'sm'))));
+    (async () => { for (const [, v, id] of lines) await sayLine(id, v); })();
+    run.footer('Next', run.next);
+  },
+});

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { L, WORDS, PHRASES, STEP_KANA, STEPS, STEP_ITEMS } from '../src/data/content';
+import { L, WORDS, PHRASES, STEP_KANA, STEPS, STEP_ITEMS, GRAMMAR, CHAPTERS, where } from '../src/data/content';
 import { ALL, ROWS } from '../src/data/kana';
 import strokes from '../src/data/strokes.json';
 import { romajiOk } from '../src/cards';
@@ -10,10 +10,22 @@ const CLIPS = import.meta.glob('../public/voice/*.mp3', { query: '?url' });
 
 describe('pacing: nothing is shown before it is taught', () => {
   it('every word uses only kana taught by the step that introduces it', () => {
-    for (const w of WORDS) for (const k of L[w.id].ja) expect(STEP_KANA[w.step - 1], `${L[w.id].ja} in step ${w.step}`).toContain(k);
+    for (const w of WORDS) if (!w.mixed) for (const k of L[w.id].ja) expect(STEP_KANA[w.step - 1], `${L[w.id].ja} in step ${w.step}`).toContain(k);
+  });
+  it('words with letters not yet taught are marked, so they show romaji and are never spelled', () => {
+    for (const w of WORDS) if ([...L[w.id].ja].some((k) => !STEP_KANA[w.step - 1].includes(k))) expect(w.mixed, w.id).toBe(true);
+  });
+  it('kana only ever grow from step to step, and every new kana is listed as taught in its step', () => {
+    for (let n = 1; n < STEPS.length; n++) {
+      for (const k of STEP_KANA[n - 1]) expect(STEP_KANA[n]).toContain(k);
+      for (const k of STEP_KANA[n]) if (!STEP_KANA[n - 1].includes(k)) expect(STEP_ITEMS[n], `${k} in step ${n + 1}`).toContain(`k:${k}`);
+    }
+  });
+  it('every word is introduced in the step that lists it', () => {
+    for (const w of WORDS) expect(STEP_ITEMS[w.step - 1], w.id).toContain(`w:${w.id}`);
   });
   it('Chapter 1 teaches ten kana in two rows of five', () => {
-    expect([...STEP_KANA[STEPS.length - 1]]).toHaveLength(10);
+    expect([...STEP_KANA[CHAPTERS[0].steps.length - 1]]).toHaveLength(10);
     expect(STEP_KANA[1]).toBe(ROWS[0].map((k) => k.k).join(''));
   });
 });
@@ -22,7 +34,12 @@ describe('content is complete', () => {
     for (const [id, l] of Object.entries(L)) for (const v of l.voices) expect(Object.keys(CLIPS), `${id}-${v}`).toContain(`../public/voice/${id}-${v}.mp3`);
   });
   it('every phrase and word has a line, and romaji chunks cover the Japanese', () => {
-    for (const x of [...WORDS, ...PHRASES]) { expect(L[x.id]).toBeTruthy(); expect(L[x.id].chunks.map((c) => c[0]).join('')).toBe(L[x.id].ja); }
+    for (const x of [...WORDS, ...PHRASES, ...GRAMMAR.flatMap((g) => g.examples.map((id) => ({ id })))]) { expect(L[x.id], x.id).toBeTruthy(); expect(L[x.id].chunks.map((c) => c[0]).join('')).toBe(L[x.id].ja); }
+  });
+  it('chapters map onto steps', () => {
+    expect(STEPS.length).toBe(CHAPTERS.reduce((a, c) => a + c.steps.length, 0));
+    expect(where(5)).toMatchObject({ ch: 1, i: 0, first: 5 });
+    expect(where(STEPS.length - 1).i).toBe(CHAPTERS.at(-1)!.steps.length - 1);
   });
   it('all 46 hiragana have stroke data, a sound and a hook', () => {
     expect(ALL).toHaveLength(46);
@@ -88,20 +105,37 @@ describe('review schedule', () => {
 });
 
 describe('pacing: everything new is studied and practised before it is tested', () => {
-  it('in every Chapter 1 step, each new item has a study card and practice before its first graded card', async () => {
+  it('in every step of every chapter, each new item has a study card and practice before its first graded card', async () => {
     const { stepCards } = await import('../src/lessons');
     for (let n = 0; n < STEPS.length; n++) {
-      S.kana = n >= 3 ? [...'あいうえおかきくけこ'] : n >= 1 ? [...'あいうえお'] : [];
-      const base = n === 1 ? [] : n === 3 ? [...'あいうえお'] : S.kana;
-      const cards = stepCards(n, base), seen: Record<string, { study: number; practice: number }> = {}, isNew = new Set(STEP_ITEMS[n]);
+      S.kana = [...STEP_KANA[n]];
+      const base = [...(STEP_KANA[n - 1] ?? '')];
+      const cards = stepCards(n, base), seen: Record<string, { study: number; practice: number }> = {}, isNew = new Set(STEP_ITEMS[n]), tested = new Set<string>();
       for (const c of cards) {
         if (c.learn) { const s = (seen[c.learn] ||= { study: 0, practice: 0 }); if (c.practice) s.practice++; else s.study++; }
         if (c.item && isNew.has(c.item)) {
           expect(seen[c.item]?.study ?? 0, `${c.item} studied before it is tested in step ${n + 1}`).toBeGreaterThan(0);
+          tested.add(c.item);
           expect(seen[c.item]?.practice ?? 0, `${c.item} practised before it is tested in step ${n + 1}`).toBeGreaterThanOrEqual(c.item.startsWith('w:') ? 2 : 1);
         }
       }
+      for (const id of isNew) expect(seen[id]?.study ?? 0, `${id} is taught in step ${n + 1}`).toBeGreaterThan(0);
     }
+  });
+});
+
+describe('dev tools', () => {
+  const mem: Record<string, string> = {};
+  globalThis.localStorage ??= { getItem: (k: string) => mem[k] ?? null, setItem: (k: string, v: string) => { mem[k] = v; }, removeItem: (k: string) => { delete mem[k]; } } as Storage;
+  it('work in a sandbox, and switching off returns the real progress untouched', async () => {
+    const { devOn, devOff, devJump, dev, save } = await import('../src/store');
+    S.step = 3; S.kana = ['あ']; save();
+    devOn(); expect(dev.on).toBe(true);
+    devJump(7, 'あいうえおかきくけこさしすせそ');
+    expect(S.step).toBe(7); expect(S.kana.length).toBe(15);
+    devOff(); expect(dev.on).toBe(false);
+    expect(S.step).toBe(3); expect(S.kana).toEqual(['あ']);
+    devJump(9); expect(S.step).toBe(3);
   });
 });
 

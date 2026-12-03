@@ -1,6 +1,6 @@
-/** Chapter 1 as five short steps, plus the generic "learn a row of kana" lesson used by the trainer. */
+/** The course chapters as short steps, plus the generic "learn a row of kana" lesson used by the trainer. */
 import { Card } from './engine';
-import { hear, meetKana, writeKana, recallSound, recallLetter, meetWord, pickPic, spell, typeSound, sayIt, whenPhrase, whichPhrase, choose, shuffle, pick, practise } from './cards';
+import { grammarNote, buildLine, meaningOf, dialogue, pickPic, hear, meetKana, writeKana, recallSound, recallLetter, meetWord, spell, typeSound, sayIt, whenPhrase, whichPhrase, choose, shuffle, pick, practise } from './cards';
 import { S } from './store';
 import { phrase } from './data/content';
 
@@ -28,6 +28,7 @@ export function wordSet(ids: string[], old: string[] = []): Card[] {
 
 const GREET = ['ohayo', 'konnichiwa', 'konbanwa'], ALLP = [...GREET, 'arigato', 'sumimasen'];
 export function stepCards(n: number, base: string[] = S.kana): Card[] {
+  if (n >= 5) return chapter2(n - 5, base);
   // Every new item: study it, practise it without grading, and only then test it.
   if (n === 0) return [...GREET.map(hear), ...shuffle(GREET).map((id) => practise(whenPhrase(id, GREET))), ...shuffle(GREET).map((id) => whichPhrase(id, GREET))];
   if (n === 1) return [...kanaLesson([...'あいうえお'], [], base), ...wordSet(['ie', 'ao']), spell('ie', 'pic'), spell('ao', 'pic')];
@@ -55,5 +56,49 @@ export function stepCards(n: number, base: string[] = S.kana): Card[] {
       writeKana(ks[3], 'free'), typeSound(ks[4] + ks[5], { item: `k:${ks[4]}` }),
     ]),
     sayIt({ id: 'ohayo', cue: 'It is morning. Greet someone.', scene: 'morning', item: 'p:ohayo' }),
+  ];
+}
+
+/* ---------- Chapter 2: Nice to meet you ---------- */
+const MEET = ['hajimemashite', 'yoroshiku'], CH1W = ['ie', 'ao', 'eki', 'kao', 'aka', 'ike'], SW = ['sushi', 'kasa', 'isu', 'asa'], TW = ['tako', 'kuchi', 'te', 'tsukue'];
+const DESU = ['s_sushi', 's_kasa', 's_isu', 's_kato', 's_mika'], WA = ['s_wgaku', 's_wsensei', 's_wmika', 's_katosensei'];
+function chapter2(n: number, base: string[]): Card[] {
+  if (n === 0) return [...kanaLesson([...'さしすせそ'], [...'あいうえおかきくけこ'], base), ...wordSet(SW, CH1W),
+    typeSound('すし'), ...shuffle([spell('sushi', 'pic'), spell('kasa', 'pic'), spell('isu', 'audio'), spell('asa', 'audio')])];
+  if (n === 1) {
+    const pool = [...ALLP, ...MEET];
+    return [
+      dialogue('The first night of class. The teacher greets Mika at the door.', [['Mr Katō', 'm', 'intro_kato'], ['Mika', 'f', 'intro']]),
+      hear('hajimemashite'), hear('yoroshiku'),
+      practise(whenPhrase('hajimemashite', pool)), practise(whenPhrase('yoroshiku', pool)),
+      grammarNote('desu', ['s_kato', 's_mika', 's_sushi']),
+      practise(meaningOf('s_kasa', DESU, 'g:desu')), practise(buildLine('s_sushi', DESU, 'g:desu')), practise(buildLine('s_mika', DESU, 'g:desu')),
+      whichPhrase('hajimemashite', pool), whichPhrase('yoroshiku', pool),
+      buildLine('s_kasa', DESU, 'g:desu'), meaningOf('s_isu', DESU, 'g:desu'), buildLine('s_kato', DESU, 'g:desu'),
+      sayIt({ id: 'hajimemashite', cue: 'You meet a classmate for the first time. Say it first.', scene: 'meet', item: 'p:hajimemashite' }),
+    ];
+  }
+  if (n === 2) return [...kanaLesson([...'たちつてと'], [...'さしすせそ'], base), ...wordSet(TW, SW),
+    typeSound('たこ'), ...shuffle([spell('tako', 'pic'), spell('kuchi', 'pic'), spell('te', 'audio'), spell('tsukue', 'audio')])];
+  if (n === 3) return [
+    ...wordSet(['watashi', 'gakusei', 'sensei'], ['tako', 'tsukue', 'isu']),
+    grammarNote('wa', ['s_wgaku', 's_wsensei', 's_katosensei']),
+    practise(meaningOf('s_wsensei', WA, 'g:wa')), practise(buildLine('s_wgaku', WA, 'g:wa')), practise(buildLine('s_katosensei', WA, 'g:wa')),
+    pickPic('gakusei', ['watashi', 'sensei', 'gakusei'], 'hear', true), pickPic('sensei', ['watashi', 'gakusei', 'sensei'], 'read', true),
+    buildLine('s_wsensei', WA, 'g:wa'), meaningOf('s_katosensei', WA, 'g:wa'), buildLine('s_wmika', WA, 'g:wa'), pickPic('watashi', ['gakusei', 'sensei', 'watashi'], 'hear', true),
+    sayIt({ id: 's_wgaku', cue: 'Say that you are a student.', scene: 'student', text: true, item: 'g:wa' }),
+  ];
+  // Step 5: the whole introduction aloud, then the chapter check.
+  return [
+    dialogue('Listen to the introduction once more.', [['Mr Katō', 'm', 'intro_kato'], ['Mika', 'f', 'intro']]),
+    sayIt({ id: 'intro', cue: 'Introduce yourself as Mika: nice to meet you, I am Mika, please be kind to me.', partner: { id: 'intro_kato', who: 'Mr Katō' }, text: true, item: 'p:yoroshiku' }),
+    ...shuffle<Card>([
+      recallLetter(pick([...'さしすせそ'], 1)[0]), recallSound(pick([...'たちつてと'], 1)[0]), recallLetter(pick([...'たちつてと'], 1)[0]),
+      writeKana(pick([...'さすせそたつてと'], 1)[0], 'free'), typeSound('かさ', { item: 'k:さ' }),
+      spell(pick(SW, 1)[0], 'pic'), spell(pick(TW, 1)[0], 'audio'),
+      buildLine(pick(['s_tako', 's_tsukue', 's_isu'], 1)[0], DESU, 'g:desu'), meaningOf('s_wgaku', WA, 'g:wa'),
+      whichPhrase('yoroshiku', [...ALLP, ...MEET]), whenPhrase('hajimemashite', [...ALLP, ...MEET]),
+    ]),
+    sayIt({ id: 's_wsensei', cue: 'Mr Katō tells the class what he is. Say it the way he would.', scene: 'teacher', text: true, item: 'g:wa' }),
   ];
 }

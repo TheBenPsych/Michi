@@ -263,7 +263,7 @@ kbd{font-family:var(--en);font-size:.72rem;font-weight:600;padding:1px 7px;borde
   .view:has(>.tabs)>:not(.tabs){grid-column:2}
   .view:has(>.tabs)>.tabs{grid-column:1;grid-row:1/-1}
   .tabs{flex-direction:column;gap:4px;padding:22px 14px;background:var(--sunk);box-shadow:none}
-  .tabs .brand{display:flex;align-items:baseline;gap:8px;padding:4px 12px 18px;font-weight:700;font-size:1rem;color:var(--fg)}
+  .tabs .brand{display:flex;align-items:center;gap:8px;padding:4px 12px 18px;font-weight:700;font-size:1rem;color:var(--fg)}
   .tabs .brand .jp{font-size:1.4rem;color:var(--accent-ink)}
   .tabs button{flex:none;flex-direction:row;gap:12px;padding:11px 14px;border-radius:14px;font-size:.92rem}
   .tabs button:hover{color:var(--fg)}
@@ -327,3 +327,10 @@ kbd{font-family:var(--en);font-size:.72rem;font-weight:600;padding:1px 7px;borde
   .opts.done .opt::after{display:none}
   button:hover{filter:brightness(1.02)}
 }
+
+/* Shirube way-marker logo and the dev-tools badge */
+.logo{display:inline-block;width:1.6em;height:1.6em;line-height:0}
+.logo svg{width:100%;height:100%}
+.view .pg > div > span .logo{width:44px;height:44px}
+.devtag{font-size:.65rem;font-weight:700;letter-spacing:.08em;padding:2px 6px;border-radius:6px;background:var(--accent);color:var(--on-accent)}
+.devbar{position:fixed;top:calc(env(safe-area-inset-top,0px) + 4px);right:calc(env(safe-area-inset-right,0px) + 6px);z-index:50;font-size:.65rem;font-weight:700;letter-spacing:.08em;padding:3px 7px;border-radius:6px;background:var(--accent);color:var(--on-accent);pointer-events:none;opacity:.85}

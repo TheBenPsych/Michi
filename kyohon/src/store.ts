@@ -32,7 +32,13 @@ export interface State {
   hooks: Record<string, string>;
   settings: Settings;
 }
-const KEY = 'kyohon.v1';
+// Storage keys keep the old Kyōhon names so progress carries over to Shirube.
+const KEY = 'kyohon.v1', DEVKEY = 'kyohon.dev', DEVFLAG = 'kyohon.devmode';
+const flag = () => { try { return localStorage.getItem(DEVFLAG) === '1'; } catch { return false; } };
+/** Dev tools: while on, everything is saved to a separate sandbox copy, and the real progress is left untouched. */
+export const dev = { on: flag() };
+/** The secret code that unlocks dev tools (typed on the Me page). */
+export const DEV_CODE = 'shirube-dev';
 const fresh = (): State => ({ started: false, step: 0, pos: 0, kana: [], base: [], items: {}, warmDay: 0, lastDay: 0, backDay: 0, hooks: {},
   settings: { theme: 'auto', sfx: true, motion: true, speech: true, strict: false, warm: 3, text: 0, rhythm: 'daily', size: 6, remind: -1 } });
 export const DAY = 86400000;
@@ -49,11 +55,26 @@ function normalise(s: State): State {
   return st;
 }
 function load(): State {
-  try { const raw = localStorage.getItem(KEY); if (raw) return normalise(JSON.parse(raw) as State); } catch { /* first run */ }
+  try { const raw = localStorage.getItem(dev.on ? DEVKEY : KEY) ?? (dev.on ? localStorage.getItem(KEY) : null); if (raw) return normalise(JSON.parse(raw) as State); } catch { /* first run */ }
   return fresh();
 }
 export const S: State = load();
-export const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* storage full or blocked */ } };
+export const save = () => { try { localStorage.setItem(dev.on ? DEVKEY : KEY, JSON.stringify(S)); } catch { /* storage full or blocked */ } };
+/** Turn dev tools on: start a sandbox that is a copy of the real progress. */
+export function devOn() { try { localStorage.setItem(DEVKEY, JSON.stringify(S)); localStorage.setItem(DEVFLAG, '1'); } catch { /* blocked */ } dev.on = true; }
+/** Turn dev tools off: throw the sandbox away and go back to the real progress exactly as it was. */
+export function devOff() {
+  try { localStorage.removeItem(DEVFLAG); localStorage.removeItem(DEVKEY); } catch { /* blocked */ }
+  dev.on = false;
+  Object.assign(S, fresh(), load());
+}
+/** Dev only: jump to the start of any step, knowing every kana the steps before it teach. */
+export function devJump(step: number, kana = '') {
+  if (!dev.on) return;
+  S.step = step; S.pos = 0; S.started = true;
+  for (const k of kana) if (!S.kana.includes(k)) S.kana.push(k);
+  save();
+}
 export const reset = () => { Object.assign(S, fresh()); save(); };
 
 /** Progress as a file, to move it between the phone and the computer. */

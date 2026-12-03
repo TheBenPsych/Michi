@@ -5,7 +5,7 @@ import { Share } from '@capacitor/share';
 import { exportState, importState } from './store';
 import { desktop, invoke } from './desk';
 
-const fileName = () => `kyohon-progress-${new Date().toISOString().slice(0, 10)}.json`;
+const fileName = () => `shirube-progress-${new Date().toISOString().slice(0, 10)}.json`;
 
 /** Save the progress file. On the phone this opens the share sheet (pick Drive, email…); on the computer, a Save dialog. */
 export async function saveProgress(): Promise<'saved' | 'cancelled' | 'failed'> {
@@ -14,7 +14,7 @@ export async function saveProgress(): Promise<'saved' | 'cancelled' | 'failed'> 
     if (desktop) return (await invoke<boolean>('save_progress', { json, name })) ? 'saved' : 'cancelled';
     if (Capacitor.isNativePlatform()) {
       const f = await Filesystem.writeFile({ path: name, data: json, directory: Directory.Cache, encoding: Encoding.UTF8 });
-      await Share.share({ title: 'Kyōhon progress', files: [f.uri] });
+      await Share.share({ title: 'Shirube progress', files: [f.uri] });
       return 'saved';
     }
     const a = document.createElement('a');
