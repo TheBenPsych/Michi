@@ -30,6 +30,10 @@ export function wordSet(ids: string[], old: string[] = []): Card[] {
 
 const GREET = ['ohayo', 'konnichiwa', 'konbanwa'], ALLP = [...GREET, 'arigato', 'sumimasen'];
 export function stepCards(n: number, base: string[] = S.kana): Card[] {
+  if (n >= 155) return chapter33(n - 155, base);
+  if (n >= 150) return chapter32(n - 150, base);
+  if (n >= 145) return chapter31(n - 145, base);
+  if (n >= 140) return chapter30(n - 140, base);
   if (n >= 136) return chapter29(n - 136, base);
   if (n >= 131) return chapter28(n - 131, base);
   if (n >= 126) return chapter27(n - 126, base);
@@ -271,7 +275,7 @@ function chapter6(n: number, base: string[]): Card[] {
 }
 
 /** A question about a short text: shown to read, or played to hear. Only material from earlier chapters, so it may be graded. */
-const INTRO: Record<string, 'f' | 'm'> = { r_aya: 'f', r_kato: 'm', r_sato: 'm', r_mika: 'f', r_menu: 'f', r_store: 'm', r_cups: 'f', r_diary: 'f', r_kenji: 'm', r_invite: 'f', r_room: 'f', r_weekend: 'm', r_note: 'f', r_postcard: 'f', r_likes: 'm', r_town: 'f' };
+const INTRO: Record<string, 'f' | 'm'> = { r_aya: 'f', r_kato: 'm', r_sato: 'm', r_mika: 'f', r_menu: 'f', r_store: 'm', r_cups: 'f', r_diary: 'f', r_kenji: 'm', r_invite: 'f', r_room: 'f', r_weekend: 'm', r_note: 'f', r_postcard: 'f', r_likes: 'm', r_town: 'f', r_sign: 'm', r_morning: 'f', r_way: 'f' };
 function about(id: string, by: 'read' | 'hear', q: string, right: string, wrong: string[]): Card {
   return choose({ tag: by === 'read' ? 'read' : 'listen', cols: 1, prompt: by === 'read' ? `Read it. ${q}` : `Listen. ${q}`,
     pre: by === 'read' ? () => rl(id) : undefined, audio: by === 'hear' ? () => sayLine(id, INTRO[id]) : undefined,
@@ -1048,5 +1052,143 @@ function chapter29(n: number, base: string[]): Card[] {
       buildLine(pick(NAPAST, 1)[0], NAPAST, 'g:napast'), meaningOf(pick(SUKI, 1)[0], SUKI, 'g:suki'), buildLine(pick(DONNA, 1)[0], DONNA, 'g:donna'), meaningOf(pick(TOTEMO, 1)[0], TOTEMO, 'g:totemo'),
     ]),
     sayIt({ id: 's_yokatta', cue: 'Last one: the term is over. Say it was good.', scene: 'good', item: 'g:katta' }),
+  ];
+}
+
+const TE1 = ['s_mado_akete', 's_doa_shimete', 's_mite_kudasai', 's_tabete_kudasai', 's_okite_kudasai'], TE2 = ['s_matte', 's_suwatte', 's_tatte', 's_yonde', 's_kaite', 's_kiite'];
+const MICHI = ['s_migi_magatte', 's_hidari_magatte', 's_massugu', 's_kite_kudasai', 's_benkyou_shite'], V3 = ['machimasu', 'suwarimasu', 'tachimasu', 'kakimasu'], DIR = ['migi', 'hidari', 'massugu', 'magarimasu'], J12 = [...'右左外'];
+const teQ = (item: string, verb: string, right: string, wrong: string[]) => choose({ tag: 'read', item, cols: 1, prompt: `What is the て form of ${verb}?`, opts: shuffle([{ jp: right, ok: true }, ...wrong.map((jp) => ({ jp }))]), ok: `Correct: ${right}.`, no: `${verb} becomes ${right}.` });
+function chapter30(n: number, base: string[]): Card[] {
+  if (n === 0) return [...wordSet(['akemasu', 'shimemasu', 'mado'], ['doa', 'tabemasu']), grammarNote('te', ['s_mado_akete', 's_doa_shimete', 's_mite_kudasai']),
+    practise(meaningOf('s_tabete_kudasai', TE1, 'g:te')), practise(buildLine('s_mado_akete', TE1, 'g:te')), practise(teQ('g:te', 'たべます', 'たべて', ['たべまして', 'たべって'])),
+    meaningOf('s_okite_kudasai', TE1, 'g:te'), buildLine('s_doa_shimete', TE1, 'g:te'), meaningOf('s_mite_kudasai', TE1, 'g:te'), buildLine('s_okite_kudasai', TE1, 'g:te'),
+    teQ('g:te', 'あけます', 'あけて', ['あけって', 'あいて']), ...shuffle([spell('akemasu', 'audio'), spell('shimemasu', 'pic'), spell('mado', 'pic')]),
+    sayIt({ id: 's_mado_akete', cue: 'The room is hot. Ask a student to open the window.', scene: 'openwin', text: true, item: 'g:te' }),
+  ];
+  if (n === 1) return [...wordSet(V3, ['akemasu', 'shimemasu']), grammarNote('teu', ['s_matte', 's_yonde', 's_kaite']),
+    practise(meaningOf('s_suwatte', TE2, 'g:teu')), practise(buildLine('s_matte', TE2, 'g:teu')), practise(teQ('g:teu', 'まちます', 'まって', ['まちて', 'まんで'])), practise(teQ('g:teu', 'よみます', 'よんで', ['よみて', 'よって'])),
+    meaningOf('s_kiite', TE2, 'g:teu'), buildLine('s_kaite', TE2, 'g:teu'), meaningOf('s_tatte', TE2, 'g:teu'), buildLine('s_yonde', TE2, 'g:teu'), meaningOf('s_yonde', TE2, 'g:teu'),
+    teQ('g:teu', 'かきます', 'かいて', ['かって', 'かきて']), teQ('g:teu', 'すわります', 'すわって', ['すわりて', 'すわんで']),
+    ...shuffle([spell('machimasu', 'audio'), spell('kakimasu', 'pic'), spell('suwarimasu', 'audio')]),
+    sayIt({ id: 's_suwatte', cue: 'A guest arrives. Ask them to sit down.', scene: 'sitdown', text: true, item: 'g:teu' }),
+  ];
+  if (n === 2) return [...kanaLesson(J12, [...J8, ...J9, ...J10, ...J11], base), ...J12.map((k) => practise(recallLetter(k)))];
+  if (n === 3) return [...wordSet(DIR, V3), grammarNote('teirr', ['s_migi_magatte', 's_massugu', 's_benkyou_shite']),
+    practise(meaningOf('s_hidari_magatte', MICHI, 'g:teirr')), practise(buildLine('s_migi_magatte', MICHI, 'g:teirr')), practise(teQ('g:teirr', 'いきます', 'いって', ['いきて', 'いいて'])),
+    meaningOf('s_massugu', MICHI, 'g:teirr'), buildLine('s_kite_kudasai', MICHI, 'g:teirr'), meaningOf('s_benkyou_shite', MICHI, 'g:teirr'), buildLine('s_hidari_magatte', MICHI, 'g:teirr'), meaningOf('s_kite_kudasai', MICHI, 'g:teirr'),
+    teQ('g:teirr', 'します', 'して', ['しって', 'すて']), ...shuffle([spell('migi', 'pic'), spell('hidari', 'audio'), spell('massugu', 'pic')]),
+    sayIt({ id: 's_migi_magatte', cue: 'You are in a taxi. Ask the driver to turn right.', scene: 'right', text: true, item: 'g:teirr' }),
+  ];
+  return [
+    dialogue('Mika helps with the children’s class.', [['Mr Katō', 'm', 's_suwatte'], ['Mika', 'f', 's_kiite'], ['Mika', 'f', 's_mado_akete']]),
+    ...shuffle<Card>([
+      recallSound(pick(J12, 1)[0]), recallLetter(pick(J12, 1)[0]), writeKana(pick(J12, 1)[0], 'free'), writeKana(pick(J11, 1)[0], 'free'),
+      spell(pick(V3, 1)[0], 'pic'), spell(pick(DIR, 1)[0], 'audio'), spell(pick(['akemasu', 'shimemasu', 'mado'], 1)[0], 'pic'),
+      buildLine(pick(TE1, 1)[0], TE1, 'g:te'), meaningOf(pick(TE2, 1)[0], TE2, 'g:teu'), buildLine(pick(TE2, 1)[0], TE2, 'g:teu'), meaningOf(pick(MICHI, 1)[0], MICHI, 'g:teirr'),
+      pick([teQ('g:teu', 'ききます', 'きいて', ['きって', 'ききて']), teQ('g:teu', 'たちます', 'たって', ['たちて', 'たんで'])], 1)[0],
+    ]),
+    sayIt({ id: 's_matte', cue: 'Last one: a friend is leaving too fast. Ask them to wait a moment.', scene: 'waiting', text: true, item: 'g:teu' }),
+  ];
+}
+
+const TEMO = ['s_shashin_totte', 's_haitte_ii', 's_pen_tsukatte', 's_ee_douzo', 's_hai_iidesuyo', 's_terebi_mitemo'], TEWA = ['s_totte_wa', 's_haitte_wa', 's_tabete_wa', 's_tsukatte_wa'];
+const KARA = ['s_tesuto_kara', 's_samui_kara', 's_hima_kara', 's_doushite', 's_arubaito_kara'], V4 = ['torimasu', 'hairimasu', 'tsukaimasu'], J13 = [...'東西南'];
+function chapter31(n: number, base: string[]): Card[] {
+  if (n === 0) return [...wordSet(V4, ['akemasu', 'kakimasu']), grammarNote('temo', ['s_shashin_totte', 's_ee_douzo', 's_hai_iidesuyo']),
+    practise(meaningOf('s_haitte_ii', TEMO, 'g:temo')), practise(buildLine('s_shashin_totte', TEMO, 'g:temo')), practise(buildLine('s_pen_tsukatte', TEMO, 'g:temo')),
+    meaningOf('s_terebi_mitemo', TEMO, 'g:temo'), buildLine('s_haitte_ii', TEMO, 'g:temo'), meaningOf('s_pen_tsukatte', TEMO, 'g:temo'), buildLine('s_terebi_mitemo', TEMO, 'g:temo'),
+    teQ('g:temo', 'つかいます', 'つかって', ['つかいて', 'つかんで']), ...shuffle([spell('torimasu', 'pic'), spell('hairimasu', 'audio'), spell('tsukaimasu', 'pic')]),
+    sayIt({ id: 's_ee_douzo', cue: 'A visitor asks if they may take a photo. Say yes, go ahead.', partner: { id: 's_shashin_totte', who: 'Visitor' }, item: 'g:temo' }),
+  ];
+  if (n === 1) return [grammarNote('tewa', ['s_totte_wa', 's_tabete_wa']),
+    practise(meaningOf('s_haitte_wa', TEWA, 'g:tewa')), practise(buildLine('s_totte_wa', TEWA, 'g:tewa')),
+    meaningOf('s_tabete_wa', TEWA, 'g:tewa'), buildLine('s_tsukatte_wa', TEWA, 'g:tewa'), meaningOf('s_totte_wa', TEWA, 'g:tewa'), buildLine('s_tabete_wa', TEWA, 'g:tewa'), meaningOf('s_tsukatte_wa', TEWA, 'g:tewa'),
+    choose({ tag: 'read', item: 'g:tewa', cols: 1, prompt: 'Which one says it is allowed?', opts: [{ jp: 'はいっても いいです', ok: true }, { jp: 'はいっては いけません' }], ok: 'Correct. ても いい is permission; ては いけません forbids it.', no: 'はいっても いいです allows it. ては いけません means you must not.' }),
+    sayIt({ id: 's_tabete_wa', cue: 'You work in a museum. Tell a visitor they must not eat here.', scene: 'nophoto', text: true, item: 'g:tewa' }),
+  ];
+  if (n === 2) return [...kanaLesson(J13, [...J9, ...J10, ...J11, ...J12], base), ...J13.map((k) => practise(recallLetter(k)))];
+  if (n === 3) return [grammarNote('kara', ['s_samui_kara', 's_doushite', 's_arubaito_kara']),
+    practise(meaningOf('s_tesuto_kara', KARA, 'g:kara')), practise(buildLine('s_hima_kara', KARA, 'g:kara')), practise(buildLine('s_arubaito_kara', KARA, 'g:kara')),
+    meaningOf('s_samui_kara', KARA, 'g:kara'), buildLine('s_tesuto_kara', KARA, 'g:kara'), meaningOf('s_hima_kara', KARA, 'g:kara'), buildLine('s_samui_kara', KARA, 'g:kara'),
+    sayIt({ id: 's_arubaito_kara', cue: 'Aya asks why you can’t come. Because you have work.', partner: { id: 's_doushite', who: 'Aya' }, item: 'g:kara' }),
+  ];
+  return [
+    dialogue('At the temple.', [['Mika', 'f', 's_shashin_totte'], ['Monk', 'm', 's_totte_wa'], ['Mika', 'f', 's_doushite'], ['Aya', 'f', 's_tabete_wa']]),
+    ...shuffle<Card>([
+      recallSound(pick(J13, 1)[0]), recallLetter(pick([...J12, ...J13], 1)[0]), writeKana(pick(J13, 1)[0], 'free'), writeKana(pick(J12, 1)[0], 'free'),
+      spell(pick(V4, 1)[0], 'pic'), spell(pick(V3, 1)[0], 'audio'), spell(pick(DIR, 1)[0], 'pic'),
+      buildLine(pick(TEMO.slice(0, 3), 1)[0], TEMO, 'g:temo'), meaningOf(pick(TEMO, 1)[0], TEMO, 'g:temo'), buildLine(pick(TEWA, 1)[0], TEWA, 'g:tewa'), meaningOf(pick(TEWA, 1)[0], TEWA, 'g:tewa'),
+      buildLine(pick(KARA.slice(0, 3), 1)[0], KARA, 'g:kara'), meaningOf(pick(MICHI, 1)[0], MICHI, 'g:teirr'),
+    ]),
+    sayIt({ id: 's_haitte_ii', cue: 'Last one: you are at a door. Ask if you may come in.', scene: 'enter', text: true, item: 'g:temo' }),
+  ];
+}
+
+const SEQ = ['s_okite_tabete', 's_shawaa_abite', 's_toshokan_itte', 's_uchi_kaette', 's_kouen_itte'], OFFER = ['s_mochimashouka', 's_tetsudaimashouka', 's_onegaishimasu', 's_mado_akemashouka', 's_daijoubu'];
+const KASU = ['s_nooto_kashite', 's_pen_karitemo', 's_hon_karimashita', 's_kasa_kashimashouka'], J14 = [...'北学国'];
+function chapter32(n: number, base: string[]): Card[] {
+  if (n === 0) return [...wordSet(['shawaa', 'abimasu'], ['okimasu', 'nemasu']), grammarNote('tesq', ['s_okite_tabete', 's_shawaa_abite', 's_uchi_kaette']),
+    practise(meaningOf('s_toshokan_itte', SEQ, 'g:tesq')), practise(buildLine('s_okite_tabete', SEQ, 'g:tesq')), practise(buildLine('s_shawaa_abite', SEQ, 'g:tesq')),
+    meaningOf('s_kouen_itte', SEQ, 'g:tesq'), buildLine('s_toshokan_itte', SEQ, 'g:tesq'), meaningOf('s_uchi_kaette', SEQ, 'g:tesq'), buildLine('s_kouen_itte', SEQ, 'g:tesq'), meaningOf('s_shawaa_abite', SEQ, 'g:tesq'),
+    spell('shawaa', 'pic'), spell('abimasu', 'audio'),
+    sayIt({ id: 's_okite_tabete', cue: 'Tell a friend your morning: you get up and eat breakfast.', scene: 'breakfast', text: true, item: 'g:tesq' }),
+  ];
+  if (n === 1) return [...wordSet(['tetsudaimasu', 'mochimasu'], ['shawaa', 'abimasu']), grammarNote('mashouka', ['s_mochimashouka', 's_onegaishimasu', 's_daijoubu']),
+    practise(meaningOf('s_tetsudaimashouka', OFFER, 'g:mashouka')), practise(buildLine('s_mado_akemashouka', OFFER, 'g:mashouka')),
+    meaningOf('s_mochimashouka', OFFER, 'g:mashouka'), meaningOf('s_daijoubu', OFFER, 'g:mashouka'), buildLine('s_tetsudaimashouka', OFFER, 'g:mashouka'), meaningOf('s_mado_akemashouka', OFFER, 'g:mashouka'),
+    spell('mochimasu', 'pic'), spell('tetsudaimasu', 'audio'),
+    sayIt({ id: 's_onegaishimasu', cue: 'Kenji offers to carry your bag. Accept.', partner: { id: 's_mochimashouka', who: 'Kenji' }, item: 'g:mashouka' }),
+  ];
+  if (n === 2) return [...kanaLesson(J14, [...J10, ...J11, ...J12, ...J13], base), ...J14.map((k) => practise(recallLetter(k)))];
+  if (n === 3) return [...wordSet(['kashimasu', 'karimasu'], ['mochimasu', 'tsukaimasu']),
+    practise(meaningOf('s_nooto_kashite', KASU, 'g:temo')), practise(buildLine('s_pen_karitemo', KASU, 'g:temo')),
+    meaningOf('s_hon_karimashita', KASU, 'g:mashita'), buildLine('s_nooto_kashite', KASU, 'g:te'), meaningOf('s_kasa_kashimashouka', KASU, 'g:mashouka'), buildLine('s_hon_karimashita', KASU, 'g:mashita'), meaningOf('s_pen_karitemo', KASU, 'g:temo'),
+    choose({ tag: 'read', cols: 1, prompt: 'You want to use a classmate’s pen. Which do you say?', opts: [{ jp: 'ペンを かりても いいですか', ok: true }, { jp: 'ペンを かしても いいですか' }], ok: 'Correct. You borrow: かります.', no: 'You are borrowing, so かります: ペンを かりても いいですか. かします is to lend.' }),
+    spell('kashimasu', 'audio'), spell('karimasu', 'pic'),
+    sayIt({ id: 's_nooto_kashite', cue: 'You missed a class. Ask a friend to lend you their notebook.', scene: 'lending', text: true, item: 'g:te' }),
+  ];
+  return [
+    dialogue('Moving day.', [['Kenji', 'm', 's_mochimashouka'], ['Aya', 'f', 's_onegaishimasu'], ['Kenji', 'm', 's_nooto_kashite'], ['Mika', 'f', 's_hai_iidesuyo']]),
+    ...shuffle<Card>([
+      recallSound(pick(J14, 1)[0]), recallLetter(pick([...J13, ...J14], 1)[0]), writeKana(pick(J14, 1)[0], 'free'), writeKana(pick(J13, 1)[0], 'free'),
+      spell(pick(['shawaa', 'abimasu', 'tetsudaimasu', 'mochimasu'], 1)[0], 'pic'), spell(pick(['kashimasu', 'karimasu'], 1)[0], 'audio'), spell(pick(V4, 1)[0], 'pic'),
+      buildLine(pick(SEQ, 1)[0], SEQ, 'g:tesq'), meaningOf(pick(SEQ, 1)[0], SEQ, 'g:tesq'), buildLine(pick(['s_mochimashouka', 's_tetsudaimashouka', 's_mado_akemashouka'], 1)[0], OFFER, 'g:mashouka'), meaningOf(pick(OFFER, 1)[0], OFFER, 'g:mashouka'),
+      meaningOf(pick(KASU, 1)[0], KASU, 'g:temo'), meaningOf(pick(KARA, 1)[0], KARA, 'g:kara'),
+    ]),
+    sayIt({ id: 's_tetsudaimashouka', cue: 'Last one: your neighbour has heavy shopping. Offer to help.', scene: 'helping', text: true, item: 'g:mashouka' }),
+  ];
+}
+
+function chapter33(n: number, base: string[]): Card[] {
+  const q = about;
+  if (n === 0) return [
+    practise(q('r_sign', 'read', 'What must you not do here?', 'Take photos', ['Go in', 'Sit down'])), q('r_sign', 'read', 'What else is not allowed?', 'Eating', ['Talking', 'Writing']),
+    q('r_sign', 'read', 'May you go in?', 'Yes', ['No', 'Only on Sunday']),
+    practise(q('r_morning', 'read', 'What does she do after getting up?', 'Takes a shower', ['Eats breakfast', 'Goes to school'])), q('r_morning', 'read', 'What time does she get up?', 'At seven', ['At six', 'At nine']),
+    q('r_morning', 'read', 'Where does she go after breakfast?', 'To school', ['To the library', 'To the park']),
+    practise(q('r_way', 'read', 'Where do you turn right?', 'In front of the bank', ['At the station', 'Next to the park'])), q('r_way', 'read', 'Which side is the library on?', 'The left', ['The right', 'Straight ahead']),
+  ];
+  if (n === 1) return [
+    practise(q('r_sign', 'hear', 'What may you do?', 'Go in', ['Take photos', 'Eat'])), q('r_morning', 'hear', 'What does she do before school?', 'Eats breakfast', ['Reads books', 'Plays tennis']),
+    practise(q('r_way', 'hear', 'Which way do you turn?', 'Right', ['Left', 'You don’t turn'])), q('r_way', 'hear', 'What is on the left?', 'The library', ['The bank', 'The station']),
+    meaningOf(pick(TE2, 1)[0], TE2, 'g:teu'), meaningOf(pick(TEMO, 1)[0], TEMO, 'g:temo'), meaningOf(pick(SEQ, 1)[0], SEQ, 'g:tesq'), meaningOf(pick(KARA, 1)[0], KARA, 'g:kara'),
+  ];
+  if (n === 2) return [
+    dialogue('A tourist asks Mika the way.', [['Tourist', 'm', 's_kouen_doko'], ['Mika', 'f', 's_massugu'], ['Mika', 'f', 's_migi_magatte']]),
+    practise(buildLine('s_massugu', MICHI, 'g:teirr')), buildLine('s_shashin_totte', TEMO, 'g:temo'), buildLine('s_tetsudaimashouka', OFFER, 'g:mashouka'),
+    sayIt({ id: 's_hidari_magatte', cue: 'Tell the tourist to turn left.', scene: 'left', text: true, item: 'g:teirr' }),
+    sayIt({ id: 's_shashin_totte', cue: 'Ask if you may take a photo.', scene: 'takephoto', text: true, item: 'g:temo' }),
+    sayIt({ id: 's_mochimashouka', cue: 'Offer to carry an old man’s bag.', scene: 'carrying', text: true, item: 'g:mashouka' }),
+    sayIt({ id: 's_arubaito_kara', cue: 'Aya asks why you can’t come. Give the reason: work.', partner: { id: 's_doushite', who: 'Aya' }, item: 'g:kara' }),
+  ];
+  const J = [...J12, ...J13, ...J14];
+  return [
+    ...shuffle<Card>([
+      recallSound(pick(J, 1)[0]), recallSound(pick(J, 1)[0]), recallLetter(pick(J, 1)[0]), writeKana(pick(J, 1)[0], 'free'), writeKana(pick(J, 1)[0], 'free'),
+      ...pick(['akemasu', 'shimemasu', 'mado', ...V3, ...DIR, ...V4, 'shawaa', 'tetsudaimasu', 'mochimasu', 'kashimasu', 'karimasu'], 4).map((id, i) => spell(id, i % 2 ? 'audio' : 'pic')),
+      buildLine(pick(TE1, 1)[0], TE1, 'g:te'), meaningOf(pick(TE2, 1)[0], TE2, 'g:teu'), buildLine(pick(MICHI, 1)[0], MICHI, 'g:teirr'), meaningOf(pick(TEMO, 1)[0], TEMO, 'g:temo'),
+      buildLine(pick(TEWA, 1)[0], TEWA, 'g:tewa'), meaningOf(pick(KARA, 1)[0], KARA, 'g:kara'), buildLine(pick(SEQ, 1)[0], SEQ, 'g:tesq'), meaningOf(pick(OFFER, 1)[0], OFFER, 'g:mashouka'),
+    ]),
+    sayIt({ id: 's_kiite', cue: 'Last one: you are the teacher now. Ask the class to listen carefully.', scene: 'classroom', item: 'g:teu' }),
   ];
 }
