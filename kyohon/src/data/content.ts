@@ -16,6 +16,8 @@ export type Scene = 'morning' | 'day' | 'evening' | 'gift' | 'excuse' | 'house' 
   | 'game' | 'gum' | 'cheese' | 'dessert' | 'tv' | 'bus' | 'door' | 'pen' | 'bread' | 'deptstore' | 'piano' | 'toilet' | 'shopwelcome' | 'handover' | 'bakery' | 'toiletsign'
   | 'camera' | 'hotel' | 'towel' | 'wine' | 'ramen' | 'restaurant' | 'melon' | 'pricey' | 'coins' | 'notes' | 'pricetag' | 'ramensign' | 'till'
   | 'test' | 'taxi' | 'sweater' | 'notebook' | 'tie' | 'tennis' | 'coffee' | 'heart' | 'heater' | 'memo' | 'ham' | 'platform' | 'taxisign' | 'stationery' | 'whichone'
+  | 'freetime' | 'parttime' | 'classroom' | 'child' | 'bird' | 'park' | 'bank' | 'pos_ue' | 'pos_shita' | 'pos_naka' | 'pos_mae' | 'pos_ushiro' | 'pos_tonari' | 'pos_chikaku'
+  | 'yesterday' | 'lastweek' | 'dayoff' | 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun' | 'many' | 'kanji4' | 'kanji5' | 'kanji6' | 'kanji7' | 'room' | 'streetmap' | 'weekcal' | 'hoursign'
   | 'cafe' | 'cocoa' | 'kiwi' | 'icecream' | 'ski' | 'sauce' | 'yum' | 'cakesign' | 'menu' | 'pointing';
 
 export interface Phrase { id: string; scene: Scene; when: string; cue: string }
@@ -78,6 +80,14 @@ export const WORDS: Word[] = [
   { id: 'asagohan', scene: 'breakfast', step: 81 }, { id: 'bangohan', scene: 'dinner', step: 81 },
   { id: 'yoku', scene: 'often', step: 84 }, { id: 'tokidoki', scene: 'sometimes', step: 84 }, { id: 'amari', scene: 'notmuch', step: 84 }, { id: 'zenzen', scene: 'never', step: 84 },
   { id: 'isshoni', scene: 'together', step: 86 }, { id: 'eiga', scene: 'film', step: 86 },
+  { id: 'jikan', scene: 'freetime', step: 93 }, { id: 'arubaito', scene: 'parttime', step: 93 }, { id: 'kurasu', scene: 'classroom', step: 93 },
+  { id: 'kodomo', scene: 'child', step: 94 }, { id: 'tori', scene: 'bird', step: 94 }, { id: 'kouen', scene: 'park', step: 96 }, { id: 'ginkou', scene: 'bank', step: 96 },
+  { id: 'ue', scene: 'pos_ue', step: 98 }, { id: 'shita', scene: 'pos_shita', step: 98 }, { id: 'naka', scene: 'pos_naka', step: 98 },
+  { id: 'mae', scene: 'pos_mae', step: 100 }, { id: 'ushiro', scene: 'pos_ushiro', step: 100 }, { id: 'tonari', scene: 'pos_tonari', step: 100 }, { id: 'chikaku', scene: 'pos_chikaku', step: 100 },
+  { id: 'kinou', scene: 'yesterday', step: 103 }, { id: 'senshuu', scene: 'lastweek', step: 103 }, { id: 'yasumi', scene: 'dayoff', step: 103 },
+  { id: 'getsuyoubi', scene: 'mon', step: 108 }, { id: 'kayoubi', scene: 'tue', step: 108 }, { id: 'suiyoubi', scene: 'wed', step: 108 },
+  { id: 'mokuyoubi', scene: 'thu', step: 109 }, { id: 'kinyoubi', scene: 'fri', step: 109 }, { id: 'doyoubi', scene: 'sat', step: 109 }, { id: 'nichiyoubi', scene: 'sun', step: 109 },
+  { id: 'takusan', scene: 'many', step: 111 },
   { id: 'okaasan', scene: 'mother', step: 28 }, { id: 'otousan', scene: 'father', step: 28 }, { id: 'oniisan', scene: 'brother', step: 28 }, { id: 'oneesan', scene: 'sister', step: 28 },
 ];
 export const word = (id: string) => WORDS.find((w) => w.id === id)!;
@@ -207,6 +217,42 @@ GRAMMAR.push(
     note: 'Change ます to ましょう (mashō) for “let’s”: いきましょう, “let’s go”. Add か to ask “shall we?”: なんじに いきましょうか.',
     more: 'そうしましょう, “let’s do that”, is the usual way to agree to a plan. ましょう is for when you have already agreed; ませんか is for inviting.',
     examples: ['s_ikimashou', 's_tabemashou', 's_soushimashou', 's_nanji_ikimashou'] },
+  { id: 'aru', title: 'X が あります · there is, I have', pattern: '[thing] が あります',
+    note: 'あります (arimasu) says that a thing is there: テストが あります, “there is a test”. It is also how Japanese says “I have” for things and plans: じかんが ありますか, “do you have time?”. が (ga) marks the thing that is there.',
+    more: 'The negative is ありません: じかんが ありません, “I don’t have time”. あります is for things, plans and events. Living things use a different verb, coming next.',
+    examples: ['s_tesuto_aru', 's_jikan_aru', 's_jikan_nai', 's_kurasu_aru', 's_arubaito_aru'] },
+  { id: 'iru', title: 'X が います · people and animals', pattern: '[person or animal] が います',
+    note: 'For people and animals, use います (imasu) instead: ねこが います, “there is a cat”. いぬが いますか can also mean “do you have a dog?”.',
+    more: 'Plants and trees use あります, because they do not move about. The negative is いません. だれが いますか asks “who is there?”.',
+    examples: ['s_neko_iru', 's_kodomo_iru', 's_tori_iru', 's_dare_iru', 's_inu_iru_ka', 's_iie_imasen'] },
+  { id: 'doko', title: 'X は どこに ありますか · where is it?', pattern: '[thing] は [place] に あります / います',
+    note: 'To say where something is, put the place before に: ぎんこうは あそこに あります, “the bank is over there”. To ask, use どこに: こうえんは どこに ありますか.',
+    more: 'Turn it round to say what is in a place: こうえんに こどもが います, “there are children in the park”. Something you are already talking about takes は; something new takes が.',
+    examples: ['s_kouen_doko', 's_ginkou_asoko', 's_kouen_kodomo', 's_mika_doko', 's_toshokan_imasu', 's_eki_ginkou'] },
+  { id: 'ichi', title: 'Y の うえ · on, under, in', pattern: '[thing] は [place] の うえ / した / なか に あります',
+    note: 'Position words come after the place, joined with の: つくえの うえ, “on the desk” (literally “the desk’s top”). Then add に あります or に います.',
+    more: 'The order is the reverse of English: the place first, then the position. A short answer drops the rest: つくえの したです, “under the desk”.',
+    examples: ['s_hon_ue', 's_neko_shita', 's_kagi_naka', 's_kasa_doko', 's_tsukue_shita'] },
+  { id: 'deshita', title: 'でした · it was', pattern: '[noun] でした · [noun] じゃなかったです',
+    note: 'For the past, change です to でした (deshita): やすみでした, “it was a day off”. The negative past is じゃなかったです: やすみじゃなかったです, “it wasn’t a day off”.',
+    more: 'いくらでしたか asks “how much was it?”. Past time words like きのう (yesterday) and せんしゅう (last week) usually go first, like other time words.',
+    examples: ['s_kinou_yasumi', 's_yasumi_janakatta', 's_ikura_deshita', 's_500en_deshita', 's_senshuu_yasumi'] },
+  { id: 'mashita', title: '…ました · did', pattern: '[verb]ました',
+    note: 'For a verb in the past, change ます to ました (mashita): たべます becomes たべました, “I ate”. To ask: なにを しましたか, “what did you do?”.',
+    more: 'Every ます verb works the same way, with no exceptions: みました, いきました, しました. The rest of the sentence does not change.',
+    examples: ['s_sushi_tabemashita', 's_eiga_mimashita', 's_toshokan_ikimashita', 's_nani_shimashita', 's_tenisu_shimashita'] },
+  { id: 'masendeshita', title: '…ませんでした · didn’t', pattern: '[verb]ませんでした',
+    note: 'For “didn’t”, add でした to ません: たべませんでした, “I didn’t eat”. Answer a past question by repeating the verb: いきましたか? はい、いきました. いいえ、いきませんでした.',
+    more: 'It is long, but it is just two parts you already know: ません (not) and でした (was). That makes four polite verb endings in all: ます, ません, ました, ませんでした.',
+    examples: ['s_benkyou_masendeshita', 's_gakkou_ikimasendeshita', 's_asagohan_masendeshita', 's_ikimashita_ka', 's_hai_ikimashita', 's_iie_ikimasendeshita'] },
+  { id: 'youbi', title: 'Days of the week · ようび', pattern: '[day]ようび に [verb]',
+    note: 'Every day ends in ようび (yōbi), “day of the week”: げつようび is Monday. Days take に, like clock times: かようびに テストが あります. なんようび asks “what day?”.',
+    more: 'The days are named after the moon, fire, water, tree, gold, earth and sun. You already know 月 (moon), 火 (fire) and 水 (water): げつようび, かようび and すいようび. The rest come later in this chapter.',
+    examples: ['s_nanyoubi', 's_kyou_getsu', 's_kayoubi_tesuto', 's_suiyoubi_arubaito'] },
+  { id: 'to', title: 'X と · and, with', pattern: '[noun] と [noun] · [person] と [verb]',
+    note: 'と (to) joins nouns: パンと チーズ, “bread and cheese”. After a person it means “with”: ともだちと えいがを みました, “I watched a film with a friend”. だれと asks “with whom?”.',
+    more: 'と only joins nouns, never whole sentences. たくさん, “a lot”, usually goes just before the verb: ほんを たくさん よみました.',
+    examples: ['s_tomodachi_to', 's_pan_to_chiizu', 's_dare_to', 's_aya_to', 's_takusan_yomi'] },
 );
 export const grammar = (id: string) => GRAMMAR.find((g) => g.id === id)!;
 
@@ -221,7 +267,7 @@ export interface Step {
 export interface Chapter { title: string; can: string; story: string; cover: Scene; sign?: { scene: Scene; title: string; text: string }; steps: Step[] }
 
 const K1 = 'あいうえおかきくけこ', K2 = K1 + 'さしすせそ', K3 = K2 + 'たちつてと', K4 = K3 + 'なにぬねの', K5 = K4 + 'はひふへほ', K6 = K5 + 'まみむめも', K7 = K6 + 'やゆよらりるれろ', K8 = K7 + 'わをん', K9 = K8 + 'がぎぐげござじずぜぞ', K10 = K9 + 'だぢづでどばびぶべぼ', K11 = K10 + 'ぱぴぷぺぽ', K12 = K11 + 'ゃゅょ', K13 = K12 + 'っ';
-const K14 = K13 + 'アイウエオ', K15 = K14 + 'カキクケコー', K16 = K15 + 'サシスセソ', K17 = K16 + 'タチツテト', K18 = K17 + 'ナニヌネノ', K19 = K18 + 'ハヒフヘホ', K20 = K19 + 'マミムメモ', K21 = K20 + 'ヤユヨラリルレロ', K22 = K21 + 'ワヲン', K23 = K22 + 'ガギグゲゴザジズゼゾ', K24 = K23 + 'ダヂヅデドバビブベボ', K25 = K24 + 'パピプペポ', K26 = K25 + 'ャュョ', K27 = K26 + 'ッ', K28 = K27 + '一二三四五', K29 = K28 + '六七八九十', K30 = K29 + '百千万円時';
+const K14 = K13 + 'アイウエオ', K15 = K14 + 'カキクケコー', K16 = K15 + 'サシスセソ', K17 = K16 + 'タチツテト', K18 = K17 + 'ナニヌネノ', K19 = K18 + 'ハヒフヘホ', K20 = K19 + 'マミムメモ', K21 = K20 + 'ヤユヨラリルレロ', K22 = K21 + 'ワヲン', K23 = K22 + 'ガギグゲゴザジズゼゾ', K24 = K23 + 'ダヂヅデドバビブベボ', K25 = K24 + 'パピプペポ', K26 = K25 + 'ャュョ', K27 = K26 + 'ッ', K28 = K27 + '一二三四五', K29 = K28 + '六七八九十', K30 = K29 + '百千万円時', K31 = K30 + '日本人', K32 = K31 + '上下中', K33 = K32 + '月火水', K34 = K33 + '木金土';
 const ks = (s: string) => [...s].map((k) => `k:${k}`);
 export const CHAPTERS: Chapter[] = [
   { title: 'First words', can: 'greet people, say thank you and excuse me, and read ten letters', cover: 'morning',
@@ -502,6 +548,79 @@ export const CHAPTERS: Chapter[] = [
         kana: K30, items: [], scene: 'dayplan', tags: ['speak'] },
       { title: 'The big check', sub: 'A test on chapters 14 to 18', mins: 12, can: '', next: '', story: 'Mr Katō gave the test back with 百 written on it. Kenji asked Mika for ramen to celebrate.',
         kana: K30, items: [], scene: 'test', tags: ['read', 'listen'] },
+    ] },
+  { title: 'Is there…?', can: 'say what there is and who is there, ask where things are, and read 日, 本 and 人', cover: 'park',
+    story: 'Mika has a new part-time job at a café near the park, and her timetable is suddenly full. Aya keeps asking: do you have time this week?',
+    sign: { scene: 'kanji4', title: 'You can read this', text: '日本 is Japan, written “sun” + “origin”: the land where the sun rises. 日本人 is a Japanese person. You will see both on passports, maps and signs.' },
+    steps: [
+      { title: 'There is', sub: 'あります, and three words', mins: 10, can: 'You can say there is something, and that you have time, class or work', story: '“じかんが ありますか?” Aya asked. “きょう アルバイトが あります,” said Mika.', next: 'Next: people and animals.',
+        kana: K30, items: ['w:jikan', 'w:arubaito', 'w:kurasu', 'g:aru'], scene: 'freetime', tags: ['listen', 'speak'] },
+      { title: 'Someone is there', sub: 'います, こども and とり', mins: 9, can: 'You can say that a person or an animal is there', story: 'On the way to the café, the park was full: children, a dog, and birds on every bench.', next: 'Next: three kanji.',
+        kana: K30, items: ['w:kodomo', 'w:tori', 'g:iru'], scene: 'bird', tags: ['listen', 'speak'] },
+      { title: 'Sun, book, person', sub: '日 本 人', mins: 11, can: 'You can read and write 日, 本 and 人', story: 'The café had a sign in the window: 日本 の ほん. A shelf of Japanese books for customers.', next: 'Next: where things are.',
+        kana: K31, items: [...'日本人'].map((k) => `k:${k}`), scene: 'kanji4', tags: ['read'] },
+      { title: 'Where is it?', sub: 'X は どこに ありますか', mins: 10, can: 'You can ask where something or someone is, and answer', story: 'A customer asked Mika the way: “ぎんこうは どこに ありますか?” She pointed: “あそこに あります.”', next: 'Next: the café aloud, then the chapter check.',
+        kana: K31, items: ['w:kouen', 'w:ginkou', 'g:doko'], scene: 'bank', tags: ['listen', 'speak'] },
+      { title: 'Put it together', sub: 'Directions and the chapter check', mins: 9, can: '', next: '', story: 'By the end of her first shift, Mika knew where everything in town was.',
+        kana: K31, items: [], scene: 'park', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'On, under, next to', can: 'say exactly where things are, and read 上, 下 and 中', cover: 'room',
+    story: 'Mika is always losing things: her key, her umbrella, her notebook. Aya helps her search the flat, one shelf at a time.',
+    sign: { scene: 'kanji5', title: 'You can read this', text: 'Lift buttons show 上 (up) and 下 (down). Department store maps use them for floors, and 中 marks the middle or inside of things.' },
+    steps: [
+      { title: 'On, under, in', sub: 'うえ, した, なか', mins: 9, can: 'You can say on, under and in', story: 'Mika’s key was not on the desk. It was not under it either.', next: 'Next: saying where things are.',
+        kana: K31, items: ['w:ue', 'w:shita', 'w:naka'], scene: 'pos_ue', tags: ['listen', 'read'] },
+      { title: 'Where did I put it?', sub: 'X は Y の うえに あります', mins: 10, can: 'You can say where something is, in full', story: '“かぎは かばんの なかに あります!” Aya found it in the first place she looked.', next: 'Next: in front, behind and next to.',
+        kana: K31, items: ['g:ichi'], scene: 'pos_naka', tags: ['listen', 'speak'] },
+      { title: 'In front, behind', sub: 'まえ, うしろ, となり, ちかく', mins: 10, can: 'You can say in front of, behind, next to and near', story: 'Then Aya drew Mika a map of the town: the bank, the library and the park.', next: 'Next: three more kanji.',
+        kana: K31, items: ['w:mae', 'w:ushiro', 'w:tonari', 'w:chikaku'], scene: 'streetmap', tags: ['listen', 'speak'] },
+      { title: 'Up, down, middle', sub: '上 下 中', mins: 11, can: 'You can read and write 上, 下 and 中', story: 'In the department store lift, the buttons said 上 and 下.', next: 'Next: the flat aloud, then the chapter check.',
+        kana: K32, items: [...'上下中'].map((k) => `k:${k}`), scene: 'kanji5', tags: ['read'] },
+      { title: 'Put it together', sub: 'The lost key and the chapter check', mins: 9, can: '', next: '', story: 'Mika put a hook by the door for her key. つくえの うえ was not safe enough.',
+        kana: K32, items: [], scene: 'room', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'Yesterday', can: 'say what was, what you did and didn’t do, and read 月, 火 and 水', cover: 'yesterday',
+    story: 'Monday morning. Mr Katō asks everyone what they did at the weekend. That means a new set of endings: the past.',
+    sign: { scene: 'kanji6', title: 'You can read this', text: 'Calendars count months with 月: 一月 is January, 三月 is March. 火 and 水 appear on gas and water meters, and in the names of the days, coming next.' },
+    steps: [
+      { title: 'It was', sub: 'でした, and three words', mins: 10, can: 'You can say what something was and wasn’t', story: '“きのうは やすみでした,” said Kenji. Mika’s café was open, so hers wasn’t.', next: 'Next: what you did.',
+        kana: K32, items: ['w:kinou', 'w:senshuu', 'w:yasumi', 'g:deshita'], scene: 'dayoff', tags: ['listen', 'speak'] },
+      { title: 'I did', sub: 'ました', mins: 9, can: 'You can say what you did', story: '“しゅうまつ えいがを みました.” Aya had seen the same film twice.', next: 'Next: what you didn’t do.',
+        kana: K32, items: ['g:mashita'], scene: 'yesterday', tags: ['listen', 'speak'] },
+      { title: 'I didn’t', sub: 'ませんでした', mins: 9, can: 'You can say what you didn’t do, and answer about the past', story: 'Kenji admitted it: “べんきょう しませんでした.” Mr Katō sighed.', next: 'Next: three kanji.',
+        kana: K32, items: ['g:masendeshita'], scene: 'lastweek', tags: ['listen', 'speak'] },
+      { title: 'Moon, fire, water', sub: '月 火 水', mins: 11, can: 'You can read and write 月, 火 and 水', story: 'On the board, Mr Katō drew a moon, a fire and a wave, then turned each into a kanji.', next: 'Next: the weekend aloud, then the chapter check.',
+        kana: K33, items: [...'月火水'].map((k) => `k:${k}`), scene: 'kanji6', tags: ['read'] },
+      { title: 'Put it together', sub: 'The weekend and the chapter check', mins: 9, can: '', next: '', story: 'Everyone told their weekend. Kenji’s got shorter every time.',
+        kana: K33, items: [], scene: 'yesterday', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'Days of the week', can: 'name the days, plan your week, say who with, and read 木, 金 and 土', cover: 'sat',
+    story: 'Mika’s shifts, Aya’s tennis, Kenji’s tests: the three of them need one free day to go to the park together.',
+    sign: { scene: 'hoursign', title: 'You can read this', text: 'Shops show their days with one kanji each: 月〜金 means Monday to Friday, and 土 and 日 are the weekend. Now you can read every one.' },
+    steps: [
+      { title: 'Monday to Wednesday', sub: 'げつようび, かようび, すいようび', mins: 10, can: 'You can name the first three days, and ask what day it is', story: '“きょうは なんようびですか?” “げつようびです.” Mika works on Wednesdays.', next: 'Next: the rest of the week.',
+        kana: K33, items: ['w:getsuyoubi', 'w:kayoubi', 'w:suiyoubi', 'g:youbi'], scene: 'mon', tags: ['listen', 'speak'] },
+      { title: 'Thursday to Sunday', sub: 'もくようび, きんようび, どようび, にちようび', mins: 10, can: 'You can name every day of the week', story: 'Aya plays tennis on Thursday. Kenji has a test on Friday. Saturday was free for all three.', next: 'Next: three kanji.',
+        kana: K33, items: ['w:mokuyoubi', 'w:kinyoubi', 'w:doyoubi', 'w:nichiyoubi'], scene: 'sat', tags: ['listen', 'speak'] },
+      { title: 'Tree, gold, earth', sub: '木 金 土', mins: 11, can: 'You can read and write 木, 金 and 土, and every day of the week', story: 'Mika wrote the plan on the calendar in kanji: 土, the park.', next: 'Next: with whom.',
+        kana: K34, items: [...'木金土'].map((k) => `k:${k}`), scene: 'kanji7', tags: ['read'] },
+      { title: 'With a friend', sub: 'と, and たくさん', mins: 10, can: 'You can say who you did something with, and that you did a lot', story: '“だれと いきましたか?” Mr Katō asked on Monday. “あやさんと ケンジさんと いきました.”', next: 'Next: the week aloud, then the chapter check.',
+        kana: K34, items: ['g:to', 'w:takusan'], scene: 'many', tags: ['listen', 'speak'] },
+      { title: 'Put it together', sub: 'The week and the chapter check', mins: 9, can: '', next: '', story: 'They took lots of photos in the park. Kenji even studied on the bench.',
+        kana: K34, items: [], scene: 'weekcal', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'Review: places and the past', can: 'read and follow a room, a weekend and a notice, and talk about your own week', cover: 'streetmap',
+    story: 'End of term. Mr Katō sets the class a task: describe your room, tell your weekend, and find your way round town. Nothing new, just everything since “there is”.',
+    sign: { scene: 'weekcal', title: 'You can read this', text: 'Twenty-seven kanji now. With 月 火 水 木 金 土 日 you can read every day on a calendar, and with 上 下 中 every lift and floor map.' },
+    steps: [
+      { title: 'Read it', sub: 'A room, a weekend, a notice', mins: 9, can: 'You can read a short description, a diary and a notice', story: 'Mika read Kenji’s weekend and the notice on the library door.', next: 'Next: the same by ear.',
+        kana: K34, items: [], scene: 'room', tags: ['read'] },
+      { title: 'Listen', sub: 'Places, days and the past by ear', mins: 8, can: 'You can catch places, days and past events when you hear them', story: 'Then Mr Katō read them all aloud.', next: 'Next: your own weekend.',
+        kana: K34, items: [], scene: 'talk', tags: ['listen'] },
+      { title: 'Your weekend', sub: 'Build it and say it', mins: 9, can: 'You can say where things are and what you did', story: 'Mika told the class about the park, without notes.', next: 'Next: the check for chapters 20 to 23.',
+        kana: K34, items: [], scene: 'park', tags: ['speak'] },
+      { title: 'The big check', sub: 'A test on chapters 20 to 23', mins: 12, can: '', next: '', story: 'Mr Katō handed back the tests on 金ようび. Mika’s had 百 on it again.',
+        kana: K34, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
 ];
 
