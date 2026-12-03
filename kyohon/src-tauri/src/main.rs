@@ -3,6 +3,7 @@
 // saving the progress file, and Japanese speech recognition through Windows.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+use tauri::Emitter;
 use tauri_plugin_dialog::DialogExt;
 
 /// Ask where to save the progress file, then write it. Returns false if the learner cancelled.
@@ -14,6 +15,49 @@ async fn save_progress(app: tauri::AppHandle, json: String, name: String) -> Res
     let path = path.into_path().map_err(|e| e.to_string())?;
     std::fs::write(path, json).map_err(|e| e.to_string())?;
     Ok(true)
+}
+
+/// Download the new Shirube-Setup.exe, start it in quiet mode and close this window.
+/// The installer (/P passive, /UPDATE) replaces the app in place, keeps the progress and reopens Shirube (/R).
+/// Sends "update-progress" events as [bytes done, bytes total].
+#[tauri::command]
+async fn install_update(app: tauri::AppHandle, url: String) -> Result<(), String> {
+    if !url.starts_with("https://github.com/") {
+        return Err("Updates only come from GitHub".into());
+    }
+    let path = std::env::temp_dir().join("Shirube-Update-Setup.exe");
+    let file = path.clone();
+    let progress = app.clone();
+    tauri::async_runtime::spawn_blocking(move || -> Result<(), String> {
+        use std::io::{Read, Write};
+        let res = ureq::get(&url).call().map_err(|e| e.to_string())?;
+        let total: u64 = res.header("Content-Length").and_then(|v| v.parse().ok()).unwrap_or(0);
+        let mut body = res.into_reader();
+        let mut out = std::fs::File::create(&file).map_err(|e| e.to_string())?;
+        let mut buf = vec![0u8; 64 * 1024];
+        let (mut done, mut sent) = (0u64, 0u64);
+        loop {
+            let n = body.read(&mut buf).map_err(|e| e.to_string())?;
+            if n == 0 {
+                break;
+            }
+            out.write_all(&buf[..n]).map_err(|e| e.to_string())?;
+            done += n as u64;
+            if done - sent > 256 * 1024 || done == total {
+                sent = done;
+                let _ = progress.emit("update-progress", (done, total));
+            }
+        }
+        if total > 0 && done != total {
+            return Err("The download stopped early".into());
+        }
+        Ok(())
+    })
+    .await
+    .map_err(|e| e.to_string())??;
+    std::process::Command::new(&path).args(["/P", "/R", "/UPDATE"]).spawn().map_err(|e| e.to_string())?;
+    app.exit(0);
+    Ok(())
 }
 
 /// True when Windows has Japanese speech recognition installed.
@@ -101,7 +145,7 @@ mod speech {
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
-        .invoke_handler(tauri::generate_handler![save_progress, can_listen, listen_ja])
+        .invoke_handler(tauri::generate_handler![save_progress, can_listen, listen_ja, install_update])
         .run(tauri::generate_context!())
         .expect("error while running Kyohon");
 }

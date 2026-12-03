@@ -16,6 +16,7 @@ import { writePad } from './pad';
 import { fb } from './engine';
 import { DEVICE, desktop, wide, keys } from './desk';
 import { saveProgress, openProgress } from './transfer';
+import { updateRows } from './update';
 
 const top = (title: string, back: () => void = home) => h('div', { class: 'top' }, h('button', { class: 'x', 'aria-label': 'Back', onclick: back }, ic('back', '')), h('h2', null, title), h('span', { class: 'sp' }));
 /** The bottom bar on the five main screens. */
@@ -524,6 +525,7 @@ function me() {
       li('Sound effects', seg(s.sfx, onOff, (v) => { s.sfx = v; })),
       li('Movement', seg(s.motion, onOff, (v) => { s.motion = v; }))),
     grp('Phone and computer', transferRow()),
+    h('div', { class: 'grp' }, h('span', null, 'Updates'), updateRows()),
     wide() ? grp('Keyboard',
       ...([['1 – 5', 'Today, Course, Kana, Words, Me'], ['1 – 9', 'Pick an answer'], ['Space', 'Play the sound'], ['Enter', 'Check, then next'], ['Esc', 'Leave the lesson'],
         ['N', 'Show or hide the notes beside a lesson'], ['Ctrl Z', 'Take back the last stroke'], ['Delete', 'Clear the writing square'], ['Arrows', 'Move around the kana chart']] as [string, string][])

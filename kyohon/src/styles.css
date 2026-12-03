@@ -395,3 +395,12 @@ kbd{font-family:var(--en);font-size:.72rem;font-weight:600;padding:1px 7px;borde
 .view .pg > div > span .logo{width:44px;height:44px}
 .devtag{font-size:.65rem;font-weight:700;letter-spacing:.08em;padding:2px 6px;border-radius:6px;background:var(--accent);color:var(--on-accent)}
 .devbar{position:fixed;top:calc(env(safe-area-inset-top,0px) + 4px);right:calc(env(safe-area-inset-right,0px) + 6px);z-index:50;font-size:.65rem;font-weight:700;letter-spacing:.08em;padding:3px 7px;border-radius:6px;background:var(--accent);color:var(--on-accent);pointer-events:none;opacity:.85}
+/* update sheet */
+.upd{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:rgba(20,16,12,.45);padding:0}
+.upd-card{box-sizing:border-box;width:100%;max-width:520px;max-height:90vh;overflow:auto;display:flex;flex-direction:column;gap:10px;background:var(--raise);color:var(--fg);border-radius:28px 28px 0 0;padding:22px 20px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 24px var(--shadow)}
+.motion .upd-card{animation:up .22s ease-out}
+.upd-card h2{margin:0}
+.upd-card ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px}
+@media (min-width:640px){.upd{align-items:center;padding:24px}.upd-card{border-radius:28px}}
+.upd-bar{height:8px;border-radius:4px;background:var(--sunk);overflow:hidden}
+.upd-bar>div{height:100%;background:var(--accent);transition:width .2s}
