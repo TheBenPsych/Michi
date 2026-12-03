@@ -1,6 +1,6 @@
 /** Chapter 1 as five short steps, plus the generic "learn a row of kana" lesson used by the trainer. */
 import { Card } from './engine';
-import { hear, meetKana, writeKana, recallSound, recallLetter, showWords, spell, typeSound, sayIt, whenPhrase, whichPhrase, choose, shuffle, pick } from './cards';
+import { hear, meetKana, writeKana, recallSound, recallLetter, meetWord, pickPic, spell, typeSound, sayIt, whenPhrase, whichPhrase, choose, shuffle, pick } from './cards';
 import { S } from './store';
 import { phrase } from './data/content';
 
@@ -16,10 +16,20 @@ export function kanaLesson(row: string[], review: string[] = [], known: string[]
   return [...cards, ...shuffle([...mix, ...old])];
 }
 
+/** Study new words before any test: meet each one (picture, voice, say it), two at a time, then practise by ear and by reading. Nothing here is graded. */
+export function wordSet(ids: string[], old: string[] = []): Card[] {
+  const pool = [...ids, ...old], cards: Card[] = [];
+  for (let i = 0; i < ids.length; i += 2) {
+    const pair = ids.slice(i, i + 2);
+    cards.push(...pair.map((id, j) => meetWord(id, [i + j + 1, ids.length])), ...shuffle(pair).map((id) => pickPic(id, pool, 'hear')));
+  }
+  return [...cards, ...shuffle(ids).map((id) => pickPic(id, pool, 'read'))];
+}
+
 const GREET = ['ohayo', 'konnichiwa', 'konbanwa'], ALLP = [...GREET, 'arigato', 'sumimasen'];
 export function stepCards(n: number, base: string[] = S.kana): Card[] {
   if (n === 0) return [...GREET.map(hear), ...shuffle(GREET).map((id) => whenPhrase(id, GREET))];
-  if (n === 1) return [...kanaLesson([...'あいうえお'], [], base), showWords(['ie', 'ao']), spell('ie', 'pic'), spell('ao', 'pic')];
+  if (n === 1) return [...kanaLesson([...'あいうえお'], [], base), ...wordSet(['ie', 'ao']), spell('ie', 'pic'), spell('ao', 'pic')];
   if (n === 2) return [
     ...GREET.map((id) => sayIt({ id, cue: phrase(id).cue, scene: phrase(id).scene, item: `p:${id}` })),
     hear('arigato'), hear('sumimasen'),
@@ -28,8 +38,8 @@ export function stepCards(n: number, base: string[] = S.kana): Card[] {
       opts: [{ label: 'Arigatō gozaimasu', ok: true }, { label: 'Arigatō' }], ok: 'Correct. With a stranger, use the polite form.', no: 'With a stranger the polite form is safer: Arigatō gozaimasu.' }),
     whichPhrase('sumimasen', ALLP), whichPhrase('arigato', ALLP), whenPhrase('sumimasen', ALLP),
   ];
-  if (n === 3) return [...kanaLesson([...'かきくけこ'], [...'あいうえお'], base), typeSound('いこ'), showWords(['eki', 'kao', 'aka', 'ike'], 'Four more words from your ten letters. Tap each one to hear it.'),
-    spell('eki', 'pic'), spell('kao', 'pic'), spell('aka', 'audio'), spell('ike', 'audio')];
+  if (n === 3) return [...kanaLesson([...'かきくけこ'], [...'あいうえお'], base), ...wordSet(['eki', 'kao', 'aka', 'ike'], ['ie', 'ao']),
+    typeSound('いこ'), ...shuffle([spell('eki', 'pic'), spell('kao', 'pic'), spell('aka', 'audio'), spell('ike', 'audio')])];
   // Step 5: short exchanges aloud, then the chapter check.
   const ks = shuffle(S.kana.length ? S.kana.slice(0, 10) : [...'あいうえおかきくけこ']);
   return [
