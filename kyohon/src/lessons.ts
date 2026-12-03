@@ -1,6 +1,7 @@
 /** The course chapters as short steps, plus the generic "learn a row of kana" lesson used by the trainer. */
 import { Card } from './engine';
-import { hearNumber, grammarNote, buildLine, meaningOf, dialogue, pickPic, hear, meetKana, writeKana, recallSound, recallLetter, meetWord, spell, typeSound, sayIt, whenPhrase, whichPhrase, choose, shuffle, pick, practise, rl } from './cards';
+import { hearNumber, grammarNote, buildLine, meaningOf, dialogue, pickPic, hear, meetKana, writeKana, recallSound, recallLetter, meetWord, spell, typeSound, sayIt, whenPhrase, whichPhrase, choose, shuffle, pick, practise, rl, compareSounds } from './cards';
+import { soundAlike } from './data/kana';
 import { sayLine } from './audio';
 import { h } from './ui';
 import { S } from './store';
@@ -13,6 +14,8 @@ export function kanaLesson(row: string[], review: string[] = [], known: string[]
     cards.push(meetKana(k), writeKana(k, 'trace'), practise(writeKana(k, 'free')));
     if (i === 2 && fresh.length > 3) cards.push(...shuffle(fresh.slice(0, 3)).map((x) => practise(recallSound(x))));
   });
+  // A new letter that sounds like one already known (へ after え): hear them side by side before any test.
+  for (const k of fresh) for (const x of soundAlike(k)) if (known.includes(x.other) || (row.includes(x.other) && row.indexOf(x.other) < row.indexOf(k))) cards.push(compareSounds(x.other, k, x.tip));
   const mix = shuffle(row).map((k, i) => (i % 2 ? recallLetter(k) : recallSound(k)));
   const old = pick(review, 3).map((k, i) => (i % 2 ? recallSound(k) : recallLetter(k)));
   return [...cards, ...shuffle([...mix, ...old])];

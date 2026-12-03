@@ -4,7 +4,7 @@ import { Card, Run, fb, Tag } from './engine';
 import { ill, av, SPEAKER } from './art';
 import { sayLine, sayKana, sfx } from './audio';
 import { L, Scene, phrase, word, PHRASES, WORDS, grammar } from './data/content';
-import { ALL, KALL, KANJI, kanaOf, isKata, isKanji } from './data/kana';
+import { ALL, KALL, KANJI, kanaOf, isKata, isKanji, soundAlike } from './data/kana';
 import { S, knows, meet, learnKana, confuse } from './store';
 import { strokeAnim, strokesOf } from './strokes';
 import { writePad } from './pad';
@@ -273,12 +273,25 @@ export const recallSound = (k: string): Card => {
   return choose({ item: `k:${k}`, prompt: 'Say the sound to yourself first. Then choose.', big: k, delay: true,
     opts: [{ label: d.r, ok: true }, ...rs.map(([r, x]) => ({ label: r, conf: x }))], ok: `Correct. ${k} is ${d.r}.`, no: `This one is ${d.r}.${likeNote(k)}` });
 };
-/** Hear a sound, choose the letter. */
+/** Hear a sound, choose the letter. A known sound-alike (え for へ) is always one of the choices, so the ear learns the difference. */
 export const recallLetter = (k: string): Card => {
-  const d = kanaOf(k);
+  const d = kanaOf(k), alike = soundAlike(k).filter((x) => knows(x.other)), near = alike[0];
+  const rest = kanaDistractors(k).filter((x) => x !== near?.other);
   return choose({ item: `k:${k}`, prompt: 'Listen. Which letter is it?', audio: () => sayKana(k),
-    opts: [{ jp: k, ok: true }, ...kanaDistractors(k).map((x) => ({ jp: x, conf: x }))], ok: `Correct. ${k} is ${d.r}.`, no: `That sound is ${d.r}, written ${k}.${likeNote(k)}` });
+    opts: [{ jp: k, ok: true }, ...(near ? [near.other, rest[0]] : rest).filter(Boolean).map((x) => ({ jp: x, conf: x }))], ok: `Correct. ${k} is ${d.r}.`,
+    no: `That sound is ${d.r}, written ${k}.${near ? ` ${near.tip}` : likeNote(k)}` });
 };
+/** Practice (not graded): hear two sound-alike letters side by side, with what to listen for, then pick one by ear. */
+export const compareSounds = (a: string, b: string, tip: string): Card => ({
+  ...choose({ prompt: 'Practice. Tap each letter to hear it. Then listen to the sound below: which one is it?',
+    pre: () => h('div', { class: 'row c', style: { gap: '18px' } }, ...[a, b].map((x) => h('button', { class: 'opt jp', lang: 'ja', style: { minWidth: '96px' }, onclick: () => sayKana(x) }, x, h('small', null, `${kanaOf(x).r} ▶`)))),
+    note: { title: 'What to listen for', text: tip }, audio: () => sayKana(b), opts: [{ jp: a }, { jp: b, ok: true }], ok: `Yes, that was ${b} (${kanaOf(b).r}).`, no: `That was ${b} (${kanaOf(b).r}). ${tip}` }),
+  practice: true,
+  learn: `k:${b}`,
+});
+/** Graded: hear one of a sound-alike pair, choose which. */
+export const pairHear = (k: string, other: string, tip: string): Card => choose({ item: `k:${k}`, prompt: 'Listen closely. Which one is it?', audio: () => sayKana(k),
+  opts: [{ jp: k, ok: true }, { jp: other, conf: other }], ok: `Correct. ${k} is ${kanaOf(k).r}.`, no: `That was ${k} (${kanaOf(k).r}), not ${other} (${kanaOf(other).r}). ${tip}` });
 const others = (id: string, pool: string[]) => pick(pool.filter((x) => x !== id), 2);
 /** Hear a phrase, choose when it is used. */
 export const whenPhrase = (id: string, pool: string[]): Card => {

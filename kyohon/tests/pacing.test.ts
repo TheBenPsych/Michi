@@ -1,12 +1,14 @@
 import { describe, it, expect } from 'vitest';
 import { L, WORDS, PHRASES, STEP_KANA, STEPS, STEP_ITEMS, GRAMMAR, CHAPTERS, where } from '../src/data/content';
-import { ALL, ROWS, KALL, KMARKED, KSMALL, LONG } from '../src/data/kana';
+import { ALL, ROWS, KALL, KMARKED, KSMALL, LONG, SOUNDALIKE, soundAlike, kanaOf, kata, hira, isKanji, EVERYKANA } from '../src/data/kana';
 import strokes from '../src/data/strokes.json';
 import { romajiOk } from '../src/cards';
 import { judge } from '../src/pad';
 import { grade, dueItems, S, today, recall, applyFadeCheck, fadeSample, strength, needsRescue, confuse, away } from '../src/store';
 
 const CLIPS = import.meta.glob('../public/voice/*.mp3', { query: '?url' });
+const KCLIPS = Object.keys(import.meta.glob('../public/kana/*.mp3', { query: '?url' }));
+const FIX = ' is missing. Record it: cd kyohon && python3 scripts/voice.py';
 
 describe('pacing: nothing is shown before it is taught', () => {
   it('every word uses only kana taught by the step that introduces it', () => {
@@ -30,8 +32,19 @@ describe('pacing: nothing is shown before it is taught', () => {
   });
 });
 describe('content is complete', () => {
-  it('every line has its recordings', () => {
-    for (const [id, l] of Object.entries(L)) for (const v of l.voices) expect(Object.keys(CLIPS), `${id}-${v}`).toContain(`../public/voice/${id}-${v}.mp3`);
+  it('every line has a normal and a real slow recording', () => {
+    for (const [id, l] of Object.entries(L)) for (const v of l.voices) for (const s of ['', '-s']) expect(Object.keys(CLIPS), `voice/${id}-${v}${s}.mp3${FIX}`).toContain(`../public/voice/${id}-${v}${s}.mp3`);
+  });
+  it('every kana has a normal and a real slow recording, and every kanji a recorded line', () => {
+    for (const { k, line } of EVERYKANA) {
+      if (isKanji(k)) { expect(L[line!], `${k} has no line`).toBeTruthy(); continue; }
+      if (['っ', 'ッ', 'ー'].includes(k)) continue;
+      const n = [...hira(k)].map((c) => c.codePointAt(0)!.toString(16)).join('-');
+      for (const s of ['', '-s']) expect(KCLIPS, `kana/${n}${s}.mp3 (${k})${FIX}`).toContain(`../public/kana/${n}${s}.mp3`);
+    }
+  });
+  it('each sound-alike pair is two different, taught letters', () => {
+    for (const [a, b] of SOUNDALIKE) { expect(a).not.toBe(b); expect(kanaOf(a), a).toBeTruthy(); expect(kanaOf(b), b).toBeTruthy(); expect(soundAlike(kata(a))[0].other).toBe(kata(b)); }
   });
   it('every phrase and word has a line, and romaji chunks cover the Japanese', () => {
     for (const x of [...WORDS, ...PHRASES, ...GRAMMAR.flatMap((g) => g.examples.map((id) => ({ id })))]) { expect(L[x.id], x.id).toBeTruthy(); expect(L[x.id].chunks.map((c) => c[0]).join('')).toBe(L[x.id].ja); }
