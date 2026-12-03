@@ -8,6 +8,10 @@ export type Scene = 'morning' | 'day' | 'evening' | 'gift' | 'excuse' | 'house' 
   | 'mountain' | 'snow' | 'sakura' | 'cake' | 'yu' | 'num1' | 'num2' | 'num3' | 'num4' | 'num5' | 'num6' | 'num7' | 'num8' | 'num9' | 'num10'
   | 'key' | 'water' | 'map' | 'wind' | 'phone' | 'friends' | 'bag' | 'soba' | 'pencil' | 'walk' | 'tempura' | 'clock' | 'sobaya'
   | 'doctor' | 'train' | 'photo' | 'calendar' | 'stamp' | 'magazine' | 'school' | 'mother' | 'father' | 'brother' | 'sister' | 'family' | 'postbox'
+  | 'often' | 'sometimes' | 'notmuch' | 'never' | 'nomeat' | 'askyes' | 'together' | 'film' | 'invite' | 'letsgo' | 'cinema' | 'cinemasign' | 'weekchart'
+  | 'getup' | 'sleep' | 'breakfast' | 'dinner' | 'kanji3' | 'dayplan'
+  | 'go' | 'gohome' | 'come' | 'home' | 'library' | 'japan' | 'everyday' | 'tomorrow' | 'tonight' | 'weekend' | 'kanji2' | 'goingplaces'
+  | 'eat' | 'drink' | 'watch' | 'read' | 'book' | 'tea' | 'listen' | 'talk' | 'study' | 'do' | 'music' | 'daily' | 'kanji1' | 'clocksign'
   | 'shirt' | 'juice' | 'chocolate' | 'bed' | 'cup' | 'cookie' | 'football' | 'metoo' | 'notmine' | 'agree' | 'menusign' | 'picnic'
   | 'game' | 'gum' | 'cheese' | 'dessert' | 'tv' | 'bus' | 'door' | 'pen' | 'bread' | 'deptstore' | 'piano' | 'toilet' | 'shopwelcome' | 'handover' | 'bakery' | 'toiletsign'
   | 'camera' | 'hotel' | 'towel' | 'wine' | 'ramen' | 'restaurant' | 'melon' | 'pricey' | 'coins' | 'notes' | 'pricetag' | 'ramensign' | 'till'
@@ -64,6 +68,16 @@ export const WORDS: Word[] = [
   { id: 'toire', scene: 'toilet', step: 55 },
   { id: 'shatsu', scene: 'shirt', step: 58 }, { id: 'juusu', scene: 'juice', step: 58 }, { id: 'menyuu', scene: 'menu', step: 58 }, { id: 'chokoreeto', scene: 'chocolate', step: 58 },
   { id: 'beddo', scene: 'bed', step: 59 }, { id: 'kappu', scene: 'cup', step: 59 }, { id: 'kukkii', scene: 'cookie', step: 59 }, { id: 'sakkaa', scene: 'football', step: 59 },
+  { id: 'tabemasu', scene: 'eat', step: 68 }, { id: 'nomimasu', scene: 'drink', step: 68 }, { id: 'mimasu', scene: 'watch', step: 68 }, { id: 'yomimasu', scene: 'read', step: 68 },
+  { id: 'hon', scene: 'book', step: 68 }, { id: 'ocha', scene: 'tea', step: 68 },
+  { id: 'kikimasu', scene: 'listen', step: 71 }, { id: 'hanashimasu', scene: 'talk', step: 71 }, { id: 'benkyou', scene: 'study', step: 71 }, { id: 'shimasu', scene: 'do', step: 71 }, { id: 'ongaku', scene: 'music', step: 71 },
+  { id: 'ikimasu', scene: 'go', step: 73 }, { id: 'kaerimasu', scene: 'gohome', step: 73 }, { id: 'kimasu', scene: 'come', step: 73 },
+  { id: 'uchi', scene: 'home', step: 73 }, { id: 'toshokan', scene: 'library', step: 73 }, { id: 'nihon', scene: 'japan', step: 73 },
+  { id: 'mainichi', scene: 'everyday', step: 76 }, { id: 'ashita', scene: 'tomorrow', step: 76 }, { id: 'konban', scene: 'tonight', step: 76 }, { id: 'shuumatsu', scene: 'weekend', step: 76 },
+  { id: 'okimasu', scene: 'getup', step: 79 }, { id: 'nemasu', scene: 'sleep', step: 79 },
+  { id: 'asagohan', scene: 'breakfast', step: 81 }, { id: 'bangohan', scene: 'dinner', step: 81 },
+  { id: 'yoku', scene: 'often', step: 84 }, { id: 'tokidoki', scene: 'sometimes', step: 84 }, { id: 'amari', scene: 'notmuch', step: 84 }, { id: 'zenzen', scene: 'never', step: 84 },
+  { id: 'isshoni', scene: 'together', step: 86 }, { id: 'eiga', scene: 'film', step: 86 },
   { id: 'okaasan', scene: 'mother', step: 28 }, { id: 'otousan', scene: 'father', step: 28 }, { id: 'oniisan', scene: 'brother', step: 28 }, { id: 'oneesan', scene: 'sister', step: 28 },
 ];
 export const word = (id: string) => WORDS.find((w) => w.id === id)!;
@@ -153,6 +167,46 @@ GRAMMAR.push(
     note: 'ね (ne) at the end asks the listener to agree: おいしいですね, “it is delicious, isn’t it?”. よ (yo) tells them something they may not know: たかいですよ, “it is expensive, you know”.',
     more: 'ね is friendly and very common; そうですね, “that’s right”, is one of the most used phrases in Japanese. Use よ gently: too much can sound pushy.',
     examples: ['s_oishii_ne', 's_takai_yo', 's_sou_desu_ne', 's_menyuu_yo'] },
+  { id: 'masu', title: 'Verbs: the ます form', pattern: '[verb]ます',
+    note: 'Polite Japanese verbs end in ます (masu): たべます, “eat”. The same form means “I eat” (as a habit) and “I will eat”. The verb always comes last in the sentence.',
+    more: 'There is no word for I, you or they in the verb; it is clear from the situation. The u in ます is soft, so it sounds like “mass”.',
+    examples: [] },
+  { id: 'o', title: 'X を [verb] · the thing you do it to', pattern: '[thing] を [verb]ます',
+    note: 'を (o) marks the thing the verb acts on: すしを たべます, “I eat sushi”; ほんを よみます, “I read a book”. It is written を but said o.',
+    more: 'To ask what, use なに (nani): なにを しますか, “what will you do?”. Sports and many activities use します: テニスを します, “I play tennis”.',
+    examples: ['s_sushi_tabe', 's_ocha_nomi', 's_terebi_mi', 's_hon_yomi', 's_koohii_nomi', 's_pan_tabe'] },
+  { id: 'ni', title: 'X に いきます · going to a place', pattern: '[place] に いきます / かえります / きます',
+    note: 'With verbs of going and coming, に (ni) marks where you go: がっこうに いきます, “I go to school”. どこに いきますか asks “where are you going?”.',
+    more: 'You will also see へ (written he, said e) in the same place: がっこうへ いきます. Both are correct. かえります means going back to where you belong, like home.',
+    examples: ['s_gakkou_iki', 's_uchi_kaeri', 's_toshokan_iki', 's_nihon_ki', 's_depaato_iki', 's_doko_iki'] },
+  { id: 'toki', title: 'Time words: まいにち, あした …', pattern: '[time word] [the rest of the sentence]',
+    note: 'Words like まいにち (every day), あした (tomorrow) and こんばん (tonight) usually go first, with no particle after them: あした がっこうに いきます.',
+    more: 'The ます form covers both habits and the future, so the time word tells you which: まいにち = a habit, あした = the future.',
+    examples: ['s_ashita_gakkou', 's_mainichi_koohii', 's_konban_terebi', 's_shuumatsu_toshokan'] },
+  { id: 'de', title: 'X で · where it happens', pattern: '[place] で [thing] を [verb]',
+    note: 'で (de) marks the place where you do something: としょかんで ほんを よみます, “I read books at the library”. どこで asks “where?”.',
+    more: 'Compare に: がっこうに いきます is where you go TO. がっこうで はなします is where something HAPPENS. Movement verbs take に; most other verbs take で.',
+    examples: ['s_toshokan_de', 's_uchi_de', 's_gakkou_de', 's_resutoran_de', 's_doko_de'] },
+  { id: 'nitime', title: '[time] に · at a time', pattern: '[clock time] に [verb]',
+    note: 'With clock times, add に (ni): しちじに おきます, “I get up at seven”. なんじに asks “at what time?”.',
+    more: 'Words like あした, まいにち and こんばん take no に; clock times and days do. A full day reads: time, place, thing, verb: しちじに うちで あさごはんを たべます.',
+    examples: ['s_7ji_oki', 's_12ji_ne', 's_nanji_oki', 's_9ji_iki'] },
+  { id: 'masen', title: '…ません · don’t, won’t', pattern: '[verb]ません',
+    note: 'To make a verb negative, change ます to ません (masen): たべます → たべません, “I don’t eat”. It also means “I won’t”: あした いきません.',
+    more: 'To answer a yes-or-no question, repeat the verb: のみますか? はい、のみます. / いいえ、のみません. Japanese rarely answers with just はい or いいえ.',
+    examples: ['s_niku_tabemasen', 's_koohii_nomimasen', 's_terebi_mimasen', 's_ashita_ikimasen', 's_koohii_nomimasu_ka', 's_hai_nomimasu', 's_iie_nomimasen'] },
+  { id: 'yoku', title: 'How often: よく, ときどき, あまり, ぜんぜん', pattern: 'よく / ときどき + ます · あまり / ぜんぜん + ません',
+    note: 'よく (often) and ときどき (sometimes) go with ます. あまり (not much) and ぜんぜん (not at all) go only with ません: あまり テレビを みません.',
+    more: 'They usually come just before the thing or the verb. ぜんぜん with a ます verb sounds wrong to Japanese ears, so keep the pairs together.',
+    examples: ['s_yoku_tenisu', 's_tokidoki_ocha', 's_amari_terebi', 's_zenzen_sake'] },
+  { id: 'masenka', title: '…ませんか · would you like to …?', pattern: '[verb]ませんか',
+    note: 'To invite someone, ask in the negative: えいがを みませんか, “would you like to see a film?”. It is softer than a plain question.',
+    more: 'Say yes with いいですね, “sounds good”. To say no politely, say ちょっと… (“it’s a bit…”) and let your voice trail off; nobody expects a reason.',
+    examples: ['s_tenisu_shimasenka', 's_eiga_mimasenka', 's_iidesune', 's_chotto'] },
+  { id: 'mashou', title: '…ましょう · let’s …', pattern: '[verb]ましょう · [verb]ましょうか',
+    note: 'Change ます to ましょう (mashō) for “let’s”: いきましょう, “let’s go”. Add か to ask “shall we?”: なんじに いきましょうか.',
+    more: 'そうしましょう, “let’s do that”, is the usual way to agree to a plan. ましょう is for when you have already agreed; ませんか is for inviting.',
+    examples: ['s_ikimashou', 's_tabemashou', 's_soushimashou', 's_nanji_ikimashou'] },
 );
 export const grammar = (id: string) => GRAMMAR.find((g) => g.id === id)!;
 
@@ -167,7 +221,7 @@ export interface Step {
 export interface Chapter { title: string; can: string; story: string; cover: Scene; sign?: { scene: Scene; title: string; text: string }; steps: Step[] }
 
 const K1 = 'あいうえおかきくけこ', K2 = K1 + 'さしすせそ', K3 = K2 + 'たちつてと', K4 = K3 + 'なにぬねの', K5 = K4 + 'はひふへほ', K6 = K5 + 'まみむめも', K7 = K6 + 'やゆよらりるれろ', K8 = K7 + 'わをん', K9 = K8 + 'がぎぐげござじずぜぞ', K10 = K9 + 'だぢづでどばびぶべぼ', K11 = K10 + 'ぱぴぷぺぽ', K12 = K11 + 'ゃゅょ', K13 = K12 + 'っ';
-const K14 = K13 + 'アイウエオ', K15 = K14 + 'カキクケコー', K16 = K15 + 'サシスセソ', K17 = K16 + 'タチツテト', K18 = K17 + 'ナニヌネノ', K19 = K18 + 'ハヒフヘホ', K20 = K19 + 'マミムメモ', K21 = K20 + 'ヤユヨラリルレロ', K22 = K21 + 'ワヲン', K23 = K22 + 'ガギグゲゴザジズゼゾ', K24 = K23 + 'ダヂヅデドバビブベボ', K25 = K24 + 'パピプペポ', K26 = K25 + 'ャュョ', K27 = K26 + 'ッ';
+const K14 = K13 + 'アイウエオ', K15 = K14 + 'カキクケコー', K16 = K15 + 'サシスセソ', K17 = K16 + 'タチツテト', K18 = K17 + 'ナニヌネノ', K19 = K18 + 'ハヒフヘホ', K20 = K19 + 'マミムメモ', K21 = K20 + 'ヤユヨラリルレロ', K22 = K21 + 'ワヲン', K23 = K22 + 'ガギグゲゴザジズゼゾ', K24 = K23 + 'ダヂヅデドバビブベボ', K25 = K24 + 'パピプペポ', K26 = K25 + 'ャュョ', K27 = K26 + 'ッ', K28 = K27 + '一二三四五', K29 = K28 + '六七八九十', K30 = K29 + '百千万円時';
 const ks = (s: string) => [...s].map((k) => `k:${k}`);
 export const CHAPTERS: Chapter[] = [
   { title: 'First words', can: 'greet people, say thank you and excuse me, and read ten letters', cover: 'morning',
@@ -368,6 +422,86 @@ export const CHAPTERS: Chapter[] = [
         kana: K27, items: [], scene: 'bakery', tags: ['speak'] },
       { title: 'The big check', sub: 'A test on chapters 8 to 12', mins: 12, can: '', next: '', story: 'Mr Katō read her report and wrote one word on it, in katakana: パーフェクト.',
         kana: K27, items: [], scene: 'test', tags: ['read', 'listen'] },
+    ] },
+  { title: 'Every day', can: 'say what you eat, drink, watch, read and do, and read the kanji for one to five', cover: 'daily',
+    story: 'Mr Katō asks the class to keep a diary for a week, in Japanese. That means verbs: what you eat, drink, read and do.',
+    sign: { scene: 'kanji1', title: 'You can read this', text: 'Kanji for numbers are everywhere: on prices, dates and floors of buildings. 一, 二 and 三 are just one, two and three lines.' },
+    steps: [
+      { title: 'Eat and drink', sub: 'Your first verbs and two words', mins: 10, can: 'You can say eat, drink, watch and read', story: 'Mika’s first diary line: breakfast. Bread, and a cup of green tea.', next: 'Next: を, the thing you eat or read.',
+        kana: K27, items: ['g:masu', 'w:tabemasu', 'w:nomimasu', 'w:mimasu', 'w:yomimasu', 'w:hon', 'w:ocha'], scene: 'eat', tags: ['listen', 'speak'] },
+      { title: 'What you eat', sub: 'X を たべます', mins: 9, can: 'You can say what you eat, drink, watch and read', story: '“パンを たべます. おちゃを のみます.” Two sentences, both right.', next: 'Next: your first kanji.',
+        kana: K27, items: ['g:o'], scene: 'tea', tags: ['read', 'speak'] },
+      { title: 'One to five', sub: '一 二 三 四 五', mins: 11, can: 'You can read and write the kanji for one to five', story: 'At the station, the platforms were numbered in kanji: 一, 二, 三.', next: 'Next: listen, speak, study, do.',
+        kana: K28, items: [...'一二三四五'].map((k) => `k:${k}`), scene: 'kanji1', tags: ['read'] },
+      { title: 'Study and play', sub: 'ききます, はなします, べんきょうします, します', mins: 10, can: 'You can say what you listen to, speak, study and play', story: 'In the evening she listened to music and studied Japanese. Aya played tennis.', next: 'Next: a diary page aloud, then the chapter check.',
+        kana: K28, items: ['w:kikimasu', 'w:hanashimasu', 'w:benkyou', 'w:shimasu', 'w:ongaku'], scene: 'study', tags: ['listen', 'speak'] },
+      { title: 'Put it together', sub: 'A diary page and the chapter check', mins: 9, can: '', next: '', story: 'Mr Katō read her diary and wrote 五 in red at the top: five out of five.',
+        kana: K28, items: [], scene: 'daily', tags: ['speak', 'read'] },
+    ] },
+  { title: 'Going places', can: 'say where you go, come and go home, and when, and read the kanji for six to ten', cover: 'goingplaces',
+    story: 'Mika’s week is busy: school, the library, the department store, and home again. Aya wants to know where she is every day.',
+    sign: { scene: 'kanji2', title: 'You can read this', text: 'Calendars and shop signs use number kanji: 十 is ten, and 七 is seven. A price like 八百 is 800.' },
+    steps: [
+      { title: 'Go and come', sub: 'いきます, かえります, きます and three places', mins: 10, can: 'You can say go, go home and come', story: 'Mika went to the library after class, then home.', next: 'Next: に, where you go.',
+        kana: K28, items: ['w:ikimasu', 'w:kaerimasu', 'w:kimasu', 'w:uchi', 'w:toshokan', 'w:nihon'], scene: 'go', tags: ['listen', 'speak'] },
+      { title: 'Where to?', sub: 'X に いきます', mins: 9, can: 'You can say where you are going, and ask', story: '“どこに いきますか?” Aya asked. “としょかんに いきます.”', next: 'Next: kanji for six to ten.',
+        kana: K28, items: ['g:ni'], scene: 'library', tags: ['listen', 'speak'] },
+      { title: 'Six to ten', sub: '六 七 八 九 十', mins: 11, can: 'You can read and write the kanji for one to ten', story: 'The library shelves were numbered 六 to 十. Mika found the Japanese books on 九.', next: 'Next: tomorrow, tonight and every day.',
+        kana: K29, items: [...'六七八九十'].map((k) => `k:${k}`), scene: 'kanji2', tags: ['read'] },
+      { title: 'Tomorrow', sub: 'まいにち, あした, こんばん, しゅうまつ', mins: 10, can: 'You can say when you do things', story: 'Aya made a plan: tomorrow school, tonight TV, the weekend at the library.', next: 'Next: a week of plans aloud, then the chapter check.',
+        kana: K29, items: ['g:toki', 'w:mainichi', 'w:ashita', 'w:konban', 'w:shuumatsu'], scene: 'tomorrow', tags: ['listen', 'speak'] },
+      { title: 'Put it together', sub: 'A week of plans and the chapter check', mins: 9, can: '', next: '', story: 'By Friday Mika had been everywhere she said she would, and back home every night.',
+        kana: K29, items: [], scene: 'home', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'When and where', can: 'say where and at what time you do things, and read the kanji for hundred, thousand, ten thousand, yen and o’clock', cover: 'dayplan',
+    story: 'Mika’s mother calls from home and wants to know everything: where Mika eats, when she gets up, and what time she goes to bed.',
+    sign: { scene: 'clocksign', title: 'You can read this', text: 'Shop doors show opening hours with kanji: 十時 is ten o’clock. Price tags use 円 for yen: 五百円 is 500 yen.' },
+    steps: [
+      { title: 'Where it happens', sub: 'X で', mins: 9, can: 'You can say where you do something', story: '“どこで たべますか?” her mother asked. “がっこうで たべます.”', next: 'Next: getting up and going to bed, at a time.',
+        kana: K29, items: ['g:de'], scene: 'library', tags: ['listen', 'speak'] },
+      { title: 'At seven', sub: 'おきます, ねます, and [time] に', mins: 10, can: 'You can say what time you get up and go to bed', story: 'Mika gets up at seven. Her mother was impressed.', next: 'Next: five more kanji.',
+        kana: K29, items: ['w:okimasu', 'w:nemasu', 'g:nitime'], scene: 'getup', tags: ['listen', 'speak'] },
+      { title: 'Prices and times', sub: '百 千 万 円 時', mins: 12, can: 'You can read prices and times written in kanji', story: 'On the way home, every price tag said 円 and the shop doors said 時.', next: 'Next: a whole day.',
+        kana: K30, items: [...'百千万円時'].map((k) => `k:${k}`), scene: 'kanji3', tags: ['read'] },
+      { title: 'A whole day', sub: 'あさごはん, ばんごはん, and putting it in order', mins: 10, can: 'You can describe your day in order', story: 'Breakfast at seven, school at nine, dinner at home. Mika read her whole day to her mother.', next: 'Next: your day aloud, then the chapter check.',
+        kana: K30, items: ['w:asagohan', 'w:bangohan'], scene: 'breakfast', tags: ['read', 'speak'] },
+      { title: 'Put it together', sub: 'Your day and the chapter check', mins: 9, can: '', next: '', story: 'Her mother said goodnight in Japanese for the first time: おやすみ.',
+        kana: K30, items: [], scene: 'sleep', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'Not much', can: 'say what you don’t do, and how often you do things', cover: 'weekchart',
+    story: 'Aya is writing a survey for her class: what do Japanese learners eat, drink and watch, and how often? Mika is her first subject.',
+    sign: { scene: 'clocksign', title: 'You can read this', text: 'Look for 時 on every shop door and timetable. Now you can say whether you go there often, sometimes, or not at all.' },
+    steps: [
+      { title: 'I don’t', sub: 'ません, and yes-or-no answers', mins: 10, can: 'You can say you don’t do something, and answer yes or no', story: '“コーヒーを のみますか?” “いいえ、のみません.” Mika never drinks coffee.', next: 'Next: how often.',
+        kana: K30, items: ['g:masen'], scene: 'nomeat', tags: ['listen', 'speak'] },
+      { title: 'How often?', sub: 'よく, ときどき, あまり, ぜんぜん', mins: 10, can: 'You can say how often you do things', story: 'She often plays tennis, sometimes drinks green tea, and hardly watches TV.', next: 'Next: the survey aloud, then the chapter check.',
+        kana: K30, items: ['g:yoku', 'w:yoku', 'w:tokidoki', 'w:amari', 'w:zenzen'], scene: 'often', tags: ['listen', 'speak'] },
+      { title: 'Put it together', sub: 'The survey and the chapter check', mins: 9, can: '', next: '', story: 'Aya’s survey said Mika was the healthiest learner in the class.',
+        kana: K30, items: [], scene: 'askyes', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'Shall we?', can: 'invite someone, accept or turn it down politely, and suggest a time', cover: 'cinema',
+    story: 'A new film is out. Aya wants to see it with Mika this weekend; Kenji from class wants to come too.',
+    sign: { scene: 'cinemasign', title: 'You can read this', text: 'Cinemas list start times in kanji and numbers: 七時 is seven o’clock. Many films are shown with Japanese subtitles, 字幕, which you will read one day.' },
+    steps: [
+      { title: 'Would you like to?', sub: 'ませんか, いいですね, ちょっと…', mins: 10, can: 'You can invite someone and answer an invitation', story: '“こんばん えいがを みませんか?” Aya asked. Mika said: “いいですね!”', next: 'Next: let’s, and shall we.',
+        kana: K30, items: ['w:isshoni', 'w:eiga', 'g:masenka'], scene: 'invite', tags: ['listen', 'speak'] },
+      { title: 'Let’s go', sub: 'ましょう and ましょうか', mins: 9, can: 'You can suggest doing something together and agree on a time', story: '“なんじに いきましょうか?” “しちじに いきましょう.”', next: 'Next: planning the weekend aloud, then the chapter check.',
+        kana: K30, items: ['g:mashou'], scene: 'letsgo', tags: ['listen', 'speak'] },
+      { title: 'Put it together', sub: 'Plans for the weekend and the chapter check', mins: 9, can: '', next: '', story: 'Kenji couldn’t come: “ちょっと…” he said. So it was just the two of them, and the film was great.',
+        kana: K30, items: [], scene: 'cinema', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'Review: a week in Japanese', can: 'read and follow a diary, a self-introduction and an invitation, and talk about your own week', cover: 'daily',
+    story: 'End of term again. Mr Katō pins the class diaries to the wall and asks everyone to read each other’s, then talk about their own week. Nothing new: just verbs, places and times.',
+    sign: { scene: 'kanji3', title: 'You can read this', text: 'Fifteen kanji now: one to ten, hundred, thousand, ten thousand, yen and o’clock. Together they cover almost every price tag and timetable in Japan.' },
+    steps: [
+      { title: 'Read it', sub: 'A diary, an introduction, an invitation', mins: 9, can: 'You can read a short diary, an introduction and an invitation', story: 'Mika read Kenji’s page, and an invitation stuck on hers.', next: 'Next: the same by ear.',
+        kana: K30, items: [], scene: 'daily', tags: ['read'] },
+      { title: 'Listen', sub: 'Times, places and plans by ear', mins: 8, can: 'You can catch times, places and plans when you hear them', story: 'Then everyone read theirs aloud.', next: 'Next: your own week.',
+        kana: K30, items: [], scene: 'talk', tags: ['listen'] },
+      { title: 'Your week', sub: 'Build it and say it', mins: 9, can: 'You can describe your week and make a plan', story: 'Mika talked about her week without notes.', next: 'Next: the check for chapters 14 to 18.',
+        kana: K30, items: [], scene: 'dayplan', tags: ['speak'] },
+      { title: 'The big check', sub: 'A test on chapters 14 to 18', mins: 12, can: '', next: '', story: 'Mr Katō gave the test back with 百 written on it. Kenji asked Mika for ramen to celebrate.',
+        kana: K30, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
 ];
 

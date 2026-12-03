@@ -1,4 +1,4 @@
-export interface Kana { k: string; r: string; hook: string; like?: string; sound?: string; /** How to name it in a writing task when another letter has the same sound. */ say?: string }
+export interface Kana { k: string; r: string; hook: string; like?: string; sound?: string; /** Kanji only: what it means, and a recorded line that says it. */ mean?: string; line?: string; /** How to name it in a writing task when another letter has the same sound. */ say?: string }
 /** Hiragana in chart order. Hooks are short memory aids written for this app. */
 export const ROWS: Kana[][] = [
   [{ k: 'あ', r: 'a', sound: 'as in father', hook: 'Find the capital A hiding in the middle of the letter.', like: 'お' },
@@ -179,9 +179,29 @@ export const KCOMBOS: Kana[] = COMBOS.map((x) => ({ ...x, k: kata(x.k), hook: x.
 /** The long mark ー: it stretches the vowel before it. */
 export const LONG: Kana = { k: 'ー', r: '(long)', say: 'the long mark ー', hook: 'A plain line that makes the sound before it twice as long: ケーキ = kēki. Written down the page, it turns to run downward.' };
 export const KALL: Kana[] = KROWS.flat();
+/** Kanji, in the order the course teaches them. r is the reading used in the words taught with it. */
+export const KANJI: Kana[] = [
+  { k: '一', r: 'ichi', mean: 'one', line: 'num1', hook: 'One line: one.' },
+  { k: '二', r: 'ni', mean: 'two', line: 'num2', hook: 'Two lines: two. The lower line is longer.', like: '三' },
+  { k: '三', r: 'san', mean: 'three', line: 'num3', hook: 'Three lines: three. The middle one is the shortest.', like: '二' },
+  { k: '四', r: 'yon', mean: 'four', line: 'num4', hook: 'A window with two legs inside: four corners, four panes.' },
+  { k: '五', r: 'go', mean: 'five', line: 'num5', hook: 'A lid, a post bent like a 5, and a floor.' },
+  { k: '六', r: 'roku', mean: 'six', line: 'num6', hook: 'A hat on top and two legs below: a person standing at six feet.' },
+  { k: '七', r: 'nana', mean: 'seven', line: 'num7', hook: 'An upside-down 7 with a line through it.', like: '十' },
+  { k: '八', r: 'hachi', mean: 'eight', line: 'num8', hook: 'Two strokes spreading out like the bottom of an 8.' },
+  { k: '九', r: 'kyū', mean: 'nine', line: 'num9', hook: 'A bent arm with a hook: the 9 kicking out.' },
+  { k: '十', r: 'jū', mean: 'ten', line: 'num10', hook: 'A plus sign: ten fingers crossed.', like: '七' },
+  { k: '百', r: 'hyaku', mean: 'hundred', line: 'n_100', hook: 'One (一) on top of white (白): a hundred white petals.' },
+  { k: '千', r: 'sen', mean: 'thousand', line: 'n_1000', hook: 'Ten (十) with a slash on top: a thousand is ten times more.', like: '十' },
+  { k: '万', r: 'man', mean: 'ten thousand', line: 'n_10000', hook: 'A roof with a hook hanging down: ten thousand under one roof.' },
+  { k: '円', r: 'en', mean: 'yen; circle', line: 's_500en', hook: 'A coin purse, open at the bottom: yen.' },
+  { k: '時', r: 'ji', mean: 'time; o’clock', line: 's_3ji', hook: 'The sun (日) on the left and a temple (寺) on the right: the temple bell tells the time.' },
+];
 export const ALL: Kana[] = ROWS.flat();
-const EVERY = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG];
+const EVERY = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KANJI];
 export const kanaOf = (k: string) => EVERY.find((x) => x.k === k)!;
 export const ROW_NAMES = ['vowels', 'k row', 's row', 't row', 'n row', 'h row', 'm row', 'y row', 'r row', 'w row and n'];
 /** Is this letter katakana? (ー counts as katakana.) */
 export const isKata = (k: string) => /[ァ-ヶー]/.test(k);
+/** Is this a kanji? */
+export const isKanji = (k: string) => /[\u4e00-\u9fff]/.test(k);

@@ -6,7 +6,7 @@ import { planReminders, allowReminders, REMIND_TIMES } from './remind';
 import { STEPS, STEP_KANA, WORDS, L, PHRASES, storySoFar, STEP_ITEMS, phrase, CHAPTERS, where, grammar } from './data/content';
 import { markSvg } from './logo';
 import { dev, devOn, devOff, devJump, DEV_CODE } from './store';
-import { ROWS, ALL, kanaOf, ROW_NAMES, MARKED, KROWS, KALL, KMARKED, kata, isKata } from './data/kana';
+import { ROWS, ALL, kanaOf, ROW_NAMES, MARKED, KROWS, KALL, KMARKED, KANJI, kata, isKata, isKanji } from './data/kana';
 import { stepCards, kanaLesson } from './lessons';
 import { rl, quizFor, recallSound, recallLetter, writeKana, spell, typeSound, shuffle, pick, sayIt } from './cards';
 import { ill } from './art';
@@ -315,18 +315,19 @@ function signMoment(sg: NonNullable<(typeof CHAPTERS)[number]['sign']>) {
 /* ---------- kana trainer ---------- */
 const BASE_CHART = ['あいうえお', 'かきくけこ', 'さしすせそ', 'たちつてと', 'なにぬねの', 'はひふへほ', 'まみむめも', 'や ゆ よ', 'らりるれろ', 'わ を ん'];
 /** The rows with the two marks join the chart once the course has taught the first of them. */
-let CHART = BASE_CHART, KT = false;
+let CHART = BASE_CHART, KT = false, KJ = false;
 /** Which script the chart shows. Katakana appears once the first katakana letter is taught. */
 const chartRows = () => {
+  if (KJ) { const ks = KANJI.map((k) => k.k).join(''); return (CHART = Array.from({ length: Math.ceil(ks.length / 5) }, (_, i) => ks.slice(i * 5, i * 5 + 5).padEnd(5, ' '))); }
   const base = KT ? BASE_CHART.map(kata) : BASE_CHART, marked = KT ? KMARKED : MARKED;
   return (CHART = marked.some((r) => r.some((k) => knows(k.k))) ? [...base, ...marked.map((r) => r.map((k) => k.k).join(''))] : base);
 };
 const rowsOf = () => (KT ? KROWS : ROWS);
-function nextRow() { return rowsOf().findIndex((r) => r.some((k) => !knows(k.k))); }
+function nextRow() { return KJ ? -1 : rowsOf().findIndex((r) => r.some((k) => !knows(k.k))); }
 const sure = (k: string) => { const it = S.items[`k:${k}`]; return it ? Math.min(3, 1 + it.box) : 0; };
 /** The kana chart. On a wide screen the letter page stays open beside it (arrow keys move through the chart). */
 export function kanaChart(sel?: string) {
-  if (sel) KT = isKata(sel);
+  if (sel) { KT = isKata(sel); KJ = isKanji(sel); }
   chartRows();
   const nr = nextRow(), side = wide();
   const cur = side ? sel ?? [...S.kana].reverse().find((k) => CHART.join('').includes(k)) ?? CHART[0][0] : undefined;
@@ -335,10 +336,11 @@ export function kanaChart(sel?: string) {
       : h('button', { class: `${knows(k) ? (weak(`k:${k}`) ? 'wk' : '') : 'un'}${k === cur ? ' sel' : ''}`, 'aria-label': `${k}, ${kanaOf(k).r}`, 'aria-pressed': side ? String(k === cur) : null, onclick: () => open(k) }, h('span', null, k),
           knows(k) ? h('span', { class: 'dots3', 'aria-hidden': 'true' }, ...[0, 1, 2].map((d) => h('i', { class: d < sure(k) ? 'on' : '' }))) : null)))));
   const left = [
-    h('div', { class: 'hello' }, h('h1', null, 'Kana'), h('span', { class: 'hint' }, `${(KT ? KALL : ALL).filter((k) => knows(k.k)).length} of ${(KT ? KALL : ALL).length} met`)),
+    h('div', { class: 'hello' }, h('h1', null, 'Kana'), h('span', { class: 'hint' }, `${(KJ ? KANJI : KT ? KALL : ALL).filter((k) => knows(k.k)).length} of ${(KJ ? KANJI : KT ? KALL : ALL).length} met`)),
     KALL.some((k) => knows(k.k)) || KT ? h('div', { class: 'radio', role: 'group', 'aria-label': 'Script' },
-      h('button', { 'aria-pressed': String(!KT), onclick: () => { KT = false; kanaChart(); } }, 'Hiragana'),
-      h('button', { 'aria-pressed': String(KT), onclick: () => { KT = true; kanaChart(); } }, 'Katakana')) : null,
+      h('button', { 'aria-pressed': String(!KT && !KJ), onclick: () => { KT = KJ = false; kanaChart(); } }, 'Hiragana'),
+      h('button', { 'aria-pressed': String(KT && !KJ), onclick: () => { KT = true; KJ = false; kanaChart(); } }, 'Katakana'),
+      KANJI.some((k) => knows(k.k)) ? h('button', { 'aria-pressed': String(KJ), onclick: () => { KJ = true; KT = false; kanaChart(); } }, 'Kanji') : null) : null,
     chart,
     h('p', { class: 'hint c' }, side ? 'The dots show how sure you are. Outlined letters need work. Arrow keys move, Space plays the sound.' : 'The dots show how sure you are. Outlined letters need work. Tap any letter.'),
     h('div', { class: 'row' },
@@ -367,7 +369,7 @@ function kanaSheet(k: string): Node[] {
       h('button', { class: 'btn ghost', onclick: () => { const v = pad.check(); sfx(v.ok ? 'good' : 'bad'); res.replaceChildren(fb(v.ok, v.msg)); } }, 'Check')));
   };
   return [
-    h('div', { class: 'kbig jp', lang: 'ja' }, k), h('p', { class: 'p c' }, h('b', null, d.r), d.sound ? ` · ${d.sound}` : ''),
+    h('div', { class: 'kbig jp', lang: 'ja' }, k), h('p', { class: 'p c' }, h('b', null, d.mean ? `${d.mean} · ${d.r}` : d.r), d.sound ? ` · ${d.sound}` : ''),
     h('div', { class: 'row c' }, h('button', { class: 'play', 'aria-label': 'Play', onclick: () => sayKana(k) }, '▶'), h('button', { class: 'play', 'aria-label': 'Play slowly', onclick: () => sayKana(k, true) }, '½')),
     hookBox(`k:${k}`, d.hook),
     h('div', { class: 'row' }, h('button', { class: 'btn ghost', onclick: strokes }, 'Watch the strokes'), h('button', { class: 'btn ghost', onclick: write }, 'Write it')),

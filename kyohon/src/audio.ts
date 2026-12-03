@@ -3,7 +3,7 @@ import { TextToSpeech } from '@capacitor-community/text-to-speech';
 import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
 import { S } from './store';
 import { L } from './data/content';
-import { hira } from './data/kana';
+import { hira, isKanji, kanaOf } from './data/kana';
 
 const native = Capacitor.isNativePlatform();
 let clip: HTMLAudioElement | null = null;
@@ -29,6 +29,7 @@ export async function sayKana(k: string, slow = false) {
   stopAll();
   // A small っ has no sound of its own: play a word that shows it instead.
   if (k === 'っ') { await sayLine('kitte', 'f', slow); return; }
+  if (isKanji(k)) { await sayLine(kanaOf(k).line!, 'f', slow); return; }
   if (k === 'ッ' || k === 'ー') { await sayLine(k === 'ー' ? 'keeki' : 'beddo', 'f', slow); return; }
   // Katakana sound exactly like hiragana, so they share the recordings.
   if (!native) {
