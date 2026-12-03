@@ -9,6 +9,7 @@ import { S, knows, meet, learnKana, confuse } from './store';
 import { strokeAnim, strokesOf } from './strokes';
 import { writePad } from './pad';
 import { canListen, listenJa, heardWord } from './speech';
+import { DEVICE, desktop } from './desk';
 
 export const shuffle = <T>(a: T[]): T[] => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 export const pick = <T>(a: T[], n: number) => shuffle(a).slice(0, n);
@@ -217,12 +218,12 @@ export const sayIt = (s: SaySpec): Card => ({
         if (mic.classList.contains('live')) return;
         mic.classList.add('live'); mic.lastChild!.textContent = 'Listening…'; slot.replaceChildren();
         let heard: string[] = [];
-        try { heard = await Promise.race([listenJa(), new Promise<string[]>((r) => setTimeout(() => r([]), 9000))]); } catch { mic.classList.remove('live'); mic.parentElement?.remove(); slot.replaceChildren(h('p', { class: 'hint c' }, 'The microphone is not available, so this one is on your honour.')); return selfReport(); }
+        try { heard = await Promise.race([listenJa(L[s.id].heard), new Promise<string[]>((r) => setTimeout(() => r([]), 9000))]); } catch { mic.classList.remove('live'); mic.parentElement?.remove(); slot.replaceChildren(h('p', { class: 'hint c' }, 'The microphone is not available, so this one is on your honour.')); return selfReport(); }
         mic.classList.remove('live'); mic.lastChild!.textContent = 'Tap and speak'; tries++;
         const ok = heardWord(heard, L[s.id].heard);
-        slot.replaceChildren(h('div', { class: 'res' }, h('span', { class: 'ey' }, 'The phone heard'), h('span', { class: 'big', lang: 'ja' }, heard[0] || '(nothing clear)')));
+        slot.replaceChildren(h('div', { class: 'res' }, h('span', { class: 'ey' }, `The ${DEVICE} heard`), h('span', { class: 'big', lang: 'ja' }, heard[0] || '(nothing clear)')));
         if (ok) return finish(true, 'That matches. You were understood.');
-        slot.append(fb(false, heard[0] ? 'That is not quite what was expected. Listen to the model and try again.' : 'Nothing clear came through. Hold the phone closer and try again.'),
+        slot.append(fb(false, heard[0] ? 'That is not quite what was expected. Listen to the model and try again.' : `Nothing clear came through. ${desktop ? 'Speak a little closer to the microphone' : 'Hold the phone closer'} and try again.`),
           h('div', { class: 'row' }, h('button', { class: 'btn ghost', onclick: model }, 'Hear the model')),
           h('button', { class: 'link c', onclick: () => { slot.replaceChildren(); finish(true, 'Noted. You said it correctly.'); } }, 'I said it correctly'));
         sfx('bad');

@@ -2,6 +2,7 @@
 import { h, clear, ic } from './ui';
 import { sfx } from './audio';
 import { grade, ungrade, S } from './store';
+import { resetKeys } from './desk';
 
 export interface Card {
   /** The item this card tests (k:あ, w:ie, p:ohayo). Graded on the first try only. */
@@ -36,7 +37,7 @@ export const help: { hint?: (item: string) => Node | null } = {};
 /** Swap the whole screen. */
 export function show(...kids: (Node | null | false)[]) {
   const v = h('div', { class: 'view' }, ...kids);
-  nav.home = false;
+  nav.home = false; resetKeys();
   clear(root); root.classList.toggle('motion', S.settings.motion); root.appendChild(v);
   return v;
 }
@@ -46,7 +47,20 @@ export const fb = (ok: boolean, msg: string | Node) => {
   return h('div', { class: `fb ${ok ? 'ok' : 'no'}`, role: 'status' }, h('span', { class: 'mk' }, ic(ok ? 'check' : 'close', '')), h('div', null, h('b', null, ok ? 'Right' : 'Not this time'), text));
 };
 
-export function runSession(o: { cards: Card[]; start?: number; onPos?: (i: number) => void; onDone: (s: Stats) => void; onExit: () => void }) {
+/** Wide screens only: the notes panel beside a lesson. Shown in full on teaching cards, folded away during questions. */
+function notesPanel(notes: () => Node[], testing: boolean) {
+  const body = h('div', { class: 'nb' }, ...notes());
+  const aside = h('aside', { class: 'notes', 'aria-label': 'Notes' }, h('p', { class: 'ey' }, 'Notes'));
+  if (testing) {
+    const peek = h('button', { class: 'btn ghost', onclick: () => peek.replaceWith(body) }, 'Show notes');
+    aside.append(h('p', { class: 'hint' }, 'Hidden during this question, so you recall it yourself first.'), peek);
+  } else aside.append(body);
+  aside.append(h('p', { class: 'keys' }, h('span', null, h('kbd', null, '1'), '–', h('kbd', null, '4'), ' answer'), h('span', null, h('kbd', null, 'Space'), ' sound'),
+    h('span', null, h('kbd', null, 'Enter'), ' next'), h('span', null, h('kbd', null, 'N'), ' hide notes'), h('span', null, h('kbd', null, 'Esc'), ' close')));
+  return aside;
+}
+
+export function runSession(o: { cards: Card[]; start?: number; onPos?: (i: number) => void; onDone: (s: Stats) => void; onExit: () => void; notes?: () => Node[] }) {
   const queue = [...o.cards], total = queue.length, stats: Stats = { asked: 0, right: 0, missed: [] };
   let i = Math.min(o.start ?? 0, Math.max(0, total - 1));
   const draw = () => {
@@ -84,11 +98,12 @@ export function runSession(o: { cards: Card[]; start?: number; onPos?: (i: numbe
         run.footer('Next', run.next);
       },
     };
-    show(
+    const v = show(
       h('div', { class: 'top' }, h('button', { class: 'x', 'aria-label': 'Close', onclick: o.onExit }, ic('close', '')),
         h('div', { class: 'prog' }, h('i', { style: { width: `${(done / total) * 100}%` } }))),
       h('div', { class: 'tagrow' }, card.tag ? tagEl(card.tag) : h('span'), h('span', { class: 'count' }, `${Math.min(i + 1, total)} of ${total}`)),
       body, ft);
+    if (o.notes) { v.classList.add('has-notes'); v.append(notesPanel(o.notes, !!card.item && !card.practice)); }
     card.build(run, body);
   };
   draw();

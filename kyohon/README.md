@@ -36,3 +36,13 @@ npm run typecheck
 ## Credits
 
 Stroke order data from [KanjiVG](https://kanjivg.tagaini.net) by Ulrich Apel, CC BY-SA 3.0. Fonts: Lexend and Zen Maru Gothic (SIL Open Font License). All lesson content and drawings are original.
+
+## Windows app
+
+The same web app runs in a Windows window through [Tauri](https://tauri.app) (`src-tauri/`). Each merge to main builds `Kyohon-Setup.exe` next to the APK on the `kyohon-N` release.
+
+- Wide windows (960px and up) get the side menu, the notes panel beside lessons (N hides it), the kana chart with the letter page beside it, a bigger writing square, and keyboard shortcuts (listed on the Me page).
+- Single kana play recordings by Nanami (`public/kana/`, made with `python3 scripts/kana_voice.py`) instead of Windows' built-in voice.
+- Speaking checks use Windows speech recognition (`src-tauri/src/main.rs`). They need Japanese speech installed: Settings → Time & language → Language & region → add Japanese with speech. Without it, speaking cards fall back to "say it, then compare".
+- Progress moves between phone and computer with **Save progress to a file** and **Open a progress file** on the Me page.
+- Local build on Windows: `npm ci && npm run build && npx tauri build`.

@@ -39,23 +39,34 @@ export const DAY = 86400000;
 export const today = (now = Date.now()) => Math.floor((now - new Date(now).getTimezoneOffset() * 60000) / DAY);
 const GAPS = [1, 2, 4, 7, 14, 30];
 const boxOf = (s: number) => (s >= 21 ? 4 : s >= 7 ? 3 : s >= 3 ? 2 : s >= 1.5 ? 1 : 0);
+/** Fill in anything an older save is missing. */
+function normalise(s: State): State {
+  const f = fresh();
+  const st: State = { ...f, ...s, hooks: { ...s.hooks }, settings: { ...f.settings, ...s.settings } };
+  // Items saved by the old fixed ladder get a strength that matches their step on it.
+  for (const it of Object.values(st.items)) if (it.s == null) { it.s = GAPS[Math.max(0, it.box - 1)] ?? 1; it.last = it.due - GAPS[Math.min(it.box, GAPS.length - 1)]; }
+  if (!st.lastDay) st.lastDay = Math.max(0, ...Object.values(st.items).map((i) => i.last));
+  return st;
+}
 function load(): State {
-  try {
-    const raw = localStorage.getItem(KEY);
-    if (raw) {
-      const s = JSON.parse(raw) as State, f = fresh();
-      const st: State = { ...f, ...s, hooks: { ...s.hooks }, settings: { ...f.settings, ...s.settings } };
-      // Items saved by the old fixed ladder get a strength that matches their step on it.
-      for (const it of Object.values(st.items)) if (it.s == null) { it.s = GAPS[Math.max(0, it.box - 1)] ?? 1; it.last = it.due - GAPS[Math.min(it.box, GAPS.length - 1)]; }
-      if (!st.lastDay) st.lastDay = Math.max(0, ...Object.values(st.items).map((i) => i.last));
-      return st;
-    }
-  } catch { /* first run */ }
+  try { const raw = localStorage.getItem(KEY); if (raw) return normalise(JSON.parse(raw) as State); } catch { /* first run */ }
   return fresh();
 }
 export const S: State = load();
 export const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* storage full or blocked */ } };
 export const reset = () => { Object.assign(S, fresh()); save(); };
+
+/** Progress as a file, to move it between the phone and the computer. */
+export const exportState = () => JSON.stringify({ app: 'kyohon', version: 1, saved: new Date().toISOString(), state: S });
+/** Replace this device's progress with a file made by exportState. Returns false if the file is not Kyōhon progress. */
+export function importState(text: string): boolean {
+  try {
+    const f = JSON.parse(text) as { app?: string; state?: State };
+    if (f.app !== 'kyohon' || !f.state || typeof f.state.items !== 'object' || !Array.isArray(f.state.kana)) return false;
+    Object.assign(S, fresh(), normalise(f.state)); save();
+    return true;
+  } catch { return false; }
+}
 
 const newItem = (now: number): Item => ({ s: 1, last: now, due: now + 1, seen: 0, wrong: 0, box: 0 });
 export const knows = (k: string) => S.kana.includes(k);

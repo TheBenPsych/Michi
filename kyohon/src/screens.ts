@@ -12,14 +12,16 @@ import { sayLine, sayKana, sfx } from './audio';
 import { strokeAnim } from './strokes';
 import { writePad } from './pad';
 import { fb } from './engine';
+import { DEVICE, desktop, wide, keys } from './desk';
+import { saveProgress, openProgress } from './transfer';
 
 const top = (title: string, back: () => void = home) => h('div', { class: 'top' }, h('button', { class: 'x', 'aria-label': 'Back', onclick: back }, ic('back', '')), h('h2', null, title), h('span', { class: 'sp' }));
 /** The bottom bar on the five main screens. */
 type TabName = 'today' | 'course' | 'kana' | 'words' | 'me';
-const tabs = (cur: TabName) => h('nav', { class: 'tabs', 'aria-label': 'Main' }, ...([
+const tabs = (cur: TabName) => h('nav', { class: 'tabs', 'aria-label': 'Main' }, h('div', { class: 'brand', 'aria-hidden': 'true' }, h('span', { class: 'jp' }, '教本'), 'Kyōhon'), ...([
   ['today', 'Today', ic('home'), home], ['course', 'Course', ic('book'), chapterCover], ['kana', 'Kana', h('span', { class: 'ka', 'aria-hidden': 'true' }, 'あ'), kanaChart],
   ['words', 'Words', ic('cards'), wordList], ['me', 'Me', ic('user'), me],
-] as [TabName, string, Node, () => void][]).map(([k, name, icon, go]) => h('button', { 'aria-current': k === cur ? 'page' : null, onclick: () => { if (k !== cur) go(); } }, icon, name)));
+] as [TabName, string, Node, () => void][]).map(([k, name, icon, go], i) => h('button', { 'aria-current': k === cur ? 'page' : null, onclick: () => { if (k !== cur) go(); } }, icon, h('span', null, name), h('kbd', null, String(i + 1)))));
 const SEAL = ['一', '二', '三', '四', '五'];
 const STEP_SCENE: Scene[] = ['morning', 'house', 'gift', 'face', 'excuse'];
 const STEP_TAGS: Tag[][] = [['listen'], ['read'], ['speak', 'listen'], ['read'], ['speak', 'read']];
@@ -33,6 +35,9 @@ export function applySettings() {
 }
 
 
+/** Crossing the wide-screen width changes the kana chart's layout, so redraw it. */
+export function onResize() { if (document.querySelector('#app .view .kc')) kanaChart(); }
+
 /* ---------- welcome ---------- */
 export function welcome() {
   const feat = (cls: string, icon: string, text: string) => h('div', { class: 'row', style: { gap: '12px' } }, h('span', { class: `ib ${cls}`, style: { width: '36px', height: '36px', borderRadius: '12px', display: 'grid', placeItems: 'center' } }, ic(icon)), h('span', null, text));
@@ -44,7 +49,7 @@ export function welcome() {
   h('div', { class: 'ft' },
     h('button', { class: 'btn', onclick: () => { S.started = true; save(); startStep(); } }, 'Start with your first word'),
     h('button', { class: 'link c', onclick: levelCheck }, 'I already know some Japanese'),
-    h('p', { class: 'hint c' }, 'No account. Everything stays on your phone.')));
+    h('p', { class: 'hint c' }, `No account. Everything stays on this ${DEVICE}.`)));
   nav.home = true;
 }
 
@@ -87,7 +92,7 @@ export function home() {
         h('h2', null, st.title),
         h('div', { class: 'chips' }, h('span', { class: 'chip' }, `${st.mins} min`), ...STEP_TAGS[n].map(tagEl)),
         segs(STEPS.length, S.step)));
-  show(h('div', { class: 'pg' },
+  show(h('div', { class: 'pg today' },
     h('div', { class: 'hello' }, h('div', null, h('p', { class: 'ey', style: { color: 'var(--muted)' } }, new Date().toLocaleDateString('en', { weekday: 'long' })), h('h1', null, part()))),
     hero,
     h('div', { class: 'card', style: { gap: '12px' } },
@@ -96,7 +101,7 @@ export function home() {
       plan.length ? h('div', { class: 'plan' }, ...plan.map(([icon, t]) => h('span', null, ic(icon), t))) : h('p', { class: 'hint' }, 'Nothing is due. Learn a new row of letters in the kana trainer, or come back tomorrow.'),
       plan.length ? h('button', { class: 'btn', onclick: () => startToday(size) }, 'Start') : null,
       !done && holdNew() ? h('p', { class: 'hint' }, 'Quite a lot has faded, so today is review first. You can still open the next step from Course.') : null),
-    h('button', { class: 'card', style: { gap: '12px', textAlign: 'left' }, onclick: kanaChart },
+    h('button', { class: 'card', style: { gap: '12px', textAlign: 'left' }, onclick: () => kanaChart() },
       h('span', { class: 'hh' }, h('b', null, 'Your letters'), h('span', { class: 'hint' }, `${S.kana.length} of ${ALL.length}`)),
       h('span', { class: 'mini', lang: 'ja', 'aria-hidden': 'true' }, ...ALL.map((k) => h('span', { class: knows(k.k) ? 'on' : '' }, k.k))))),
   tabs('today'));
@@ -192,7 +197,7 @@ function startStep() {
   const fresh0 = S.pos === 0;
   if (fresh0) { S.base = [...S.kana]; save(); }
   const t0 = Date.now(), recap = fresh0 ? lastTime(n) : [];
-  runSession({ cards: [...recap, ...stepCards(n, S.base)], start: S.pos, onPos: (i) => { S.pos = Math.max(0, i - recap.length); save(); }, onExit: quit, onDone: (stats) => {
+  runSession({ cards: [...recap, ...stepCards(n, S.base)], start: S.pos, notes: () => notesFor(STEP_ITEMS[n], `Step ${n + 1} · ${STEPS[n].title}`), onPos: (i) => { S.pos = Math.max(0, i - recap.length); save(); }, onExit: quit, onDone: (stats) => {
     const fresh = [...STEP_KANA[n]].filter((k) => !S.base.includes(k)).length;
     learnKana([...STEP_KANA[n]]);
     S.step = n + 1; S.pos = 0; save(); sfx('done');
@@ -204,6 +209,18 @@ function lastTime(n: number): Card[] {
   if (n === 0) return [];
   const ids = pick(STEP_ITEMS[n - 1].filter((id) => S.items[id] && quizFor(id)), 3);
   return ids.map(quizFor).filter((c): c is Card => !!c).map((c, i) => ({ ...c, build(run, body) { body.append(h('p', { class: 'ey', style: { color: 'var(--good)' } }, `Last time · ${i + 1} of ${ids.length}`)); c.build(run, body); } }));
+}
+/** The notes panel beside a lesson on a wide screen: what this lesson has taught so far, like the textbook page. */
+function notesFor(ids: string[], title: string): Node[] {
+  const met = ids.filter((id) => S.items[id] || (id.startsWith('k:') && knows(id.slice(2))));
+  const ks = met.filter((id) => id.startsWith('k:')).map((id) => id.slice(2)), ws = met.filter((id) => !id.startsWith('k:'));
+  if (!met.length) return [h('h4', null, title), h('p', { class: 'hint' }, 'What you learn in this lesson collects here, like a page of notes.')];
+  return [h('h4', null, title),
+    ks.length ? h('div', { class: 'nl' }, ...ks.map((k) => h('button', { class: 'nr', onclick: () => sayKana(k) }, h('b', { class: 'jp', lang: 'ja' }, k), h('span', null, kanaOf(k).r), h('small', null, S.hooks[`k:${k}`] ?? kanaOf(k).hook)))) : null,
+    ws.length ? h('div', { class: 'nl' }, ...ws.map((id) => { const [t, key] = id.split(':'); return h('button', { class: 'nr', onclick: () => sayLine(key) },
+      // Phrases are shown in romaji: they use letters the course has not taught yet.
+      t === 'w' ? h('b', { class: 'jp', lang: 'ja' }, L[key].ja) : h('b', null, label(id)), h('small', null, L[key].en)); })) : null,
+  ].filter(Boolean) as Node[];
 }
 function stepDone(n: number, stats: Stats, letters: number, mins: number) {
   const st = STEPS[n];
@@ -244,21 +261,34 @@ function signMoment() {
 const CHART = ['あいうえお', 'かきくけこ', 'さしすせそ', 'たちつてと', 'なにぬねの', 'はひふへほ', 'まみむめも', 'や ゆ よ', 'らりるれろ', 'わ を ん'];
 function nextRow() { return ROWS.findIndex((r) => r.some((k) => !knows(k.k))); }
 const sure = (k: string) => { const it = S.items[`k:${k}`]; return it ? Math.min(3, 1 + it.box) : 0; };
-export function kanaChart() {
-  const nr = nextRow();
-  show(h('div', { class: 'pg' },
+/** The kana chart. On a wide screen the letter page stays open beside it (arrow keys move through the chart). */
+export function kanaChart(sel?: string) {
+  const nr = nextRow(), side = wide();
+  const cur = side ? sel ?? S.kana[S.kana.length - 1] ?? 'あ' : undefined;
+  const open = (k: string) => (side ? (kanaChart(k), sayKana(k)) : kanaPage(k));
+  const chart = h('div', { class: 'kc', lang: 'ja' }, ...CHART.flatMap((r) => [...r].map((k) => (k === ' ' ? h('span', null)
+      : h('button', { class: `${knows(k) ? (weak(`k:${k}`) ? 'wk' : '') : 'un'}${k === cur ? ' sel' : ''}`, 'aria-label': `${k}, ${kanaOf(k).r}`, 'aria-pressed': side ? String(k === cur) : null, onclick: () => open(k) }, h('span', null, k),
+          knows(k) ? h('span', { class: 'dots3', 'aria-hidden': 'true' }, ...[0, 1, 2].map((d) => h('i', { class: d < sure(k) ? 'on' : '' }))) : null)))));
+  const left = [
     h('div', { class: 'hello' }, h('h1', null, 'Kana'), h('span', { class: 'hint' }, `${S.kana.length} of ${ALL.length} met`)),
-    h('div', { class: 'kc', lang: 'ja' }, ...CHART.flatMap((r) => [...r].map((k) => (k === ' ' ? h('span', null)
-      : h('button', { class: knows(k) ? (weak(`k:${k}`) ? 'wk' : '') : 'un', 'aria-label': `${k}, ${kanaOf(k).r}`, onclick: () => kanaPage(k) }, h('span', null, k),
-          knows(k) ? h('span', { class: 'dots3', 'aria-hidden': 'true' }, ...[0, 1, 2].map((d) => h('i', { class: d < sure(k) ? 'on' : '' }))) : null))))),
-    h('p', { class: 'hint c' }, 'The dots show how sure you are. Outlined letters need work. Tap any letter.'),
+    chart,
+    h('p', { class: 'hint c' }, side ? 'The dots show how sure you are. Outlined letters need work. Arrow keys move, Space plays the sound.' : 'The dots show how sure you are. Outlined letters need work. Tap any letter.'),
     h('div', { class: 'row' },
       S.kana.length >= 3 ? h('button', { class: 'btn ghost', onclick: practice }, 'Practise') : null,
-      nr >= 0 ? h('button', { class: 'btn', style: { padding: '12px 10px', fontSize: '.92rem' }, onclick: () => learnRow(nr) }, `Learn ahead: ${ROW_NAMES[nr]}`) : null)),
-  tabs('kana'));
+      nr >= 0 ? h('button', { class: 'btn', style: { padding: '12px 10px', fontSize: '.92rem' }, onclick: () => learnRow(nr) }, `Learn ahead: ${ROW_NAMES[nr]}`) : null)];
+  show(side ? h('div', { class: 'pg split' }, h('div', { class: 'col' }, ...left), h('aside', { class: 'sheet' }, ...kanaSheet(cur!))) : h('div', { class: 'pg' }, ...left), tabs('kana'));
+  if (side) {
+    const grid = CHART.map((r) => [...r]);
+    keys.arrow = (dx, dy) => {
+      let y = grid.findIndex((r) => r.includes(cur!)), x = grid[y].indexOf(cur!);
+      do { x += dx; y += dy; if (x < 0 || x > 4) { y += Math.sign(x) || -1; x = (x + 5) % 5; } } while (y >= 0 && y < grid.length && grid[y][x] === ' ');
+      if (y >= 0 && y < grid.length) open(grid[y][x]);
+    };
+  }
 }
 
-function kanaPage(k: string) {
+/** The page for one letter: sound, memory hook, strokes, writing and the words that use it. */
+function kanaSheet(k: string): Node[] {
   const d = kanaOf(k), words = WORDS.filter((w) => L[w.id].ja.includes(k) && S.items[`w:${w.id}`]);
   const slot = h('div', { style: { display: 'flex', flexDirection: 'column', gap: '12px' } });
   const strokes = () => slot.replaceChildren(strokeAnim(k), h('p', { class: 'hint c' }, 'Tap the letter to watch again.'));
@@ -268,7 +298,7 @@ function kanaPage(k: string) {
       h('button', { class: 'btn ghost', onclick: () => { pad.clear(); res.replaceChildren(); } }, 'Clear'),
       h('button', { class: 'btn ghost', onclick: () => { const v = pad.check(); sfx(v.ok ? 'good' : 'bad'); res.replaceChildren(fb(v.ok, v.msg)); } }, 'Check')));
   };
-  show(top('Kana', kanaChart), h('div', { class: 'pg' },
+  return [
     h('div', { class: 'kbig jp', lang: 'ja' }, k), h('p', { class: 'p c' }, h('b', null, d.r), d.sound ? ` · ${d.sound}` : ''),
     h('div', { class: 'row c' }, h('button', { class: 'play', 'aria-label': 'Play', onclick: () => sayKana(k) }, '▶'), h('button', { class: 'play', 'aria-label': 'Play slowly', onclick: () => sayKana(k, true) }, '½')),
     hookBox(`k:${k}`, d.hook),
@@ -276,7 +306,11 @@ function kanaPage(k: string) {
     slot,
     words.length ? h('p', { class: 'ey' }, 'Words you know with it') : null,
     ...words.map((w) => h('button', { class: 'wr', onclick: () => sayLine(w.id) }, ill(w.scene), h('b', { lang: 'ja' }, L[w.id].ja), h('span', null, L[w.id].en))),
-    d.like ? h('p', { class: 'hint' }, 'Often mixed up with ', jp(d.like), '. ', h('button', { class: 'link', onclick: () => kanaPage(d.like!) }, `See ${d.like}`)) : null));
+    d.like ? h('p', { class: 'hint' }, 'Often mixed up with ', jp(d.like), '. ', h('button', { class: 'link', onclick: () => (wide() ? kanaChart(d.like!) : kanaPage(d.like!)) }, `See ${d.like}`)) : null,
+  ].filter(Boolean) as Node[];
+}
+function kanaPage(k: string) {
+  show(top('Kana', () => kanaChart()), h('div', { class: 'pg' }, ...kanaSheet(k)));
   sayKana(k);
 }
 /** The memory hook, with a way to write your own. Your own hook always wins. */
@@ -303,20 +337,20 @@ function practice() {
   const cards: Card[] = shuffle(ks.map((k, i) => (i % 4 === 0 ? recallSound(k) : i % 4 === 1 ? recallLetter(k) : i % 4 === 2 ? typeSound(k, { item: `k:${k}` }) : writeKana(k, 'free'))));
   const ws = WORDS.filter((w) => S.items[`w:${w.id}`] && [...L[w.id].ja].every(knows));
   cards.push(...pick(ws, 3).map((w, i) => spell(w.id, i % 2 ? 'audio' : 'pic')));
-  runSession({ cards: shuffle(cards), onExit: parts.length ? quit : kanaChart, onDone: (stats) => {
+  runSession({ cards: shuffle(cards), onExit: parts.length ? quit : () => kanaChart(), onDone: (stats) => {
     sfx('done');
     show(h('div', { class: 'pg' }, h('div', { class: 'mid' }, h('p', { class: 'ey' }, 'Practice finished'), h('h2', { class: 'lt' }, `${stats.right} of ${stats.asked} right first time`),
       h('p', { class: 'p muted' }, stats.missed.length ? `Worth another look: ${stats.missed.map(label).join(' · ')}` : 'Every letter was right first time.'))),
-    h('div', { class: 'ft' }, parts.length ? h('button', { class: 'btn', onclick: nextPart }, 'Continue') : h('button', { class: 'btn', onclick: kanaChart }, 'Back to the chart')));
+    h('div', { class: 'ft' }, parts.length ? h('button', { class: 'btn', onclick: nextPart }, 'Continue') : h('button', { class: 'btn', onclick: () => kanaChart() }, 'Back to the chart')));
   } });
 }
 function learnRow(i: number) {
   const row = ROWS[i].map((k) => k.k), before = [...S.kana];
-  runSession({ cards: kanaLesson(row, before, before), onExit: kanaChart, onDone: () => {
+  runSession({ cards: kanaLesson(row, before, before), notes: () => notesFor(row.map((k) => `k:${k}`), `The ${ROW_NAMES[i]}`), onExit: () => kanaChart(), onDone: () => {
     learnKana(row); sfx('done');
     show(h('div', { class: 'pg' }, h('div', { class: 'mid' }, h('p', { class: 'ey' }, 'Row finished'), h('h2', { class: 'lt' }, `You can read and write the ${ROW_NAMES[i]}`),
       h('div', { class: 'kg5', lang: 'ja' }, ...row.map((k) => h('span', null, k))), h('p', { class: 'p muted' }, 'These letters now count in your chapters and your warm-up.'))),
-    h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: kanaChart }, 'Back to the chart')));
+    h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: () => kanaChart() }, 'Back to the chart')));
   } });
 }
 
@@ -367,6 +401,28 @@ function memoryMap() {
     by.fading.length ? h('button', { class: 'btn ghost', onclick: () => review(by.fading.slice(0, 12), 'Practice', me) }, 'Practise the fading ones') : null);
 }
 
+/* ---------- moving progress between devices ---------- */
+function transferRow() {
+  const msg = h('span', { class: 'hint', role: 'status' }, `Save your progress to a file, then open it on your ${desktop ? 'phone' : 'computer'}. Opening a file replaces the progress on this ${DEVICE}.`);
+  let armed = false;
+  const openBtn = h('button', { class: 'btn ghost', onclick: async () => {
+    if (!armed) { armed = true; openBtn.textContent = 'Choose the file · replaces this progress'; return; }
+    const ok = await openProgress();
+    armed = false; openBtn.textContent = 'Open a progress file';
+    if (ok === null) return;
+    if (!ok) { msg.textContent = 'That file is not Kyōhon progress. Choose a file saved from Kyōhon.'; return; }
+    applySettings(); sfx('done'); home();
+  } }, 'Open a progress file');
+  return h('div', { class: 'li', style: { flexDirection: 'column', alignItems: 'stretch', gap: '10px' } },
+    h('div', { class: 'row' },
+      h('button', { class: 'btn ghost', onclick: async () => {
+        const r = await saveProgress();
+        msg.textContent = r === 'saved' ? `Saved. Open it on your ${desktop ? 'phone' : 'computer'} with “Open a progress file”.` : r === 'failed' ? 'The file could not be saved. Try again.' : msg.textContent;
+      } }, 'Save progress to a file'),
+      openBtn),
+    msg);
+}
+
 /* ---------- me (progress and settings) ---------- */
 function me() {
   const s = S.settings, onOff: [boolean, string][] = [[true, 'On'], [false, 'Off']];
@@ -398,9 +454,15 @@ function me() {
       li('Text size', seg(s.text, [[0, 'A'], [1, 'A+'], [2, 'A++']], (v) => { s.text = v; })),
       li('Sound effects', seg(s.sfx, onOff, (v) => { s.sfx = v; })),
       li('Movement', seg(s.motion, onOff, (v) => { s.motion = v; }))),
+    grp('Phone and computer', transferRow()),
+    wide() ? grp('Keyboard',
+      ...([['1 – 5', 'Today, Course, Kana, Words, Me'], ['1 – 9', 'Pick an answer'], ['Space', 'Play the sound'], ['Enter', 'Check, then next'], ['Esc', 'Leave the lesson'],
+        ['N', 'Show or hide the notes beside a lesson'], ['Ctrl Z', 'Take back the last stroke'], ['Delete', 'Clear the writing square'], ['Arrows', 'Move around the kana chart']] as [string, string][])
+        .map(([k, what]) => h('div', { class: 'li' }, h('span', null, what), h('kbd', null, k))))
+      : null,
     h('button', { class: 'link c', onclick: levelCheck }, 'Take the level check'),
     wipe,
-    h('p', { class: 'hint' }, 'Your progress is kept on this phone only. Stroke order data: KanjiVG, by Ulrich Apel (CC BY-SA 3.0). Voices: Nanami and Keita.'),
+    h('p', { class: 'hint' }, `Your progress is kept on this ${DEVICE} only, until you save it to a file above. Stroke order data: KanjiVG, by Ulrich Apel (CC BY-SA 3.0). Voices: Nanami and Keita.`),
     h('p', { class: 'hint' }, `Version ${__APP_VERSION__}`)),
   tabs('me'));
 }
