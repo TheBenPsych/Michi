@@ -28,6 +28,12 @@ const person = (x: number, y: number, top: string, hair: string, s = 1) =>
 const HAIR_SHORT = 'M-13 18c-1-12 5-17 13-17s14 5 13 17c-4-7-8-9-13-9s-9 2-13 9z';
 const HAIR_BACK = 'M-13 18a13 13 0 0 1 26 0c0 8-5 13-13 13s-13-5-13-13z';
 
+/** A shop doorway with a short cloth curtain (noren) carrying a word. */
+const norenSign = (label: string, text: string, cloth: string) => svg(label,
+  `<rect width="280" height="160" fill="#E9DCC6"/><rect x="40" y="10" width="200" height="150" fill="#7A5A3C" stroke="${INK}" stroke-width="2"/><rect x="58" y="70" width="164" height="90" fill="#4A3B30"/>` +
+  `<path d="M50 22h180" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>` +
+  `<g ${O}><path d="M56 24h54v62h-54z" fill="${cloth}"/><path d="M113 24h54v62h-54z" fill="${cloth}"/><path d="M170 24h54v62h-54z" fill="${cloth}"/></g>` +
+  `<text x="140" y="68" text-anchor="middle" font-size="40" font-family="Zen Maru Gothic,sans-serif" font-weight="700" fill="#FFF7E8" letter-spacing="30">${text}</text>`);
 /** A number card: the digits, and the same number of dots below, so the picture shows the amount without any Japanese. */
 const numCard = (n: number) => svg(`The number ${n}`, `<rect width="280" height="160" fill="#EEE9DD"/><rect x="70" y="14" width="140" height="132" rx="10" fill="#FFFDF8" ${O}/>` +
   `<text x="140" y="84" text-anchor="middle" font-size="58" font-family="Lexend,sans-serif" font-weight="600" fill="#2D2823">${n}</text>` +
@@ -232,7 +238,53 @@ export const SCENES = {
     `<rect width="280" height="160" fill="#E8DFD0"/><rect x="40" y="10" width="200" height="150" fill="#6B4A33" stroke="${INK}" stroke-width="2"/><rect x="58" y="70" width="164" height="90" fill="#3F3229"/>` +
     `<path d="M50 22h180" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><g ${O}><path d="M56 24h82v70h-82z" fill="#2E4A6B"/><path d="M142 24h82v70h-82z" fill="#B5482F"/></g>` +
     `<text x="140" y="80" text-anchor="middle" font-size="56" font-family="Zen Maru Gothic,sans-serif" font-weight="700" fill="#FFF7E8">ゆ</text>`),
-  ...Object.fromEntries(Array.from({ length: 10 }, (_, i) => [`num${i + 1}`, numCard(i + 1)]))
+  ...Object.fromEntries(Array.from({ length: 10 }, (_, i) => [`num${i + 1}`, numCard(i + 1)])),
+  key: svg('A door key',
+    `<rect width="280" height="160" fill="#EEE8DA"/><g ${O}><circle cx="90" cy="80" r="30" fill="#E0B25C"/><circle cx="90" cy="80" r="11" fill="#EEE8DA"/>` +
+    `<path d="M118 72h104v16h-14v14h-12v-14h-10v10h-12v-10h-56z" fill="#E0B25C"/></g>`),
+  water: svg('A glass of water',
+    `<rect width="280" height="160" fill="#E4EEF4"/><rect y="132" width="280" height="28" fill="#D3DCE2"/><path d="M0 132h280" stroke="${INK}" stroke-width="2"/>` +
+    `<g ${O}><path d="M108 30h64l-8 102h-48z" fill="#FFFFFF" fill-opacity=".6"/><path d="M112 64h56l-5 68h-46z" fill="#8EC5E6"/></g><path d="M122 76v40" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`),
+  map: svg('A paper map with a route and a pin',
+    `<rect width="280" height="160" fill="#EEE6D6"/><g ${O}><path d="M40 30l66 -10l68 10l66 -10v110l-66 10l-68 -10l-66 10z" fill="#F8F1DF"/><path d="M106 20v110M174 30v110" fill="none" stroke-width="1.5"/>` +
+    `<path d="M60 110c30-10 30-50 70-50s40 30 80-10" fill="none" stroke="${RED}" stroke-width="3" stroke-dasharray="8 6"/><path d="M210 30c-10 0-16 8-14 16c2 8 14 20 14 20s12-12 14-20c2-8-4-16-14-16z" fill="${RED}"/><circle cx="210" cy="44" r="4" fill="#F8F1DF"/>` +
+    `<path d="M50 50q20 -10 40 0" fill="none" stroke="#7FB3D0" stroke-width="5"/></g>`),
+  wind: svg('Wind blowing leaves past a bending tree',
+    `<rect width="280" height="160" fill="#DDEBF2"/><rect y="134" width="280" height="26" fill="#A9C795"/><path d="M0 134h280" stroke="${INK}" stroke-width="2"/>` +
+    `<g ${O}><path d="M70 134c4-30 14-50 30-66" fill="none" stroke="${WOOD}" stroke-width="7"/><ellipse cx="114" cy="56" rx="34" ry="22" fill="${LEAF}" transform="rotate(-16 114 56)"/></g>` +
+    `<g stroke="#7E95A8" stroke-width="3" fill="none" stroke-linecap="round"><path d="M150 50q40 -10 80 6M160 80q40 -10 90 4M140 108q30 -8 70 0"/></g>` +
+    `<g fill="${LEAF}" stroke="${INK}" stroke-width="1.5"><ellipse cx="236" cy="40" rx="8" ry="4" transform="rotate(30 236 40)"/><ellipse cx="200" cy="96" rx="8" ry="4" transform="rotate(-20 200 96)"/></g>`),
+  phone: svg('A smartphone ringing',
+    `<rect width="280" height="160" fill="#E8E6F2"/><g ${O}><rect x="112" y="18" width="56" height="124" rx="10" fill="#3A3F55"/><rect x="118" y="30" width="44" height="96" rx="3" fill="#BFD6E6"/>` +
+    `<circle cx="140" cy="78" r="12" fill="${LEAF}"/><path d="M134 74q6 10 12 8" fill="none" stroke="#fff" stroke-width="2.5"/></g>` +
+    `<g stroke="${RED}" stroke-width="3" fill="none" stroke-linecap="round"><path d="M94 60q-8 18 0 36M80 52q-14 26 0 52M186 60q8 18 0 36M200 52q14 26 0 52"/></g>`),
+  friends: svg('Two friends side by side, arms round each other',
+    `<rect width="280" height="160" fill="#F2EADF"/><rect y="140" width="280" height="20" fill="#E3D3BC"/>` + person(112, 46, '#3E6B9A', HAIR_SHORT, 1.5) + person(168, 46, RED, HAIR_BACK.replace('M-13 18a13 13 0 0 1 26 0c0 8-5 13-13 13s-13-5-13-13z', 'M-14 20c-2-14 6-20 14-20s16 6 14 20c-2-8-6-12-14-12s-12 4-14 12z'), 1.5) +
+    `<path d="M128 100q12 -6 24 0" stroke="${INK}" stroke-width="10" stroke-linecap="round" fill="none"/><path d="M128 100q12 -6 24 0" stroke="#3E6B9A" stroke-width="6" stroke-linecap="round" fill="none"/>`),
+  bag: svg('A leather school bag',
+    `<rect width="280" height="160" fill="#EEE8DE"/><g ${O}><path d="M112 50q0-26 28-26t28 26" fill="none" stroke-width="7" stroke="${WOOD}"/><path d="M112 50q0-26 28-26t28 26" fill="none"/>` +
+    `<rect x="80" y="48" width="120" height="90" rx="12" fill="#A8693E"/><path d="M80 78h120" fill="none"/><rect x="128" y="70" width="24" height="18" rx="3" fill="#E0B25C"/></g>`),
+  soba: svg('A bowl of soba noodles with chopsticks',
+    `<rect width="280" height="160" fill="#F1E8DA"/><g ${O}><path d="M64 70h152c0 40-34 66-76 66s-76-26-76-66z" fill="#2F3A4E"/><ellipse cx="140" cy="70" rx="76" ry="16" fill="#8A6A45"/>` +
+    `<path d="M96 70q10-8 20 0t20 0t20 0t20 0" fill="none" stroke="#C9B48C" stroke-width="3"/><path d="M168 64l50-44M180 66l46-40" stroke-width="4" stroke="${WOOD}"/>` +
+    `<circle cx="112" cy="66" r="6" fill="${LEAF}"/></g>`),
+  pencil: svg('A yellow pencil',
+    `<rect width="280" height="160" fill="#EEF0E6"/><g ${O} transform="rotate(-18 140 80)"><rect x="56" y="66" width="140" height="28" fill="#F2C94C"/><path d="M196 66l36 14l-36 14z" fill="#F1D6AE"/><path d="M220 75l12 5l-12 5z" fill="${INK}"/>` +
+    `<rect x="40" y="66" width="18" height="28" rx="3" fill="#F4A3B6"/><rect x="54" y="66" width="8" height="28" fill="#B8B8B8"/><path d="M62 75h134M62 85h134" fill="none" stroke-width="1"/></g>`),
+  walk: svg('A woman walking along a river path',
+    `<rect width="280" height="160" fill="#DCEBF0"/><path d="M0 120q70-10 140 0t140 0V160H0z" fill="#7FB3D0"/><path d="M0 108h280v14H0z" fill="#D8CBB2"/><path d="M0 108h280" stroke="${INK}" stroke-width="2"/>` +
+    `<g ${O}><path d="M30 108V70M250 108V64" stroke-width="5" stroke="${WOOD}"/><circle cx="30" cy="62" r="16" fill="${LEAF}"/><circle cx="250" cy="56" r="18" fill="${LEAF}"/></g>` +
+    person(140, 22, RED, HAIR_SHORT, 1.2) + `<path d="M132 96l-8 14M148 96l8 14" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`),
+  tempura: svg('Tempura prawns on a plate',
+    `<rect width="280" height="160" fill="#F3E9DA"/><g ${O}><ellipse cx="140" cy="104" rx="96" ry="28" fill="#FFFDF5"/>` +
+    `<path d="M84 104c0-12 40-40 80-46c10 0 12 10 4 16c-30 20-70 36-84 30z" fill="#F2C266"/><path d="M164 58l18-14l-4 18z" fill="#E4574B"/>` +
+    `<path d="M100 114c0-12 40-40 80-46c10 0 12 10 4 16c-30 20-70 36-84 30z" fill="#EDB64F"/><path d="M180 68l18-14l-4 18z" fill="#E4574B"/>` +
+    `<path d="M196 104h22l-4 10h-18z" fill="#F4E6C8"/></g>`),
+  clock: svg('A wall clock showing three o’clock',
+    `<rect width="280" height="160" fill="#ECE6DA"/><g ${O}><circle cx="140" cy="80" r="58" fill="#FFFDF8" stroke-width="4"/>` +
+    Array.from({ length: 12 }, (_, i) => { const a = (i * Math.PI) / 6; return `<path d="M${140 + Math.sin(a) * 48} ${80 - Math.cos(a) * 48}L${140 + Math.sin(a) * 54} ${80 - Math.cos(a) * 54}" stroke-width="${i % 3 ? 2 : 4}"/>`; }).join('') +
+    `<path d="M140 80V40" stroke-width="4"/><path d="M140 80h30" stroke-width="6" stroke="${RED}"/><circle cx="140" cy="80" r="4" fill="${INK}"/></g>`),
+  sobaya: norenSign('A noodle shop doorway with a curtain that reads そば', 'そば', '#4E5B3C')
 } as Record<Scene, string>;
 
 export function ill(scene: Scene, cls = ''): HTMLElement {

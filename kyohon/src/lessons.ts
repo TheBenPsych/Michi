@@ -28,6 +28,7 @@ export function wordSet(ids: string[], old: string[] = []): Card[] {
 
 const GREET = ['ohayo', 'konnichiwa', 'konbanwa'], ALLP = [...GREET, 'arigato', 'sumimasen'];
 export function stepCards(n: number, base: string[] = S.kana): Card[] {
+  if (n >= 20) return chapter5(n - 20, base);
   if (n >= 15) return chapter4(n - 15, base);
   if (n >= 10) return chapter3(n - 10, base);
   if (n >= 5) return chapter2(n - 5, base);
@@ -172,5 +173,36 @@ function chapter4(n: number, base: string[]): Card[] {
       meaningOf(pick(['s_19sai', 's_32sai'], 1)[0], SAI, 'g:sai'), meaningOf('s_onamae', NAN, 'g:nan'),
     ]),
     sayIt({ id: 's_nansai', cue: 'Ask the person next to you how old they are.', scene: 'person', text: true, item: 'g:sai' }),
+  ];
+}
+
+/* ---------- Chapter 5: What time is it? ---------- */
+const GW = ['kagi', 'mizu', 'chizu', 'kaze'], DW = ['denwa', 'tomodachi', 'kaban', 'soba'], PW = ['enpitsu', 'sanpo', 'tenpura'];
+const JI = ['s_nanji', 's_3ji', 's_4ji', 's_9jihan', 's_gogo2ji', 's_gozen10', 's_gogo7han'];
+function chapter5(n: number, base: string[]): Card[] {
+  if (n === 0) return [...kanaLesson([...'がぎぐげご'], [...'かきくけこ'], base), ...kanaLesson([...'ざじずぜぞ'], [...'さしすせそ'], base), ...wordSet(GW, YW),
+    typeSound('ごご'), ...shuffle([spell('kagi', 'pic'), spell('mizu', 'audio'), spell('chizu', 'pic'), spell('kaze', 'audio')])];
+  if (n === 1) return [...kanaLesson([...'だぢづでど'], [...'たちつてと'], base), ...kanaLesson([...'ばびぶべぼ'], [...'はひふへほ'], base), ...wordSet(DW, GW),
+    typeSound('だれ'), ...shuffle([spell('denwa', 'pic'), spell('tomodachi', 'audio'), spell('kaban', 'pic'), spell('soba', 'audio')])];
+  if (n === 2) return [...kanaLesson([...'ぱぴぷぺぽ'], [...'ばびぶべぼ'], base), ...wordSet(PW, DW),
+    typeSound('ぱん'), ...shuffle([spell('enpitsu', 'audio'), spell('sanpo', 'pic'), spell('tenpura', 'audio')])];
+  if (n === 3) return [
+    ...wordSet(['gozen', 'gogo'], ['soba', 'sanpo']),
+    grammarNote('ji', ['s_3ji', 's_9jihan', 's_gogo2ji']),
+    practise(meaningOf('s_4ji', JI, 'g:ji')), practise(buildLine('s_nanji', JI, 'g:ji')), practise(meaningOf('s_gozen10', JI, 'g:ji')),
+    spell('gozen', 'audio'), spell('gogo', 'pic'),
+    meaningOf('s_9jihan', JI, 'g:ji'), buildLine('s_3ji', JI, 'g:ji'), meaningOf('s_gogo7han', JI, 'g:ji'), buildLine('s_gogo2ji', JI, 'g:ji'),
+    sayIt({ id: 's_3ji', cue: 'Aya asks the time. It is three o’clock.', partner: { id: 's_nanji', who: 'Aya' }, text: true, item: 'g:ji' }),
+  ];
+  return [
+    dialogue('Before class, Aya checks the time.', [['Aya', 'f', 's_nanji'], ['Mika', 'f', 's_9jihan']]),
+    ...shuffle<Card>([
+      meaningOf(pick(['s_4ji', 's_gogo7han', 's_gozen10'], 1)[0], JI, 'g:ji'), buildLine(pick(['s_3ji', 's_9jihan'], 1)[0], JI, 'g:ji'),
+      recallLetter(pick([...'がぎぐげござじずぜぞ'], 1)[0]), recallSound(pick([...'だでどばびぶべぼ'], 1)[0]), recallLetter(pick([...'ぱぴぷぺぽ'], 1)[0]), recallSound(pick([...'ばぱびぴ'], 1)[0]),
+      writeKana(pick([...'がざだばぱ'], 1)[0], 'free'), typeSound('ぶどう', { item: 'k:ぶ' }),
+      spell(pick(GW, 1)[0], 'pic'), spell(pick(DW, 1)[0], 'audio'), spell(pick(PW, 1)[0], 'pic'),
+      hearNumber(pick(['n_35', 'n_47'], 1)[0], 'g:num'),
+    ]),
+    sayIt({ id: 's_nanji', cue: 'Ask someone what time it is.', scene: 'clock', text: true, item: 'g:ji' }),
   ];
 }

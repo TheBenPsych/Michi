@@ -6,7 +6,7 @@ import { planReminders, allowReminders, REMIND_TIMES } from './remind';
 import { STEPS, STEP_KANA, WORDS, L, PHRASES, storySoFar, STEP_ITEMS, phrase, CHAPTERS, where, grammar } from './data/content';
 import { markSvg } from './logo';
 import { dev, devOn, devOff, devJump, DEV_CODE } from './store';
-import { ROWS, ALL, kanaOf, ROW_NAMES } from './data/kana';
+import { ROWS, ALL, kanaOf, ROW_NAMES, MARKED } from './data/kana';
 import { stepCards, kanaLesson } from './lessons';
 import { rl, quizFor, recallSound, recallLetter, writeKana, spell, typeSound, shuffle, pick, sayIt } from './cards';
 import { ill } from './art';
@@ -268,11 +268,15 @@ function signMoment(sg: NonNullable<(typeof CHAPTERS)[number]['sign']>) {
 }
 
 /* ---------- kana trainer ---------- */
-const CHART = ['あいうえお', 'かきくけこ', 'さしすせそ', 'たちつてと', 'なにぬねの', 'はひふへほ', 'まみむめも', 'や ゆ よ', 'らりるれろ', 'わ を ん'];
+const BASE_CHART = ['あいうえお', 'かきくけこ', 'さしすせそ', 'たちつてと', 'なにぬねの', 'はひふへほ', 'まみむめも', 'や ゆ よ', 'らりるれろ', 'わ を ん'];
+/** The rows with the two marks join the chart once the course has taught the first of them. */
+let CHART = BASE_CHART;
+const chartRows = () => (CHART = MARKED.some((r) => r.some((k) => knows(k.k))) ? [...BASE_CHART, ...MARKED.map((r) => r.map((k) => k.k).join(''))] : BASE_CHART);
 function nextRow() { return ROWS.findIndex((r) => r.some((k) => !knows(k.k))); }
 const sure = (k: string) => { const it = S.items[`k:${k}`]; return it ? Math.min(3, 1 + it.box) : 0; };
 /** The kana chart. On a wide screen the letter page stays open beside it (arrow keys move through the chart). */
 export function kanaChart(sel?: string) {
+  chartRows();
   const nr = nextRow(), side = wide();
   const cur = side ? sel ?? S.kana[S.kana.length - 1] ?? 'あ' : undefined;
   const open = (k: string) => (side ? (kanaChart(k), sayKana(k)) : kanaPage(k));

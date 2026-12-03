@@ -5,7 +5,8 @@ export const L = LINES as Record<string, Line>;
 export type Scene = 'morning' | 'day' | 'evening' | 'gift' | 'excuse' | 'house' | 'blue' | 'station' | 'face' | 'red' | 'pond' | 'sign'
   | 'sushi' | 'umbrella' | 'chair' | 'meet' | 'octopus' | 'mouth' | 'hand' | 'desk' | 'me' | 'student' | 'teacher' | 'noren'
   | 'cat' | 'dog' | 'meat' | 'crab' | 'flower' | 'person' | 'boat' | 'star' | 'yes' | 'no' | 'ear' | 'peach' | 'insect' | 'nametag' | 'catcafe'
-  | 'mountain' | 'snow' | 'sakura' | 'cake' | 'yu' | 'num1' | 'num2' | 'num3' | 'num4' | 'num5' | 'num6' | 'num7' | 'num8' | 'num9' | 'num10';
+  | 'mountain' | 'snow' | 'sakura' | 'cake' | 'yu' | 'num1' | 'num2' | 'num3' | 'num4' | 'num5' | 'num6' | 'num7' | 'num8' | 'num9' | 'num10'
+  | 'key' | 'water' | 'map' | 'wind' | 'phone' | 'friends' | 'bag' | 'soba' | 'pencil' | 'walk' | 'tempura' | 'clock' | 'sobaya';
 
 export interface Phrase { id: string; scene: Scene; when: string; cue: string }
 export const PHRASES: Phrase[] = [
@@ -34,6 +35,10 @@ export const WORDS: Word[] = [
   { id: 'yama', scene: 'mountain', step: 16 }, { id: 'yuki', scene: 'snow', step: 16 }, { id: 'yoru', scene: 'evening', step: 16 }, { id: 'sakura', scene: 'sakura', step: 16 },
   { id: 'num1', scene: 'num1', step: 17 }, { id: 'num2', scene: 'num2', step: 17 }, { id: 'num3', scene: 'num3', step: 17 }, { id: 'num4', scene: 'num4', step: 17 }, { id: 'num5', scene: 'num5', step: 17, mixed: true },
   { id: 'num6', scene: 'num6', step: 18 }, { id: 'num7', scene: 'num7', step: 18 }, { id: 'num8', scene: 'num8', step: 18 }, { id: 'num9', scene: 'num9', step: 18, mixed: true }, { id: 'num10', scene: 'num10', step: 18, mixed: true },
+  { id: 'kagi', scene: 'key', step: 21 }, { id: 'mizu', scene: 'water', step: 21 }, { id: 'chizu', scene: 'map', step: 21 }, { id: 'kaze', scene: 'wind', step: 21 },
+  { id: 'denwa', scene: 'phone', step: 22 }, { id: 'tomodachi', scene: 'friends', step: 22 }, { id: 'kaban', scene: 'bag', step: 22 }, { id: 'soba', scene: 'soba', step: 22 },
+  { id: 'enpitsu', scene: 'pencil', step: 23 }, { id: 'sanpo', scene: 'walk', step: 23 }, { id: 'tenpura', scene: 'tempura', step: 23 },
+  { id: 'gozen', scene: 'morning', step: 24 }, { id: 'gogo', scene: 'day', step: 24 },
 ];
 export const word = (id: string) => WORDS.find((w) => w.id === id)!;
 
@@ -64,6 +69,10 @@ export const GRAMMAR: Grammar[] = [
     note: 'Add さい (sai) to a number for age: にじゅうご さいです, “I am 25”. To ask, use なん: なんさいですか, “how old are you?”.',
     more: 'A few ages change their sound: 1 is いっさい, 8 is はっさい, 10 and 20 years are じゅっさい and はたち. Those come later; the ages here are all regular.',
     examples: ['s_nansai', 's_25sai', 's_19sai', 's_32sai', 's_mika_sai'] },
+  { id: 'ji', title: '… じ · o’clock', pattern: '[ごぜん / ごご] [number] じ [はん] です',
+    note: 'Add じ (ji) to a number for the hour: さんじです, “it is three o’clock”. Add はん for half past, and put ごぜん (a.m.) or ごご (p.m.) in front.',
+    more: 'Three hours have their own sound: 4 o’clock is よじ, 7 is しちじ and 9 is くじ. To ask the time, say なんじですか.',
+    examples: ['s_nanji', 's_3ji', 's_4ji', 's_9jihan', 's_gogo2ji', 's_gozen10', 's_gogo7han'] },
 ];
 export const grammar = (id: string) => GRAMMAR.find((g) => g.id === id)!;
 
@@ -77,7 +86,7 @@ export interface Step {
 }
 export interface Chapter { title: string; can: string; story: string; cover: Scene; sign?: { scene: Scene; title: string; text: string }; steps: Step[] }
 
-const K1 = 'あいうえおかきくけこ', K2 = K1 + 'さしすせそ', K3 = K2 + 'たちつてと', K4 = K3 + 'なにぬねの', K5 = K4 + 'はひふへほ', K6 = K5 + 'まみむめも', K7 = K6 + 'やゆよらりるれろ', K8 = K7 + 'わをん';
+const K1 = 'あいうえおかきくけこ', K2 = K1 + 'さしすせそ', K3 = K2 + 'たちつてと', K4 = K3 + 'なにぬねの', K5 = K4 + 'はひふへほ', K6 = K5 + 'まみむめも', K7 = K6 + 'やゆよらりるれろ', K8 = K7 + 'わをん', K9 = K8 + 'がぎぐげござじずぜぞ', K10 = K9 + 'だぢづでどばびぶべぼ', K11 = K10 + 'ぱぴぷぺぽ';
 const ks = (s: string) => [...s].map((k) => `k:${k}`);
 export const CHAPTERS: Chapter[] = [
   { title: 'First words', can: 'greet people, say thank you and excuse me, and read ten letters', cover: 'morning',
@@ -139,6 +148,21 @@ export const CHAPTERS: Chapter[] = [
         kana: K8, items: ['g:num', 'g:sai'], scene: 'cake', tags: ['listen', 'speak'] },
       { title: 'Put it together', sub: 'Numbers by ear and the chapter check', mins: 8, can: '', next: '', story: 'On the day of the trip they ended up at a hot spring under the snowy mountain.',
         kana: K8, items: [], scene: 'mountain', tags: ['listen', 'read'] },
+    ] },
+  { title: 'What time is it?', can: 'read every letter with the two marks, and ask and tell the time', cover: 'clock',
+    story: 'Mika starts meeting a classmate, Aya, for lunch before class. Getting the time right is suddenly important.',
+    sign: { scene: 'sobaya', title: 'You can read this curtain', text: 'Soba shops hang a curtain with そば on it. Every letter is yours now, including ば with its two marks.' },
+    steps: [
+      { title: 'Two small marks', sub: 'が and ざ rows, and four words', mins: 11, can: 'You can read and write the g and z sounds', story: 'Aya drew Mika a map to her favourite noodle shop, and gave her the key to the bike shed.', next: 'Next: the d and b sounds.',
+        kana: K9, items: [...ks('がぎぐげござじずぜぞ'), 'w:kagi', 'w:mizu', 'w:chizu', 'w:kaze'], scene: 'map', tags: ['read'] },
+      { title: 'More marks', sub: 'だ and ば rows, and four words', mins: 11, can: 'You can read and write the d and b sounds', story: 'At the shop, Aya’s phone kept ringing. “ともだち,” she said, and ordered two bowls of soba.', next: 'Next: the small circle, and the p sound.',
+        kana: K10, items: [...ks('だぢづでどばびぶべぼ'), 'w:denwa', 'w:tomodachi', 'w:kaban', 'w:soba'], scene: 'soba', tags: ['read'] },
+      { title: 'The small circle', sub: 'ぱ ぴ ぷ ぺ ぽ and three words', mins: 8, can: 'You can read every hiragana letter with marks', story: 'Next time they had tempura, then went for a walk by the river.', next: 'Next: telling the time.',
+        kana: K11, items: [...ks('ぱぴぷぺぽ'), 'w:enpitsu', 'w:sanpo', 'w:tenpura'], scene: 'tempura', tags: ['read'] },
+      { title: 'What time is it?', sub: 'じ, はん, ごぜん and ごご', mins: 11, can: 'You can ask the time and say it', story: '“なんじですか?” Aya asked. They were late for class.', next: 'Next: times by ear, then the chapter check.',
+        kana: K11, items: ['w:gozen', 'w:gogo', 'g:ji'], scene: 'clock', tags: ['listen', 'speak'] },
+      { title: 'Put it together', sub: 'Times by ear and the chapter check', mins: 8, can: '', next: '', story: 'From then on, Mika was always first to class.',
+        kana: K11, items: [], scene: 'walk', tags: ['listen', 'read'] },
     ] },
 ];
 

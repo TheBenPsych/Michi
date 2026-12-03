@@ -102,12 +102,12 @@ export const writeKana = (k: string, mode: 'trace' | 'free'): Card => ({
         if (mode === 'free' && !tried) { tried = true; run.answer(false, v.msg); slot.append(fb(false, v.msg)); } else { sfx('bad'); slot.append(fb(false, v.msg)); }
         run.footer('Try again', again);
       };
-      body.append(h('p', { class: 'p' }, guide ? 'Trace ' : 'Now write ', h('b', null, d.r), guide ? `. ${strokesWord}, in order.` : ` from memory. ${strokesWord}.`), pad.el, slot,
+      body.append(h('p', { class: 'p' }, guide ? 'Trace ' : 'Now write ', h('b', null, d.say ?? d.r), guide ? `. ${strokesWord}, in order.` : ` from memory. ${strokesWord}.`), pad.el, slot,
         h('div', { class: 'row' }, h('button', { class: 'btn ghost', onclick: watch }, 'Watch the strokes'), h('button', { class: 'btn ghost', onclick: again }, 'Clear')));
       run.footer('Check my writing', check, false);
     };
     const watch = () => {
-      body.replaceChildren(h('p', { class: 'p' }, 'Watch how ', h('b', null, d.r), ` is written. ${strokesWord}.`), strokeAnim(k), h('p', { class: 'hint c' }, 'Tap the letter to watch again.'));
+      body.replaceChildren(h('p', { class: 'p' }, 'Watch how ', h('b', null, d.say ?? d.r), ` is written. ${strokesWord}.`), strokeAnim(k), h('p', { class: 'hint c' }, 'Tap the letter to watch again.'));
       run.footer('My turn', () => practise(mode === 'trace'));
     };
     if (mode === 'trace') watch(); else practise(false);
@@ -243,7 +243,7 @@ export const sayIt = (s: SaySpec): Card => ({
 
 /* ---------- questions built from what the learner knows ---------- */
 const kanaDistractors = (k: string, n = 2): string[] => {
-  const like = kanaOf(k).like, pool = (S.kana.length >= 3 ? S.kana : ALL.slice(0, 5).map((x) => x.k)).filter((x) => x !== k && x !== like);
+  const like = kanaOf(k).like, r = kanaOf(k).r, pool = (S.kana.length >= 3 ? S.kana : ALL.slice(0, 5).map((x) => x.k)).filter((x) => x !== k && x !== like && kanaOf(x)?.r !== r);
   const out = like && (knows(like) || S.kana.length < 3) ? [like] : [];
   return [...out, ...pick(pool, n)].slice(0, n);
 };
@@ -274,7 +274,7 @@ export const whichPhrase = (id: string, pool: string[]): Card => {
   return choose({ item: `p:${id}`, prompt: p.cue, pre: () => ill(p.scene), cols: 1,
     opts: [{ label: roma(id), ok: true }, ...others(id, pool).map((x) => ({ label: roma(x) }))], ok: `Correct. ${roma(id)}.`, no: `Here you would say ${roma(id)}.` });
 };
-const GLUE = new Set(['です', 'ですか', 'は', 'さん', 'みか', 'かとう', 'はい、', 'いいえ、', 'なん', 'おなまえ', 'さい', 'みかさん', 'にじゅうご', 'じゅうきゅう', 'さんじゅうに', 'にじゅうろく']);
+const GLUE = new Set(['です', 'ですか', 'は', 'さん', 'みか', 'かとう', 'はい、', 'いいえ、', 'なん', 'おなまえ', 'さい', 'みかさん', 'にじゅうご', 'じゅうきゅう', 'さんじゅうに', 'にじゅうろく', 'じ', 'はん', 'さん', 'よ', 'く', 'に', 'しち', 'じゅう']);
 /** A sentence is fair to test once every word in it has been met (names and grammar words aside). */
 export const lineKnown = (id: string) => L[id].chunks.every(([ja]) => GLUE.has(ja.replace('。', '')) || WORDS.some((w) => L[w.id].ja === ja && S.items[`w:${w.id}`]));
 /** One review question for any item, used by the warm-up and by practice. */

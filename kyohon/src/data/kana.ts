@@ -1,4 +1,4 @@
-export interface Kana { k: string; r: string; hook: string; like?: string; sound?: string }
+export interface Kana { k: string; r: string; hook: string; like?: string; sound?: string; /** How to name it in a writing task when another letter has the same sound. */ say?: string }
 /** Hiragana in chart order. Hooks are short memory aids written for this app. */
 export const ROWS: Kana[][] = [
   [{ k: 'あ', r: 'a', sound: 'as in father', hook: 'Find the capital A hiding in the middle of the letter.', like: 'お' },
@@ -45,9 +45,39 @@ export const ROWS: Kana[][] = [
    { k: 'れ', r: 're', hook: 'Like ね, but the tail kicks out.', like: 'ね' },
    { k: 'ろ', r: 'ro', hook: 'Like る with no loop: a plain road.', like: 'る' }],
   [{ k: 'わ', r: 'wa', hook: 'Like ね and れ, but it ends in one wide curve.', like: 'れ' },
-   { k: 'を', r: 'o', hook: 'Used only as a grammar marker. It is said "o".' },
+   { k: 'を', r: 'o', hook: 'Used only as a grammar marker. It is said "o".', say: 'o (the grammar marker)' },
    { k: 'ん', r: 'n', hook: 'It looks like a handwritten n.' }],
 ];
+
+/** The two marks (゛ and ゜) that change a sound. Taught in the course, after the basic letters. */
+export const MARKED: Kana[][] = [
+  [{ k: 'が', r: 'ga', hook: 'か with two small marks: the sound becomes voiced. ga.' },
+   { k: 'ぎ', r: 'gi', hook: 'き with two small marks: the sound becomes voiced. gi.' },
+   { k: 'ぐ', r: 'gu', hook: 'く with two small marks: the sound becomes voiced. gu.' },
+   { k: 'げ', r: 'ge', hook: 'け with two small marks: the sound becomes voiced. ge.' },
+   { k: 'ご', r: 'go', hook: 'こ with two small marks: the sound becomes voiced. go.' }],
+  [{ k: 'ざ', r: 'za', hook: 'さ with two small marks: the sound becomes voiced. za.' },
+   { k: 'じ', r: 'ji', hook: 'し with two small marks: the sound becomes voiced. ji.' },
+   { k: 'ず', r: 'zu', hook: 'す with two small marks: the sound becomes voiced. zu.' },
+   { k: 'ぜ', r: 'ze', hook: 'せ with two small marks: the sound becomes voiced. ze.' },
+   { k: 'ぞ', r: 'zo', hook: 'そ with two small marks: the sound becomes voiced. zo.' }],
+  [{ k: 'だ', r: 'da', hook: 'た with two small marks: the sound becomes voiced. da.' },
+   { k: 'ぢ', r: 'ji', say: 'ji (the one made from ち)', hook: 'ち with two marks. Sounds the same as じ, and is rare.' },
+   { k: 'づ', r: 'zu', say: 'zu (the one made from つ)', hook: 'つ with two marks. Sounds the same as ず, and is rare.' },
+   { k: 'で', r: 'de', hook: 'て with two small marks: the sound becomes voiced. de.' },
+   { k: 'ど', r: 'do', hook: 'と with two small marks: the sound becomes voiced. do.' }],
+  [{ k: 'ば', r: 'ba', hook: 'は with two small marks: the sound becomes voiced. ba.' },
+   { k: 'び', r: 'bi', hook: 'ひ with two small marks: the sound becomes voiced. bi.' },
+   { k: 'ぶ', r: 'bu', hook: 'ふ with two small marks: the sound becomes voiced. bu.' },
+   { k: 'べ', r: 'be', hook: 'へ with two small marks: the sound becomes voiced. be.' },
+   { k: 'ぼ', r: 'bo', hook: 'ほ with two small marks: the sound becomes voiced. bo.' }],
+  [{ k: 'ぱ', r: 'pa', hook: 'は with a small circle: the h sound becomes p. pa.' },
+   { k: 'ぴ', r: 'pi', hook: 'ひ with a small circle: the h sound becomes p. pi.' },
+   { k: 'ぷ', r: 'pu', hook: 'ふ with a small circle: the h sound becomes p. pu.' },
+   { k: 'ぺ', r: 'pe', hook: 'へ with a small circle: the h sound becomes p. pe.' },
+   { k: 'ぽ', r: 'po', hook: 'ほ with a small circle: the h sound becomes p. po.' }]
+];
 export const ALL: Kana[] = ROWS.flat();
-export const kanaOf = (k: string) => ALL.find((x) => x.k === k)!;
+const EVERY = [...ALL, ...MARKED.flat()];
+export const kanaOf = (k: string) => EVERY.find((x) => x.k === k)!;
 export const ROW_NAMES = ['vowels', 'k row', 's row', 't row', 'n row', 'h row', 'm row', 'y row', 'r row', 'w row and n'];
