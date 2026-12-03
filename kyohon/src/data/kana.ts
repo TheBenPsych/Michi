@@ -220,6 +220,15 @@ export const KANJI: Kana[] = [
   { k: '今', r: 'ima', mean: 'now', line: 'k_ima', hook: 'A roof over one moment: now, under this roof.' },
   { k: '私', r: 'watashi', mean: 'I; private', line: 'watashi', hook: 'A stalk of grain and my own elbow: mine, I.' },
   { k: '何', r: 'nan', mean: 'what', line: 'k_nan', hook: 'A person beside a box with a hook: what is in it?' },
+  { k: '右', r: 'migi', mean: 'right', line: 'migi', hook: 'A hand reaching over a mouth (口): the right hand, the one you eat with.', like: '左' },
+  { k: '左', r: 'hidari', mean: 'left', line: 'hidari', hook: 'A hand over a tool: the left hand holds the work steady.', like: '右' },
+  { k: '外', r: 'soto', mean: 'outside', line: 'k_soto', hook: 'An evening moon on the left, a fortune stick on the right: outside, under the night sky.' },
+  { k: '東', r: 'higashi', mean: 'east', line: 'k_higashi', hook: 'The sun (日) rising behind a tree: east.' },
+  { k: '西', r: 'nishi', mean: 'west', line: 'k_nishi', hook: 'A bird settling into its nest at sunset: west.' },
+  { k: '南', r: 'minami', mean: 'south', line: 'k_minami', hook: 'A warm tent with a cross on top, open to the sunny south.' },
+  { k: '北', r: 'kita', mean: 'north', line: 'k_kita', hook: 'Two people sitting back to back, turning away from the cold north wind.' },
+  { k: '学', r: 'gaku', mean: 'study; learning', line: 'k_gaku', hook: 'A child (子) under a roof with sparks of ideas above: learning.' },
+  { k: '国', r: 'kuni', mean: 'country', line: 'k_kuni', hook: 'A jewel inside a border: a country.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KANJI];

@@ -134,6 +134,8 @@ async def main():
         fa, fb = (f"public/kana/{'-'.join(f'{ord(ch):x}' for ch in x)}.mp3" for x in (a, b))
         d = dist(fa, fb); report.append(f"pair {a}/{b}: diff {d:.1f}" + ("  <-- TOO CLOSE" if d < 3 else ""))
     print("\n".join(report))
+    # Loudness + fingerprint of every kana clip, checked by the test suite (silent clips fail the build).
+    subprocess.run([sys.executable, "scripts/kana_check.py"], check=True)
     if any("TOO CLOSE" in r for r in report): sys.exit(1)
 
 asyncio.run(main())

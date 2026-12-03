@@ -13,7 +13,7 @@ export interface Item {
 }
 export type Rhythm = 'daily' | 'often' | 'sometimes';
 export type Size = 2 | 6 | 15;
-export interface Settings { theme: 'auto' | 'light' | 'dark'; sfx: boolean; motion: boolean; speech: boolean; strict: boolean; warm: 3 | 5 | 10; text: 0 | 1 | 2; rhythm: Rhythm; size: Size; remind: number }
+export interface Settings { theme: 'auto' | 'light' | 'dark'; sfx: boolean; motion: boolean; speech: boolean; strict: boolean; paper: boolean; warm: 3 | 5 | 10; text: 0 | 1 | 2; rhythm: Rhythm; size: Size; remind: number }
 export interface State {
   started: boolean;
   /** Steps of Chapter 1 finished (0 to 5). */
@@ -42,7 +42,7 @@ export const dev = { on: flag() };
 /** The secret code that unlocks dev tools (typed on the Me page). */
 export const DEV_CODE = 'shirube-dev';
 const fresh = (): State => ({ started: false, step: 0, pos: 0, kana: [], base: [], items: {}, warmDay: 0, lastDay: 0, backDay: 0, hooks: {}, log: {},
-  settings: { theme: 'auto', sfx: true, motion: true, speech: true, strict: false, warm: 3, text: 0, rhythm: 'daily', size: 6, remind: -1 } });
+  settings: { theme: 'auto', sfx: true, motion: true, speech: true, strict: false, paper: false, warm: 3, text: 0, rhythm: 'daily', size: 6, remind: -1 } });
 export const DAY = 86400000;
 export const today = (now = Date.now()) => Math.floor((now - new Date(now).getTimezoneOffset() * 60000) / DAY);
 const GAPS = [1, 2, 4, 7, 14, 30];

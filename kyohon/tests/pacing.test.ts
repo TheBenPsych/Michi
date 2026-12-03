@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { L, WORDS, PHRASES, STEP_KANA, STEPS, STEP_ITEMS, GRAMMAR, CHAPTERS, where } from '../src/data/content';
-import { ALL, ROWS, KALL, KMARKED, KSMALL, LONG, SOUNDALIKE, soundAlike, kanaOf, kata, hira, isKanji, EVERYKANA } from '../src/data/kana';
+import { ALL, ROWS, KALL, KMARKED, KSMALL, LONG, KANJI, SOUNDALIKE, soundAlike, kanaOf, kata, hira, isKanji, EVERYKANA } from '../src/data/kana';
 import strokes from '../src/data/strokes.json';
+import manifest from '../public/kana/manifest.json';
 import { romajiOk } from '../src/cards';
 import { judge } from '../src/pad';
 import { grade, dueItems, S, today, recall, applyFadeCheck, fadeSample, strength, needsRescue, confuse, away } from '../src/store';
@@ -84,6 +85,13 @@ describe('answer checking', () => {
     expect(judge([line(22, 22, 21, 88)], model).msg).toMatch(/2 strokes/);
     expect(judge([line(20, 90, 20, 20), line(70, 30, 80, 70)], model).msg).toMatch(/other way/);
     expect(judge([line(60, 20, 60, 90), line(70, 30, 80, 70)], model).ok).toBe(false);
+    // Written half size in a corner, or bigger and shifted: same letter, so it passes.
+    const scaled = (k: number, dx: number, dy: number) => model.map((s) => s.map(([x, y]) => [x * k + dx, y * k + dy] as [number, number]));
+    expect(judge(scaled(0.5, 50, 50), model).ok).toBe(true);
+    expect(judge(scaled(1.2, -10, -12), model).ok).toBe(true);
+    // A mouse gets a little more room, but a wrong shape still fails.
+    expect(judge([line(26, 26, 18, 86), line(64, 36, 84, 70)], model, false, true).ok).toBe(true);
+    expect(judge(scaled(0.5, 50, 50).reverse(), model, false, true).ok).toBe(false);
   });
 });
 describe('review schedule', () => {
@@ -178,5 +186,18 @@ describe('desktop: progress file and kana recordings', () => {
   it('every kana has a normal and a slow recording for the computer', () => {
     const clips = Object.keys(import.meta.glob('../public/kana/*.mp3', { query: '?url' }));
     for (const k of ALL) for (const end of ['', '-s']) expect(clips).toContain(`../public/kana/${k.k.codePointAt(0)!.toString(16)}${end}.mp3`);
+  });
+  it('every kana and kanji has a clip that is there and not silent (katakana share the hiragana clips)', () => {
+    const man = manifest as Record<string, { peak: number; sha1: string }>, clips = Object.keys(import.meta.glob('../public/kana/*.mp3', { query: '?url' }));
+    for (const k of [...ALL, ...KALL]) {
+      if (['っ', 'ッ', 'ー'].includes(k.k)) continue;
+      for (const end of ['', '-s']) {
+        const f = `${[...hira(k.k)].map((c) => c.codePointAt(0)!.toString(16)).join('-')}${end}.mp3`;
+        expect(man[f], `${k.k}: ${f} measured (run scripts/kana_check.py)`).toBeTruthy();
+        expect(man[f].peak, `${k.k}: ${f} is silent`).toBeGreaterThan(-30);
+        expect(clips, `${k.k}: ${f}`).toContain(`../public/kana/${f}`);
+      }
+    }
+    for (const k of KANJI) { expect(L[k.line!], `${k.k} has a voice line`).toBeTruthy(); expect(Object.keys(CLIPS)).toContain(`../public/voice/${k.line}-${L[k.line!].voices.includes('f') ? 'f' : L[k.line!].voices[0]}.mp3`); }
   });
 });
