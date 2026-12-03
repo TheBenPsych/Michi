@@ -4,7 +4,8 @@ export interface Line { ja: string; tts: string; en: string; chunks: string[][];
 export const L = LINES as Record<string, Line>;
 export type Scene = 'morning' | 'day' | 'evening' | 'gift' | 'excuse' | 'house' | 'blue' | 'station' | 'face' | 'red' | 'pond' | 'sign'
   | 'sushi' | 'umbrella' | 'chair' | 'meet' | 'octopus' | 'mouth' | 'hand' | 'desk' | 'me' | 'student' | 'teacher' | 'noren'
-  | 'cat' | 'dog' | 'meat' | 'crab' | 'flower' | 'person' | 'boat' | 'star' | 'yes' | 'no' | 'ear' | 'peach' | 'insect' | 'nametag' | 'catcafe';
+  | 'cat' | 'dog' | 'meat' | 'crab' | 'flower' | 'person' | 'boat' | 'star' | 'yes' | 'no' | 'ear' | 'peach' | 'insect' | 'nametag' | 'catcafe'
+  | 'mountain' | 'snow' | 'sakura' | 'cake' | 'yu' | 'num1' | 'num2' | 'num3' | 'num4' | 'num5' | 'num6' | 'num7' | 'num8' | 'num9' | 'num10';
 
 export interface Phrase { id: string; scene: Scene; when: string; cue: string }
 export const PHRASES: Phrase[] = [
@@ -30,6 +31,9 @@ export const WORDS: Word[] = [
   { id: 'hana', scene: 'flower', step: 12 }, { id: 'hito', scene: 'person', step: 12 }, { id: 'fune', scene: 'boat', step: 12 }, { id: 'hoshi', scene: 'star', step: 12 },
   { id: 'hai', scene: 'yes', step: 13 }, { id: 'iie', scene: 'no', step: 13 },
   { id: 'mimi', scene: 'ear', step: 14 }, { id: 'momo', scene: 'peach', step: 14 }, { id: 'mushi', scene: 'insect', step: 14 }, { id: 'namae', scene: 'nametag', step: 14 },
+  { id: 'yama', scene: 'mountain', step: 16 }, { id: 'yuki', scene: 'snow', step: 16 }, { id: 'yoru', scene: 'evening', step: 16 }, { id: 'sakura', scene: 'sakura', step: 16 },
+  { id: 'num1', scene: 'num1', step: 17 }, { id: 'num2', scene: 'num2', step: 17 }, { id: 'num3', scene: 'num3', step: 17 }, { id: 'num4', scene: 'num4', step: 17 }, { id: 'num5', scene: 'num5', step: 17, mixed: true },
+  { id: 'num6', scene: 'num6', step: 18 }, { id: 'num7', scene: 'num7', step: 18 }, { id: 'num8', scene: 'num8', step: 18 }, { id: 'num9', scene: 'num9', step: 18, mixed: true }, { id: 'num10', scene: 'num10', step: 18, mixed: true },
 ];
 export const word = (id: string) => WORDS.find((w) => w.id === id)!;
 
@@ -52,6 +56,14 @@ export const GRAMMAR: Grammar[] = [
     note: 'なん (nan) means “what”. Put it where the answer will go: なんですか, “what is it?”. The answer has the same shape: ももです.',
     more: 'Before です the word for what is said なん. You will meet its other form, なに, later. おなまえ is “name” with the polite お in front, used for someone else’s name, never your own.',
     examples: ['s_nan', 's_onamae', 's_momo_desu', 's_mushi_desu', 's_namae_mika'] },
+  { id: 'num', title: 'Numbers 11 to 99', pattern: '[tens] じゅう [ones]',
+    note: 'Bigger numbers are built like sums. 11 is じゅう いち (ten one), 20 is に じゅう (two ten), and 35 is さん じゅう ご (three ten five).',
+    more: 'Nothing new to learn after ten: every number up to 99 is made from the ten words you know. 4 is usually よん and 7 usually なな in bigger numbers.',
+    examples: ['n_11', 'n_20', 'n_35', 'n_47', 'n_99'] },
+  { id: 'sai', title: '… さい · years old', pattern: '[number] さいです',
+    note: 'Add さい (sai) to a number for age: にじゅうご さいです, “I am 25”. To ask, use なん: なんさいですか, “how old are you?”.',
+    more: 'A few ages change their sound: 1 is いっさい, 8 is はっさい, 10 and 20 years are じゅっさい and はたち. Those come later; the ages here are all regular.',
+    examples: ['s_nansai', 's_25sai', 's_19sai', 's_32sai', 's_mika_sai'] },
 ];
 export const grammar = (id: string) => GRAMMAR.find((g) => g.id === id)!;
 
@@ -65,7 +77,7 @@ export interface Step {
 }
 export interface Chapter { title: string; can: string; story: string; cover: Scene; sign?: { scene: Scene; title: string; text: string }; steps: Step[] }
 
-const K1 = 'あいうえおかきくけこ', K2 = K1 + 'さしすせそ', K3 = K2 + 'たちつてと', K4 = K3 + 'なにぬねの', K5 = K4 + 'はひふへほ', K6 = K5 + 'まみむめも';
+const K1 = 'あいうえおかきくけこ', K2 = K1 + 'さしすせそ', K3 = K2 + 'たちつてと', K4 = K3 + 'なにぬねの', K5 = K4 + 'はひふへほ', K6 = K5 + 'まみむめも', K7 = K6 + 'やゆよらりるれろ', K8 = K7 + 'わをん';
 const ks = (s: string) => [...s].map((k) => `k:${k}`);
 export const CHAPTERS: Chapter[] = [
   { title: 'First words', can: 'greet people, say thank you and excuse me, and read ten letters', cover: 'morning',
@@ -112,6 +124,21 @@ export const CHAPTERS: Chapter[] = [
         kana: K6, items: [...ks('まみむめも'), 'w:mimi', 'w:momo', 'w:mushi', 'w:namae', 'g:nan'], scene: 'nametag', tags: ['read', 'listen'] },
       { title: 'Put it together', sub: 'A conversation and the chapter check', mins: 8, can: '', next: '', story: 'After class a new student asked Mika her name. This time she asked him back.',
         kana: K6, items: [], scene: 'person', tags: ['speak', 'read'] },
+    ] },
+  { title: 'Numbers', can: 'count to 99, ask and give an age, and read every basic hiragana letter', cover: 'mountain',
+    story: 'Spring comes to Tokyo. The class plans a trip to see the cherry blossom, and Mr Katō needs everyone’s age for the train tickets.',
+    sign: { scene: 'yu', title: 'You can read this curtain', text: 'A curtain with the single letter ゆ hangs over the door of a public bath or hot spring. ゆ means hot water.' },
+    steps: [
+      { title: 'The y and r rows', sub: 'や ゆ よ ら り る れ ろ and four words', mins: 11, can: 'You can read and write the y and r rows', story: 'Mr Katō showed photos of the mountain they would visit: snow on top, cherry blossom below.', next: 'Next: the last three letters, and counting to five.',
+        kana: K7, items: [...ks('やゆよらりるれろ'), 'w:yama', 'w:yuki', 'w:yoru', 'w:sakura'], scene: 'sakura', tags: ['read'] },
+      { title: 'The last letters', sub: 'わ を ん and numbers 1 to 5', mins: 10, can: 'You can read every basic hiragana letter and count to five', story: 'With わ, を and ん, Mika had every basic letter. Then the class started counting.', next: 'Next: six to ten.',
+        kana: K8, items: [...ks('わをん'), 'w:num1', 'w:num2', 'w:num3', 'w:num4', 'w:num5'], scene: 'num3', tags: ['read', 'listen'] },
+      { title: 'Six to ten', sub: 'ろく なな はち きゅう じゅう', mins: 8, can: 'You can count to ten', story: 'They counted the train stops on the map: ten exactly.', next: 'Next: every number up to 99.',
+        kana: K8, items: ['w:num6', 'w:num7', 'w:num8', 'w:num9', 'w:num10'], scene: 'num10', tags: ['listen', 'read'] },
+      { title: 'How old are you?', sub: 'Numbers to 99, and さい', mins: 10, can: 'You can say any number to 99 and give your age', story: 'Mr Katō went round the room: なんさいですか? Mika answered first.', next: 'Next: listening to numbers, then the chapter check.',
+        kana: K8, items: ['g:num', 'g:sai'], scene: 'cake', tags: ['listen', 'speak'] },
+      { title: 'Put it together', sub: 'Numbers by ear and the chapter check', mins: 8, can: '', next: '', story: 'On the day of the trip they ended up at a hot spring under the snowy mountain.',
+        kana: K8, items: [], scene: 'mountain', tags: ['listen', 'read'] },
     ] },
 ];
 

@@ -36,6 +36,11 @@ describe('content is complete', () => {
   it('every phrase and word has a line, and romaji chunks cover the Japanese', () => {
     for (const x of [...WORDS, ...PHRASES, ...GRAMMAR.flatMap((g) => g.examples.map((id) => ({ id })))]) { expect(L[x.id], x.id).toBeTruthy(); expect(L[x.id].chunks.map((c) => c[0]).join('')).toBe(L[x.id].ja); }
   });
+  it('every word, phrase, step and chapter has its drawing', async () => {
+    const { SCENES } = await import('../src/art');
+    const used = [...WORDS.map((w) => w.scene), ...PHRASES.map((p) => p.scene), ...STEPS.map((s) => s.scene), ...CHAPTERS.flatMap((c) => [c.cover, ...(c.sign ? [c.sign.scene] : [])])];
+    for (const sc of used) expect(SCENES[sc], sc).toMatch(/^<svg/);
+  });
   it('chapters map onto steps', () => {
     expect(STEPS.length).toBe(CHAPTERS.reduce((a, c) => a + c.steps.length, 0));
     expect(where(5)).toMatchObject({ ch: 1, i: 0, first: 5 });

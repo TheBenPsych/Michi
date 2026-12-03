@@ -28,7 +28,11 @@ const person = (x: number, y: number, top: string, hair: string, s = 1) =>
 const HAIR_SHORT = 'M-13 18c-1-12 5-17 13-17s14 5 13 17c-4-7-8-9-13-9s-9 2-13 9z';
 const HAIR_BACK = 'M-13 18a13 13 0 0 1 26 0c0 8-5 13-13 13s-13-5-13-13z';
 
-export const SCENES: Record<Scene, string> = {
+/** A number card: the digits, and the same number of dots below, so the picture shows the amount without any Japanese. */
+const numCard = (n: number) => svg(`The number ${n}`, `<rect width="280" height="160" fill="#EEE9DD"/><rect x="70" y="14" width="140" height="132" rx="10" fill="#FFFDF8" ${O}/>` +
+  `<text x="140" y="84" text-anchor="middle" font-size="58" font-family="Lexend,sans-serif" font-weight="600" fill="#2D2823">${n}</text>` +
+  Array.from({ length: n }, (_, i) => `<circle cx="${140 - ((Math.min(n, 5) - 1) * 14) / 2 + (i % 5) * 14}" cy="${108 + Math.floor(i / 5) * 14}" r="5" fill="${RED}"/>`).join(''));
+export const SCENES = {
   morning: svg('A quiet street at sunrise',
     `<defs><linearGradient id="am" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7C99A"/><stop offset="1" stop-color="#FBEBD0"/></linearGradient></defs>` +
     `<rect width="280" height="160" fill="url(#am)"/><circle cx="182" cy="98" r="46" fill="#F2A65A" opacity=".2"/><circle cx="182" cy="98" r="30" fill="#F2A65A"/>` +
@@ -209,8 +213,27 @@ export const SCENES: Record<Scene, string> = {
     `<rect x="48" y="70" width="90" height="70" fill="${GLASS}"/><rect x="160" y="70" width="70" height="90" fill="${WOOD}"/><circle cx="218" cy="116" r="3" fill="${INK}"/>` +
     `<path d="M70 140c-2-12 2-20 12-20s14 8 12 20z" fill="#E39A4C"/><path d="M72 122l2-8l6 6M92 122l-2-8l-6 6" fill="#E39A4C"/>` +
     `<path d="M150 40v8M210 40v8" fill="none"/><rect x="140" y="48" width="80" height="22" rx="4" fill="#FFFDF8"/></g>` +
-    `<text x="180" y="65" text-anchor="middle" font-size="17" font-family="Zen Maru Gothic,sans-serif" font-weight="700" fill="#2D2823" letter-spacing="6">ねこ</text>`)
-};
+    `<text x="180" y="65" text-anchor="middle" font-size="17" font-family="Zen Maru Gothic,sans-serif" font-weight="700" fill="#2D2823" letter-spacing="6">ねこ</text>`),
+  mountain: svg('A mountain with snow on top',
+    `<rect width="280" height="160" fill="#D6E8F2"/><g ${O}><path d="M30 140L140 26l110 114z" fill="#7C8FA6"/><path d="M106 62l34-36l34 36l-12 8l-10-8l-12 10l-12-10l-10 8z" fill="#FFFDF8"/></g>` +
+    `<path d="M0 132q70-14 140 0t140 0V160H0z" fill="#9DBB8D"/><g fill="#F4B6C0" stroke="${INK}" stroke-width="1.5"><circle cx="40" cy="128" r="10"/><circle cx="56" cy="122" r="9"/><circle cx="232" cy="126" r="10"/><circle cx="248" cy="120" r="8"/></g>`),
+  snow: svg('Snow falling on a small house',
+    `<rect width="280" height="160" fill="#C9D6E6"/>` + house(100, 136, 80, 44, SLATE, CREAM, true) +
+    `<path d="M92 94q48-20 96 0" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round"/><rect y="132" width="280" height="28" fill="#F4F7FB"/><path d="M0 132h280" stroke="${INK}" stroke-width="2"/>` +
+    `<g fill="#fff"><circle cx="30" cy="30" r="4"/><circle cx="70" cy="60" r="3"/><circle cx="50" cy="100" r="4"/><circle cx="220" cy="24" r="4"/><circle cx="246" cy="70" r="3"/><circle cx="206" cy="96" r="4"/><circle cx="130" cy="20" r="3"/><circle cx="160" cy="40" r="3"/></g>`),
+  sakura: svg('A branch of cherry blossom',
+    `<rect width="280" height="160" fill="#EEF0F8"/><path d="M10 140C80 110 140 60 270 30" stroke="#6B4A33" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M150 76l20 40M90 110l-10-40" stroke="#6B4A33" stroke-width="4" fill="none" stroke-linecap="round"/>` +
+    [[80, 66], [172, 120], [200, 40], [120, 90], [240, 30], [60, 118]].map(([x, y]) => `<g transform="translate(${x} ${y})" ${O} stroke-width="1.5">${[0, 72, 144, 216, 288].map((a) => `<ellipse cx="0" cy="-10" rx="7" ry="10" fill="#F6C6D2" transform="rotate(${a})"/>`).join('')}<circle r="4" fill="#E0708E"/></g>`).join('')),
+  cake: svg('A birthday cake with candles',
+    `<rect width="280" height="160" fill="#F4E8F0"/><g ${O}><ellipse cx="140" cy="134" rx="80" ry="10" fill="#FFFDF8"/><rect x="82" y="80" width="116" height="52" rx="6" fill="#F6D9B8"/>` +
+    `<path d="M82 92q14 12 29 0t29 0t29 0t29 0" fill="#FFFDF8"/><path d="M112 80V56M140 80V52M168 80V56" stroke-width="5" stroke="#7FA4D8"/></g>` +
+    `<path d="M112 48q-5 -8 0 -14q5 6 0 14zM140 44q-5 -8 0 -14q5 6 0 14zM168 48q-5 -8 0 -14q5 6 0 14z" fill="#F5B041"/>`),
+  yu: svg('A doorway with a curtain showing the single letter ゆ',
+    `<rect width="280" height="160" fill="#E8DFD0"/><rect x="40" y="10" width="200" height="150" fill="#6B4A33" stroke="${INK}" stroke-width="2"/><rect x="58" y="70" width="164" height="90" fill="#3F3229"/>` +
+    `<path d="M50 22h180" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><g ${O}><path d="M56 24h82v70h-82z" fill="#2E4A6B"/><path d="M142 24h82v70h-82z" fill="#B5482F"/></g>` +
+    `<text x="140" y="80" text-anchor="middle" font-size="56" font-family="Zen Maru Gothic,sans-serif" font-weight="700" fill="#FFF7E8">ゆ</text>`),
+  ...Object.fromEntries(Array.from({ length: 10 }, (_, i) => [`num${i + 1}`, numCard(i + 1)]))
+} as Record<Scene, string>;
 
 export function ill(scene: Scene, cls = ''): HTMLElement {
   const d = document.createElement('div');

@@ -1,6 +1,6 @@
 /** The course chapters as short steps, plus the generic "learn a row of kana" lesson used by the trainer. */
 import { Card } from './engine';
-import { grammarNote, buildLine, meaningOf, dialogue, pickPic, hear, meetKana, writeKana, recallSound, recallLetter, meetWord, spell, typeSound, sayIt, whenPhrase, whichPhrase, choose, shuffle, pick, practise } from './cards';
+import { hearNumber, grammarNote, buildLine, meaningOf, dialogue, pickPic, hear, meetKana, writeKana, recallSound, recallLetter, meetWord, spell, typeSound, sayIt, whenPhrase, whichPhrase, choose, shuffle, pick, practise } from './cards';
 import { S } from './store';
 import { phrase } from './data/content';
 
@@ -28,6 +28,7 @@ export function wordSet(ids: string[], old: string[] = []): Card[] {
 
 const GREET = ['ohayo', 'konnichiwa', 'konbanwa'], ALLP = [...GREET, 'arigato', 'sumimasen'];
 export function stepCards(n: number, base: string[] = S.kana): Card[] {
+  if (n >= 15) return chapter4(n - 15, base);
   if (n >= 10) return chapter3(n - 10, base);
   if (n >= 5) return chapter2(n - 5, base);
   // Every new item: study it, practise it without grading, and only then test it.
@@ -138,5 +139,38 @@ function chapter3(n: number, base: string[]): Card[] {
       buildLine(pick(['s_hai_neko', 's_iie_inu', 's_neko_ka'], 1)[0], KA, 'g:ka'), meaningOf('s_onamae', NAN, 'g:nan'), buildLine('s_wgaku', WA, 'g:wa'),
     ]),
     sayIt({ id: 's_gaku_ka', cue: 'Ask him if he is a student.', scene: 'student', text: true, item: 'g:ka' }),
+  ];
+}
+
+/* ---------- Chapter 4: Numbers ---------- */
+const YW = ['yama', 'yuki', 'yoru', 'sakura'], N15 = ['num1', 'num2', 'num3', 'num4', 'num5'], N610 = ['num6', 'num7', 'num8', 'num9', 'num10'];
+const NUM = ['n_11', 'n_20', 'n_35', 'n_47', 'n_99'], SAI = ['s_nansai', 's_25sai', 's_19sai', 's_32sai', 's_mika_sai'];
+function chapter4(n: number, base: string[]): Card[] {
+  if (n === 0) return [...kanaLesson([...'やゆよらりるれろ'], [...'まみむめも'], base), ...wordSet(YW, MW),
+    typeSound('よる'), ...shuffle([spell('yama', 'pic'), spell('yuki', 'audio'), spell('yoru', 'pic'), spell('sakura', 'audio')])];
+  if (n === 1) return [...kanaLesson([...'わをん'], [...'やゆよらりるれろ'], base), ...wordSet(N15, ['yama', 'yuki']),
+    typeSound('わん'), ...shuffle([spell('num1', 'audio'), spell('num2', 'pic'), spell('num3', 'audio'), spell('num4', 'pic'), pickPic('num5', N15, 'hear', true)])];
+  if (n === 2) return [...wordSet(N610, N15),
+    ...shuffle([spell('num6', 'audio'), spell('num7', 'pic'), spell('num8', 'audio'), pickPic('num9', [...N15, ...N610], 'hear', true), pickPic('num10', [...N15, ...N610], 'read', true)])];
+  if (n === 3) return [
+    grammarNote('num', ['n_11', 'n_20', 'n_35']),
+    practise(hearNumber('n_47', 'g:num')), practise(buildLine('n_99', NUM, 'g:num')), practise(hearNumber('n_11', 'g:num')),
+    hearNumber('n_20', 'g:num'), hearNumber('n_35', 'g:num'), buildLine('n_47', NUM, 'g:num'),
+    grammarNote('sai', ['s_nansai', 's_25sai', 's_19sai']),
+    practise(meaningOf('s_32sai', SAI, 'g:sai')), practise(buildLine('s_25sai', SAI, 'g:sai')),
+    meaningOf('s_19sai', SAI, 'g:sai'), buildLine('s_nansai', SAI, 'g:sai'), meaningOf('s_mika_sai', SAI, 'g:sai'),
+    sayIt({ id: 's_25sai', cue: 'Mr Katō asks your age. Answer that you are 25.', partner: { id: 's_nansai', who: 'Mr Katō' }, text: true, item: 'g:sai' }),
+  ];
+  // Step 5: numbers by ear, then the chapter check.
+  return [
+    dialogue('Buying tickets: Mr Katō checks ages.', [['Mr Katō', 'm', 's_nansai'], ['Mika', 'f', 's_25sai'], ['Mr Katō', 'm', 's_32sai']]),
+    ...shuffle<Card>([
+      hearNumber(pick(NUM, 1)[0], 'g:num'), hearNumber(pick(['n_11', 'n_99'], 1)[0], 'g:num'),
+      recallLetter(pick([...'やゆよ'], 1)[0]), recallSound(pick([...'らりるれろ'], 1)[0]), recallLetter(pick([...'わをん'], 1)[0]), recallSound(pick([...'ぬめねれわ'], 1)[0]),
+      writeKana(pick([...'やゆよらるろわん'], 1)[0], 'free'), typeSound('さくら', { item: 'k:ら' }),
+      spell(pick(YW, 1)[0], 'pic'), spell(pick(['num1', 'num3', 'num6', 'num8'], 1)[0], 'audio'),
+      meaningOf(pick(['s_19sai', 's_32sai'], 1)[0], SAI, 'g:sai'), meaningOf('s_onamae', NAN, 'g:nan'),
+    ]),
+    sayIt({ id: 's_nansai', cue: 'Ask the person next to you how old they are.', scene: 'person', text: true, item: 'g:sai' }),
   ];
 }

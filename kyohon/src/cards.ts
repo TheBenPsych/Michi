@@ -274,7 +274,7 @@ export const whichPhrase = (id: string, pool: string[]): Card => {
   return choose({ item: `p:${id}`, prompt: p.cue, pre: () => ill(p.scene), cols: 1,
     opts: [{ label: roma(id), ok: true }, ...others(id, pool).map((x) => ({ label: roma(x) }))], ok: `Correct. ${roma(id)}.`, no: `Here you would say ${roma(id)}.` });
 };
-const GLUE = new Set(['です', 'ですか', 'は', 'さん', 'みか', 'かとう', 'はい、', 'いいえ、', 'なん', 'おなまえ']);
+const GLUE = new Set(['です', 'ですか', 'は', 'さん', 'みか', 'かとう', 'はい、', 'いいえ、', 'なん', 'おなまえ', 'さい', 'みかさん', 'にじゅうご', 'じゅうきゅう', 'さんじゅうに', 'にじゅうろく']);
 /** A sentence is fair to test once every word in it has been met (names and grammar words aside). */
 export const lineKnown = (id: string) => L[id].chunks.every(([ja]) => GLUE.has(ja.replace('。', '')) || WORDS.some((w) => L[w.id].ja === ja && S.items[`w:${w.id}`]));
 /** One review question for any item, used by the warm-up and by practice. */
@@ -352,5 +352,25 @@ export const dialogue = (title: string, lines: [string, 'f' | 'm', string][]): C
     lines.forEach(([who, v, id]) => body.append(h('div', { class: 'dl' }, av(v), h('div', null, h('div', { class: 'who' }, who), h('div', { class: 'ja' }, rl(id)), h('div', { class: 'hint' }, L[id].en)), playBtn(() => sayLine(id, v), '▶', 'sm'))));
     (async () => { for (const [, v, id] of lines) await sayLine(id, v); })();
     run.footer('Next', run.next);
+  },
+});
+
+/** Hear a number, type it in digits. */
+export const hearNumber = (id: string, item?: string): Card => ({
+  item,
+  tag: 'listen',
+  build(run, body) {
+    const want = L[id].en.replace(/\D/g, '');
+    const input = h('input', { class: 'in', type: 'text', inputmode: 'numeric', autocomplete: 'off', placeholder: 'for example: 42', 'aria-label': 'The number in digits' }) as HTMLInputElement;
+    const check = () => {
+      if (!input.value.trim()) return;
+      const ok = input.value.replace(/\D/g, '') === want; input.disabled = true;
+      run.answer(ok, ok ? `Correct. ${L[id].ja} is ${want}.` : `That was ${want}: ${L[id].chunks.map((c) => c[1]).join(' ')}.`, { undo: true });
+    };
+    input.addEventListener('input', () => run.enable(!!input.value.trim()));
+    input.addEventListener('keydown', (e) => { if ((e as KeyboardEvent).key === 'Enter' && !input.disabled) check(); });
+    body.append(h('p', { class: 'p' }, (this as Card).practice ? 'Practice. Listen, then type the number.' : 'Listen, then type the number.'), h('div', { class: 'row c' }, playBtn(() => sayLine(id)), playBtn(() => sayLine(id, 'f', true), '½')), h('div', { class: 'row' }, input));
+    sayLine(id);
+    run.footer('Check', check, false);
   },
 });
