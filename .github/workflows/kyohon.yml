@@ -100,7 +100,19 @@ jobs:
     if: github.ref == 'refs/heads/main'
     needs: [apk, windows]
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .
     steps:
+      # The merged pull request's title becomes the "What's new" line the app shows before updating.
+      - name: What's new
+        id: new
+        env:
+          MSG: ${{ github.event.head_commit.message }}
+        run: |
+          line=$(printf '%s\n' "$MSG" | head -n1 | sed -E 's/ \(#[0-9]+\)$//')
+          echo "text=${line:-Small fixes and improvements.}" >> "$GITHUB_OUTPUT"
+
       - uses: actions/download-artifact@v4
         with:
           path: out
@@ -111,6 +123,11 @@ jobs:
           tag_name: shirube-${{ github.run_number }}
           name: Shirube 0.1.${{ github.run_number }}
           body: |
+            ## What's new
+            ${{ steps.new.outputs.text }}
+
+            ## How to install
+            Shirube updates itself: it offers each new version when it opens, or tap Me > Check for updates.
             Phone: install Shirube.apk on your Android phone. It installs next to Michi, updates over earlier Kyōhon and Shirube versions and keeps your progress.
             Windows: run Shirube-Setup.exe. If Windows shows "Windows protected your PC", click More info, then Run anyway. Updates install over the old version and keep your progress. If the old Kyōhon app is still installed, remove it in Windows Settings > Apps; your progress stays.
           files: |
