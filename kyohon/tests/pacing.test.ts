@@ -86,3 +86,18 @@ describe('review schedule', () => {
     expect(needsRescue()).toEqual(['め', 'ぬ']);
   });
 });
+
+describe('pacing: new words are studied and practised before they are tested', () => {
+  it('every graded word card in Chapter 1 comes after its study card and at least two practice cards', async () => {
+    const { stepCards } = await import('../src/lessons');
+    S.kana = [...'あいうえおかきくけこ'];
+    for (let n = 0; n < STEPS.length; n++) {
+      const cards = stepCards(n, [...'あいうえおかきくけこ']), seen: Record<string, { study: number; practice: number }> = {};
+      for (const c of cards) {
+        if (c.learn) { const s = (seen[c.learn] ||= { study: 0, practice: 0 }); if (c.practice) s.practice++; else s.study++; }
+        const w = c.item?.startsWith('w:') ? c.item : null, introduced = WORDS.find((x) => `w:${x.id}` === w)?.step === n + 1;
+        if (w && introduced) { expect(seen[w]?.study, `${w} studied before step ${n + 1} test`).toBeGreaterThan(0); expect(seen[w]?.practice ?? 0, `${w} practised`).toBeGreaterThanOrEqual(2); }
+      }
+    }
+  });
+});

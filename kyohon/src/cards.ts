@@ -108,17 +108,25 @@ export const writeKana = (k: string, mode: 'trace' | 'free'): Card => ({
   },
 });
 
-/** Words made only of letters the learner knows. Tap to hear. */
-export const showWords = (ids: string[], lead = 'You can already read real words. Tap each one to hear it.'): Card => ({
-  tag: 'read',
+/** Study one new word on its own screen: picture, word, meaning and voice. Listen, then say it aloud. Nothing is graded. */
+export const meetWord = (id: string, n?: [number, number]): Card => ({
+  tag: 'listen',
+  learn: `w:${id}`,
   build(run, body) {
-    body.append(h('p', { class: 'p' }, lead), h('div', { class: 'wg' }, ...ids.map((id) => {
-      meet(`w:${id}`);
-      return h('button', { class: 'wc', onclick: () => sayLine(id) }, ill(word(id).scene), h('b', { lang: 'ja' }, L[id].ja), h('small', null, L[id].en), h('span', { class: 'pb' }, ic('sound', '')));
-    })));
-    run.footer('Next', run.next);
+    if (n) body.append(h('p', { class: 'hint c' }, `New word ${n[0]} of ${n[1]}, made from letters you know`));
+    body.append(ill(word(id).scene), h('div', { class: 'kbig jp two', lang: 'ja' }, L[id].ja), h('p', { class: 'p c' }, h('b', null, L[id].en)), audioRow(id),
+      h('p', { class: 'hint c' }, 'Listen, then say it aloud.'));
+    sayLine(id); meet(`w:${id}`);
+    run.footer('I said it', run.next);
   },
 });
+/** Practice, not a test: hear a word or read it, then pick its picture. Misses come back, but nothing is recorded. */
+export const pickPic = (id: string, pool: string[], by: 'hear' | 'read'): Card => {
+  const opts: Opt[] = [{ scene: word(id).scene, small: L[id].en, ok: true }, ...pick(pool.filter((x) => x !== id), 2).map((x) => ({ scene: word(x).scene, small: L[x].en }))];
+  return { ...choose({ prompt: by === 'hear' ? 'Practice. Listen, then pick the picture.' : 'Practice. Read the word, then pick the picture.', audio: by === 'hear' ? () => sayLine(id) : undefined,
+    big: by === 'read' ? L[id].ja : undefined, cols: opts.length === 2 ? 2 : 3, opts,
+    ok: `Correct. ${L[id].ja} · ${L[id].en}`, no: `${L[id].ja} means ${L[id].en}.` }), learn: `w:${id}`, practice: true };
+};
 
 /** Spell a word by tapping kana tiles, from its picture or from its sound. */
 export const spell = (id: string, cue: 'pic' | 'audio'): Card => ({

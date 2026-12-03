@@ -7,6 +7,9 @@ export interface Card {
   /** The item this card tests (k:あ, w:ie, p:ohayo). Graded on the first try only. */
   item?: string;
   retry?: boolean;
+  /** The item this card teaches (study) or lets the learner try without grading (practice). Used by the pacing test. */
+  learn?: string;
+  practice?: boolean;
   /** What kind of task this is: shown as a coloured tag above the card. */
   tag?: Tag;
   build(run: Run, body: HTMLElement): void;
