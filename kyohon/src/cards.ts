@@ -21,8 +21,8 @@ const playBtn = (fn: () => void, label = '▶', cls = '') => h('button', { class
 /** Japanese with romaji under any chunk that has a letter the learner has not been taught. Taught letters are in ink. */
 export function rl(id: string): HTMLElement {
   return h('div', { class: 'rl', lang: 'ja' }, ...L[id].chunks.map(([ja, ro]) => {
-    const all = [...ja].every(knows);
-    return h('span', null, h('span', { style: { flexDirection: 'row' } }, ...[...ja].map((c) => (knows(c) ? c : h('i', null, c)))), h('small', { lang: 'en' }, all ? '' : ro));
+    const all = [...ja].every((c) => knows(c) || /[。、？！]/.test(c));
+    return h('span', null, h('span', { style: { flexDirection: 'row' } }, ...[...ja].map((c) => (knows(c) || /[。、？！]/.test(c) ? c : h('i', null, c)))), h('small', { lang: 'en' }, all ? '' : ro));
   }));
 }
 const audioRow = (id: string) => h('div', { class: 'row c' }, playBtn(() => sayLine(id)), playBtn(() => sayLine(id, 'f', true), '½'));

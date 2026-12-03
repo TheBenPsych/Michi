@@ -191,6 +191,19 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'Family photos and the chapter check', mins: 9, can: '', next: '', story: 'When her parents arrived, Mika introduced them to Mr Sato next door, in Japanese.',
         kana: K13, items: [], scene: 'mother', tags: ['speak', 'read'] },
     ] },
+  { title: 'Review: the first six', can: 'read and understand a short self-introduction, and give your own', cover: 'meet',
+    story: 'A month in, Mr Katō asks everyone to write a short introduction for the class wall. Nothing new this time: just everything so far, put to use.',
+    sign: { scene: 'nametag', title: 'You can read this', text: 'At a first class or a meeting in Japan you often get a name badge. Mika’s says みか. You can now write your own.' },
+    steps: [
+      { title: 'Read it', sub: 'Three short introductions', mins: 8, can: 'You can read a short introduction and find the facts', story: 'The first introductions went up on the class wall: Aya’s, Mr Katō’s, and one from Mr Sato.', next: 'Next: the same introductions by ear.',
+        kana: K13, items: [], scene: 'teacher', tags: ['read'] },
+      { title: 'Listen', sub: 'Names, jobs and ages by ear', mins: 8, can: 'You can pick out names, jobs and ages when you hear them', story: 'Then everyone read theirs aloud, and Mika listened for the ages.', next: 'Next: your own introduction.',
+        kana: K13, items: [], scene: 'meet', tags: ['listen'] },
+      { title: 'Your introduction', sub: 'Build it, write it, say it', mins: 9, can: 'You can introduce yourself in four short sentences', story: 'Mika wrote hers on a card and read it to the class without looking.', next: 'Next: the test for the first six chapters.',
+        kana: K13, items: [], scene: 'nametag', tags: ['speak', 'read'] },
+      { title: 'The big check', sub: 'A test on chapters 1 to 6', mins: 12, can: '', next: '', story: 'Mr Katō gave a short test on everything so far. Mika passed, and the class went for soba.',
+        kana: K13, items: [], scene: 'student', tags: ['read', 'listen'] },
+    ] },
 ];
 
 /** All steps of the course in order. S.step counts finished steps across chapters. */

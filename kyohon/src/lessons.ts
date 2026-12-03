@@ -1,8 +1,10 @@
 /** The course chapters as short steps, plus the generic "learn a row of kana" lesson used by the trainer. */
 import { Card } from './engine';
-import { hearNumber, grammarNote, buildLine, meaningOf, dialogue, pickPic, hear, meetKana, writeKana, recallSound, recallLetter, meetWord, spell, typeSound, sayIt, whenPhrase, whichPhrase, choose, shuffle, pick, practise } from './cards';
+import { hearNumber, grammarNote, buildLine, meaningOf, dialogue, pickPic, hear, meetKana, writeKana, recallSound, recallLetter, meetWord, spell, typeSound, sayIt, whenPhrase, whichPhrase, choose, shuffle, pick, practise, rl } from './cards';
+import { sayLine } from './audio';
+import { h } from './ui';
 import { S } from './store';
-import { phrase } from './data/content';
+import { phrase, L } from './data/content';
 
 /** Teach a row: meet, trace and write each letter (practice, not graded), with an ungraded recall after three. Only then the graded mix. Known letters skip the teaching. */
 export function kanaLesson(row: string[], review: string[] = [], known: string[] = S.kana): Card[] {
@@ -28,6 +30,7 @@ export function wordSet(ids: string[], old: string[] = []): Card[] {
 
 const GREET = ['ohayo', 'konnichiwa', 'konbanwa'], ALLP = [...GREET, 'arigato', 'sumimasen'];
 export function stepCards(n: number, base: string[] = S.kana): Card[] {
+  if (n >= 30) return chapter7(n - 30, base);
   if (n >= 25) return chapter6(n - 25, base);
   if (n >= 20) return chapter5(n - 20, base);
   if (n >= 15) return chapter4(n - 15, base);
@@ -242,5 +245,54 @@ function chapter6(n: number, base: string[]): Card[] {
       buildLine(pick(['s_mikano', 's_gakkouno'], 1)[0], NO, 'g:no'), meaningOf('s_dareno', NO, 'g:no'), meaningOf(pick(['s_9jihan', 's_gogo2ji'], 1)[0], JI, 'g:ji'),
     ]),
     sayIt({ id: 's_dareno', cue: 'You find an umbrella by the door. Ask whose it is.', scene: 'umbrella', text: true, item: 'g:no' }),
+  ];
+}
+
+/** A question about a short text: shown to read, or played to hear. Only material from earlier chapters, so it may be graded. */
+const INTRO: Record<string, 'f' | 'm'> = { r_aya: 'f', r_kato: 'm', r_sato: 'm', r_mika: 'f' };
+function about(id: string, by: 'read' | 'hear', q: string, right: string, wrong: string[]): Card {
+  return choose({ tag: by === 'read' ? 'read' : 'listen', cols: 1, prompt: by === 'read' ? `Read it. ${q}` : `Listen. ${q}`,
+    pre: by === 'read' ? () => rl(id) : undefined, audio: by === 'hear' ? () => sayLine(id, INTRO[id]) : undefined,
+    opts: [{ label: right, ok: true }, ...wrong.map((label) => ({ label }))], ok: `Correct. ${right}.`, no: `It was: ${right}. ${L[id].en}` });
+}
+const ROLE = { aya: ['A student', 'A teacher', 'A doctor'], kato: ['A Japanese teacher', 'A student', 'A doctor'], sato: ['A doctor', 'A teacher', 'A student'], mika: ['A Japanese student', 'A Japanese teacher', 'A doctor'] };
+const AGE = { aya: ['25', '35', '52'], kato: ['47', '74', '40'], sato: ['52', '25', '42'], mika: ['26', '36', '16'] };
+const job = (who: keyof typeof ROLE, by: 'read' | 'hear') => about(`r_${who}`, by, 'What do they do?', ROLE[who][0], ROLE[who].slice(1));
+const age = (who: keyof typeof AGE, by: 'read' | 'hear') => about(`r_${who}`, by, 'How old are they?', AGE[who][0], AGE[who].slice(1));
+const ALLW = [...SW6, ...TSU, ...FAM, ...GW, ...DW, ...PW, ...YW, ...NW, ...HW, ...MW];
+
+function chapter7(n: number, base: string[]): Card[] {
+  if (n === 0) return [
+    practise(job('aya', 'read')), age('aya', 'read'),
+    practise(job('kato', 'read')), age('kato', 'read'),
+    practise(age('sato', 'read')), job('sato', 'read'),
+    choose({ tag: 'read', cols: 1, prompt: 'Read all three. Who is the oldest?', pre: () => h('div', null, rl('r_aya'), rl('r_kato'), rl('r_sato')),
+      opts: [{ label: 'Mr Sato', ok: true }, { label: 'Mr Katō' }, { label: 'Aya' }], ok: 'Correct. Mr Sato is 52.', no: 'Mr Sato is the oldest: ごじゅうに, 52.' }),
+    meaningOf('r_sato', ['r_aya', 'r_kato', 'r_sato']),
+  ];
+  if (n === 1) return [
+    dialogue('Mika reads her introduction to the class.', [['Mika', 'f', 'r_mika']]),
+    practise(age('mika', 'hear')), job('mika', 'hear'),
+    practise(job('kato', 'hear')), age('kato', 'hear'), age('sato', 'hear'), job('aya', 'hear'),
+    ...pick(NUM, 2).map((id) => hearNumber(id)), meaningOf(pick(SAI, 1)[0], SAI, 'g:sai'),
+  ];
+  if (n === 2) return [
+    dialogue('Mika’s card for the class wall.', [['Mika', 'f', 'r_mika']]),
+    practise(buildLine('r_mika', ['r_aya', 'r_mika'])), buildLine('r_aya', ['r_aya', 'r_mika']),
+    sayIt({ id: 'hajimemashite', cue: 'You stand up in front of the class. Start your introduction.', scene: 'meet', item: 'p:hajimemashite' }),
+    sayIt({ id: 'r_mika', cue: 'Read Mika’s card aloud, at an easy pace.', scene: 'nametag', text: true }),
+    sayIt({ id: 'yoroshiku', cue: 'Finish your introduction politely.', scene: 'meet', item: 'p:yoroshiku' }),
+    ...pick([...'みかがくせい'], 2).map((k) => writeKana(k, 'free')),
+  ];
+  const plain = base.filter((k) => k.length === 1 && !'ゃゅょっ'.includes(k)), ks = pick(plain.length > 10 ? plain : [...'あいうえおかきくけこ'], 5);
+  return [
+    ...shuffle<Card>([
+      whichPhrase('konbanwa', ALLP), whenPhrase('sumimasen', ALLP),
+      recallLetter(ks[0]), recallSound(ks[1]), recallSound(pick(YOON, 1)[0]), writeKana(ks[2], 'free'), writeKana(ks[3], 'free'),
+      ...pick(ALLW, 4).map((id, i) => spell(id, i % 2 ? 'audio' : 'pic')), typeSound(pick(['がっこう', 'きって', 'ざっし'], 1)[0], { item: 'k:っ' }),
+      buildLine(pick(WA, 1)[0], WA, 'g:wa'), meaningOf(pick(KA, 1)[0], KA, 'g:ka'), meaningOf(pick(NAN, 1)[0], NAN, 'g:nan'),
+      hearNumber(pick(NUM, 1)[0], 'g:num'), meaningOf(pick(JI, 1)[0], JI, 'g:ji'), buildLine(pick(NO, 1)[0], NO, 'g:no'), age('sato', 'hear'),
+    ]),
+    sayIt({ id: 'r_mika', cue: 'Last one: read the introduction aloud.', scene: 'nametag', text: true }),
   ];
 }
