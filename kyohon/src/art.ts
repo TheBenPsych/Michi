@@ -554,6 +554,151 @@ export const SCENES = {
     `<path d="M40 70q0-30 20-30t20 30z" fill="${LEAF}" stroke="${INK}" stroke-width="2"/><path d="M60 70v24" stroke="${WOOD}" stroke-width="5"/>` +
     `<g ${O}><path d="M60 140l40-34h120l-20 34z" fill="#E8A0A0"/><path d="M80 140l30-34M120 140l22-34M160 140l16-34" fill="none" stroke="#FFFDF8" stroke-width="3"/>` +
     `<path d="M120 112h40l-4 18h-32z" fill="${WOOD}"/><path d="M126 112q14-14 28 0" fill="none"/><path d="M180 114h12l-2 14h-8z" fill="#9CC4D9"/></g>`),
+  eat: svg('A person eating rice with chopsticks',
+    `<rect width="280" height="160" fill="#F3E9DA"/>` + person(120, 40, '#7FA487', HAIR_SHORT) +
+    `<g ${O}><path d="M120 110h56q-4 22-28 22t-28-22z" fill="#FFFDF8"/><path d="M128 110q20-12 40 0" fill="#FFFDF8"/><path d="M180 70l-30 36M190 76l-34 32" stroke-width="3" stroke="${WOOD}"/></g>`),
+  drink: svg('A person drinking from a glass',
+    `<rect width="280" height="160" fill="#E8F0F2"/>` + person(130, 40, '#3F6FA6', HAIR_BACK) +
+    `<g ${O}><path d="M146 54l22-4l4 34l-18 4z" fill="#BFD6E6"/><path d="M150 64l20-3l2 20l-18 3z" fill="#7FB3D5" stroke="none"/></g>`),
+  watch: svg('A person on a sofa watching television',
+    `<rect width="280" height="160" fill="#ECE6DC"/><g ${O}><rect x="170" y="40" width="90" height="60" rx="4" fill="#4A4A4A"/><rect x="178" y="48" width="74" height="44" fill="#9CC4D9"/><rect x="196" y="100" width="38" height="10" fill="${WOOD}"/>` +
+    `<rect x="20" y="96" width="120" height="40" rx="10" fill="#C0533A"/></g>` + person(80, 50, '#E0B25C', HAIR_SHORT)),
+  read: svg('A person reading an open book',
+    `<rect width="280" height="160" fill="#F2EADB"/>` + person(140, 30, '#5E8A9A', HAIR_BACK) +
+    `<g ${O}><path d="M100 100l40 8v34l-40-8z" fill="#FFFDF8"/><path d="M180 100l-40 8v34l40-8z" fill="#FFFDF8"/><path d="M108 112l24 4M108 122l24 4M172 112l-24 4M172 122l-24 4" fill="none" stroke-width="1.5"/></g>`),
+  book: svg('A closed hardback book',
+    `<rect width="280" height="160" fill="#EFE8DA"/><g ${O}><rect x="96" y="22" width="96" height="118" rx="4" fill="#3F6FA6"/><path d="M106 22v118" fill="none"/><rect x="118" y="44" width="56" height="20" rx="2" fill="${CREAM}"/>` +
+    `<path d="M192 26v110h6V30z" fill="#FFFDF8"/></g>`),
+  tea: svg('A cup of green tea without a handle and a teapot',
+    `<rect width="280" height="160" fill="#EEF0E2"/><g ${O}><path d="M150 76h60l-6 50q-2 8-10 8h-28q-8 0-10-8z" fill="#E9E2CC"/><ellipse cx="180" cy="76" rx="30" ry="6" fill="#9CC45A"/>` +
+    `<path d="M60 70q0-24 40-24t40 24v40q0 16-40 16t-40-16z" fill="${LEAF}"/><path d="M140 82q20-6 18-22" fill="none" stroke-width="5"/><path d="M84 44q16-14 32 0" fill="none" stroke-width="4"/></g>`),
+  listen: svg('A person with headphones and music notes',
+    `<rect width="280" height="160" fill="#ECE8F0"/>` + person(120, 40, '#C0533A', HAIR_SHORT) +
+    `<g ${O}><path d="M104 60q0-24 16-24t16 24" fill="none" stroke-width="5"/><rect x="98" y="54" width="10" height="16" rx="3" fill="${INK}"/><rect x="132" y="54" width="10" height="16" rx="3" fill="${INK}"/></g>` +
+    `<path d="M180 40v34M180 40l20-6v30" stroke="${INK}" stroke-width="3" fill="none"/><circle cx="175" cy="76" r="6" fill="${INK}"/><circle cx="195" cy="66" r="6" fill="${INK}"/>`),
+  talk: svg('Two people talking with speech bubbles',
+    `<rect width="280" height="160" fill="#F2EADB"/>` + person(80, 60, '#3F6FA6', HAIR_SHORT) + person(200, 60, '#E0B25C', HAIR_BACK) +
+    `<g ${O}><path d="M60 20h60v28h-34l-10 10v-10H60z" fill="${CREAM}"/><path d="M160 26h60v28h-16v10l-10-10h-34z" fill="${CREAM}"/></g>`),
+  study: svg('A desk with an open notebook, a pencil and a lamp',
+    `<rect width="280" height="160" fill="#ECE6DC"/><g ${O}><rect x="30" y="100" width="220" height="12" fill="${WOOD}"/><path d="M90 98l40-6v8l-40 6zM170 98l-40-6v8l40 6z" fill="#FFFDF8"/>` +
+    `<path d="M200 98V50l-30-16" fill="none" stroke-width="4"/><path d="M152 30l26-10l8 18z" fill="#F2C14E"/><path d="M180 96l20-20" stroke-width="4" stroke="#F2C14E"/></g>`),
+  do: svg('A tennis ball and racket beside a football: playing sport',
+    `<rect width="280" height="160" fill="#E4EEDC"/><g ${O}><ellipse cx="96" cy="64" rx="30" ry="36" fill="none" stroke-width="5" stroke="#C0533A"/><path d="M96 100v40" stroke-width="8"/>` +
+    `<circle cx="170" cy="110" r="22" fill="#FFFDF8"/><path d="M170 100l8 6l-3 9h-10l-3-9z" fill="${INK}"/><circle cx="214" cy="60" r="12" fill="#D8E35C"/></g>`),
+  music: svg('Music notes on a staff',
+    `<rect width="280" height="160" fill="#F0ECF4"/><path d="M40 50h200M40 66h200M40 82h200M40 98h200M40 114h200" stroke="${SLATE}" stroke-width="1.5"/>` +
+    `<g fill="${INK}"><ellipse cx="100" cy="106" rx="10" ry="7"/><ellipse cx="160" cy="90" rx="10" ry="7"/><ellipse cx="200" cy="74" rx="10" ry="7"/></g>` +
+    `<path d="M109 106V54M169 90V40M209 74V36M169 40l40-4" stroke="${INK}" stroke-width="3" fill="none"/>`),
+  daily: svg('A diary page with a sun and a moon: a day from morning to night',
+    `<rect width="280" height="160" fill="#EFE8DA"/><g ${O}><rect x="60" y="16" width="160" height="128" rx="4" fill="#FFFDF8"/><path d="M140 16v128" fill="none"/>` +
+    `<circle cx="96" cy="44" r="12" fill="#F2B23C"/><path d="M196 36a12 12 0 1 0 0 18a9 9 0 1 1 0-18z" fill="#5E6B7A"/></g>` +
+    `<path d="M76 74h48M76 92h40M76 110h46M156 74h48M156 92h36M156 110h44" stroke="${SLATE}" stroke-width="3" stroke-linecap="round"/>`),
+  kanji1: svg('Platform signs numbered with the kanji 一, 二 and 三',
+    `<rect width="280" height="160" fill="#D8E0E6"/><rect y="118" width="280" height="42" fill="#BDB3A2"/>` +
+    [0, 1, 2].map((i) => `<g ${O}><rect x="${30 + i * 80}" y="30" width="60" height="60" rx="6" fill="#2F4A6A"/><path d="M${60 + i * 80} 90v28" stroke-width="4"/></g>`).join('') +
+    `<text x="60" y="74" text-anchor="middle" font-size="34" font-family="Zen Maru Gothic,sans-serif" font-weight="700" fill="#FFFDF8">一</text>` +
+    `<text x="140" y="74" text-anchor="middle" font-size="34" font-family="Zen Maru Gothic,sans-serif" font-weight="700" fill="#FFFDF8">二</text>` +
+    `<text x="220" y="74" text-anchor="middle" font-size="34" font-family="Zen Maru Gothic,sans-serif" font-weight="700" fill="#FFFDF8">三</text>`),
+  go: svg('A person walking away along a road with an arrow',
+    `<rect width="280" height="160" fill="#E4ECEF"/>${road}` + person(100, 64, '#7FA487', HAIR_SHORT) +
+    `<path d="M150 90h80M214 76l16 14l-16 14" stroke="${RED}" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`),
+  gohome: svg('A person walking towards a house at dusk',
+    `<rect width="280" height="160" fill="#F2D3B0"/>` + house(170, 126, 70, 46, RED, CREAM, true) + `<rect y="126" width="280" height="34" fill="#C9B48C"/>` + person(90, 64, '#3F6FA6', HAIR_BACK) +
+    `<path d="M120 100h36M146 90l10 10l-10 10" stroke="${INK}" stroke-width="4" fill="none" stroke-linecap="round"/>`),
+  come: svg('A person waving someone over towards them',
+    `<rect width="280" height="160" fill="#EEF0E2"/>` + person(180, 50, '#C0533A', HAIR_SHORT) + person(70, 64, '#5E8A9A', HAIR_BACK, 0.8) +
+    `<path d="M168 80l-16-26" stroke="#F1CFAE" stroke-width="6" stroke-linecap="round"/><path d="M120 100h-30M100 90l-10 10l10 10" stroke="${INK}" stroke-width="4" fill="none" stroke-linecap="round"/>`),
+  home: svg('A home with a lit window and a front door',
+    `<rect width="280" height="160" fill="#E9DCC6"/>` + house(90, 140, 100, 70, RED, CREAM, true) + `<rect y="140" width="280" height="20" fill="#A9B08A"/>`),
+  library: svg('Library shelves full of books',
+    `<rect width="280" height="160" fill="#EFE6D6"/><g ${O}><rect x="30" y="16" width="220" height="128" fill="${WOOD}"/><path d="M30 58h220M30 100h220" stroke-width="4"/></g>` +
+    [24, 66, 108].map((y) => Array.from({ length: 11 }, (_, i) => `<rect x="${38 + i * 19}" y="${y}" width="15" height="34" fill="${['#C0533A', '#3F6FA6', '#7FA487', '#E0B25C', '#7A9CC6'][i % 5]}" stroke="${INK}" stroke-width="1.5"/>`).join('')).join('')),
+  japan: svg('A simple map of Japan',
+    `<rect width="280" height="160" fill="#CFE2EE"/><g ${O}><path d="M196 14q14 6 10 24q-10 10-22 4q-6-14 12-28z" fill="#A9C88A"/><path d="M176 50q14 10 6 34l-26 30q-20 12-40 18l-30 6q-8-6 0-14l30-12q18-10 30-26q12-20 30-36z" fill="#A9C88A"/>` +
+    `<path d="M80 136q10 -2 16 4l-10 10q-12-4-6-14z" fill="#A9C88A"/><path d="M106 132q12-2 14 6q-8 6-16 2z" fill="#A9C88A"/></g><circle cx="168" cy="92" r="5" fill="${RED}"/>`),
+  everyday: svg('A calendar with every day ticked',
+    `<rect width="280" height="160" fill="#EFE8DA"/><g ${O}><rect x="64" y="20" width="152" height="124" rx="6" fill="#FFFDF8"/><rect x="64" y="20" width="152" height="26" rx="6" fill="${RED}"/></g>` +
+    Array.from({ length: 14 }, (_, i) => `<path d="M${76 + (i % 7) * 20} ${70 + Math.floor(i / 7) * 34}l6 6l10-12" stroke="${LEAF}" stroke-width="3" fill="none" stroke-linecap="round"/>`).join('')),
+  tomorrow: svg('A calendar page with an arrow to the next day',
+    `<rect width="280" height="160" fill="#EEE9DD"/><g ${O}><rect x="40" y="30" width="80" height="96" rx="6" fill="#FFFDF8"/><rect x="160" y="30" width="80" height="96" rx="6" fill="#FFFDF8"/><rect x="40" y="30" width="80" height="20" rx="6" fill="#B8B2A6"/><rect x="160" y="30" width="80" height="20" rx="6" fill="${RED}"/></g>` +
+    `<text x="80" y="100" text-anchor="middle" font-size="34" font-family="Lexend,sans-serif" font-weight="600" fill="#8A847A">3</text><text x="200" y="100" text-anchor="middle" font-size="34" font-family="Lexend,sans-serif" font-weight="600" fill="${INK}">4</text>` +
+    `<path d="M126 78h28M146 70l8 8l-8 8" stroke="${INK}" stroke-width="4" fill="none" stroke-linecap="round"/>`),
+  tonight: svg('A night sky with a moon over houses',
+    `<rect width="280" height="160" fill="#2F3A5A"/><path d="M210 30a20 20 0 1 0 0 34a15 15 0 1 1 0-34z" fill="#F6D27A"/>` +
+    `<g fill="#F6D27A"><circle cx="60" cy="30" r="2"/><circle cx="120" cy="50" r="2"/><circle cx="160" cy="24" r="2"/></g>` + street(true) + road),
+  weekend: svg('A calendar with Saturday and Sunday circled',
+    `<rect width="280" height="160" fill="#EFE8DA"/><g ${O}><rect x="40" y="40" width="200" height="80" rx="6" fill="#FFFDF8"/></g>` +
+    Array.from({ length: 7 }, (_, i) => `<rect x="${52 + i * 26}" y="70" width="18" height="18" rx="3" fill="${i > 4 ? '#F6D27A' : '#E6DFD2'}"/>`).join('') +
+    `<ellipse cx="${52 + 5 * 26 + 22}" cy="79" rx="34" ry="20" fill="none" stroke="${RED}" stroke-width="3"/>`),
+  kanji2: svg('A calendar page showing the kanji 十',
+    `<rect width="280" height="160" fill="#EEE9DD"/><g ${O}><rect x="90" y="20" width="100" height="120" rx="6" fill="#FFFDF8"/><rect x="90" y="20" width="100" height="24" rx="6" fill="${RED}"/></g>` +
+    `<text x="140" y="116" text-anchor="middle" font-size="62" font-family="Zen Maru Gothic,sans-serif" font-weight="700" fill="${INK}">十</text>`),
+  goingplaces: svg('A signpost pointing to school, library and home',
+    `<rect width="280" height="160" fill="#DCE8EE"/><rect y="130" width="280" height="30" fill="#A9B08A"/><g ${O}><path d="M140 140V30" stroke-width="6" stroke="${WOOD}"/>` +
+    `<path d="M146 36h80l14 10l-14 10h-80z" fill="${CREAM}"/><path d="M134 66h-80l-14 10l14 10h80z" fill="#F6D27A"/><path d="M146 96h70l14 10l-14 10h-70z" fill="#BFD6E6"/></g>`),
+  getup: svg('A person stretching beside a bed and an alarm clock at seven',
+    `<rect width="280" height="160" fill="#FBEBD0"/><g ${O}><rect x="150" y="96" width="110" height="26" fill="#FFFDF8"/><rect x="150" y="122" width="110" height="10" fill="${WOOD}"/><rect x="200" y="96" width="60" height="26" fill="#7A9CC6"/>` +
+    `<circle cx="214" cy="62" r="18" fill="#FFFDF8"/><path d="M214 50v12l-8 6" fill="none"/></g>` + person(90, 50, '#F2C14E', HAIR_SHORT) +
+    `<path d="M74 84l-16-30M106 84l16-30" stroke="#F1CFAE" stroke-width="6" stroke-linecap="round"/>`),
+  sleep: svg('A person asleep in bed under the moon',
+    `<rect width="280" height="160" fill="#2F3A5A"/><path d="M226 24a16 16 0 1 0 0 28a12 12 0 1 1 0-28z" fill="#F6D27A"/><g ${O}><rect x="40" y="96" width="200" height="30" fill="#FFFDF8"/>` +
+    `<rect x="40" y="126" width="200" height="10" fill="${WOOD}"/><path d="M100 96h140v30H100z" fill="#7A9CC6"/><circle cx="76" cy="88" r="14" fill="#F1CFAE"/><path d="M62 88a14 14 0 0 1 28 0z" fill="${INK}"/></g>` +
+    `<text x="110" y="70" font-size="20" font-family="Lexend,sans-serif" font-weight="700" fill="#BFD6E6">z z</text>`),
+  breakfast: svg('Breakfast: toast, an egg and a cup of tea',
+    `<rect width="280" height="160" fill="#FBEBD0"/><g ${O}><ellipse cx="120" cy="116" rx="70" ry="16" fill="#FFFDF8"/><path d="M80 110q-4-36 20-36q24 0 20 36z" fill="#E3B26E"/>` +
+    `<ellipse cx="150" cy="108" rx="22" ry="12" fill="#FFFDF8"/><circle cx="150" cy="106" r="7" fill="#F2B23C"/><path d="M200 84h44l-4 40h-36z" fill="#E9E2CC"/><ellipse cx="222" cy="84" rx="22" ry="5" fill="#9CC45A"/></g>`),
+  dinner: svg('Dinner: rice, soup and fish on a table at night',
+    `<rect width="280" height="160" fill="#4A3B30"/><rect y="96" width="280" height="64" fill="${WOOD}"/><g ${O}><path d="M50 100h50q-4 24-25 24t-25-24z" fill="#FFFDF8"/><path d="M56 100q19-14 38 0" fill="#FFFDF8"/>` +
+    `<path d="M112 100h50q-4 24-25 24t-25-24z" fill="#8A4A24"/><ellipse cx="210" cy="118" rx="40" ry="10" fill="#FFFDF8"/><path d="M180 114q30-16 58 0q-30 10-58 0z" fill="#9AA7B4"/></g>`),
+  kanji3: svg('A price tag reading 五百円',
+    `<rect width="280" height="160" fill="#F2E9E2"/><g ${O}><path d="M40 50h170l30 30l-30 30H40z" fill="${CREAM}"/><circle cx="218" cy="80" r="6" fill="#F2E9E2"/></g>` +
+    `<text x="124" y="96" text-anchor="middle" font-size="42" font-family="Zen Maru Gothic,sans-serif" font-weight="700" fill="${RED}">五百円</text>`),
+  dayplan: svg('A clock face beside a sun and a moon: a day planned by the hour',
+    `<rect width="280" height="160" fill="#EFE8DA"/><g ${O}><circle cx="140" cy="80" r="52" fill="#FFFDF8"/><path d="M140 80V44M140 80l26 14" fill="none" stroke-width="4"/></g>` +
+    Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * Math.PI * 2; return `<circle cx="${(140 + Math.sin(a) * 44).toFixed(1)}" cy="${(80 - Math.cos(a) * 44).toFixed(1)}" r="2.5" fill="${INK}"/>`; }).join('') +
+    `<circle cx="44" cy="48" r="16" fill="#F2B23C"/><path d="M240 40a16 16 0 1 0 0 28a12 12 0 1 1 0-28z" fill="#5E6B7A"/>`),
+  clocksign: svg('A shop door with opening hours in kanji: 十時 to 八時',
+    `<rect width="280" height="160" fill="#E9DFCF"/><g ${O}><rect x="70" y="10" width="140" height="150" fill="${GLASS}"/><rect x="96" y="40" width="88" height="56" rx="4" fill="#FFFDF8"/></g>` +
+    `<text x="140" y="64" text-anchor="middle" font-size="18" font-family="Zen Maru Gothic,sans-serif" font-weight="700" fill="${INK}">十時〜</text>` +
+    `<text x="140" y="88" text-anchor="middle" font-size="18" font-family="Zen Maru Gothic,sans-serif" font-weight="700" fill="${INK}">八時</text>`),
+  often: svg('A week of seven days with five of them ticked',
+    `<rect width="280" height="160" fill="#EEF0E2"/>` + Array.from({ length: 7 }, (_, i) => `<g ${O}><rect x="${24 + i * 34}" y="60" width="28" height="40" rx="4" fill="#FFFDF8"/></g>` + (i % 3 !== 2 ? `<path d="M${30 + i * 34} 80l6 6l10-12" stroke="${LEAF}" stroke-width="3" fill="none" stroke-linecap="round"/>` : '')).join('')),
+  sometimes: svg('A week of seven days with two of them ticked',
+    `<rect width="280" height="160" fill="#EEF0E2"/>` + Array.from({ length: 7 }, (_, i) => `<g ${O}><rect x="${24 + i * 34}" y="60" width="28" height="40" rx="4" fill="#FFFDF8"/></g>` + (i === 1 || i === 5 ? `<path d="M${30 + i * 34} 80l6 6l10-12" stroke="${LEAF}" stroke-width="3" fill="none" stroke-linecap="round"/>` : '')).join('')),
+  notmuch: svg('A dusty television with a single tick on a long calendar',
+    `<rect width="280" height="160" fill="#ECE6DC"/><g ${O}><rect x="80" y="30" width="120" height="80" rx="6" fill="#4A4A4A"/><rect x="90" y="40" width="100" height="60" fill="#8A8A8A"/><rect x="118" y="110" width="44" height="12" fill="${WOOD}"/></g>` +
+    `<path d="M100 50l20 20M150 46l24 24" stroke="#D8D2C6" stroke-width="2" opacity=".6"/>`),
+  never: svg('A wine glass with a no sign over it',
+    `<rect width="280" height="160" fill="#F1E6E4"/><g ${O}><path d="M118 40h44q2 30-22 34q-24-4-22-34z" fill="#FFFDF8"/><path d="M140 74v40M124 116h32" fill="none"/></g>` +
+    `<circle cx="140" cy="80" r="54" fill="none" stroke="${RED}" stroke-width="8"/><path d="M102 42l76 76" stroke="${RED}" stroke-width="8"/>`),
+  nomeat: svg('A plate of meat pushed away by a hand',
+    `<rect width="280" height="160" fill="#F2E8DD"/><g ${O}><ellipse cx="110" cy="100" rx="60" ry="16" fill="#FFFDF8"/><ellipse cx="110" cy="94" rx="34" ry="12" fill="#B5634A"/>` +
+    `<path d="M196 60v52q0 10 10 10h30q10 0 10-10V74q0-8-8-8v-6q0-8-8-8t-8 8v-4q0-8-8-8t-8 8v4q0-8-8-8t-8 8z" fill="#F1CFAE"/></g>`),
+  askyes: svg('Two people, one asking, one answering with a nod',
+    `<rect width="280" height="160" fill="#F2EADB"/>` + person(80, 56, '#C0533A', HAIR_BACK) + person(200, 56, '#3F6FA6', HAIR_BACK) +
+    `<g ${O}><path d="M60 16h50v26h-30l-8 8v-8H60z" fill="${CREAM}"/></g><text x="85" y="36" text-anchor="middle" font-size="18" font-family="Lexend,sans-serif" font-weight="700" fill="${INK}">?</text>`),
+  together: svg('Two people walking side by side',
+    `<rect width="280" height="160" fill="#E4ECEF"/>${road}` + person(110, 64, '#7FA487', HAIR_SHORT) + person(166, 64, '#E0B25C', HAIR_BACK)),
+  film: svg('A film reel and a strip of film',
+    `<rect width="280" height="160" fill="#2F3A4A"/><g ${O}><circle cx="96" cy="80" r="44" fill="#5E6B7A"/><circle cx="96" cy="80" r="8" fill="#2F3A4A"/>` +
+    [0, 1, 2, 3, 4].map((i) => { const a = (i / 5) * Math.PI * 2; return `<circle cx="${(96 + Math.cos(a) * 24).toFixed(1)}" cy="${(80 + Math.sin(a) * 24).toFixed(1)}" r="9" fill="#2F3A4A"/>`; }).join('') +
+    `<path d="M140 100h120v34H140z" fill="#4A4A4A"/></g>` + Array.from({ length: 6 }, (_, i) => `<rect x="${148 + i * 19}" y="106" width="11" height="22" fill="#F6D27A"/>`).join('')),
+  invite: svg('A person holding two cinema tickets towards a friend',
+    `<rect width="280" height="160" fill="#F3E9DA"/>` + person(90, 50, '#C0533A', HAIR_BACK) + person(200, 50, '#3F6FA6', HAIR_SHORT) +
+    `<g ${O}><rect x="120" y="70" width="36" height="20" rx="3" fill="#F6D27A" transform="rotate(-10 138 80)"/><rect x="126" y="78" width="36" height="20" rx="3" fill="#F2C14E" transform="rotate(6 144 88)"/></g>`),
+  letsgo: svg('Two friends heading off together with a clock showing seven',
+    `<rect width="280" height="160" fill="#E4ECEF"/>${road}` + person(90, 64, '#7FA487', HAIR_SHORT) + person(140, 64, '#E0B25C', HAIR_BACK) +
+    `<g ${O}><circle cx="222" cy="52" r="26" fill="#FFFDF8"/><path d="M222 52V34M222 52l-12 10" fill="none" stroke-width="3"/></g>`),
+  cinema: svg('A cinema front with a big screen sign and lights',
+    `<rect width="280" height="160" fill="#2F3A4A"/>${road}<g ${O}><rect x="50" y="30" width="180" height="96" fill="#C0533A"/><rect x="70" y="44" width="140" height="40" fill="#FFF3D0"/>` +
+    `<rect x="116" y="96" width="48" height="30" fill="${GLASS}"/></g>` + Array.from({ length: 9 }, (_, i) => `<circle cx="${62 + i * 20}" cy="36" r="3" fill="#F6D27A"/>`).join('')),
+  cinemasign: svg('A cinema timetable board showing 七時',
+    `<rect width="280" height="160" fill="#2F3A4A"/><g ${O}><rect x="60" y="24" width="160" height="112" rx="6" fill="#1F2640"/></g>` +
+    `<text x="140" y="70" text-anchor="middle" font-size="30" font-family="Zen Maru Gothic,sans-serif" font-weight="700" fill="#F6D27A">七時</text>` +
+    `<path d="M88 96h104M88 114h70" stroke="#BFD6E6" stroke-width="4" stroke-linecap="round" opacity=".7"/>`),
+  weekchart: svg('A survey sheet with ticks and crosses',
+    `<rect width="280" height="160" fill="#EFE8DA"/><g ${O}><rect x="70" y="16" width="140" height="128" rx="4" fill="#FFFDF8"/></g>` +
+    [0, 1, 2, 3].map((r) => `<path d="M86 ${44 + r * 26}h60" stroke="${SLATE}" stroke-width="3" stroke-linecap="round"/>` + (r % 2 ? `<path d="M170 ${38 + r * 26}l12 12M182 ${38 + r * 26}l-12 12" stroke="${RED}" stroke-width="3"/>` : `<path d="M168 ${44 + r * 26}l6 6l10-12" stroke="${LEAF}" stroke-width="3" fill="none"/>`)).join('')),
 } as Record<Scene, string>;
 
 export function ill(scene: Scene, cls = ''): HTMLElement {
