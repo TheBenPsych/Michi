@@ -486,6 +486,15 @@ export const KANJI: Kana[] = [
   { k: '故', r: 'ko', mean: 'old; reason', line: 'kokyou', hook: 'Old (古) on the left and a hand with a stick on the right: things from long ago.' },
   { k: '郷', r: 'kyō', mean: 'home village', line: 'kokyou', hook: 'Two people facing a bowl of rice, with a village sign on the right: the place you come from.' },
   { k: '懐', r: 'natsu', mean: 'miss, fond memory', line: 'natsukashii', hook: 'The heart radical (忄) beside clothes with tears inside: holding old memories close.' },
+  { k: '観', r: 'kan', mean: 'view, look at', line: 'kankou', hook: 'A bird with big crested eyes on the left, an eye that sees (見) on the right: look carefully.' },
+  { k: '歴', r: 'reki', mean: 'pass through time', line: 'rekishi', hook: 'Two grain plants under a cliff, above a stopping foot: one harvest after another, through the years.' },
+  { k: '史', r: 'shi', mean: 'history, records', line: 'rekishi', hook: 'A hand holding a writing box: the person who records what happened.', like: '中' },
+  { k: '政', r: 'sei', mean: 'government', line: 'seiji', hook: 'Right, correct on the left and a hand with a stick on the right: putting things in order.' },
+  { k: '済', r: 'zai', mean: 'settle, finish', line: 'keizai', hook: 'Water (氵) beside an even, level shape: water settles flat, the matter is settled.' },
+  { k: '際', r: 'sai', mean: 'edge; occasion', line: 'kokusai', hook: 'A hill on the left, a hand offering meat on an altar on the right: the meeting point of two sides.' },
+  { k: '限', r: 'kagi', mean: 'limit', line: 'kagirimasu', hook: 'A hill on the left and an eye that has stopped on the right: you can only see so far, the limit.' },
+  { k: '機', r: 'ki', mean: 'machine; chance', line: 'kikai', hook: 'A tree (木) beside threads and a weapon: a wooden loom, the first machine.' },
+  { k: '械', r: 'kai', mean: 'device', line: 'kikai', hook: 'A tree (木) beside a weapon held in two hands: a wooden device or tool.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
