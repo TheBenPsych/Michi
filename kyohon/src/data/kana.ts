@@ -265,6 +265,15 @@ export const KANJI: Kana[] = [
   { k: '道', r: 'michi', mean: 'road, way', line: 'michi', hook: 'A head (首) on the move along a road (辶): the way.', like: '週' },
   { k: '店', r: 'mise', mean: 'shop', line: 'mise', hook: 'A roof over a fortune-teller’s stall: a shop.' },
   { k: '気', r: 'ki', mean: 'spirit, air', line: 'genki', hook: 'Steam rising over rice: energy, spirit.' },
+  { k: '雨', r: 'ame', mean: 'rain', line: 'ame', hook: 'Drops of rain falling under a cloud: rain.', like: '電' },
+  { k: '入', r: 'hai', mean: 'enter', line: 'hairimasu', hook: 'A person stepping in through a doorway: enter.', like: '人' },
+  { k: '出', r: 'de', mean: 'exit, leave', line: 'demasu', hook: 'Two mountains (山) stacked: climbing out.', like: '山' },
+  { k: '買', r: 'ka', mean: 'buy', line: 'kaimasu', hook: 'A net over shells (貝), the old money: buying.' },
+  { k: '立', r: 'ta', mean: 'stand', line: 'tachimasu', hook: 'A person standing on the ground, arms out: stand.' },
+  { k: '言', r: 'i', mean: 'say', line: 'iimasu', hook: 'Words coming out of a mouth (口): say.' },
+  { k: '間', r: 'kan', mean: 'interval, between', line: 'jikan', hook: 'The sun (日) seen between two doors of a gate: the gap between.', like: '聞' },
+  { k: '校', r: 'kō', mean: 'school', line: 'gakkou', hook: 'A tree (木) by a place where people cross paths: school.' },
+  { k: '古', r: 'furu', mean: 'old', line: 'furui', hook: 'Ten (十) mouths (口) have told this story: old.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KANJI];

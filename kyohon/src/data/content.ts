@@ -28,6 +28,7 @@ export type Scene = 'morning' | 'day' | 'evening' | 'gift' | 'excuse' | 'house' 
   | 'kanji18' | 'kanji19' | 'kanji20' | 'chat' | 'message'
   | 'dance' | 'sing' | 'tired' | 'memorize' | 'begin' | 'glasses' | 'hat' | 'notyet' | 'homework' | 'finish' | 'colours' | 'black' | 'white' | 'kanji21' | 'kanji22' | 'kanji23' | 'album'
   | 'fast' | 'slow' | 'summer' | 'autumn' | 'seasons' | 'trip' | 'grow' | 'warm' | 'bullettrain' | 'plane' | 'car' | 'road' | 'kyoto' | 'nobody' | 'kanji24' | 'kanji25' | 'kanji26'
+  | 'dream' | 'cleaning' | 'laundry' | 'climb' | 'fuji' | 'hobby' | 'fishing' | 'globe' | 'exitdoor' | 'cakes' | 'kanji27' | 'kanji28' | 'kanji29'
   | 'cafe' | 'cocoa' | 'kiwi' | 'icecream' | 'ski' | 'sauce' | 'yum' | 'cakesign' | 'menu' | 'pointing';
 
 export interface Phrase { id: string; scene: Scene; when: string; cue: string }
@@ -135,6 +136,10 @@ export const WORDS: Word[] = [
   { id: 'ryokou', scene: 'trip', step: 215 }, { id: 'fuyuyasumi', scene: 'snow', step: 215 }, { id: 'narimasu', scene: 'grow', step: 216 }, { id: 'atatakai', scene: 'warm', step: 216 },
   { id: 'shinkansen', scene: 'bullettrain', step: 218 }, { id: 'hikouki', scene: 'plane', step: 218 }, { id: 'kakarimasu', scene: 'clock', step: 218 }, { id: 'kuruma', scene: 'car', step: 218 },
   { id: 'michi', scene: 'road', step: 220 }, { id: 'mise', scene: 'shopwelcome', step: 220 },
+  { id: 'yume', scene: 'dream', step: 227 }, { id: 'shourai', scene: 'dream', step: 227 }, { id: 'onsen', scene: 'onsen', step: 227 },
+  { id: 'souji', scene: 'cleaning', step: 228 }, { id: 'sentaku', scene: 'laundry', step: 228 }, { id: 'noborimasu', scene: 'climb', step: 230 }, { id: 'ichido', scene: 'fuji', step: 230 },
+  { id: 'shumi', scene: 'hobby', step: 232 }, { id: 'tsuri', scene: 'fishing', step: 232 }, { id: 'kaishain', scene: 'office', step: 235 }, { id: 'gaikoku', scene: 'globe', step: 235 },
+  { id: 'demasu', scene: 'exitdoor', step: 237 }, { id: 'kaimasu', scene: 'shopping', step: 237 },
   { id: 'okaasan', scene: 'mother', step: 28 }, { id: 'otousan', scene: 'father', step: 28 }, { id: 'oniisan', scene: 'brother', step: 28 }, { id: 'oneesan', scene: 'sister', step: 28 },
 ];
 export const word = (id: string) => WORDS.find((w) => w.id === id)!;
@@ -476,6 +481,34 @@ GRAMMAR.push(
     note: 'A question word plus か means “some-”: どこかに いきましたか, “did you go somewhere?”. Plus も with a negative means “no-”: どこにも いきませんでした, “I went nowhere”.',
     more: 'Particles stay before も: どこにも, だれにも. But が and を drop: だれも いません, なにも かいませんでした.',
     examples: ['s_dokoka_itta', 's_dokonimo', 's_daremo', 's_nanimo_kawanakatta', 's_dareka'] },
+  { id: 'tai', title: 'I want to · …たいです', pattern: '[ます stem] たいです',
+    note: 'Drop ます and add たいです to say what you want to do: おんせんに いきたいです. It behaves like an い-adjective: たくないです (don’t want to), たかったです (wanted to).',
+    more: 'The object can take が or を: すしが たべたいです. たい is for your own wishes; asking others directly can feel pushy, so なにを したいですか is best kept for friends.',
+    examples: ['s_onsen_ikitai', 's_nani_shitai', 's_nihon_sumitai', 's_tabetakunai', 's_sushi_tabetai', 's_ikitakatta'] },
+  { id: 'tari', title: 'Things like · …たり …たり します', pattern: '[past]り [past]り します',
+    note: 'Take the casual past, add り, and finish with します to list a few example activities: そうじを したり せんたくを したり します, “I clean, do laundry and so on”.',
+    more: 'It hints there were other things too. The tense goes on the last します: うたったり おどったり しました.',
+    examples: ['s_souji_tari', 's_eiga_tari', 's_sanpo_tari', 's_utattari', 's_yasumi_nani'] },
+  { id: 'koto', title: 'Have you ever · …ことが あります', pattern: '[casual past] ことが あります',
+    note: 'The casual past plus ことが あります says you have done something at least once: すしを たべた ことが あります. Ask with ありますか, and answer はい, いちど あります or いいえ, ありません.',
+    more: 'It is about experience, not one moment: use it for “ever”, not for “yesterday”.',
+    examples: ['s_fuji_koto', 's_ichido_arimasu', 's_sushi_koto', 's_onsen_koto', 's_nobotta_koto_nai'] },
+  { id: 'ya', title: 'A, B and so on · や', pattern: 'A や B',
+    note: 'や joins nouns like と, but hints the list is not complete: すしや てんぷらを たべました, “we ate sushi, tempura and other things”.',
+    more: 'と is a full list; や is “for example”. しゅみは なんですか is the natural way to ask about hobbies.',
+    examples: ['s_shumi_nan', 's_tsuri_ya', 's_piano_ya', 's_sushi_ya', 's_kyoto_ya'] },
+  { id: 'mo2', title: 'As many as · number + も', pattern: '[number + counter] も',
+    note: 'も after a number says it is surprisingly large: はちじかんも ねました, “I slept a whole eight hours”.',
+    more: 'The tone is surprise or emphasis. Without も it is just a fact: はちじかん ねました.',
+    examples: ['s_hachijikan_mo', 's_juunin_mo', 's_mittsu_mo', 's_sanjikan_mo'] },
+  { id: 'naritai', title: 'I want to be · …に なりたいです', pattern: '[job] に なりたいです',
+    note: 'Put たい on なります to talk about what you want to become: いしゃに なりたいです. Ask しょうらい なにに なりたいですか.',
+    more: 'Any verb works with たい: がいこくで はたらきたいです. Negative: なりたくないです.',
+    examples: ['s_shourai_nani', 's_isha_naritai', 's_kaishain_naritakunai', 's_gaikoku_hatarakitai', 's_sensei_naritai'] },
+  { id: 'koto2', title: 'Never · いちども …ことが ありません', pattern: 'いちども [past] ことが ありません',
+    note: 'いちども with ことが ありません means “never once”: いちども がいこくに いった ことが ありません.',
+    more: 'まだ … ことが ありません means “not yet”, hinting you might one day: まだ みた ことが ありません.',
+    examples: ['s_ichido_mo', 's_nihon_deta_koto', 's_mita_koto_aru', 's_iie_mada_mita', 's_kimono_kaitai'] },
 );
 export const grammar = (id: string) => GRAMMAR.find((g) => g.id === id)!;
 
@@ -490,7 +523,7 @@ export interface Step {
 export interface Chapter { title: string; can: string; story: string; cover: Scene; sign?: { scene: Scene; title: string; text: string }; steps: Step[] }
 
 const K1 = 'あいうえおかきくけこ', K2 = K1 + 'さしすせそ', K3 = K2 + 'たちつてと', K4 = K3 + 'なにぬねの', K5 = K4 + 'はひふへほ', K6 = K5 + 'まみむめも', K7 = K6 + 'やゆよらりるれろ', K8 = K7 + 'わをん', K9 = K8 + 'がぎぐげござじずぜぞ', K10 = K9 + 'だぢづでどばびぶべぼ', K11 = K10 + 'ぱぴぷぺぽ', K12 = K11 + 'ゃゅょ', K13 = K12 + 'っ';
-const K14 = K13 + 'アイウエオ', K15 = K14 + 'カキクケコー', K16 = K15 + 'サシスセソ', K17 = K16 + 'タチツテト', K18 = K17 + 'ナニヌネノ', K19 = K18 + 'ハヒフヘホ', K20 = K19 + 'マミムメモ', K21 = K20 + 'ヤユヨラリルレロ', K22 = K21 + 'ワヲン', K23 = K22 + 'ガギグゲゴザジズゼゾ', K24 = K23 + 'ダヂヅデドバビブベボ', K25 = K24 + 'パピプペポ', K26 = K25 + 'ャュョ', K27 = K26 + 'ッ', K28 = K27 + '一二三四五', K29 = K28 + '六七八九十', K30 = K29 + '百千万円時', K31 = K30 + '日本人', K32 = K31 + '上下中', K33 = K32 + '月火水', K34 = K33 + '木金土', K35 = K34 + '大小山', K36 = K35 + '川天口', K37 = K36 + '女男子', K38 = K37 + '今私何', K39 = K38 + '右左外', K40 = K39 + '東西南', K41 = K40 + '北学国', K42 = K41 + '父母友', K43 = K42 + '高安長', K44 = K43 + '新書毎', K45 = K44 + '行来見', K46 = K45 + '食飲読', K47 = K46 + '聞話生', K48 = K47 + '先名語', K49 = K48 + '午前後', K50 = K49 + '半分休', K51 = K50 + '年週曜', K52 = K51 + '電車駅', K53 = K52 + '道店気';
+const K14 = K13 + 'アイウエオ', K15 = K14 + 'カキクケコー', K16 = K15 + 'サシスセソ', K17 = K16 + 'タチツテト', K18 = K17 + 'ナニヌネノ', K19 = K18 + 'ハヒフヘホ', K20 = K19 + 'マミムメモ', K21 = K20 + 'ヤユヨラリルレロ', K22 = K21 + 'ワヲン', K23 = K22 + 'ガギグゲゴザジズゼゾ', K24 = K23 + 'ダヂヅデドバビブベボ', K25 = K24 + 'パピプペポ', K26 = K25 + 'ャュョ', K27 = K26 + 'ッ', K28 = K27 + '一二三四五', K29 = K28 + '六七八九十', K30 = K29 + '百千万円時', K31 = K30 + '日本人', K32 = K31 + '上下中', K33 = K32 + '月火水', K34 = K33 + '木金土', K35 = K34 + '大小山', K36 = K35 + '川天口', K37 = K36 + '女男子', K38 = K37 + '今私何', K39 = K38 + '右左外', K40 = K39 + '東西南', K41 = K40 + '北学国', K42 = K41 + '父母友', K43 = K42 + '高安長', K44 = K43 + '新書毎', K45 = K44 + '行来見', K46 = K45 + '食飲読', K47 = K46 + '聞話生', K48 = K47 + '先名語', K49 = K48 + '午前後', K50 = K49 + '半分休', K51 = K50 + '年週曜', K52 = K51 + '電車駅', K53 = K52 + '道店気', K54 = K53 + '雨入出', K55 = K54 + '買立言', K56 = K55 + '間校古';
 const ks = (s: string) => [...s].map((k) => `k:${k}`);
 export const CHAPTERS: Chapter[] = [
   { title: 'First words', can: 'greet people, say thank you and excuse me, and read ten letters', cover: 'morning',
@@ -1189,6 +1222,60 @@ export const CHAPTERS: Chapter[] = [
         kana: K53, items: [], scene: 'trip', tags: ['speak'] },
       { title: 'The big check', sub: 'A test on chapters 46 to 48', mins: 12, can: '', next: '', story: 'Mr Katō handed back the test with a smile.',
         kana: K53, items: [], scene: 'test', tags: ['read', 'listen'] },
+    ] },
+  { title: 'I want to…', can: 'say what you want to do, list a few activities, talk about experiences, and read 雨, 入 and 出', cover: 'onsen',
+    story: 'Spring break is close. Mika makes a list of everything she wants to do in Japan before she goes home.',
+    sign: { scene: 'kanji27', title: 'You can read this', text: '入 and 出 are on every station gate and car park: 入口 (entrance) and 出口 (exit). 雨 is on every weather forecast.' },
+    steps: [
+      { title: 'I want to go', sub: '…たいです', mins: 11, can: 'You can say what you want and don’t want to do', story: '“おんせんに いきたいです,” Mika wrote at the top of her list.', next: 'Next: things like cleaning.',
+        kana: K53, items: ['w:yume', 'w:shourai', 'w:onsen', 'g:tai'], scene: 'onsen', tags: ['listen', 'speak'] },
+      { title: 'Cleaning, laundry and so on', sub: '…たり …たり します', mins: 10, can: 'You can list a few things you do', story: '“やすみの ひに なにを しますか?” “そうじを したり せんたくを したり…” Kenji yawned.', next: 'Next: three kanji.',
+        kana: K53, items: ['w:souji', 'w:sentaku', 'g:tari'], scene: 'cleaning', tags: ['listen', 'speak'] },
+      { title: 'Rain, enter, exit', sub: '雨 入 出', mins: 11, can: 'You can read and write 雨, 入 and 出', story: 'At the station, Mika found the 出口 without looking at the map.', next: 'Next: have you ever?',
+        kana: K54, items: [...'雨入出'].map((k) => `k:${k}`), scene: 'kanji27', tags: ['read'] },
+      { title: 'Have you ever?', sub: '…ことが あります', mins: 10, can: 'You can ask and talk about experiences', story: '“ふじさんに のぼった ことが ありますか?” Mr Sato had, twice.', next: 'Next: the list aloud, then the chapter check.',
+        kana: K54, items: ['w:noborimasu', 'w:ichido', 'g:koto'], scene: 'fuji', tags: ['listen', 'speak'] },
+      { title: 'Put it together', sub: 'Mika’s list and the chapter check', mins: 9, can: '', next: '', story: 'The list was two pages long. Aya added “karaoke” three times.',
+        kana: K54, items: [], scene: 'dream', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'Hobbies and dreams', can: 'talk about hobbies, give examples, stress big numbers, say what you want to become, and read 買, 立 and 言', cover: 'hobby',
+    story: 'Mr Katō asks the class about hobbies and dreams. Kenji’s answer surprises everyone.',
+    sign: { scene: 'kanji28', title: 'You can read this', text: '買 is in every shop: 買う. 立 is on standing-only signs, and 言 is in 言う, to say.' },
+    steps: [
+      { title: 'Fishing and walks', sub: 'や, しゅみ', mins: 10, can: 'You can talk about hobbies and give examples', story: '“しゅみは なんですか?” “つりや さんぽです.” Mr Sato, of course.', next: 'Next: a whole eight hours.',
+        kana: K54, items: ['w:shumi', 'w:tsuri', 'g:ya'], scene: 'fishing', tags: ['listen', 'speak'] },
+      { title: 'A whole eight hours', sub: 'number + も', mins: 9, can: 'You can stress that a number is big', story: '“きのう はちじかんも ねました.” Aya looked very pleased with herself.', next: 'Next: three kanji.',
+        kana: K54, items: ['g:mo2'], scene: 'cakes', tags: ['listen', 'speak'] },
+      { title: 'Buy, stand, say', sub: '買 立 言', mins: 11, can: 'You can read and write 買, 立 and 言', story: 'Mika read the shop sign aloud: 買う.', next: 'Next: what you want to become.',
+        kana: K55, items: [...'買立言'].map((k) => `k:${k}`), scene: 'kanji28', tags: ['read'] },
+      { title: 'I want to be a doctor', sub: '…に なりたいです', mins: 10, can: 'You can say what you want to become', story: '“しょうらい なにに なりたいですか?” Kenji: “にほんごの せんせいに.”', next: 'Next: the class aloud, then the chapter check.',
+        kana: K55, items: ['w:kaishain', 'w:gaikoku', 'g:naritai'], scene: 'doctor', tags: ['listen', 'speak'] },
+      { title: 'Put it together', sub: 'Hobbies and dreams, and the chapter check', mins: 9, can: '', next: '', story: 'Mr Katō smiled. “いい ゆめですね.”',
+        kana: K55, items: [], scene: 'hobby', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'Never once', can: 'say you have never done something, and read 間, 校 and 古', cover: 'globe',
+    story: 'Aya has never left Japan. Mika has never climbed a mountain. They make a deal.',
+    sign: { scene: 'kanji29', title: 'You can read this', text: '学校 is school, 時間 is time, and 古い is old: you can read all three on a temple sign.' },
+    steps: [
+      { title: 'I’ve never been abroad', sub: 'いちども …ことが ありません', mins: 10, can: 'You can say you have never done something', story: '“いちども がいこくに いった ことが ありません,” Aya said quietly.', next: 'Next: three kanji.',
+        kana: K55, items: ['w:demasu', 'w:kaimasu', 'g:koto2'], scene: 'globe', tags: ['listen', 'speak'] },
+      { title: 'Between, school, old', sub: '間 校 古', mins: 11, can: 'You can read and write 間, 校 and 古', story: 'The temple sign said 古い. Mika could read it.', next: 'Next: the deal aloud, then the chapter check.',
+        kana: K56, items: [...'間校古'].map((k) => `k:${k}`), scene: 'kanji29', tags: ['read'] },
+      { title: 'Put it together', sub: 'The deal and the chapter check', mins: 9, can: '', next: '', story: 'The deal: Fuji this summer, then a trip abroad.',
+        kana: K56, items: [], scene: 'fuji', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'Review: wishes and experiences', can: 'read and follow texts about wishes, holidays and experiences, and talk about your own', cover: 'fuji',
+    story: 'End of term. Mr Katō asks for an essay: your dreams, your holidays, and what you have never done. Nothing new: just practice.',
+    sign: { scene: 'kanji28', title: 'You can read this', text: 'Ninety-three kanji now: almost every kanji the N5 test asks for.' },
+    steps: [
+      { title: 'Read it', sub: 'A dream, a holiday, a deal', mins: 9, can: 'You can read short texts about wishes and experiences', story: 'Mika read the essays on the board.', next: 'Next: the same by ear.',
+        kana: K56, items: [], scene: 'dream', tags: ['read'] },
+      { title: 'Listen', sub: 'Wishes and experiences by ear', mins: 8, can: 'You can follow talk about wishes and experiences', story: 'Then Mr Katō read them aloud.', next: 'Next: your turn.',
+        kana: K56, items: [], scene: 'talk', tags: ['listen'] },
+      { title: 'Your turn', sub: 'Build it and say it', mins: 9, can: 'You can talk about your wishes and experiences', story: 'Mika told the class about the deal with Aya.', next: 'Next: the check for chapters 50 to 52.',
+        kana: K56, items: [], scene: 'hobby', tags: ['speak'] },
+      { title: 'The big check', sub: 'A test on chapters 50 to 52', mins: 12, can: '', next: '', story: 'Mr Katō handed back the test. Full marks for the essay.',
+        kana: K56, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
 ];
 
