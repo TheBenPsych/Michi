@@ -17,13 +17,14 @@ import { fb } from './engine';
 import { DEVICE, desktop, wide, keys } from './desk';
 import { saveProgress, openProgress } from './transfer';
 import { updateRows } from './update';
+import { shelf } from './shelf';
 
 const top = (title: string, back: () => void = home) => h('div', { class: 'top' }, h('button', { class: 'x', 'aria-label': 'Back', onclick: back }, ic('back', '')), h('h2', null, title), h('span', { class: 'sp' }));
 /** The bottom bar on the five main screens. */
-type TabName = 'today' | 'course' | 'kana' | 'words' | 'me';
-const tabs = (cur: TabName) => h('nav', { class: 'tabs', 'aria-label': 'Main' }, h('div', { class: 'brand', 'aria-hidden': 'true' }, logo(), 'Shirube', dev.on ? h('span', { class: 'devtag' }, 'DEV') : null), ...([
+type TabName = 'today' | 'course' | 'kana' | 'words' | 'shelf' | 'me';
+export const tabs = (cur: TabName) => h('nav', { class: 'tabs', 'aria-label': 'Main' }, h('div', { class: 'brand', 'aria-hidden': 'true' }, logo(), 'Shirube', dev.on ? h('span', { class: 'devtag' }, 'DEV') : null), ...([
   ['today', 'Today', ic('home'), home], ['course', 'Course', ic('book'), chapterCover], ['kana', 'Kana', h('span', { class: 'ka', 'aria-hidden': 'true' }, 'あ'), kanaChart],
-  ['words', 'Words', ic('cards'), wordList], ['me', 'Me', ic('user'), me],
+  ['words', 'Words', ic('cards'), wordList], ['shelf', 'Shelf', ic('search'), () => shelf()], ['me', 'Me', ic('user'), me],
 ] as [TabName, string, Node, () => void][]).map(([k, name, icon, go], i) => h('button', { 'aria-current': k === cur ? 'page' : null, onclick: () => { if (k !== cur) go(); } }, icon, h('span', null, name), h('kbd', null, String(i + 1)))));
 const SEAL = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
 /** The way-marker logo, drawn in the current theme's colours. */
@@ -452,6 +453,7 @@ function wordList() {
     ps.length ? h('p', { class: 'ey', style: { marginTop: '6px' } }, 'Phrases') : null,
     ps.length ? h('div', { class: 'list2' }, ...ps.map((p) => h('button', { class: 'rowcard', style: { boxShadow: 'none', borderRadius: '0' }, onclick: () => sayLine(p.id) },
       h('span', { class: 'ib listen' }, ic('sound')), h('span', { class: 'tx' }, h('b', null, label(`p:${p.id}`)), h('span', { class: 'hint' }, L[p.id].en))))) : null,
+    Object.keys(S.saved).length ? h('button', { class: 'rowcard', onclick: () => shelf('dict') }, h('span', { class: 'ib read' }, ic('search')), h('span', { class: 'tx' }, h('b', null, `${Object.keys(S.saved).length} saved from the dictionary`), h('span', { class: 'hint' }, 'Open them on the Shelf'))) : null,
     ws.length >= 2 ? h('button', { class: 'btn ghost', onclick: () => runSession({ cards: shuffle(ws).map((w, i) => ([...L[w.id].ja].every(knows) ? spell(w.id, i % 2 ? 'audio' : 'pic') : quizFor(`w:${w.id}`))).filter((c): c is Card => !!c), onExit: wordList, onDone: wordList }) }, 'Quiz me on the words') : null),
   tabs('words'));
 }
@@ -557,6 +559,8 @@ function me() {
     wipe,
     h('p', { class: 'hint' }, `Your progress is kept on this ${DEVICE} only, until you save it to a file above. Stroke order data: KanjiVG, by Ulrich Apel (CC BY-SA 3.0). Voices: Nanami and Keita.`),
     dev.on ? devTools() : null,
+    h('div', { class: 'grp' }, h('span', null, 'Sources'), h('div', { class: 'list2' }, h('p', { class: 'hint', style: { padding: '12px 16px' } },
+      'The dictionary uses JMdict and KANJIDIC2, the property of the Electronic Dictionary Research and Development Group, used under their licence (Creative Commons Attribution-ShareAlike 4.0): edrdg.org. Stroke order from KanjiVG by Ulrich Apel (CC BY-SA 3.0). Voices recorded with Microsoft Edge neural voices Nanami and Keita.'))),
     versionLine())),
   tabs('me'));
 }

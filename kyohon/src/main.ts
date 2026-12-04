@@ -4,6 +4,12 @@ import { mount, nav } from './engine';
 import { home, applySettings, onResize } from './screens';
 import { startKeys } from './desk';
 import { autoCheck } from './update';
+import { Capacitor, registerPlugin } from '@capacitor/core';
+import { openText } from './shelf';
+
+/** Text sent to Shirube with Android's Share button opens in the reader. */
+const ShareIn = registerPlugin<{ take(): Promise<{ text: string }> }>('ShareIn');
+const takeShared = () => { if (Capacitor.getPlatform() === 'android') ShareIn.take().then(({ text }) => { if (text) openText(text); }).catch(() => {}); };
 
 mount(document.getElementById('app')!);
 applySettings();
@@ -13,5 +19,7 @@ App.addListener('backButton', () => { if (nav.home) App.exitApp(); else home(); 
 startKeys();
 matchMedia('(min-width: 960px)').addEventListener('change', onResize);
 home();
+takeShared();
+App.addListener('resume', takeShared).catch(() => {});
 // Look for a new version a moment after opening, so it never slows the start.
 setTimeout(autoCheck, 1500);
