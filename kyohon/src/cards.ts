@@ -10,6 +10,7 @@ import { strokeAnim, strokesOf } from './strokes';
 import { writePad } from './pad';
 import { canListen, listenJa, heardWord } from './speech';
 import { DEVICE, desktop } from './desk';
+import { savedQuiz } from './shelf';
 
 export const shuffle = <T>(a: T[]): T[] => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 export const pick = <T>(a: T[], n: number) => shuffle(a).slice(0, n);
@@ -379,6 +380,7 @@ export function quizFor(item: string): Card | null {
     return pool.length >= 3 ? pickPic(id, pool, 'hear', true) : null;
   }
   if (kind === 'g') { const ex = grammar(id).examples, pool = ex.filter(lineKnown); const l = pick(pool, 1)[0]; return l ? (Math.random() < 0.5 ? buildLine(l, ex, item) : meaningOf(l, ex, item)) : null; }
+  if (kind === 'd') return savedQuiz(item);
   if (kind === 'p') { const pool = PHRASES.map((p) => p.id).filter((x) => S.items[`p:${x}`]); return pool.length >= 3 ? (Math.random() < 0.5 ? whenPhrase(id, pool) : whichPhrase(id, pool)) : null; }
   return null;
 }
