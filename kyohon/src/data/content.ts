@@ -32,6 +32,7 @@ export type Scene = 'morning' | 'day' | 'evening' | 'gift' | 'excuse' | 'house' 
   | 'head' | 'stomach' | 'throat' | 'sickbed' | 'fever' | 'medicine' | 'exam' | 'body' | 'cloudy' | 'hospital' | 'tower' | 'handshake' | 'forecast' | 'kanji30' | 'kanji31' | 'kanji32'
   | 'tissue' | 'icedtea' | 'cd' | 'fork' | 'sofa' | 'film35' | 'chef' | 'waiter' | 'halloween' | 'coaster' | 'checkin' | 'walking' | 'cafemenu' | 'n5cert'
   | 'interview' | 'payslip' | 'driving' | 'cando' | 'food' | 'vegetables' | 'spicy' | 'bored' | 'sweet' | 'rice' | 'fish' | 'oneday' | 'tally' | 'sky' | 'airport' | 'kanji33' | 'kanji34' | 'kanji35'
+  | 'present' | 'wishing' | 'birthday' | 'giving' | 'receiving' | 'letter' | 'kind' | 'givetome' | 'scarf' | 'happy' | 'advice' | 'kanji36' | 'kanji37' | 'kanji38'
   | 'cafe' | 'cocoa' | 'kiwi' | 'icecream' | 'ski' | 'sauce' | 'yum' | 'cakesign' | 'menu' | 'pointing';
 
 export interface Phrase { id: string; scene: Scene; when: string; cue: string }
@@ -149,6 +150,7 @@ export const WORDS: Word[] = [
   { id: 'kaisha', scene: 'tower', step: 254 }, { id: 'aimasu', scene: 'handshake', step: 254 },
   { id: 'tisshu', scene: 'tissue', step: 261 }, { id: 'aisutii', scene: 'icedtea', step: 261 }, { id: 'shiidii', scene: 'cd', step: 261 }, { id: 'kafe', scene: 'cafe', step: 262 }, { id: 'fooku', scene: 'fork', step: 262 }, { id: 'sofa', scene: 'sofa', step: 262 }, { id: 'firumu', scene: 'film35', step: 262 }, { id: 'chekkuin', scene: 'checkin', step: 263 }, { id: 'shefu', scene: 'chef', step: 263 }, { id: 'ueitaa', scene: 'waiter', step: 263 }, { id: 'harowin', scene: 'halloween', step: 263 }, { id: 'jettokoosutaa', scene: 'coaster', step: 263 }, { id: 'uookingu', scene: 'walking', step: 263 },
   { id: 'mensetsu', scene: 'interview', step: 270 }, { id: 'eigo', scene: 'globe', step: 270 }, { id: 'kyuuryou', scene: 'payslip', step: 270 }, { id: 'unten', scene: 'driving', step: 271 }, { id: 'dekimasu', scene: 'cando', step: 271 }, { id: 'tabemono', scene: 'food', step: 272 }, { id: 'yasai', scene: 'vegetables', step: 274 }, { id: 'karai', scene: 'spicy', step: 274 }, { id: 'tsumaranai', scene: 'bored', step: 274 }, { id: 'amai', scene: 'sweet', step: 275 }, { id: 'gohan', scene: 'rice', step: 276 }, { id: 'sakana', scene: 'fish', step: 276 }, { id: 'ichinichi', scene: 'oneday', step: 279 }, { id: 'isshuukan', scene: 'weekcal', step: 279 }, { id: 'kai_times', scene: 'tally', step: 279 }, { id: 'sora', scene: 'sky', step: 280 }, { id: 'kuukou', scene: 'airport', step: 280 },
+  { id: 'purezento', scene: 'present', step: 286 }, { id: 'hoshii', scene: 'wishing', step: 286 }, { id: 'tanjoubi', scene: 'birthday', step: 286 }, { id: 'agemasu', scene: 'giving', step: 287 }, { id: 'moraimasu', scene: 'receiving', step: 287 }, { id: 'tegami', scene: 'letter', step: 287 }, { id: 'shinsetsu', scene: 'kind', step: 288 }, { id: 'kuremasu', scene: 'givetome', step: 290 }, { id: 'mafuraa', scene: 'scarf', step: 290 }, { id: 'ureshii', scene: 'happy', step: 290 }, { id: 'uta', scene: 'sing', step: 292 }, { id: 'soudan', scene: 'advice', step: 294 }, { id: 'okane', scene: 'coins', step: 295 },
   { id: 'okaasan', scene: 'mother', step: 28 }, { id: 'otousan', scene: 'father', step: 28 }, { id: 'oniisan', scene: 'brother', step: 28 }, { id: 'oneesan', scene: 'sister', step: 28 },
 ];
 export const word = (id: string) => WORDS.find((w) => w.id === id)!;
@@ -578,6 +580,30 @@ GRAMMAR.push(
     note: 'To say how often, put the period with に, then the count with かい (times): いっしゅうかんに さんかい, “three times a week”. Ask with なんかい.',
     more: 'Watch the sounds: いっかい (once), にかい, さんかい, よんかい, ごかい. いちにちに means “a day”, いちねんに “a year”.',
     examples: ['s_sankai_oyogu', 's_nikai_denwa', 's_nankai_iku', 's_ikkai_kaeru'] },
+  { id: 'hoshii', title: 'Wanting things · …が ほしい', pattern: '[thing] が ほしいです',
+    note: 'ほしい is an い-adjective meaning “wanted”: カメラが ほしいです, “I want a camera”. The thing takes が. For actions use …たい instead; ほしい is for things.',
+    more: 'It changes like any い-adjective: ほしくないです (don’t want), ほしかったです (wanted). Use it about yourself, or to ask someone: なにが ほしいですか.',
+    examples: ['s_nani_hoshii', 's_kuruma_hoshii', 's_kamera_hoshii', 's_nanimo_hoshikunai', 's_tanjoubi_nani'] },
+  { id: 'ageru', title: 'Giving and getting · あげます, もらいます', pattern: '[giver] は [receiver] に X を あげます / [receiver] は [giver] に X を もらいます',
+    note: 'あげます is giving away, from you (or anyone) to someone else: ははに はなを あげました. もらいます is receiving: ともだちに てがみを もらいました. With both, に marks the other person.',
+    more: 'With もらう, に means “from”: あねに ほんを もらいました, “I got a book from my sister”.',
+    examples: ['s_hana_agemashita', 's_purezento_agemasu', 's_tegami_moraimashita', 's_nani_moratta', 's_hon_moraimashita'] },
+  { id: 'kureru', title: 'Given to me · くれます', pattern: '[giver] が (わたしに) X を くれます',
+    note: 'When someone gives something to you (or your family), use くれます, not あげます: アヤさんが マフラーを くれました. わたしに is usually left out.',
+    more: 'The same gift can be said two ways: アヤさんが くれました (Aya gave it to me) or アヤさんに もらいました (I got it from Aya).',
+    examples: ['s_mafuraa_kuremashita', 's_choko_kuremashita', 's_dare_kuremashita', 's_haha_seetaa'] },
+  { id: 'kamo', title: 'Maybe · …かもしれません', pattern: '[plain form] かもしれません',
+    note: 'かもしれません means “might” or “maybe”: あめかもしれません, “it might rain”. It is less sure than でしょう. Put it after the plain form; nouns and な-adjectives go straight on: すきかもしれません.',
+    more: 'It works with negatives and pasts too: こないかもしれません (might not come). Among friends: かもしれない, or just かも.',
+    examples: ['s_ame_kamo', 's_konai_kamo', 's_kaze_kamo', 's_takai_kamo', 's_suki_kamo'] },
+  { id: 'tara', title: 'Why don’t you … · …たら どうですか', pattern: '[past た-form] ら どうですか',
+    note: 'To suggest something, take the casual past and add ら どうですか: やすんだら どうですか, “why don’t you rest?”. It is friendly advice.',
+    more: 'It can sound a little pushy to a superior, so use it with friends and equals. Compare ほうが いいですよ, which is firmer.',
+    examples: ['s_yasundara', 's_sensei_kiitara', 's_tegami_kaitara', 's_soudan_shitara'] },
+  { id: 'shika', title: 'Only · …しか …ません', pattern: '[amount] しか [negative verb]',
+    note: 'しか means “only”, and the verb is always negative: せんえんしか ありません, “I only have a thousand yen” (literally, “apart from a thousand yen, I don’t have any”). It sounds like less than you hoped.',
+    more: 'しか replaces が and を, but sits after other particles: いちどしか いったことが ありません.',
+    examples: ['s_senen_shika', 's_hitori_shika', 's_okane_shika', 's_ichido_shika'] },
 );
 export const grammar = (id: string) => GRAMMAR.find((g) => g.id === id)!;
 
@@ -592,7 +618,7 @@ export interface Step {
 export interface Chapter { title: string; can: string; story: string; cover: Scene; sign?: { scene: Scene; title: string; text: string }; steps: Step[] }
 
 const K1 = 'あいうえおかきくけこ', K2 = K1 + 'さしすせそ', K3 = K2 + 'たちつてと', K4 = K3 + 'なにぬねの', K5 = K4 + 'はひふへほ', K6 = K5 + 'まみむめも', K7 = K6 + 'やゆよらりるれろ', K8 = K7 + 'わをん', K9 = K8 + 'がぎぐげござじずぜぞ', K10 = K9 + 'だぢづでどばびぶべぼ', K11 = K10 + 'ぱぴぷぺぽ', K12 = K11 + 'ゃゅょ', K13 = K12 + 'っ';
-const K14 = K13 + 'アイウエオ', K15 = K14 + 'カキクケコー', K16 = K15 + 'サシスセソ', K17 = K16 + 'タチツテト', K18 = K17 + 'ナニヌネノ', K19 = K18 + 'ハヒフヘホ', K20 = K19 + 'マミムメモ', K21 = K20 + 'ヤユヨラリルレロ', K22 = K21 + 'ワヲン', K23 = K22 + 'ガギグゲゴザジズゼゾ', K24 = K23 + 'ダヂヅデドバビブベボ', K25 = K24 + 'パピプペポ', K26 = K25 + 'ャュョ', K27 = K26 + 'ッ', K28 = K27 + '一二三四五', K29 = K28 + '六七八九十', K30 = K29 + '百千万円時', K31 = K30 + '日本人', K32 = K31 + '上下中', K33 = K32 + '月火水', K34 = K33 + '木金土', K35 = K34 + '大小山', K36 = K35 + '川天口', K37 = K36 + '女男子', K38 = K37 + '今私何', K39 = K38 + '右左外', K40 = K39 + '東西南', K41 = K40 + '北学国', K42 = K41 + '父母友', K43 = K42 + '高安長', K44 = K43 + '新書毎', K45 = K44 + '行来見', K46 = K45 + '食飲読', K47 = K46 + '聞話生', K48 = K47 + '先名語', K49 = K48 + '午前後', K50 = K49 + '半分休', K51 = K50 + '年週曜', K52 = K51 + '電車駅', K53 = K52 + '道店気', K54 = K53 + '雨入出', K55 = K54 + '買立言', K56 = K55 + '間校古', K57 = K56 + '白社会', K58 = K57 + '体病院', K59 = K58 + '医心元', K60 = K59 + 'ァィゥェォ', K61 = K60 + '物料理', K62 = K61 + '肉鳥飯', K63 = K62 + '海空港';
+const K14 = K13 + 'アイウエオ', K15 = K14 + 'カキクケコー', K16 = K15 + 'サシスセソ', K17 = K16 + 'タチツテト', K18 = K17 + 'ナニヌネノ', K19 = K18 + 'ハヒフヘホ', K20 = K19 + 'マミムメモ', K21 = K20 + 'ヤユヨラリルレロ', K22 = K21 + 'ワヲン', K23 = K22 + 'ガギグゲゴザジズゼゾ', K24 = K23 + 'ダヂヅデドバビブベボ', K25 = K24 + 'パピプペポ', K26 = K25 + 'ャュョ', K27 = K26 + 'ッ', K28 = K27 + '一二三四五', K29 = K28 + '六七八九十', K30 = K29 + '百千万円時', K31 = K30 + '日本人', K32 = K31 + '上下中', K33 = K32 + '月火水', K34 = K33 + '木金土', K35 = K34 + '大小山', K36 = K35 + '川天口', K37 = K36 + '女男子', K38 = K37 + '今私何', K39 = K38 + '右左外', K40 = K39 + '東西南', K41 = K40 + '北学国', K42 = K41 + '父母友', K43 = K42 + '高安長', K44 = K43 + '新書毎', K45 = K44 + '行来見', K46 = K45 + '食飲読', K47 = K46 + '聞話生', K48 = K47 + '先名語', K49 = K48 + '午前後', K50 = K49 + '半分休', K51 = K50 + '年週曜', K52 = K51 + '電車駅', K53 = K52 + '道店気', K54 = K53 + '雨入出', K55 = K54 + '買立言', K56 = K55 + '間校古', K57 = K56 + '白社会', K58 = K57 + '体病院', K59 = K58 + '医心元', K60 = K59 + 'ァィゥェォ', K61 = K60 + '物料理', K62 = K61 + '肉鳥飯', K63 = K62 + '海空港', K64 = K63 + '親切英', K65 = K64 + '音楽歌', K66 = K65 + '家族犬';
 const ks = (s: string) => [...s].map((k) => `k:${k}`);
 export const CHAPTERS: Chapter[] = [
   { title: 'First words', can: 'greet people, say thank you and excuse me, and read ten letters', cover: 'morning',
@@ -1479,6 +1505,58 @@ export const CHAPTERS: Chapter[] = [
         kana: K63, items: [], scene: 'cando', tags: ['speak'] },
       { title: 'The big check', sub: 'A test on chapters 60 to 62', mins: 12, can: '', next: '', story: 'Mr Katō smiled: the first page of N4, done.',
         kana: K63, items: [], scene: 'test', tags: ['read', 'listen'] },
+    ] },
+  { title: 'A present', can: 'say what you want, give and receive, and read 親, 切 and 英', cover: 'present',
+    story: 'Aya’s birthday is next week. Mika has no idea what to buy, and Kenji has even less.',
+    sign: { scene: 'kanji36', title: 'You can read this', text: '親切 means kind: 親切な人 is a kind person. 英語 is English.' },
+    steps: [
+      { title: 'What do you want?', sub: 'ほしい, プレゼント, たんじょうび', mins: 10, can: 'You can say what you want', story: '“たんじょうびに なにが ほしいですか?” Aya just smiled.', next: 'Next: giving and getting.',
+        kana: K63, items: ['w:purezento', 'w:hoshii', 'w:tanjoubi', 'g:hoshii'], scene: 'wishing', tags: ['listen', 'speak'] },
+      { title: 'I gave her flowers', sub: 'あげます, もらいます', mins: 11, can: 'You can say who gave what to whom', story: 'Kenji once gave his mother flowers. Once.', next: 'Next: three kanji.',
+        kana: K63, items: ['w:agemasu', 'w:moraimasu', 'w:tegami', 'g:ageru'], scene: 'giving', tags: ['listen', 'speak'] },
+      { title: 'Parent, cut, English', sub: '親 切 英', mins: 11, can: 'You can read and write 親, 切 and 英', story: 'The card in the gift shop said 親切.', next: 'Next: shopping for Aya aloud, then the chapter check.',
+        kana: K64, items: [...'親切英'].map((k) => `k:${k}`).concat(['w:shinsetsu']), scene: 'kanji36', tags: ['read'] },
+      { title: 'Put it together', sub: 'The gift shop and the chapter check', mins: 9, can: '', next: '', story: 'Mika chose a camera. Kenji chose a scarf. Neither told the other.',
+        kana: K64, items: [], scene: 'present', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'Who gave you that?', can: 'say what people gave you, say what might be, and read 音, 楽 and 歌', cover: 'scarf',
+    story: 'The party is over. Aya sorts her presents and works out who gave what.',
+    sign: { scene: 'kanji37', title: 'You can read this', text: '音楽 is music: sound and fun. 歌 is a song.' },
+    steps: [
+      { title: 'Aya gave me a scarf', sub: 'くれます, うれしい', mins: 10, can: 'You can say what someone gave you', story: '“ケンジさんが マフラーを くれました.” Aya looked surprised.', next: 'Next: it might be.',
+        kana: K64, items: ['w:kuremasu', 'w:mafuraa', 'w:ureshii', 'g:kureru'], scene: 'givetome', tags: ['listen', 'speak'] },
+      { title: 'It might rain', sub: '…かもしれません', mins: 10, can: 'You can say what might happen', story: '“ケンジさんは こないかもしれません.” He came, late.', next: 'Next: three kanji.',
+        kana: K64, items: ['g:kamo'], scene: 'cloudy', tags: ['listen', 'speak'] },
+      { title: 'Sound, music, song', sub: '音 楽 歌', mins: 11, can: 'You can read and write 音, 楽 and 歌', story: 'Kenji sang a song. The neighbours heard every note.', next: 'Next: the party aloud, then the chapter check.',
+        kana: K65, items: [...'音楽歌'].map((k) => `k:${k}`).concat(['w:uta']), scene: 'kanji37', tags: ['read'] },
+      { title: 'Put it together', sub: 'After the party and the chapter check', mins: 9, can: '', next: '', story: 'Aya wore the scarf the next day. Kenji pretended not to notice.',
+        kana: K65, items: [], scene: 'happy', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'Why don’t you…?', can: 'give friendly advice, say “only”, and read 家, 族 and 犬', cover: 'advice',
+    story: 'Mika’s little brother has a problem: his best friend’s birthday, and almost no money.',
+    sign: { scene: 'kanji38', title: 'You can read this', text: '家族 is a family; 家 alone is a house. 犬 is a dog: big (大) with an ear.' },
+    steps: [
+      { title: 'Why don’t you ask?', sub: '…たら どうですか, そうだん', mins: 10, can: 'You can give friendly advice', story: '“せんせいに きいたら どうですか?” Mika was full of ideas.', next: 'Next: only.',
+        kana: K65, items: ['w:soudan', 'g:tara'], scene: 'advice', tags: ['listen', 'speak'] },
+      { title: 'Only a thousand yen', sub: '…しか …ません, おかね', mins: 10, can: 'You can say “only” with しか', story: '“せんえんしか ありません.” That was the problem.', next: 'Next: three kanji.',
+        kana: K65, items: ['w:okane', 'g:shika'], scene: 'coins', tags: ['listen', 'speak'] },
+      { title: 'House, family, dog', sub: '家 族 犬', mins: 11, can: 'You can read and write 家, 族 and 犬', story: 'The family photo on the fridge: 家族, and the dog in front.', next: 'Next: the advice aloud, then the chapter check.',
+        kana: K66, items: [...'家族犬'].map((k) => `k:${k}`), scene: 'kanji38', tags: ['read'] },
+      { title: 'Put it together', sub: 'A letter and the chapter check', mins: 9, can: '', next: '', story: 'He wrote a letter. His friend kept it for years.',
+        kana: K66, items: [], scene: 'letter', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'Review: gifts and advice', can: 'read about presents, advice and a family, and talk about giving, getting and wanting', cover: 'birthday',
+    story: 'A review of birthdays, gifts and good advice. Nothing new.',
+    sign: { scene: 'kanji38', title: 'You can read this', text: 'One hundred and twenty kanji. 家族, 音楽, 英語: everyday words, now in kanji.' },
+    steps: [
+      { title: 'Read it', sub: 'A birthday, some advice, a family', mins: 9, can: 'You can read about gifts and families', story: 'Mika reread Aya’s thank-you note.', next: 'Next: the same by ear.',
+        kana: K66, items: [], scene: 'birthday', tags: ['read'] },
+      { title: 'Listen', sub: 'Gifts and advice by ear', mins: 8, can: 'You can follow who gave what', story: 'Then Aya told the story her way.', next: 'Next: your turn.',
+        kana: K66, items: [], scene: 'talk', tags: ['listen'] },
+      { title: 'Your turn', sub: 'Build it and say it', mins: 9, can: 'You can give, get, want and advise', story: 'Mika practised her thank-yous.', next: 'Next: the check for chapters 64 to 66.',
+        kana: K66, items: [], scene: 'givetome', tags: ['speak'] },
+      { title: 'The big check', sub: 'A test on chapters 64 to 66', mins: 12, can: '', next: '', story: 'Mr Katō gave the class a present: no homework.',
+        kana: K66, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
 ];
 
