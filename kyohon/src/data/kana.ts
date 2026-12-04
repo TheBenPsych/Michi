@@ -540,6 +540,15 @@ export const KANJI: Kana[] = [
   { k: '色', r: 'iro', mean: 'colour', line: 'iro', hook: 'A person bending over another: the colour that comes to their faces.' },
   { k: '味', r: 'aji', mean: 'taste', line: 'aji', hook: 'A mouth (口) beside a tree (木) not yet fully grown: tasting fruit before it is ripe.', like: '妹' },
   { k: '夕', r: 'yū', mean: 'evening', line: 'yuugata', hook: 'A crescent moon low in the sky: early evening.', like: '多' },
+  { k: '近', r: 'chika', mean: 'near', line: 'chikai', hook: 'An axe on a road (⻌): the next village is close enough to walk to.' },
+  { k: '遠', r: 'tō', mean: 'far', line: 'tooi', hook: 'A long robe on a road (⻌): dressed for a long journey, far away.', like: '近' },
+  { k: '寒', r: 'samu', mean: 'cold (weather)', line: 'samui', hook: 'A roof over a house stuffed with straw, ice dots at the bottom: cold.' },
+  { k: '強', r: 'tsuyo', mean: 'strong', line: 'tsuyoi', hook: 'A bow on the left and a strong beetle on the right: strength.' },
+  { k: '弱', r: 'yowa', mean: 'weak', line: 'yowai', hook: 'Two bent bows with loose strings, side by side: weak.', like: '強' },
+  { k: '暗', r: 'kura', mean: 'dark', line: 'kurai_dark', hook: 'The sun (日) beside a sound (音) in the dark: you hear it but cannot see it.', like: '音' },
+  { k: '考', r: 'kanga', mean: 'think', line: 'kangaemasu', hook: 'An old man bent over his stick, deep in thought.' },
+  { k: '好', r: 'su', mean: 'like', line: 'suki', hook: 'A woman (女) holding a child (子): what you love.' },
+  { k: '頭', r: 'atama', mean: 'head', line: 'atama', hook: 'A bowl on a stand beside a face with a big head on top: the head.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
