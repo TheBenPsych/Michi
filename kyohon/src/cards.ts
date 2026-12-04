@@ -4,7 +4,7 @@ import { Card, Run, fb, Tag } from './engine';
 import { ill, av, SPEAKER } from './art';
 import { sayLine, sayKana, sfx } from './audio';
 import { L, Scene, phrase, word, PHRASES, WORDS, grammar } from './data/content';
-import { ALL, KALL, KANJI, kanaOf, isKata, isKanji, soundAlike } from './data/kana';
+import { ALL, MARKED, COMBOS, KALL, KANJI, kanaOf, isKata, isKanji, soundAlike } from './data/kana';
 import { S, knows, meet, learnKana, confuse } from './store';
 import { strokeAnim, strokesOf } from './strokes';
 import { writePad } from './pad';
@@ -69,16 +69,46 @@ export const choose = (s: PickSpec): Card => ({
   },
 });
 
-/** Meet one letter: its shape, its sound and one short memory hook. */
+/** A kanji's reading in kana. Romaji is only a guide to the Japanese sound. */
+export const kread = (k: string) => { const d = kanaOf(k); return d.kr ?? toHira(d.r); };
+let R2H: Map<string, string> | null = null;
+/** Romaji (as the course spells it: kyū, shō, onna) to hiragana. */
+export const toHira = (r: string) => {
+  if (!R2H) {
+    R2H = new Map();
+    for (const x of [...ALL, ...MARKED.flat(), ...COMBOS]) if (!R2H.has(x.r)) R2H.set(x.r, x.k);
+  }
+  const s = r.toLowerCase().replace(/ū/g, 'uu').replace(/ō/g, 'ou').replace(/[^a-z]/g, '');
+  let out = '';
+  for (let i = 0; i < s.length;) {
+    if (s[i] === 'n' && (i === s.length - 1 || !/[aiueoy]/.test(s[i + 1]))) { out += 'ん'; i++; continue; }
+    if (i + 1 < s.length && s[i] === s[i + 1] && !/[aiueon]/.test(s[i])) { out += 'っ'; i++; continue; }
+    let hit = '';
+    for (let n = 4; n > 0 && !hit; n--) { const t = s.slice(i, i + n); if (R2H.get(t)) { hit = R2H.get(t)!; i += n; } }
+    if (!hit) return r;
+    out += hit;
+  }
+  return out;
+};
+/** How feedback names a letter's sound: kana for kanji, with romaji and meaning, so "ten" never reads as English. */
+const sayOf = (k: string) => { const d = kanaOf(k); return d.mean ? `${kread(k)} (${d.r}), “${d.mean}”` : d.r; };
+/** A word the learner has met that uses this kanji, written only with kanji they know. */
+export const exampleOf = (k: string) => WORDS.map((w) => w.id).find((id) => S.items[`w:${id}`] && L[id]?.tts?.includes(k) && [...L[id].tts].every((c) => !isKanji(c) || c === k || knows(c)));
+const exampleNote = (k: string) => { const id = exampleOf(k); return id ? ` In a word: ${L[id].tts.replace(/[。？]/g, '')} (${L[id].ja}), “${L[id].en}”.` : ''; };
+/** Meet one letter: its shape, its sound and one short memory hook. Kanji also show the reading in kana, the meaning, a known word and any lookalike. */
 export const meetKana = (k: string, then = 'Write it'): Card => ({
   tag: 'read',
   learn: `k:${k}`,
   build(run, body) {
-    const d = kanaOf(k);
+    const d = kanaOf(k), like = d.like && isKanji(d.like) && knows(d.like) ? kanaOf(d.like) : null, ex = d.mean ? exampleOf(k) : undefined;
     body.append(...(d.mean ? [h('p', { class: 'ey c' }, 'New kanji')] : []), h('div', { class: 'kbig jp', lang: 'ja' }, k),
-      h('p', { class: 'p c' }, d.mean ? h('b', null, `${d.mean} · ${d.r}`) : h('b', null, d.r), d.sound ? ` · ${d.sound}` : ''),
+      ...(d.mean ? [h('p', { class: 'p c' }, h('b', null, d.mean)), h('p', { class: 'p c' }, 'Read ', h('b', { class: 'jp', lang: 'ja' }, kread(k)), ` (${d.r})`),
+        h('p', { class: 'hint c' }, 'Romaji only spells the Japanese sound. Read it as Japanese, not as English.')]
+        : [h('p', { class: 'p c' }, h('b', null, d.r), d.sound ? ` · ${d.sound}` : '')]),
       h('div', { class: 'row c' }, playBtn(() => sayKana(k)), playBtn(() => sayKana(k, true), '½')),
-      h('div', { class: 'note' }, h('p', null, h('b', null, 'Memory hook. '), d.hook)));
+      h('div', { class: 'note' }, h('p', null, h('b', null, 'Memory hook. '), d.hook)),
+      ...(ex ? [h('div', { class: 'note' }, h('p', null, h('b', null, 'In a word you know. '), h('span', { class: 'jp', lang: 'ja' }, L[ex].tts.replace(/[。？]/g, '')), ` · ${L[ex].ja} · ${L[ex].en}`))] : []),
+      ...(like ? [h('div', { class: 'note' }, h('p', null, h('b', null, 'Do not mix up. '), h('span', { class: 'jp', lang: 'ja' }, k), ` is ${kread(k)}, ${d.mean}. `, h('span', { class: 'jp', lang: 'ja' }, like.k), ` is ${kread(like.k)}, ${like.mean}.`))] : []));
     sayKana(k); learnKana([k]);
     run.footer(then, run.next);
   },
@@ -91,7 +121,7 @@ export const writeKana = (k: string, mode: 'trace' | 'free'): Card => ({
   build(run, body) {
     const d = kanaOf(k), n = strokesOf(k).length, strokesWord = `${n} stroke${n === 1 ? '' : 's'}`;
     // Once katakana is in play, say which alphabet: "a" alone could be あ or ア.
-    const name = d.mean ? `the kanji for ${d.mean} (${d.r})` : (d.say ?? d.r) + (isKata(k) && k !== 'ー' ? ' in katakana' : S.kana.some((x) => isKata(x)) && !isKata(k) ? ' in hiragana' : '');
+    const name = d.mean ? `the kanji for ${d.mean} (${kread(k)}, ${d.r})` : (d.say ?? d.r) + (isKata(k) && k !== 'ー' ? ' in katakana' : S.kana.some((x) => isKata(x)) && !isKata(k) ? ' in hiragana' : '');
     const graded = mode === 'free';
     let tried = false;
     /** Self-check for anyone writing on paper: show the model, then they say whether theirs matched. */
@@ -290,10 +320,13 @@ const kanaDistractors = (k: string, n = 2): string[] => {
   const out = like && (knows(like) || mine.length < 3) ? [like] : [];
   return [...out, ...pick(pool, n)].slice(0, n);
 };
-const likeNote = (k: string) => { const d = kanaOf(k); return d.like ? ` ${d.hook}` : ''; };
+const likeNote = (k: string) => { const d = kanaOf(k); if (!d.like) return d.mean ? exampleNote(k) : ''; const o = kanaOf(d.like); return d.mean && o?.mean && knows(d.like) ? ` ${k} is ${d.mean}; ${d.like} is ${kread(d.like)}, ${o.mean}. ${d.hook}${exampleNote(k)}` : ` ${d.hook}`; };
 /** See a letter, recall its sound, then choose. */
 export const recallSound = (k: string): Card => {
   const d = kanaOf(k), rs = [...new Map(kanaDistractors(k).filter((x) => kanaOf(x).r !== d.r).map((x) => [kanaOf(x).r, x])).entries()];
+  // Kanji: choices are readings in kana with romaji under them, so "ten" reads as てん and not the English number.
+  if (d.mean) return choose({ item: `k:${k}`, prompt: 'How is this kanji read? Say it to yourself first. Then choose.', big: k, delay: true,
+    opts: [{ jp: kread(k), small: d.r, ok: true }, ...rs.map(([r, x]) => ({ jp: kread(x), small: r, conf: x }))], ok: `Correct. ${k} is ${sayOf(k)}.`, no: `${k} is read ${sayOf(k)}.${likeNote(k)}` });
   return choose({ item: `k:${k}`, prompt: 'Say the sound to yourself first. Then choose.', big: k, delay: true,
     opts: [{ label: d.r, ok: true }, ...rs.map(([r, x]) => ({ label: r, conf: x }))], ok: `Correct. ${k} is ${d.r}.`, no: `This one is ${d.r}.${likeNote(k)}` });
 };
@@ -302,8 +335,8 @@ export const recallLetter = (k: string): Card => {
   const d = kanaOf(k), alike = soundAlike(k).filter((x) => knows(x.other)), near = alike[0];
   const rest = kanaDistractors(k).filter((x) => x !== near?.other);
   return choose({ item: `k:${k}`, prompt: 'Listen. Which letter is it?', audio: () => sayKana(k),
-    opts: [{ jp: k, ok: true }, ...(near ? [near.other, rest[0]] : rest).filter(Boolean).map((x) => ({ jp: x, conf: x }))], ok: `Correct. ${k} is ${d.r}.`,
-    no: `That sound is ${d.r}, written ${k}.${near ? ` ${near.tip}` : likeNote(k)}` });
+    opts: [{ jp: k, ok: true }, ...(near ? [near.other, rest[0]] : rest).filter(Boolean).map((x) => ({ jp: x, conf: x }))], ok: `Correct. ${k} is ${sayOf(k)}.`,
+    no: `That sound is ${sayOf(k)}, written ${k}.${near ? ` ${near.tip}` : likeNote(k)}` });
 };
 /** Practice (not graded): hear two sound-alike letters side by side, with what to listen for, then pick one by ear. */
 export const compareSounds = (a: string, b: string, tip: string): Card => {
@@ -318,7 +351,7 @@ export const compareSounds = (a: string, b: string, tip: string): Card => {
 };
 /** Graded: hear one of a sound-alike pair, choose which. */
 export const pairHear = (k: string, other: string, tip: string): Card => choose({ item: `k:${k}`, prompt: 'Listen closely. Which one is it?', audio: () => sayKana(k),
-  opts: [{ jp: k, ok: true }, { jp: other, conf: other }], ok: `Correct. ${k} is ${kanaOf(k).r}.`, no: `That was ${k} (${kanaOf(k).r}), not ${other} (${kanaOf(other).r}). ${tip}` });
+  opts: [{ jp: k, ok: true }, { jp: other, conf: other }], ok: `Correct. ${k} is ${sayOf(k)}.`, no: `That was ${k} (${sayOf(k)}), not ${other} (${sayOf(other)}). ${tip}` });
 const others = (id: string, pool: string[]) => pick(pool.filter((x) => x !== id), 2);
 /** Hear a phrase, choose when it is used. */
 export const whenPhrase = (id: string, pool: string[]): Card => {

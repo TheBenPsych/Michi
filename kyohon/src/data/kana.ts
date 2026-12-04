@@ -1,4 +1,4 @@
-export interface Kana { k: string; r: string; hook: string; like?: string; sound?: string; /** Kanji only: what it means, and a recorded line that says it. */ mean?: string; line?: string; /** How to name it in a writing task when another letter has the same sound. */ say?: string }
+export interface Kana { k: string; r: string; hook: string; like?: string; sound?: string; /** Kanji only: what it means, and a recorded line that says it. */ mean?: string; line?: string; /** How to name it in a writing task when another letter has the same sound. */ say?: string; /** Kanji only: the reading in kana, when the recorded line holds more than the reading. */ kr?: string }
 /** Hiragana in chart order. Hooks are short memory aids written for this app. */
 export const ROWS: Kana[][] = [
   [{ k: 'あ', r: 'a', sound: 'as in father', hook: 'Find the capital A hiding in the middle of the letter.', like: 'お' },
@@ -217,7 +217,7 @@ export const KANJI: Kana[] = [
   { k: '百', r: 'hyaku', mean: 'hundred', line: 'n_100', hook: 'One (一) on top of white (白): a hundred white petals.' },
   { k: '千', r: 'sen', mean: 'thousand', line: 'n_1000', hook: 'Ten (十) with a slash on top: a thousand is ten times more.', like: '十' },
   { k: '万', r: 'man', mean: 'ten thousand', line: 'n_10000', hook: 'A roof with a hook hanging down: ten thousand under one roof.' },
-  { k: '円', r: 'en', mean: 'yen; circle', line: 's_500en', hook: 'A coin purse, open at the bottom: yen.' },
+  { k: '円', r: 'en', kr: 'えん', mean: 'yen; circle', line: 's_500en', hook: 'A coin purse, open at the bottom: yen.' },
   { k: '時', r: 'ji', mean: 'time; o’clock', line: 's_3ji', hook: 'The sun (日) on the left and a temple (寺) on the right: the temple bell tells the time.' },
   { k: '日', r: 'nichi', mean: 'day; sun', line: 'k_nichi', hook: 'A window with the sun shining through it: a day.' },
   { k: '本', r: 'hon', mean: 'book; origin', line: 'hon', hook: 'A tree with a mark at its roots: where things begin. Books were once made from trees.' },
