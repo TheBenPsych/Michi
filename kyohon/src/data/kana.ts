@@ -378,6 +378,15 @@ export const KANJI: Kana[] = [
   { k: '最', r: 'sai', mean: 'most', line: 'saisho', hook: 'The sun (日) over a hand taking the ear of the best: the very most.' },
   { k: '続', r: 'tsuzu', mean: 'continue', line: 'tsuzukimasu', hook: 'Thread on the left, a long line of goods to sell on the right: it goes on and on.', like: '読' },
   { k: '声', r: 'koe', mean: 'voice', line: 'koe', hook: 'A warrior standing over a door: a voice calling from the doorway.' },
+  { k: '弟', r: 'otōto', mean: 'younger brother', line: 'otouto', hook: 'Two little horns on top and a bow wound round a stick: the little brother playing.' },
+  { k: '妹', r: 'imōto', mean: 'younger sister', line: 'imouto', hook: 'A woman (女) beside a young tree, not yet grown: little sister.', like: '姉' },
+  { k: '若', r: 'waka', mean: 'young', line: 'wakai', hook: 'Fresh grass on top of a right hand (右): young and green.', like: '右' },
+  { k: '送', r: 'oku', mean: 'send', line: 'okurimasu', hook: 'The road radical (⻌) under a parcel with two handles: send it on its way.' },
+  { k: '重', r: 'omo', mean: 'heavy', line: 'omoi', hook: 'A load stacked on a cart, pressing down on the ground (土): heavy.' },
+  { k: '遅', r: 'oso', mean: 'late, slow', line: 'osoi', hook: 'The road radical (⻌) with a slow sheep under a roof: late again.' },
+  { k: '初', r: 'haji', mean: 'first, beginning', line: 'hajimete', hook: 'Clothes on the left and a knife on the right: the first cut of new cloth.' },
+  { k: '台', r: 'tai', mean: 'stand, platform', line: 'taifuu', hook: 'A nose over a mouth (口): a platform to stand and speak from.' },
+  { k: '風', r: 'kaze', mean: 'wind', line: 'kaze', hook: 'A sail filled with wind, with an insect blown inside it.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
