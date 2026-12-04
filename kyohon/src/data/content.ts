@@ -1624,6 +1624,15 @@ export const CHAPTERS: Chapter[] = [
       { title: 'The big check', sub: 'A test on chapters 68 to 70', mins: 12, can: '', next: '', story: 'Mr Katō asked for a souvenir. Kenji gave him a map.',
         kana: K69, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
+  { title: 'Reading other fonts', can: 'read the letters you know in other fonts and handwriting', cover: 'sign',
+    story: 'Kenji passes Mika a handwritten note. Half the letters look nothing like the textbook. Same letters, other clothes.',
+    sign: { scene: 'sign', title: 'You can read this', text: 'Printed, handwritten or brushed: a letter is the same letter. Keep writing the way you learned.' },
+    steps: [
+      { title: 'Same letter, other looks', sub: 'そ さ き り ふ や ツ ン', mins: 8, can: 'You can read tricky letters in other fonts', story: 'Mika held the note up to the light. That zigzag was a そ.', next: 'Next: whole words.',
+        kana: K69, items: [], scene: 'notebook', tags: ['read'] },
+      { title: 'Signs and notes', sub: 'Words in six different looks', mins: 8, can: '', next: '', story: 'By the end of the street, Mika could read every shop sign. Even the brush ones.',
+        kana: K69, items: [], scene: 'sign', tags: ['read'] },
+    ] },
 ];
 
 /** All steps of the course in order. S.step counts finished steps across chapters. */

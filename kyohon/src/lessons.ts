@@ -33,6 +33,7 @@ export function wordSet(ids: string[], old: string[] = []): Card[] {
 
 const GREET = ['ohayo', 'konnichiwa', 'konbanwa'], ALLP = [...GREET, 'arigato', 'sumimasen'];
 export function stepCards(n: number, base: string[] = S.kana): Card[] {
+  if (n >= 315) return chapterFonts(n - 315);
   if (n >= 311) return chapter71(n - 311);
   if (n >= 309) return chapter70(n - 309, base);
   if (n >= 305) return chapter69(n - 305, base);
@@ -2367,4 +2368,49 @@ function chapter71(n: number): Card[] {
     ]),
     sayIt({ id: 's_tetsudaou', cue: 'Last one: your friend is carrying a heavy bag. Offer to help, casually.', scene: 'carrying', text: true, item: 'g:ikou' }),
   ];
+}
+
+/** Reading other fonts (after N5): the course shows every letter in one textbook font so shapes match the writing pad. Here, once kana is solid, the learner meets the same letters and words in other common looks. Study, then practice, then test. */
+const VF: [string, string][] = [['V Gothic', 'Rounded print'], ['V Sans', 'Phone and sign'], ['V Mincho', 'Books and papers'], ['V Pen', 'Pen handwriting'], ['V Brush', 'Brush'], ['V Pop', 'Cute handwriting']];
+const VK: [string, string, string[]][] = [
+  ['そ', 'Most printed fonts split the top of そ into a short tick and a zigzag. Same letter. Keep writing it in one stroke, as you learned.', ['ろ', 'る']],
+  ['さ', 'Print often joins the last two strokes of さ into one curve, with no gap. Write it with the gap.', ['ち', 'き']],
+  ['き', 'Like さ, print often joins the bottom of き into one curve.', ['さ', 'ま']],
+  ['り', 'Print often joins the two strokes of り into one line. Handwriting keeps them apart.', ['い', 'こ']],
+  ['ふ', 'The four strokes of ふ can be joined, spaced out or slanted. Look for the overall shape.', ['か', 'う']],
+  ['や', 'Handwriting often joins the strokes of や. The long slanted line is the clue.', ['か', 'ゆ']],
+  ['ツ', 'In quick handwriting ツ and シ look very alike. The strokes of ツ point down and fall from the top.', ['シ', 'ソ']],
+  ['ン', 'ン and ソ get mixed up in handwriting. ン rises from bottom left; ソ falls from the top.', ['ソ', 'シ']],
+];
+const vfont = () => pick(VF.slice(1), 1)[0];
+const looks = (t: string, word = false) => h('div', { class: `vf ${word ? 'w' : ''}`, lang: 'ja' }, ...VF.map(([f, label]) => h('div', null, h('b', { style: { fontFamily: `'${f}'` } }, t), h('small', { lang: 'en' }, label))));
+const fontMeet = (k: string, tip: string): Card => ({ tag: 'read', learn: `f:${k}`,
+  build(run, body) {
+    body.append(h('p', { class: 'ey c' }, 'Same letter, other looks'), h('div', { class: 'vbase' }, h('div', { class: 'kbig jp', lang: 'ja' }, k), h('small', null, 'How you write it')), looks(k), h('div', { class: 'note' }, h('p', null, tip)));
+    run.footer('Got it', run.next);
+  } });
+const fontPick = (k: string, like: string[], font = vfont()): Card => choose({ tag: 'read', item: `k:${k}`, prompt: `Printed in another look (${font[1].toLowerCase()}). Which letter is it?`,
+  pre: () => h('div', { class: 'kbig', lang: 'ja', style: { fontFamily: `'${font[0]}'` } }, k),
+  opts: [{ jp: k, ok: true }, ...like.map((x) => ({ jp: x }))], ok: `Correct. That is ${k}, just in another font.`, no: `That was ${k}, drawn a little differently. ${VK.find((v) => v[0] === k)?.[1] ?? ''}` });
+const VW = () => N5W.filter((id) => /[\u3040-\u30ff]/.test(L[id].ja));
+const fontWord = (id: string, pool: string[], font = vfont()): Card => choose({ tag: 'read', item: `w:${id}`, prompt: `A word in ${font[1].toLowerCase()}. What does it mean?`,
+  pre: () => h('div', { class: 'vword', lang: 'ja', style: { fontFamily: `'${font[0]}'` } }, L[id].ja),
+  opts: [{ label: L[id].en, ok: true }, ...pick(pool.filter((x) => x !== id && L[x].en !== L[id].en), 2).map((x) => ({ label: L[x].en }))], ok: `Correct. ${L[id].ja}: ${L[id].en.toLowerCase()}.`, no: `That was ${L[id].ja}: ${L[id].en.toLowerCase()}.` });
+const wordLooks = (id: string): Card => ({ tag: 'read', learn: `w:${id}`,
+  build(run, body) {
+    body.append(h('p', { class: 'ey c' }, 'Same word, six looks'), h('div', { class: 'vbase' }, h('div', { class: 'vword jp', lang: 'ja' }, L[id].ja), h('small', null, L[id].en)), looks(L[id].ja, true),
+      h('div', { class: 'note' }, h('p', null, 'Signs, menus, books and notes all use different fonts. Read past the style: look for the strokes you know.')));
+    sayLine(id); run.footer('Got it', run.next);
+  } });
+function chapterFonts(n: number): Card[] {
+  if (n === 0) {
+    const cards: Card[] = [];
+    for (let i = 0; i < VK.length; i += 2) {
+      const pair = VK.slice(i, i + 2);
+      cards.push(...pair.map(([k, tip]) => fontMeet(k, tip)), ...shuffle(pair).map(([k, , like]) => practise(fontPick(k, like))));
+    }
+    return [...cards, ...shuffle(VK).map(([k, , like]) => fontPick(k, like))];
+  }
+  const pool = VW(), ws = pick(pool, 10), study = ws.slice(0, 2);
+  return [...study.map(wordLooks), ...study.map((id) => practise(fontWord(id, pool))), ...ws.slice(2, 5).map((id) => practise(fontWord(id, pool))), ...ws.map((id) => fontWord(id, pool))];
 }
