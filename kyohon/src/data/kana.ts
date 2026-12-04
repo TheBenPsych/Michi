@@ -256,6 +256,15 @@ export const KANJI: Kana[] = [
   { k: '半', r: 'han', mean: 'half', line: 'k_han', hook: 'A cow split down the middle: half.' },
   { k: '分', r: 'fun', mean: 'minute; divide', line: 'k_fun', hook: 'A knife (刀) under a split roof: dividing time into minutes.' },
   { k: '休', r: 'yasu', mean: 'rest', line: 'yasumi', hook: 'A person (亻) leaning on a tree (木): resting.', like: '木' },
+  { k: '年', r: 'toshi', mean: 'year', line: 'kotoshi', hook: 'A person carrying a sheaf of rice: one harvest, one year.' },
+  { k: '週', r: 'shū', mean: 'week', line: 'k_shuu', hook: 'A field enclosed (周) and a road (辶) around it: one round of the week.', like: '道' },
+  { k: '曜', r: 'yō', mean: 'day of the week', line: 'k_you', hook: 'The sun (日) beside two wings over a bird: the days fly by.' },
+  { k: '電', r: 'den', mean: 'electricity', line: 'k_den', hook: 'Rain (雨) over a field with a lightning tail: electricity.' },
+  { k: '車', r: 'kuruma', mean: 'car', line: 'kuruma', hook: 'A cart seen from above: two wheels on an axle.' },
+  { k: '駅', r: 'eki', mean: 'station', line: 'eki', hook: 'A horse (馬) where it stops to rest: a station.' },
+  { k: '道', r: 'michi', mean: 'road, way', line: 'michi', hook: 'A head (首) on the move along a road (辶): the way.', like: '週' },
+  { k: '店', r: 'mise', mean: 'shop', line: 'mise', hook: 'A roof over a fortune-teller’s stall: a shop.' },
+  { k: '気', r: 'ki', mean: 'spirit, air', line: 'genki', hook: 'Steam rising over rice: energy, spirit.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KANJI];
