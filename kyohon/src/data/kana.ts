@@ -468,6 +468,15 @@ export const KANJI: Kana[] = [
   { k: '過', r: 'ka', mean: 'pass, too much', line: 'kako', hook: 'The road radical (⻌) under a twisted shape: going past, going too far.' },
   { k: '去', r: 'ko', mean: 'leave, past', line: 'kako', hook: 'Earth (土) over a little closed shape: someone has left, it is gone.' },
   { k: '未', r: 'mi', mean: 'not yet', line: 'mirai', hook: 'A tree (木) with a short extra branch on top: not grown yet.', like: '木' },
+  { k: '調', r: 'chō', mean: 'investigate; tone', line: 'chousa', hook: 'Words (言) on the left, a round enclosure on the right: talk it through, look into it.' },
+  { k: '査', r: 'sa', mean: 'inspect', line: 'chousa', hook: 'A tree (木) above a stand with a tray on it: laying samples out to inspect.' },
+  { k: '資', r: 'shi', mean: 'resources, funds', line: 'shiryou', hook: 'Next above money: what you put aside for next time.' },
+  { k: '戻', r: 'modo', mean: 'go back, return', line: 'modorimasu', hook: 'A door over a big dog (犬): the dog runs back home through the door.' },
+  { k: '返', r: 'kae', mean: 'give back', line: 'kaeshimasu', hook: 'The road radical (⻌) under 反, against: turn back the way you came.', like: '反' },
+  { k: '汚', r: 'yogo', mean: 'dirty', line: 'yogoremasu', hook: 'Water (氵) beside a twisted shape: muddy, dirty water.' },
+  { k: '環', r: 'kan', mean: 'ring, surround', line: 'kankyou', hook: 'A jewel on the left, an eye and clothes on the right: a ring that goes all around.' },
+  { k: '境', r: 'kyō', mean: 'border', line: 'kankyou', hook: 'Earth (土) on the left, a sound (音) above a person on the right: the edge of the land.' },
+  { k: '窓', r: 'mado', mean: 'window', line: 'mado', hook: 'A hole on top, a heart (心) at the bottom: the opening you look out of.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];

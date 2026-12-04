@@ -49,6 +49,7 @@ export type Scene = 'morning' | 'day' | 'evening' | 'gift' | 'excuse' | 'house' 
   | 'delivery' | 'favour' | 'heal' | 'caution' | 'kanji78' | 'kanji79' | 'kanji80'
   | 'debate' | 'delegate' | 'against' | 'kinds' | 'discount' | 'gauge' | 'kanji81' | 'kanji82' | 'kanji83'
   | 'scary' | 'surprise' | 'pity' | 'future' | 'kanji84' | 'kanji85' | 'kanji86'
+  | 'research' | 'handouts' | 'environment' | 'goback' | 'giveback' | 'dirty' | 'howto' | 'kanji87' | 'kanji88' | 'kanji89'
   | 'cafe' | 'cocoa' | 'kiwi' | 'icecream' | 'ski' | 'sauce' | 'yum' | 'cakesign' | 'menu' | 'pointing';
 
 export interface Phrase { id: string; scene: Scene; when: string; cue: string }
@@ -183,6 +184,7 @@ export const WORDS: Word[] = [
   { id: 'todokimasu', scene: 'delivery', step: 510 }, { id: 'tanomimasu', scene: 'favour', step: 511 }, { id: 'tsutaemasu', scene: 'message', step: 512 }, { id: 'naorimasu', scene: 'heal', step: 516 }, { id: 'chuui', scene: 'caution', step: 518 },
   { id: 'giron', scene: 'debate', step: 526 }, { id: 'daihyou', scene: 'delegate', step: 527 }, { id: 'hantai', scene: 'against', step: 528 }, { id: 'sansei', scene: 'agree', step: 528 }, { id: 'tatoeba', scene: 'pointing', step: 531 }, { id: 'shurui', scene: 'kinds', step: 532 }, { id: 'waribiki', scene: 'discount', step: 534 }, { id: 'teido', scene: 'gauge', step: 535 },
   { id: 'kowai', scene: 'scary', step: 542 }, { id: 'odorokimasu', scene: 'surprise', step: 543 }, { id: 'yorokobimasu', scene: 'happy', step: 544 }, { id: 'zannen', scene: 'pity', step: 546 }, { id: 'nigate', scene: 'badat', step: 547 }, { id: 'mirai', scene: 'future', step: 550 }, { id: 'kako', scene: 'olddays', step: 551 },
+  { id: 'chousa', scene: 'research', step: 558 }, { id: 'kankyou', scene: 'environment', step: 559 }, { id: 'shiryou', scene: 'handouts', step: 560 }, { id: 'modorimasu', scene: 'goback', step: 562 }, { id: 'kaeshimasu', scene: 'giveback', step: 563 }, { id: 'yogoremasu', scene: 'dirty', step: 564 }, { id: 'shikata', scene: 'howto', step: 567 },
   { id: 'okaasan', scene: 'mother', step: 28 }, { id: 'otousan', scene: 'father', step: 28 }, { id: 'oniisan', scene: 'brother', step: 28 }, { id: 'oneesan', scene: 'sister', step: 28 },
 ];
 export const word = (id: string) => WORDS.find((w) => w.id === id)!;
@@ -1012,6 +1014,30 @@ GRAMMAR.push(
     note: 'てたまらない means a feeling is so strong you can hardly stand it: うれしくて たまりません, “I’m so happy I can hardly bear it”; あいたくて たまりません, “I’m dying to see them”.',
     more: 'It is for your own feelings and sensations: さむくて, きに なって, しんぱいで.',
     examples: ['s_ureshikute_tamaranai', 's_aitakute_tamaranai', 's_samukute_tamaranai', 's_kekka_tamaranai'] },
+  { id: 'nikanshite', title: 'About, concerning · …に関して', pattern: '[noun] に かんして / に かんする [noun]',
+    note: 'に かんして is a more formal について: かんきょうに かんして ちょうさしました, “I did research on the environment”. Before a noun it becomes に かんする: れきしに かんする ほん, “a book on history”.',
+    more: 'You will see it in reports, emails and announcements more than in chat.',
+    examples: ['s_kankyou_nikanshite', 's_kono_ken_nikanshite', 's_rekishi_nikanshite', 's_shiken_nikanshite'] },
+  { id: 'nikurabete', title: 'Compared with … · …に比べて', pattern: '[noun] に くらべて',
+    note: 'に くらべて compares two things: きょねんに くらべて、ことしは あついです, “compared with last year, this year is hot”.',
+    more: 'It also compares with the past: まえに くらべて, compared with before.',
+    examples: ['s_kyonen_nikurabete', 's_toukyou_nikurabete', 's_mae_nikurabete', 's_ani_nikurabete'] },
+  { id: 'kke', title: 'Was it …? · …っけ', pattern: '[plain past / だった / noun だ] っけ',
+    note: 'っけ is a casual “wait, what was it?”, used when you are trying to remember or check: しけんは いつだっけ, “when was the exam again?”; かぎ、かけたっけ, “did I lock it?”.',
+    more: 'It is casual. To someone senior: しけんは いつでしたっけ.',
+    examples: ['s_kagi_kaketakke', 's_namae_nandakke', 's_shiken_itsudakke', 's_itta_kke'] },
+  { id: 'kanoyouni', title: 'As if … · …かのように', pattern: '[plain form] かの ように',
+    note: 'かの ように means as if, when something is not really so: かれは なにも なかったかの ように わらいました, “he laughed as if nothing had happened”.',
+    more: 'At the end of a sentence: かの ようでした, “it was as if…”.',
+    examples: ['s_nanimo_kanoyouni', 's_shitteiru_kanoyouni', 's_haru_kanoyouni', 's_yume_kanoyouni'] },
+  { id: 'ppanashi', title: 'Left …ing · …っぱなし', pattern: '[ます-stem] っぱなし',
+    note: 'っぱなし means something has been left as it is, usually when it shouldn’t be: でんきを つけっぱなしに しないで, “don’t leave the lights on”; まどを あけっぱなしで でかけました, “I went out with the window open”.',
+    more: 'It can also mean nonstop: たちっぱなし, standing the whole time.',
+    examples: ['s_denki_tsukeppanashi', 's_mado_akeppanashi', 's_mizu_dashippanashi', 's_tachippanashi'] },
+  { id: 'youganai', title: 'No way to … · …ようがない', pattern: '[ます-stem] ようが ない',
+    note: 'ようが ない means there is no way to do something: なおしようが ありません, “there’s no way to fix it”; れんらくの しようが ありません, “no way to contact them”.',
+    more: 'なんとも いいようが ありません: I don’t know what to say. A close set phrase: しかたが ありません, it can’t be helped.',
+    examples: ['s_renraku_youganai', 's_naoshi_youganai', 's_iiyou_ga_nai', 's_shikata_ga_nai'] },
 );
 export const grammar = (id: string) => GRAMMAR.find((g) => g.id === id)!;
 
@@ -1026,7 +1052,7 @@ export interface Step {
 export interface Chapter { title: string; can: string; story: string; cover: Scene; sign?: { scene: Scene; title: string; text: string }; steps: Step[] }
 
 const K1 = 'あいうえおかきくけこ', K2 = K1 + 'さしすせそ', K3 = K2 + 'たちつてと', K4 = K3 + 'なにぬねの', K5 = K4 + 'はひふへほ', K6 = K5 + 'まみむめも', K7 = K6 + 'やゆよらりるれろ', K8 = K7 + 'わをん', K9 = K8 + 'がぎぐげござじずぜぞ', K10 = K9 + 'だぢづでどばびぶべぼ', K11 = K10 + 'ぱぴぷぺぽ', K12 = K11 + 'ゃゅょ', K13 = K12 + 'っ';
-const K14 = K13 + 'アイウエオ', K15 = K14 + 'カキクケコー', K16 = K15 + 'サシスセソ', K17 = K16 + 'タチツテト', K18 = K17 + 'ナニヌネノ', K19 = K18 + 'ハヒフヘホ', K20 = K19 + 'マミムメモ', K21 = K20 + 'ヤユヨラリルレロ', K22 = K21 + 'ワヲン', K23 = K22 + 'ガギグゲゴザジズゼゾ', K24 = K23 + 'ダヂヅデドバビブベボ', K25 = K24 + 'パピプペポ', K26 = K25 + 'ャュョ', K27 = K26 + 'ッ', K28 = K27 + '一二三四五', K29 = K28 + '六七八九十', K30 = K29 + '百千万円時', K31 = K30 + '日本人', K32 = K31 + '上下中', K33 = K32 + '月火水', K34 = K33 + '木金土', K35 = K34 + '大小山', K36 = K35 + '川天口', K37 = K36 + '女男子', K38 = K37 + '今私何', K39 = K38 + '右左外', K40 = K39 + '東西南', K41 = K40 + '北学国', K42 = K41 + '父母友', K43 = K42 + '高安長', K44 = K43 + '新書毎', K45 = K44 + '行来見', K46 = K45 + '食飲読', K47 = K46 + '聞話生', K48 = K47 + '先名語', K49 = K48 + '午前後', K50 = K49 + '半分休', K51 = K50 + '年週曜', K52 = K51 + '電車駅', K53 = K52 + '道店気', K54 = K53 + '雨入出', K55 = K54 + '買立言', K56 = K55 + '間校古', K57 = K56 + '白社会', K58 = K57 + '体病院', K59 = K58 + '医心元', K60 = K59 + 'ァィゥェォ', K61 = K60 + '物料理', K62 = K61 + '肉鳥飯', K63 = K62 + '海空港', K64 = K63 + '親切英', K65 = K64 + '音楽歌', K66 = K65 + '家族犬', K67 = K66 + '夏魚寺', K68 = K67 + '足走場', K69 = K68 + '地旅館', K70 = K69 + '起寝使', K71 = K70 + '自転借', K72 = K71 + '待教洗', K73 = K72 + '写真字', K74 = K73 + '習歩集', K75 = K74 + '結婚主', K76 = K75 + '宿題図', K77 = K76 + '試験終', K78 = K77 + '洋服貸', K79 = K78 + '春秋冬', K80 = K79 + '兄姉様', K81 = K80 + '質問多', K82 = K81 + '茶皿枚', K83 = K82 + '払笑痛', K84 = K83 + '最続声', K85 = K84 + '弟妹若', K86 = K85 + '送重遅', K87 = K86 + '初台風', K88 = K87 + '怒泣嫌', K89 = K88 + '運守拾', K90 = K89 + '野菜由', K91 = K90 + '負勝悲', K92 = K91 + '別決方', K93 = K92 + '信辞貯', K94 = K93 + '必要変', K95 = K94 + '準備急', K96 = K95 + '予報性', K97 = K96 + '原因代', K98 = K97 + '失敗成', K99 = K98 + '経留職', K100 = K99 + '関係特', K101 = K100 + '感覚思', K102 = K101 + '増減比', K103 = K102 + '違当確', K104 = K103 + '説明解', K105 = K104 + '昔秘密', K106 = K105 + '頼伝届', K107 = K106 + '熱薬治', K108 = K107 + '忘注意', K109 = K108 + '対反賛', K110 = K109 + '例種類', K111 = K110 + '割程度', K112 = K111 + '驚喜怖', K113 = K112 + '残念疲', K114 = K113 + '過去未';
+const K14 = K13 + 'アイウエオ', K15 = K14 + 'カキクケコー', K16 = K15 + 'サシスセソ', K17 = K16 + 'タチツテト', K18 = K17 + 'ナニヌネノ', K19 = K18 + 'ハヒフヘホ', K20 = K19 + 'マミムメモ', K21 = K20 + 'ヤユヨラリルレロ', K22 = K21 + 'ワヲン', K23 = K22 + 'ガギグゲゴザジズゼゾ', K24 = K23 + 'ダヂヅデドバビブベボ', K25 = K24 + 'パピプペポ', K26 = K25 + 'ャュョ', K27 = K26 + 'ッ', K28 = K27 + '一二三四五', K29 = K28 + '六七八九十', K30 = K29 + '百千万円時', K31 = K30 + '日本人', K32 = K31 + '上下中', K33 = K32 + '月火水', K34 = K33 + '木金土', K35 = K34 + '大小山', K36 = K35 + '川天口', K37 = K36 + '女男子', K38 = K37 + '今私何', K39 = K38 + '右左外', K40 = K39 + '東西南', K41 = K40 + '北学国', K42 = K41 + '父母友', K43 = K42 + '高安長', K44 = K43 + '新書毎', K45 = K44 + '行来見', K46 = K45 + '食飲読', K47 = K46 + '聞話生', K48 = K47 + '先名語', K49 = K48 + '午前後', K50 = K49 + '半分休', K51 = K50 + '年週曜', K52 = K51 + '電車駅', K53 = K52 + '道店気', K54 = K53 + '雨入出', K55 = K54 + '買立言', K56 = K55 + '間校古', K57 = K56 + '白社会', K58 = K57 + '体病院', K59 = K58 + '医心元', K60 = K59 + 'ァィゥェォ', K61 = K60 + '物料理', K62 = K61 + '肉鳥飯', K63 = K62 + '海空港', K64 = K63 + '親切英', K65 = K64 + '音楽歌', K66 = K65 + '家族犬', K67 = K66 + '夏魚寺', K68 = K67 + '足走場', K69 = K68 + '地旅館', K70 = K69 + '起寝使', K71 = K70 + '自転借', K72 = K71 + '待教洗', K73 = K72 + '写真字', K74 = K73 + '習歩集', K75 = K74 + '結婚主', K76 = K75 + '宿題図', K77 = K76 + '試験終', K78 = K77 + '洋服貸', K79 = K78 + '春秋冬', K80 = K79 + '兄姉様', K81 = K80 + '質問多', K82 = K81 + '茶皿枚', K83 = K82 + '払笑痛', K84 = K83 + '最続声', K85 = K84 + '弟妹若', K86 = K85 + '送重遅', K87 = K86 + '初台風', K88 = K87 + '怒泣嫌', K89 = K88 + '運守拾', K90 = K89 + '野菜由', K91 = K90 + '負勝悲', K92 = K91 + '別決方', K93 = K92 + '信辞貯', K94 = K93 + '必要変', K95 = K94 + '準備急', K96 = K95 + '予報性', K97 = K96 + '原因代', K98 = K97 + '失敗成', K99 = K98 + '経留職', K100 = K99 + '関係特', K101 = K100 + '感覚思', K102 = K101 + '増減比', K103 = K102 + '違当確', K104 = K103 + '説明解', K105 = K104 + '昔秘密', K106 = K105 + '頼伝届', K107 = K106 + '熱薬治', K108 = K107 + '忘注意', K109 = K108 + '対反賛', K110 = K109 + '例種類', K111 = K110 + '割程度', K112 = K111 + '驚喜怖', K113 = K112 + '残念疲', K114 = K113 + '過去未', K115 = K114 + '調査資', K116 = K115 + '戻返汚', K117 = K116 + '環境窓';
 const ks = (s: string) => [...s].map((k) => `k:${k}`);
 export const CHAPTERS: Chapter[] = [
   { title: 'First words', can: 'greet people, say thank you and excuse me, and read ten letters', cover: 'morning',
@@ -2802,6 +2828,58 @@ export const CHAPTERS: Chapter[] = [
         kana: K114, items: [], scene: 'talk', tags: ['speak'] },
       { title: 'The big check', sub: 'A test on chapters 129 to 131', mins: 12, can: '', next: '', story: 'Win or lose, they played again next week.',
         kana: K114, items: [], scene: 'test', tags: ['read', 'listen'] },
+    ] },
+  { title: 'Researching the town', can: 'say about and compared with, and read 調, 査 and 資', cover: 'research',
+    story: 'Kenji’s university class is studying the town. He has a lot of numbers and not much time.',
+    sign: { scene: 'kanji87', title: 'You can read this', text: '調査 is research or a survey, and 資料 is materials or handouts.' },
+    steps: [
+      { title: 'Research on the environment', sub: '…に関して, ちょうさ', mins: 11, can: 'You can say what something is about, formally', story: '“かんきょうに かんして ちょうさしました.” Kenji, to his professor.', next: 'Next: compared with.',
+        kana: K114, items: ['w:chousa', 'g:nikanshite'], scene: 'research', tags: ['listen', 'speak'] },
+      { title: 'Compared with ten years ago', sub: '…に比べて, かんきょう', mins: 11, can: 'You can compare two things', story: '“じゅうねんまえに くらべて、ゴミが へりました.” A good result, for once.', next: 'Next: three kanji.',
+        kana: K114, items: ['w:kankyou', 'g:nikurabete'], scene: 'environment', tags: ['listen', 'speak'] },
+      { title: 'Look into, inspect, resources', sub: '調 査 資, しりょう', mins: 12, can: 'You can read and write 調, 査 and 資', story: 'On the cover of Kenji’s handout: 調査 資料.', next: 'Next: Kenji’s report, then the chapter check.',
+        kana: K115, items: [...[...'調査資'].map((k) => `k:${k}`), 'w:shiryou'], scene: 'kanji87', tags: ['read'] },
+      { title: 'Put it together', sub: 'The report and the chapter check', mins: 9, can: '', next: '', story: 'The professor asked one question. Kenji had the answer.',
+        kana: K115, items: [], scene: 'handouts', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'Did I lock it?', can: 'check something you can’t remember, say as if, and read 戻, 返 and 汚', cover: 'key',
+    story: 'Aya is halfway to the station when a terrible thought hits her.',
+    sign: { scene: 'kanji88', title: 'You can read this', text: '戻ります is go back, 返します is give back, and 汚れます is get dirty.' },
+    steps: [
+      { title: 'Wait, did I…?', sub: '…っけ, もどります', mins: 11, can: 'You can check something you can’t quite remember', story: '“かぎ、かけたっけ.” Aya, stopping dead on the pavement.', next: 'Next: as if.',
+        kana: K115, items: ['w:modorimasu', 'g:kke'], scene: 'goback', tags: ['listen', 'speak'] },
+      { title: 'As if nothing happened', sub: '…かのように, かえします', mins: 12, can: 'You can say as if', story: '“なにも なかったかの ように えきに いきました.” Aya, ten minutes late.', next: 'Next: three kanji.',
+        kana: K115, items: ['w:kaeshimasu', 'g:kanoyouni'], scene: 'giveback', tags: ['listen', 'speak'] },
+      { title: 'Return, give back, dirty', sub: '戻 返 汚, よごれます', mins: 12, can: 'You can read and write 戻, 返 and 汚', story: 'On a library sign: 本を返してください. Aya had three books overdue.', next: 'Next: Aya’s morning, then the chapter check.',
+        kana: K116, items: [...[...'戻返汚'].map((k) => `k:${k}`), 'w:yogoremasu'], scene: 'kanji88', tags: ['read'] },
+      { title: 'Put it together', sub: 'The key and the chapter check', mins: 9, can: '', next: '', story: 'The door was locked. It always is. Aya still checks.',
+        kana: K116, items: [], scene: 'station', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'Left on all week', can: 'say left on, say there’s no way to, and read 環, 境 and 窓', cover: 'window',
+    story: 'Mika comes home from a week away. Something is very wrong with the flat.',
+    sign: { scene: 'kanji89', title: 'You can read this', text: '環境 is the environment, and 窓 is a window.' },
+    steps: [
+      { title: 'The lights were left on', sub: '…っぱなし', mins: 11, can: 'You can say something was left as it was', story: '“でんきが つけっぱなしでした.” Mika, staring at the electricity meter.', next: 'Next: no way to.',
+        kana: K116, items: ['g:ppanashi'], scene: 'window', tags: ['listen', 'speak'] },
+      { title: 'There’s no way to fix it', sub: '…ようがない, しかた', mins: 11, can: 'You can say there is no way to do something', story: '“しかたが ありません.” Mika, letting it go.', next: 'Next: three kanji.',
+        kana: K116, items: ['w:shikata', 'g:youganai'], scene: 'howto', tags: ['listen', 'speak'] },
+      { title: 'Ring, border, window', sub: '環 境 窓', mins: 11, can: 'You can read and write 環, 境 and 窓', story: 'On a poster by the lift: 環境のために! A picture of a light switch. Mika winced.', next: 'Next: Mika’s homecoming, then the chapter check.',
+        kana: K117, items: [...[...'環境窓'].map((k) => `k:${k}`)], scene: 'kanji89', tags: ['read'] },
+      { title: 'Put it together', sub: 'The flat and the chapter check', mins: 9, can: '', next: '', story: 'Mika cleaned all evening. Then she checked every window twice.',
+        kana: K117, items: [], scene: 'dirty', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'Review: reports, memory slips and mess', can: 'follow に関して, に比べて, っけ, かのように, っぱなし and ようがない', cover: 'research',
+    story: 'A review of about, compared with, was it, as if, left on and no way to. Nothing new.',
+    sign: { scene: 'kanji89', title: 'You can read this', text: 'Two hundred and seventy-three kanji. 調査, 返す, 環境: reports, libraries and posters.' },
+    steps: [
+      { title: 'Read it', sub: 'A report, a key, a flat', mins: 9, can: 'You can read reports and short stories', story: 'Aya read Kenji’s report on the train.', next: 'Next: the same by ear.',
+        kana: K117, items: [], scene: 'memo', tags: ['read'] },
+      { title: 'Listen', sub: 'Stories by ear', mins: 8, can: 'You can follow comparisons and small mishaps', story: 'Then Mika phoned about her flat.', next: 'Next: your turn.',
+        kana: K117, items: [], scene: 'phone', tags: ['listen'] },
+      { title: 'Your turn', sub: 'Build it and say it', mins: 9, can: 'You can compare, check and explain', story: 'Kenji practised his presentation one last time.', next: 'Next: the check for chapters 133 to 135.',
+        kana: K117, items: [], scene: 'talk', tags: ['speak'] },
+      { title: 'The big check', sub: 'A test on chapters 133 to 135', mins: 12, can: '', next: '', story: 'Kenji’s report got top marks. Aya’s door was locked. Mika’s lights are off.',
+        kana: K117, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
 ];
 
