@@ -30,6 +30,7 @@ export type Scene = 'morning' | 'day' | 'evening' | 'gift' | 'excuse' | 'house' 
   | 'fast' | 'slow' | 'summer' | 'autumn' | 'seasons' | 'trip' | 'grow' | 'warm' | 'bullettrain' | 'plane' | 'car' | 'road' | 'kyoto' | 'nobody' | 'kanji24' | 'kanji25' | 'kanji26'
   | 'dream' | 'cleaning' | 'laundry' | 'climb' | 'fuji' | 'hobby' | 'fishing' | 'globe' | 'exitdoor' | 'cakes' | 'kanji27' | 'kanji28' | 'kanji29'
   | 'head' | 'stomach' | 'throat' | 'sickbed' | 'fever' | 'medicine' | 'exam' | 'body' | 'cloudy' | 'hospital' | 'tower' | 'handshake' | 'forecast' | 'kanji30' | 'kanji31' | 'kanji32'
+  | 'tissue' | 'icedtea' | 'cd' | 'fork' | 'sofa' | 'film35' | 'chef' | 'waiter' | 'halloween' | 'coaster' | 'checkin' | 'walking' | 'cafemenu' | 'n5cert'
   | 'cafe' | 'cocoa' | 'kiwi' | 'icecream' | 'ski' | 'sauce' | 'yum' | 'cakesign' | 'menu' | 'pointing';
 
 export interface Phrase { id: string; scene: Scene; when: string; cue: string }
@@ -145,6 +146,7 @@ export const WORDS: Word[] = [
   { id: 'kaze_cold', scene: 'sickbed', step: 245 }, { id: 'netsu', scene: 'fever', step: 245 }, { id: 'kusuri', scene: 'medicine', step: 247 }, { id: 'yasumimasu', scene: 'bed', step: 247 },
   { id: 'shiken', scene: 'exam', step: 249 }, { id: 'karada', scene: 'body', step: 250 }, { id: 'kumori', scene: 'cloudy', step: 252 }, { id: 'byouin', scene: 'hospital', step: 252 },
   { id: 'kaisha', scene: 'tower', step: 254 }, { id: 'aimasu', scene: 'handshake', step: 254 },
+  { id: 'tisshu', scene: 'tissue', step: 261 }, { id: 'aisutii', scene: 'icedtea', step: 261 }, { id: 'shiidii', scene: 'cd', step: 261 }, { id: 'kafe', scene: 'cafe', step: 262 }, { id: 'fooku', scene: 'fork', step: 262 }, { id: 'sofa', scene: 'sofa', step: 262 }, { id: 'firumu', scene: 'film35', step: 262 }, { id: 'chekkuin', scene: 'checkin', step: 263 }, { id: 'shefu', scene: 'chef', step: 263 }, { id: 'ueitaa', scene: 'waiter', step: 263 }, { id: 'harowin', scene: 'halloween', step: 263 }, { id: 'jettokoosutaa', scene: 'coaster', step: 263 }, { id: 'uookingu', scene: 'walking', step: 263 },
   { id: 'okaasan', scene: 'mother', step: 28 }, { id: 'otousan', scene: 'father', step: 28 }, { id: 'oniisan', scene: 'brother', step: 28 }, { id: 'oneesan', scene: 'sister', step: 28 },
 ];
 export const word = (id: string) => WORDS.find((w) => w.id === id)!;
@@ -542,6 +544,10 @@ GRAMMAR.push(
     note: 'With the casual past, んです explains what happened: かぜを ひいたんです, “(It’s that) I’d caught a cold”. どうして …んですか asks for the reason.',
     more: 'あいます takes に for the person: あにに あいました, “I met my brother”.',
     examples: ['s_doushite_yasunda', 's_kaze_hiitandesu', 's_kaisha_ikanakatta', 's_ani_atta', 's_tomodachi_au'] },
+  { id: 'newsounds', title: 'New katakana sounds · ティ, ファ, シェ', pattern: '[katakana] + small ァ ィ ゥ ェ ォ',
+    note: 'Japanese had no “ti”, “fa” or “she”. To write them, katakana adds a small ァ ィ ゥ ェ ォ to a letter: テ + ィ = ティ (ti), フ + ァ = ファ (fa), シ + ェ = シェ (she). Read the pair as one quick sound.',
+    more: 'Older loanwords often use plain letters instead: チケット (ticket) has チ, not ティ. You will meet both. These small letters are katakana only.',
+    examples: ['s_aisutii_kudasai', 's_harowin_paatii', 's_shefu_ryouri', 's_kafe_aimashou'] },
 );
 export const grammar = (id: string) => GRAMMAR.find((g) => g.id === id)!;
 
@@ -556,7 +562,7 @@ export interface Step {
 export interface Chapter { title: string; can: string; story: string; cover: Scene; sign?: { scene: Scene; title: string; text: string }; steps: Step[] }
 
 const K1 = 'あいうえおかきくけこ', K2 = K1 + 'さしすせそ', K3 = K2 + 'たちつてと', K4 = K3 + 'なにぬねの', K5 = K4 + 'はひふへほ', K6 = K5 + 'まみむめも', K7 = K6 + 'やゆよらりるれろ', K8 = K7 + 'わをん', K9 = K8 + 'がぎぐげござじずぜぞ', K10 = K9 + 'だぢづでどばびぶべぼ', K11 = K10 + 'ぱぴぷぺぽ', K12 = K11 + 'ゃゅょ', K13 = K12 + 'っ';
-const K14 = K13 + 'アイウエオ', K15 = K14 + 'カキクケコー', K16 = K15 + 'サシスセソ', K17 = K16 + 'タチツテト', K18 = K17 + 'ナニヌネノ', K19 = K18 + 'ハヒフヘホ', K20 = K19 + 'マミムメモ', K21 = K20 + 'ヤユヨラリルレロ', K22 = K21 + 'ワヲン', K23 = K22 + 'ガギグゲゴザジズゼゾ', K24 = K23 + 'ダヂヅデドバビブベボ', K25 = K24 + 'パピプペポ', K26 = K25 + 'ャュョ', K27 = K26 + 'ッ', K28 = K27 + '一二三四五', K29 = K28 + '六七八九十', K30 = K29 + '百千万円時', K31 = K30 + '日本人', K32 = K31 + '上下中', K33 = K32 + '月火水', K34 = K33 + '木金土', K35 = K34 + '大小山', K36 = K35 + '川天口', K37 = K36 + '女男子', K38 = K37 + '今私何', K39 = K38 + '右左外', K40 = K39 + '東西南', K41 = K40 + '北学国', K42 = K41 + '父母友', K43 = K42 + '高安長', K44 = K43 + '新書毎', K45 = K44 + '行来見', K46 = K45 + '食飲読', K47 = K46 + '聞話生', K48 = K47 + '先名語', K49 = K48 + '午前後', K50 = K49 + '半分休', K51 = K50 + '年週曜', K52 = K51 + '電車駅', K53 = K52 + '道店気', K54 = K53 + '雨入出', K55 = K54 + '買立言', K56 = K55 + '間校古', K57 = K56 + '白社会', K58 = K57 + '体病院', K59 = K58 + '医心元';
+const K14 = K13 + 'アイウエオ', K15 = K14 + 'カキクケコー', K16 = K15 + 'サシスセソ', K17 = K16 + 'タチツテト', K18 = K17 + 'ナニヌネノ', K19 = K18 + 'ハヒフヘホ', K20 = K19 + 'マミムメモ', K21 = K20 + 'ヤユヨラリルレロ', K22 = K21 + 'ワヲン', K23 = K22 + 'ガギグゲゴザジズゼゾ', K24 = K23 + 'ダヂヅデドバビブベボ', K25 = K24 + 'パピプペポ', K26 = K25 + 'ャュョ', K27 = K26 + 'ッ', K28 = K27 + '一二三四五', K29 = K28 + '六七八九十', K30 = K29 + '百千万円時', K31 = K30 + '日本人', K32 = K31 + '上下中', K33 = K32 + '月火水', K34 = K33 + '木金土', K35 = K34 + '大小山', K36 = K35 + '川天口', K37 = K36 + '女男子', K38 = K37 + '今私何', K39 = K38 + '右左外', K40 = K39 + '東西南', K41 = K40 + '北学国', K42 = K41 + '父母友', K43 = K42 + '高安長', K44 = K43 + '新書毎', K45 = K44 + '行来見', K46 = K45 + '食飲読', K47 = K46 + '聞話生', K48 = K47 + '先名語', K49 = K48 + '午前後', K50 = K49 + '半分休', K51 = K50 + '年週曜', K52 = K51 + '電車駅', K53 = K52 + '道店気', K54 = K53 + '雨入出', K55 = K54 + '買立言', K56 = K55 + '間校古', K57 = K56 + '白社会', K58 = K57 + '体病院', K59 = K58 + '医心元', K60 = K59 + 'ァィゥェォ';
 const ks = (s: string) => [...s].map((k) => `k:${k}`);
 export const CHAPTERS: Chapter[] = [
   { title: 'First words', can: 'greet people, say thank you and excuse me, and read ten letters', cover: 'morning',
@@ -1363,6 +1369,34 @@ export const CHAPTERS: Chapter[] = [
         kana: K59, items: [], scene: 'doctor', tags: ['speak'] },
       { title: 'The big check', sub: 'A test on chapters 54 to 56', mins: 12, can: '', next: '', story: 'Mr Katō handed back the test. Underneath: N5, done.',
         kana: K59, items: [], scene: 'test', tags: ['read', 'listen'] },
+    ] },
+  { title: 'Party, café, chef', can: 'read katakana sounds like ティ, ファ and シェ in loanwords', cover: 'cafe',
+    story: 'A new café opens near the station. The menu is all katakana, and half of it uses letters Mika has never seen.',
+    sign: { scene: 'cafemenu', title: 'You can read this', text: 'A café board: カフェ, アイスティー, and シェフの ケーキ, the chef’s cake. Every word uses a small letter.' },
+    steps: [
+      { title: 'Small ィ: ティ and ディ', sub: 'ァ ィ ゥ ェ ォ, ティ, ディ', mins: 11, can: 'You can read ティ and ディ', story: 'The first line on the menu: アイスティー.', next: 'Next: ファ, フィ, フェ, フォ.',
+        kana: K60, items: [...'ァィゥェォ'].map((k) => `k:${k}`).concat(['k:ティ', 'k:ディ', 'g:newsounds', 'w:tisshu', 'w:aisutii', 'w:shiidii']), scene: 'icedtea', tags: ['read'] },
+      { title: 'Fa, fi, fe, fo', sub: 'ファ フィ フェ フォ', mins: 11, can: 'You can read ファ, フィ, フェ and フォ', story: 'The café has sofas, and forks with wooden handles.', next: 'Next: the last new sounds.',
+        kana: K60, items: ['k:ファ', 'k:フィ', 'k:フェ', 'k:フォ', 'w:kafe', 'w:fooku', 'w:sofa', 'w:firumu'], scene: 'sofa', tags: ['read', 'listen'] },
+      { title: 'Wi, we, wo, che, she, je', sub: 'ウィ ウェ ウォ チェ シェ ジェ', mins: 12, can: 'You can read ウィ, ウェ, ウォ, チェ, シェ and ジェ', story: 'The waiter says the chef trained in Paris. Kenji says he trained in Osaka.', next: 'Next: an afternoon at the café, then the chapter check.',
+        kana: K60, items: ['k:ウィ', 'k:ウェ', 'k:ウォ', 'k:チェ', 'k:シェ', 'k:ジェ', 'w:chekkuin', 'w:shefu', 'w:ueitaa', 'w:harowin', 'w:jettokoosutaa', 'w:uookingu'], scene: 'chef', tags: ['read', 'listen'] },
+      { title: 'Put it together', sub: 'At the café and the chapter check', mins: 9, can: '', next: '', story: 'Mika ordered without pointing. The waiter didn’t even blink.',
+        kana: K60, items: [], scene: 'cafe', tags: ['speak', 'read'] },
+    ] },
+  { title: 'The N5 practice test', can: 'pass a full practice test on everything in the first year: words, kanji, grammar, reading and listening', cover: 'test',
+    story: 'Mr Katō hands out a practice paper shaped like the real N5 test. Nothing new: only what you know.',
+    sign: { scene: 'n5cert', title: 'You did it', text: 'All of N5: every kana, a hundred and two kanji, and the grammar of a whole first year. Next comes N4.' },
+    steps: [
+      { title: 'Words and kanji', sub: 'Readings, meanings, spelling', mins: 10, can: 'You can read and spell first-year words and kanji', story: 'Part one: words and kanji. Mika started at the top.', next: 'Next: grammar.',
+        kana: K60, items: [], scene: 'notebook', tags: ['read'] },
+      { title: 'Grammar', sub: 'Build lines, pick meanings', mins: 10, can: 'You can use the grammar of the first year', story: 'Part two: grammar. Kenji was already chewing his pencil.', next: 'Next: reading.',
+        kana: K60, items: [], scene: 'classroom', tags: ['read', 'speak'] },
+      { title: 'Reading', sub: 'A message, a diary, a notice', mins: 10, can: 'You can read short everyday texts', story: 'Part three: three short texts. A party, a rainy day, the library rules.', next: 'Next: listening.',
+        kana: K60, items: [], scene: 'library', tags: ['read'] },
+      { title: 'Listening', sub: 'The same kind of texts, by ear', mins: 9, can: 'You can follow short everyday talk', story: 'Part four: Mr Katō pressed play.', next: 'Next: the final paper.',
+        kana: K60, items: [], scene: 'listen', tags: ['listen'] },
+      { title: 'The final paper', sub: 'Everything, mixed', mins: 12, can: '', next: '', story: 'Mr Katō marked the papers overnight. Mika passed. So did Kenji, just.',
+        kana: K60, items: [], scene: 'n5cert', tags: ['read', 'listen', 'speak'] },
     ] },
 ];
 

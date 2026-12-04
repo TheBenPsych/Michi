@@ -191,12 +191,12 @@ export const spell = (id: string, cue: 'pic' | 'audio'): Card => ({
   },
 });
 
-const ALT: Record<string, string[]> = { shi: ['si'], chi: ['ti'], tsu: ['tu'], fu: ['hu'], n: ['nn'], o: ['wo'], ji: ['zi', 'di'], zu: ['du'], sha: ['sya'], shu: ['syu'], sho: ['syo'], cha: ['tya'], chu: ['tyu'], cho: ['tyo'], ja: ['zya', 'jya'], ju: ['zyu', 'jyu'], jo: ['zyo', 'jyo'] };
+const ALT: Record<string, string[]> = { shi: ['si'], chi: ['ti'], tsu: ['tu'], fu: ['hu'], n: ['nn'], o: ['wo'], ji: ['zi', 'di'], zu: ['du'], sha: ['sya'], shu: ['syu'], sho: ['syo'], cha: ['tya'], chu: ['tyu'], cho: ['tyo'], ja: ['zya', 'jya'], ju: ['zyu', 'jyu'], jo: ['zyo', 'jyo'], che: ['tye'], she: ['sye'], je: ['zye', 'jye'] };
 /** Split kana into sound units: a letter with a small ゃ ゅ ょ after it counts as one (きゃ), and っ stays on its own. */
 export const units = (kana: string): string[] => {
   const cs = [...kana], out: string[] = [];
   for (let i = 0; i < cs.length; i++) {
-    if (/[ゃゅょャュョ]/.test(cs[i + 1] ?? '') && kanaOf(cs[i] + cs[i + 1])) { out.push(cs[i] + cs[i + 1]); i++; } else out.push(cs[i]);
+    if (/[ゃゅょャュョァィゥェォ]/.test(cs[i + 1] ?? '') && kanaOf(cs[i] + cs[i + 1])) { out.push(cs[i] + cs[i + 1]); i++; } else out.push(cs[i]);
   }
   return out;
 };
