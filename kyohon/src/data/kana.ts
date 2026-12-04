@@ -396,6 +396,15 @@ export const KANJI: Kana[] = [
   { k: '野', r: 'ya', mean: 'field, wild', line: 'yasai', hook: 'A village field on the left, a path leading out on the right: the open fields.' },
   { k: '菜', r: 'sai', mean: 'vegetable', line: 'yasai', hook: 'Grass (艹) on top, a hand picking from a tree (木) below: greens to eat.' },
   { k: '由', r: 'yū', mean: 'reason, origin', line: 'jiyuu', hook: 'A field with a sprout poking up through the top: where it all comes from.' },
+  { k: '負', r: 'ma', mean: 'lose; carry on the back', line: 'makemasu', hook: 'A person bent under a heavy load on their back: weighed down, beaten.' },
+  { k: '勝', r: 'ka', mean: 'win', line: 'kachimasu', hook: 'A moon (月) beside two strong hands pushing hard: they push through and win.' },
+  { k: '悲', r: 'kana', mean: 'sad', line: 'kanashii', hook: 'Two wings torn apart, over a heart (心): sad.' },
+  { k: '別', r: 'waka', mean: 'separate, part', line: 'wakaremasu', hook: 'A bone on the left, a knife on the right: cut apart.' },
+  { k: '決', r: 'ki', mean: 'decide', line: 'kimemasu', hook: 'Water (氵) bursting through a dam: once it goes, it is decided.' },
+  { k: '方', r: 'kata', mean: 'way, direction; person (polite)', line: 'tsukaikata', hook: 'A person holding a flag that points one way: the direction, the way to do it.' },
+  { k: '信', r: 'shin', mean: 'believe, trust', line: 'shinjimasu', hook: 'A person (亻) beside words (言): someone whose word you believe.', like: '言' },
+  { k: '辞', r: 'ya', mean: 'quit; words', line: 'yamemasu', hook: 'A tongue on the left, a sharp needle on the right: sharp words, then you quit.' },
+  { k: '貯', r: 'cho', mean: 'store up, save', line: 'chokin', hook: 'Money on the left, a roof over a fence on the right: money kept safe.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
