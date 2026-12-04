@@ -238,6 +238,15 @@ export const KANJI: Kana[] = [
   { k: '新', r: 'shin', mean: 'new', line: 'k_shin', hook: 'Wood (木) cut with an axe on the right: fresh, new wood.' },
   { k: '書', r: 'kaku', mean: 'write', line: 'k_kaku', hook: 'A brush held over a line of writing and the sun (日): write by daylight.' },
   { k: '毎', r: 'mai', mean: 'every', line: 'k_mai', hook: 'A person over a mother (母): every day, mother is there.', like: '母' },
+  { k: '行', r: 'iku', mean: 'go', line: 'ikimasu', hook: 'A crossroads seen from above: the place where you go.' },
+  { k: '来', r: 'kuru', mean: 'come', line: 'kimasu', hook: 'A tree (木) with arms stretched out wide: come here!', like: '木' },
+  { k: '見', r: 'miru', mean: 'see, watch', line: 'mimasu', hook: 'A big eye on two running legs: go and see.' },
+  { k: '食', r: 'taberu', mean: 'eat', line: 'tabemasu', hook: 'A lid over a full rice bowl: time to eat.' },
+  { k: '飲', r: 'nomu', mean: 'drink', line: 'nomimasu', hook: 'The eat sign (食) beside a person with an open mouth: drink.', like: '食' },
+  { k: '読', r: 'yomu', mean: 'read', line: 'yomimasu', hook: 'Words (言) on the left, someone selling on the right: reading out the goods.', like: '話' },
+  { k: '聞', r: 'kiku', mean: 'listen, ask', line: 'kikimasu', hook: 'An ear (耳) between the two doors of a gate: listening in.' },
+  { k: '話', r: 'hanasu', mean: 'speak', line: 'hanashimasu', hook: 'Words (言) from a tongue (舌): speaking.', like: '読' },
+  { k: '生', r: 'sei', mean: 'life; student', line: 'k_sei', hook: 'A sprout pushing up through the ground: life.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KANJI];

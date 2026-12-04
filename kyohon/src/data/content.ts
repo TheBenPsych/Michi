@@ -24,6 +24,8 @@ export type Scene = 'morning' | 'day' | 'evening' | 'gift' | 'excuse' | 'house' 
   | 'showerhead' | 'showering' | 'helping' | 'carrying' | 'lending' | 'borrowing' | 'kanji12' | 'kanji13' | 'kanji14' | 'directions' | 'nophoto' | 'routine' | 'exitsign'
   | 'rain' | 'livehere' | 'office' | 'wedding' | 'hair' | 'eye' | 'height' | 'longthing' | 'shortthing' | 'young' | 'cute' | 'shopping' | 'oneperson' | 'twopeople' | 'siblings'
   | 'kanji15' | 'kanji16' | 'kanji17' | 'portrait' | 'everydaysign'
+  | 'swim' | 'sea' | 'busy' | 'think' | 'weather' | 'sunny' | 'say' | 'forget' | 'worry' | 'goodat' | 'badat' | 'cooking' | 'party' | 'karaoke' | 'mysterybox'
+  | 'kanji18' | 'kanji19' | 'kanji20' | 'chat' | 'message'
   | 'cafe' | 'cocoa' | 'kiwi' | 'icecream' | 'ski' | 'sauce' | 'yum' | 'cakesign' | 'menu' | 'pointing';
 
 export interface Phrase { id: string; scene: Scene; when: string; cue: string }
@@ -113,6 +115,13 @@ export const WORDS: Word[] = [
   { id: 'kami', scene: 'hair', step: 165 }, { id: 'me', scene: 'eye', step: 165 }, { id: 'se', scene: 'height', step: 165 }, { id: 'nagai', scene: 'longthing', step: 165 }, { id: 'mijikai', scene: 'shortthing', step: 165 },
   { id: 'wakai', scene: 'young', step: 166 }, { id: 'kawaii', scene: 'cute', step: 166 }, { id: 'kaimono', scene: 'shopping', step: 168 },
   { id: 'hitori', scene: 'oneperson', step: 170 }, { id: 'futari', scene: 'twopeople', step: 170 }, { id: 'kyoudai', scene: 'siblings', step: 170 },
+  { id: 'un', scene: 'yes', step: 177 }, { id: 'asobimasu', scene: 'park', step: 177 }, { id: 'oyogimasu', scene: 'swim', step: 177 }, { id: 'umi', scene: 'sea', step: 177 },
+  { id: 'shigoto', scene: 'office', step: 178 }, { id: 'isogashii', scene: 'busy', step: 178 },
+  { id: 'omoimasu', scene: 'think', step: 180 }, { id: 'tenki', scene: 'weather', step: 180 }, { id: 'hare', scene: 'sunny', step: 180 },
+  { id: 'iimasu', scene: 'say', step: 182 }, { id: 'tanoshii', scene: 'lively', step: 182 },
+  { id: 'wasuremasu', scene: 'forget', step: 183 }, { id: 'shinpai', scene: 'worry', step: 183 },
+  { id: 'jouzu', scene: 'goodat', step: 185 }, { id: 'heta', scene: 'badat', step: 185 }, { id: 'ryouri', scene: 'cooking', step: 185 }, { id: 'tsukurimasu', scene: 'cooking', step: 185 },
+  { id: 'paatii', scene: 'party', step: 187, mixed: true }, { id: 'karaoke', scene: 'karaoke', step: 187 }, { id: 'nanika', scene: 'mysterybox', step: 187 }, { id: 'nomimono', scene: 'drink', step: 187 },
   { id: 'okaasan', scene: 'mother', step: 28 }, { id: 'otousan', scene: 'father', step: 28 }, { id: 'oniisan', scene: 'brother', step: 28 }, { id: 'oneesan', scene: 'sister', step: 28 },
 ];
 export const word = (id: string) => WORDS.find((w) => w.id === id)!;
@@ -370,6 +379,38 @@ GRAMMAR.push(
     note: 'People are counted with にん: さんにん is three people. The first two are special: ひとり (one person) and ふたり (two). Four is よにん.',
     more: 'なんにん asks “how many people?”. Use it with います: きょうだいが ふたり います, “I have two brothers and sisters”.',
     examples: ['s_kazoku_yonin', 's_kyoudai_futari', 's_nannin', 's_hitori_desu', 's_gonin_kazoku'] },
+  { id: 'plain', title: 'Casual speech · the dictionary form', pattern: 'いきます → いく · たべます → たべる',
+    note: 'With friends and family, Japanese drops ます and uses the short (dictionary) form: あした いく? “Going tomorrow?” うん, いく. る-verbs swap ます for る (たべる); う-verbs change the sound before ます from い to う (のみます → のむ). します → する, きます → くる.',
+    more: 'The short form is also the form you find in a dictionary, and many grammar patterns attach to it. In casual questions, か drops and the voice rises.',
+    examples: ['s_ashita_iku', 's_un_iku', 's_eiga_miru', 's_ocha_nomu', 's_umi_oyogu'] },
+  { id: 'nai', title: 'Casual negative · …ない', pattern: 'いかない · たべない · しない · こない',
+    note: 'The short negative ends in ない. る-verbs swap る for ない (たべない); う-verbs change the う sound to あ and add ない (いく → いかない, のむ → のまない). する → しない, くる → こない.',
+    more: 'Verbs ending in う become わない: かう → かわない. ある becomes just ない: しごとが ない, “I have no work”.',
+    examples: ['s_kyou_ikanai', 's_niku_tabenai', 's_kenji_konai', 's_tenisu_shinai', 's_shigoto_nai'] },
+  { id: 'omou', title: '…と おもいます · I think', pattern: '[short form] と おもいます',
+    note: 'Put a short-form sentence before と おもいます to say what you think: あめが ふると おもいます, “I think it will rain”. Nouns and な-adjectives add だ: はれだと おもいます.',
+    more: 'For “I don’t think…”, make the inside negative: こないと おもいます, “I think he won’t come”. い-adjectives go straight in: おもしろいと おもいます.',
+    examples: ['s_ame_omoimasu', 's_konai_omoimasu', 's_hare_omoimasu', 's_omoshiroi_omoimasu', 's_isogashii_omoimasu'] },
+  { id: 'itte', title: '…と いっていました · they said', pattern: '[person] は [short form] と いっていました',
+    note: 'To pass on what someone said, put their words in the short form before と いっていました: あやさんは こないと いっていました, “Aya said she isn’t coming”.',
+    more: 'なんと いっていましたか asks “What did they say?”. The same と works with いいました for a one-off remark.',
+    examples: ['s_aya_konai_itte', 's_sensei_tesuto_itte', 's_kenji_isogashii_itte', 's_nanto_itte', 's_tanoshii_itte'] },
+  { id: 'naide', title: '…ないで ください · please don’t', pattern: '[ない form] で ください',
+    note: 'Add で ください to the ない form to ask someone not to do something: わすれないで ください, “Please don’t forget”.',
+    more: 'With friends, drop ください: しんぱいしないで, “Don’t worry”. Compare てください, “please do”.',
+    examples: ['s_wasurenaide', 's_shinpai_naide', 's_mado_akenaide', 's_toranaide', 's_tabenaide'] },
+  { id: 'jouzu', title: 'のが すき, が じょうず · likes and skills', pattern: '[short form] のが すきです · [thing] が じょうずです',
+    note: 'To like doing something, turn the verb into a noun with の: およぐのが すきです, “I like swimming”. Skills take が too: りょうりが じょうずです, “good at cooking”; へた is “bad at”.',
+    more: 'Never call yourself じょうず: it sounds like boasting. Say へたです, or とくいです once you learn it.',
+    examples: ['s_oyogu_suki', 's_tsukuru_suki', 's_hon_yomu_suki', 's_ryouri_jouzu', 's_tenisu_heta'] },
+  { id: 'ga', title: 'だれが · who did it?', pattern: 'だれが [verb]? · [person] が [verb]',
+    note: 'Question words like だれ take が, not は, when they are the one doing the action: だれが つくりましたか, “Who made it?”. The answer keeps が: ケンジさんが つくりました.',
+    more: 'は marks what you are talking about; が points out exactly who. That is why a new or asked-for person gets が.',
+    examples: ['s_dare_ga', 's_kenji_ga', 's_dare_ga_iku'] },
+  { id: 'nanika', title: 'なにか, なにも · something, nothing', pattern: 'なにか [verb]? · なにも [verb]ません',
+    note: 'なにか is “something / anything” in questions and offers: なにか のみませんか. なにも with a negative verb means “nothing”: なにも たべませんでした.',
+    more: 'を drops after なにか and なにも. The same pattern gives どこか (somewhere) and だれも (nobody).',
+    examples: ['s_nanika_tabe', 's_nanimo', 's_nanika_nomi', 's_karaoke_iki', 's_paatii_tanoshikatta'] },
 );
 export const grammar = (id: string) => GRAMMAR.find((g) => g.id === id)!;
 
@@ -384,7 +425,7 @@ export interface Step {
 export interface Chapter { title: string; can: string; story: string; cover: Scene; sign?: { scene: Scene; title: string; text: string }; steps: Step[] }
 
 const K1 = 'あいうえおかきくけこ', K2 = K1 + 'さしすせそ', K3 = K2 + 'たちつてと', K4 = K3 + 'なにぬねの', K5 = K4 + 'はひふへほ', K6 = K5 + 'まみむめも', K7 = K6 + 'やゆよらりるれろ', K8 = K7 + 'わをん', K9 = K8 + 'がぎぐげござじずぜぞ', K10 = K9 + 'だぢづでどばびぶべぼ', K11 = K10 + 'ぱぴぷぺぽ', K12 = K11 + 'ゃゅょ', K13 = K12 + 'っ';
-const K14 = K13 + 'アイウエオ', K15 = K14 + 'カキクケコー', K16 = K15 + 'サシスセソ', K17 = K16 + 'タチツテト', K18 = K17 + 'ナニヌネノ', K19 = K18 + 'ハヒフヘホ', K20 = K19 + 'マミムメモ', K21 = K20 + 'ヤユヨラリルレロ', K22 = K21 + 'ワヲン', K23 = K22 + 'ガギグゲゴザジズゼゾ', K24 = K23 + 'ダヂヅデドバビブベボ', K25 = K24 + 'パピプペポ', K26 = K25 + 'ャュョ', K27 = K26 + 'ッ', K28 = K27 + '一二三四五', K29 = K28 + '六七八九十', K30 = K29 + '百千万円時', K31 = K30 + '日本人', K32 = K31 + '上下中', K33 = K32 + '月火水', K34 = K33 + '木金土', K35 = K34 + '大小山', K36 = K35 + '川天口', K37 = K36 + '女男子', K38 = K37 + '今私何', K39 = K38 + '右左外', K40 = K39 + '東西南', K41 = K40 + '北学国', K42 = K41 + '父母友', K43 = K42 + '高安長', K44 = K43 + '新書毎';
+const K14 = K13 + 'アイウエオ', K15 = K14 + 'カキクケコー', K16 = K15 + 'サシスセソ', K17 = K16 + 'タチツテト', K18 = K17 + 'ナニヌネノ', K19 = K18 + 'ハヒフヘホ', K20 = K19 + 'マミムメモ', K21 = K20 + 'ヤユヨラリルレロ', K22 = K21 + 'ワヲン', K23 = K22 + 'ガギグゲゴザジズゼゾ', K24 = K23 + 'ダヂヅデドバビブベボ', K25 = K24 + 'パピプペポ', K26 = K25 + 'ャュョ', K27 = K26 + 'ッ', K28 = K27 + '一二三四五', K29 = K28 + '六七八九十', K30 = K29 + '百千万円時', K31 = K30 + '日本人', K32 = K31 + '上下中', K33 = K32 + '月火水', K34 = K33 + '木金土', K35 = K34 + '大小山', K36 = K35 + '川天口', K37 = K36 + '女男子', K38 = K37 + '今私何', K39 = K38 + '右左外', K40 = K39 + '東西南', K41 = K40 + '北学国', K42 = K41 + '父母友', K43 = K42 + '高安長', K44 = K43 + '新書毎', K45 = K44 + '行来見', K46 = K45 + '食飲読', K47 = K46 + '聞話生';
 const ks = (s: string) => [...s].map((k) => `k:${k}`);
 export const CHAPTERS: Chapter[] = [
   { title: 'First words', can: 'greet people, say thank you and excuse me, and read ten letters', cover: 'morning',
@@ -923,6 +964,60 @@ export const CHAPTERS: Chapter[] = [
         kana: K44, items: [], scene: 'portrait', tags: ['speak'] },
       { title: 'The big check', sub: 'A test on chapters 34 to 36', mins: 12, can: '', next: '', story: 'Mr Katō handed back the test. On top: よく できました.',
         kana: K44, items: [], scene: 'test', tags: ['read', 'listen'] },
+    ] },
+  { title: 'Casual talk', can: 'talk casually with friends, say what you will and won’t do, say what you think, and read 行, 来 and 見', cover: 'chat',
+    story: 'Mika’s phone keeps buzzing. Aya and Kenji have stopped using です and ます with her: they are friends now. She has to keep up.',
+    sign: { scene: 'kanji18', title: 'You can read this', text: '行, 来 and 見 are everywhere: 行く and 来る on every timetable, and 見る on the TV menu.' },
+    steps: [
+      { title: 'Going tomorrow?', sub: 'The short form: いく, たべる, する', mins: 11, can: 'You can ask and answer casual questions', story: '“あした いく?” Aya texted. Mika stared. No ます?', next: 'Next: saying no, casually.',
+        kana: K44, items: ['w:un', 'w:asobimasu', 'w:oyogimasu', 'w:umi', 'g:plain'], scene: 'chat', tags: ['listen', 'speak'] },
+      { title: 'Not today', sub: 'The short negative: いかない, しない', mins: 10, can: 'You can say what you won’t do, casually', story: '“きょうは いかない. しごとが ある.” Kenji was busy again.', next: 'Next: three kanji.',
+        kana: K44, items: ['w:shigoto', 'w:isogashii', 'g:nai'], scene: 'busy', tags: ['listen', 'speak'] },
+      { title: 'Go, come, see', sub: '行 来 見', mins: 11, can: 'You can read and write 行, 来 and 見', story: 'Mika wrote her plans in kanji for the first time: 行く, 来る, 見る.', next: 'Next: what you think.',
+        kana: K45, items: [...'行来見'].map((k) => `k:${k}`), scene: 'kanji18', tags: ['read'] },
+      { title: 'I think…', sub: '…と おもいます', mins: 10, can: 'You can say what you think will happen', story: '“あしたは はれだと おもいます,” the weather man said. He was wrong.', next: 'Next: the texts aloud, then the chapter check.',
+        kana: K45, items: ['w:omoimasu', 'w:tenki', 'w:hare', 'g:omou'], scene: 'weather', tags: ['listen', 'speak'] },
+      { title: 'Put it together', sub: 'The group chat and the chapter check', mins: 9, can: '', next: '', story: 'By evening Mika was answering in short forms without thinking.',
+        kana: K45, items: [], scene: 'chat', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'What did they say?', can: 'pass on what people said, ask people not to do things, talk about likes and skills, and read 食, 飲 and 読', cover: 'message',
+    story: 'A party is being planned, and every message goes through Mika. Who said what? Who is cooking? Who forgot the drinks?',
+    sign: { scene: 'kanji19', title: 'You can read this', text: '食 and 飲 hang over every restaurant, as in 食べる and 飲む. 読 is on every library sign.' },
+    steps: [
+      { title: 'Aya said…', sub: '…と いっていました', mins: 10, can: 'You can pass on what someone said', story: '“あやさんは こないと いっていました.” Kenji looked disappointed.', next: 'Next: please don’t.',
+        kana: K45, items: ['w:iimasu', 'w:tanoshii', 'g:itte'], scene: 'say', tags: ['listen', 'speak'] },
+      { title: 'Please don’t forget', sub: '…ないで ください', mins: 10, can: 'You can ask someone not to do something', story: 'Mika put a note on Kenji’s door: のみものを わすれないで ください.', next: 'Next: three kanji.',
+        kana: K45, items: ['w:wasuremasu', 'w:shinpai', 'g:naide'], scene: 'forget', tags: ['listen', 'speak'] },
+      { title: 'Eat, drink, read', sub: '食 飲 読', mins: 11, can: 'You can read and write 食, 飲 and 読', story: 'The menu said 食べる and 飲む. Mika could read both.', next: 'Next: likes and skills.',
+        kana: K46, items: [...'食飲読'].map((k) => `k:${k}`), scene: 'kanji19', tags: ['read'] },
+      { title: 'Good at cooking', sub: 'のが すき, が じょうず, だれが', mins: 11, can: 'You can talk about what people like doing and are good at', story: '“だれが つくりますか?” Everyone looked at Kenji. He is good at cooking.', next: 'Next: the planning aloud, then the chapter check.',
+        kana: K46, items: ['w:jouzu', 'w:heta', 'w:ryouri', 'w:tsukurimasu', 'g:jouzu', 'g:ga'], scene: 'cooking', tags: ['listen', 'speak'] },
+      { title: 'Put it together', sub: 'The party planning and the chapter check', mins: 9, can: '', next: '', story: 'The plan was set: seven o’clock, Kenji cooking, Aya bringing the drinks.',
+        kana: K46, items: [], scene: 'message', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'The party', can: 'offer something, say you did nothing, talk about the party, and read 聞, 話 and 生', cover: 'party',
+    story: 'Saturday night at Kenji’s. Food, drinks, karaoke, and Mr Sato from next door, who came to complain and stayed to sing.',
+    sign: { scene: 'kanji20', title: 'You can read this', text: '聞 is in 新聞, the newspaper. 話 is in 話す, to speak. And 生 makes 学生, a student.' },
+    steps: [
+      { title: 'Something to drink?', sub: 'なにか, なにも', mins: 10, can: 'You can offer something and say you had nothing', story: '“なにか のみませんか?” Kenji asked Mr Sato. He said yes.', next: 'Next: three kanji.',
+        kana: K46, items: ['w:paatii', 'w:karaoke', 'w:nanika', 'w:nomimono', 'g:nanika'], scene: 'party', tags: ['listen', 'speak'] },
+      { title: 'Listen, speak, life', sub: '聞 話 生', mins: 11, can: 'You can read and write 聞, 話 and 生', story: 'The karaoke screen said 話. Mika could read it.', next: 'Next: the party aloud, then the chapter check.',
+        kana: K47, items: [...'聞話生'].map((k) => `k:${k}`), scene: 'kanji20', tags: ['read'] },
+      { title: 'Put it together', sub: 'The party and the chapter check', mins: 9, can: '', next: '', story: 'At midnight Mr Sato was still singing.',
+        kana: K47, items: [], scene: 'karaoke', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'Review: talk like a friend', can: 'read and follow casual messages, pass on what people said, and talk about a party', cover: 'chat',
+    story: 'Monday morning. Mr Katō asks about the weekend, and Mika has to switch back to です and ます. Nothing new: just practice.',
+    sign: { scene: 'kanji19', title: 'You can read this', text: 'Sixty-six kanji now: enough to read 行く, 来る, 見る, 食べる, 飲む, 読む, 聞く and 話す, the verbs you use every day.' },
+    steps: [
+      { title: 'Read it', sub: 'A message, a chat, a party', mins: 9, can: 'You can read casual messages and a short story', story: 'Mika scrolled back through the weekend’s messages.', next: 'Next: the same by ear.',
+        kana: K47, items: [], scene: 'message', tags: ['read'] },
+      { title: 'Listen', sub: 'Casual speech by ear', mins: 8, can: 'You can follow casual speech when you hear it', story: 'Then Aya sent voice messages instead.', next: 'Next: your turn.',
+        kana: K47, items: [], scene: 'chat', tags: ['listen'] },
+      { title: 'Your turn', sub: 'Build it and say it', mins: 9, can: 'You can talk casually and pass on messages', story: 'Mika told Mr Katō about the party, politely.', next: 'Next: the check for chapters 38 to 40.',
+        kana: K47, items: [], scene: 'party', tags: ['speak'] },
+      { title: 'The big check', sub: 'A test on chapters 38 to 40', mins: 12, can: '', next: '', story: 'Mr Katō handed back the test. On top: すばらしい.',
+        kana: K47, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
 ];
 
