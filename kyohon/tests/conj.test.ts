@@ -17,5 +17,8 @@ describe('passive, causative and ば forms', () => {
     expect(f('見る', 'ba').r).toBe('みれば');
     expect(f('来る', 'ba')).toEqual({ r: 'くれば', k: '来れば' });
     expect(f('する', 'ba').r).toBe('すれば');
+    expect(f('飲む', 'cpass').r).toBe('のませられる');
+    expect(f('食べる', 'cpass').r).toBe('たべさせられる');
+    expect(f('来る', 'cpass').k).toBe('来させられる');
   });
 });
