@@ -387,6 +387,15 @@ export const KANJI: Kana[] = [
   { k: '初', r: 'haji', mean: 'first, beginning', line: 'hajimete', hook: 'Clothes on the left and a knife on the right: the first cut of new cloth.' },
   { k: '台', r: 'tai', mean: 'stand, platform', line: 'taifuu', hook: 'A nose over a mouth (口): a platform to stand and speak from.' },
   { k: '風', r: 'kaze', mean: 'wind', line: 'kaze', hook: 'A sail filled with wind, with an insect blown inside it.' },
+  { k: '怒', r: 'oko', mean: 'get angry', line: 'okorimasu', hook: 'A woman (女) and a grabbing hand on top of a heart (心): anger rising.' },
+  { k: '泣', r: 'na', mean: 'cry', line: 'nakimasu', hook: 'Water (氵) beside someone standing (立): standing there in tears.', like: '立' },
+  { k: '嫌', r: 'kira', mean: 'dislike', line: 'kirai', hook: 'A woman (女) made to hold two bundles at once: she hates it.' },
+  { k: '運', r: 'hako', mean: 'carry; luck', line: 'hakobimasu', hook: 'The road radical (⻌) under a covered cart: carry the load along.' },
+  { k: '守', r: 'mamo', mean: 'protect, keep', line: 'mamorimasu', hook: 'A roof over a hand: keep the house safe.', like: '字' },
+  { k: '拾', r: 'hiro', mean: 'pick up', line: 'hiroimasu', hook: 'A hand (扌) closing a lid over what it found: pick it up.' },
+  { k: '野', r: 'ya', mean: 'field, wild', line: 'yasai', hook: 'A village field on the left, a path leading out on the right: the open fields.' },
+  { k: '菜', r: 'sai', mean: 'vegetable', line: 'yasai', hook: 'Grass (艹) on top, a hand picking from a tree (木) below: greens to eat.' },
+  { k: '由', r: 'yū', mean: 'reason, origin', line: 'jiyuu', hook: 'A field with a sprout poking up through the top: where it all comes from.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
