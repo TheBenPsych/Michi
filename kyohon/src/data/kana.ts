@@ -414,6 +414,15 @@ export const KANJI: Kana[] = [
   { k: '予', r: 'yo', mean: 'beforehand', line: 'yohou', hook: 'A hand pushing something forward, a little ahead of time.' },
   { k: '報', r: 'hō', mean: 'report, news', line: 'yohou', hook: 'Good luck on the left, a kneeling person and a hand on the right: bringing the news.' },
   { k: '性', r: 'sei', mean: 'nature, character', line: 'seikaku', hook: 'The heart radical (忄) beside life (生): what you are like inside.' },
+  { k: '原', r: 'gen', mean: 'origin; field', line: 'genin', hook: 'A cliff with a spring of white (白) water under it: where the river begins.' },
+  { k: '因', r: 'in', mean: 'cause', line: 'genin', hook: 'A big person (大) shut inside a box: there is a reason they are in there.' },
+  { k: '代', r: 'kawa', mean: 'replace; generation; fee', line: 'kawari', hook: 'A person (亻) beside a marker post: take your turn, stand in for someone.' },
+  { k: '失', r: 'shitsu', mean: 'lose', line: 'shippai', hook: 'A hand at the top letting something slip through: lost.' },
+  { k: '敗', r: 'hai', mean: 'defeat', line: 'shippai', hook: 'Money on the left, a hand striking on the right: beaten.' },
+  { k: '成', r: 'sei', mean: 'become; succeed', line: 'seikou', hook: 'A spear with a nail driven in: the job is done.' },
+  { k: '経', r: 'kei', mean: 'pass through; manage', line: 'keiken', hook: 'Threads on the left, the long threads of a loom on the right: everything you pass through.' },
+  { k: '留', r: 'ryū', mean: 'stay, stop', line: 'ryuugaku', hook: 'A field under a gate that stays shut: stay where you are.' },
+  { k: '職', r: 'shoku', mean: 'job, post', line: 'shuushoku', hook: 'An ear on the left, listening, beside a sound and a weapon: your post, your work.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
