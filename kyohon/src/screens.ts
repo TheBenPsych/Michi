@@ -17,6 +17,7 @@ import { fb } from './engine';
 import { DEVICE, desktop, wide, keys } from './desk';
 import { saveProgress, openProgress } from './transfer';
 import { updateRows } from './update';
+import { LIGHT_PALS, DARK_PALS } from './themes';
 
 const top = (title: string, back: () => void = home) => h('div', { class: 'top' }, h('button', { class: 'x', 'aria-label': 'Back', onclick: back }, ic('back', '')), h('h2', null, title), h('span', { class: 'sp' }));
 /** The bottom bar on the five main screens. */
@@ -35,6 +36,7 @@ const segs = (n: number, on: number) => h('div', { class: 'segs', 'aria-hidden':
 export function applySettings() {
   const dark = S.settings.theme === 'dark' || (S.settings.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  document.documentElement.dataset.palette = dark ? S.settings.darkPal : S.settings.lightPal;
   document.documentElement.style.setProperty('--fs', ['16px', '18px', '20px'][S.settings.text]);
 }
 
@@ -474,6 +476,12 @@ function seg<T extends string | number | boolean>(cur: T, choices: [T, string][]
   return h('div', { class: 'seg', role: 'group' }, ...choices.map(([v, name]) => h('button', { 'aria-pressed': String(v === cur), onclick: () => { set(v); save(); applySettings(); me(); } }, name)));
 }
 
+/** A row of round swatches for picking a paper theme. */
+function pals(cur: string, list: [string, string, string, string][], set: (v: string) => void) {
+  return h('div', { class: 'pals', role: 'group' }, ...list.map(([id, name, bg, ac]) => h('button', { 'aria-pressed': String(id === cur), 'aria-label': name, onclick: () => { set(id); save(); applySettings(); me(); } },
+    h('span', { class: 'sw', style: { background: bg } }, h('i', { style: { background: ac } })), name)));
+}
+
 /* ---------- memory map ---------- */
 function memoryMap() {
   const ids = [...S.kana.map((k) => `k:${k}`), ...WORDS.map((w) => `w:${w.id}`), ...PHRASES.map((p) => `p:${p.id}`)].filter((id) => S.items[id]);
@@ -543,6 +551,8 @@ function me() {
       ...(s.paper ? [] : [li('Writing check', seg(s.strict, [[false, 'Normal'], [true, 'Strict']], (v) => { s.strict = v; }))])),
     grp('Look and sound',
       li('Theme', seg(s.theme, [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']], (v) => { s.theme = v; })),
+      h('div', { class: 'li', style: { flexDirection: 'column', alignItems: 'stretch', gap: '8px' } }, h('span', null, 'Light paper'), pals(s.lightPal, LIGHT_PALS, (v) => { s.lightPal = v; })),
+      h('div', { class: 'li', style: { flexDirection: 'column', alignItems: 'stretch', gap: '8px' } }, h('span', null, 'Dark paper'), pals(s.darkPal, DARK_PALS, (v) => { s.darkPal = v; })),
       li('Text size', seg(s.text, [[0, 'A'], [1, 'A+'], [2, 'A++']], (v) => { s.text = v; })),
       li('Sound effects', seg(s.sfx, onOff, (v) => { s.sfx = v; })),
       li('Movement', seg(s.motion, onOff, (v) => { s.motion = v; }))),
