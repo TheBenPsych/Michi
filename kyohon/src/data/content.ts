@@ -38,6 +38,7 @@ export type Scene = 'morning' | 'day' | 'evening' | 'gift' | 'excuse' | 'house' 
   | 'gossip' | 'news' | 'moving' | 'handwriting' | 'arrive' | 'haircut' | 'paying' | 'hurry' | 'lesson' | 'footsteps' | 'collecting' | 'sleepy' | 'brushteeth' | 'husband' | 'kanji45' | 'kanji46' | 'kanji47'
   | 'autodoor' | 'shutter' | 'broken' | 'leaffall' | 'dropping' | 'wallet' | 'lostitem' | 'button' | 'pushing' | 'blooming' | 'more' | 'clothes' | 'kanji48' | 'kanji49' | 'kanji50'
   | 'boss' | 'bowing' | 'dining' | 'guest' | 'meeting' | 'question' | 'crowd' | 'kanji51' | 'kanji52' | 'kanji53'
+  | 'visiting' | 'atyourservice' | 'luggage' | 'plate' | 'flatone' | 'dictionary' | 'laughing' | 'meaning' | 'shoes' | 'first' | 'continue' | 'voice' | 'kanji54' | 'kanji55' | 'kanji56'
   | 'cafe' | 'cocoa' | 'kiwi' | 'icecream' | 'ski' | 'sauce' | 'yum' | 'cakesign' | 'menu' | 'pointing';
 
 export interface Phrase { id: string; scene: Scene; when: string; cue: string }
@@ -161,6 +162,7 @@ export const WORDS: Word[] = [
   { id: 'uwasa', scene: 'gossip', step: 334 }, { id: 'nyuusu', scene: 'news', step: 334 }, { id: 'hikkoshimasu', scene: 'moving', step: 335 }, { id: 'ji_letter', scene: 'handwriting', step: 336 }, { id: 'tsukimasu', scene: 'arrive', step: 338 }, { id: 'kirimasu', scene: 'haircut', step: 338 }, { id: 'haraimasu', scene: 'paying', step: 339 }, { id: 'isogimasu', scene: 'hurry', step: 339 }, { id: 'naraimasu', scene: 'lesson', step: 340 }, { id: 'arukimasu', scene: 'footsteps', step: 340 }, { id: 'atsumemasu', scene: 'collecting', step: 340 }, { id: 'nemui', scene: 'sleepy', step: 342 }, { id: 'migakimasu', scene: 'brushteeth', step: 343 }, { id: 'shujin', scene: 'husband', step: 344 },
   { id: 'akimasu', scene: 'autodoor', step: 350 }, { id: 'shimarimasu', scene: 'shutter', step: 350 }, { id: 'kowaremasu', scene: 'broken', step: 351 }, { id: 'ochimasu', scene: 'leaffall', step: 351 }, { id: 'otoshimasu', scene: 'dropping', step: 351 }, { id: 'saifu', scene: 'wallet', step: 354 }, { id: 'nakushimasu', scene: 'lostitem', step: 354 }, { id: 'botan', scene: 'button', step: 355 }, { id: 'oshimasu', scene: 'pushing', step: 355 }, { id: 'sakimasu', scene: 'blooming', step: 355 }, { id: 'motto', scene: 'more', step: 359 }, { id: 'youfuku', scene: 'clothes', step: 360 },
   { id: 'shachou', scene: 'boss', step: 366 }, { id: 'irasshaimasu', scene: 'bowing', step: 366 }, { id: 'meshiagarimasu', scene: 'dining', step: 366 }, { id: 'okyakusama', scene: 'guest', step: 372 }, { id: 'kaigi', scene: 'meeting', step: 374 }, { id: 'shitsumon', scene: 'question', step: 376 }, { id: 'ooi', scene: 'crowd', step: 376 },
+  { id: 'mairimasu', scene: 'visiting', step: 382 }, { id: 'itashimasu', scene: 'atyourservice', step: 382 }, { id: 'nimotsu', scene: 'luggage', step: 383 }, { id: 'sara', scene: 'plate', step: 384 }, { id: 'ichimai', scene: 'flatone', step: 384 }, { id: 'jisho', scene: 'dictionary', step: 386 }, { id: 'waraimasu', scene: 'laughing', step: 388 }, { id: 'imi', scene: 'meaning', step: 390 }, { id: 'kutsu', scene: 'shoes', step: 391 }, { id: 'saisho', scene: 'first', step: 392 }, { id: 'tsuzukimasu', scene: 'continue', step: 392 }, { id: 'koe', scene: 'voice', step: 392 },
   { id: 'okaasan', scene: 'mother', step: 28 }, { id: 'otousan', scene: 'father', step: 28 }, { id: 'oniisan', scene: 'brother', step: 28 }, { id: 'oneesan', scene: 'sister', step: 28 },
 ];
 export const word = (id: string) => WORDS.find((w) => w.id === id)!;
@@ -726,6 +728,30 @@ GRAMMAR.push(
     note: 'はずでした says something was expected but did not happen: でんしゃは じゅうじに つく はずでした, “the train was supposed to arrive at ten”.',
     more: 'It often comes with でも or のに: くる はずでした。でも、きませんでした.',
     examples: ['s_kuru_hazudatta', 's_kaigi_hazudatta', 's_tsuku_hazudatta'] },
+  { id: 'kenjou', title: 'Humble verbs · まいります, もうします…', pattern: '[special humble verb]',
+    note: 'To be polite about your OWN actions, some verbs lower themselves: いきます / きます → まいります; いいます → もうします; います → おります; します → いたします; もらいます → いただきます; (visit) → うかがいます.',
+    more: 'Respectful verbs raise them; humble verbs lower you. Together they are keigo. Introduce yourself with …と もうします.',
+    examples: ['s_moushimasu', 's_mairimasu', 's_orimasu', 's_itashimasu', 's_itadakimashita', 's_ukagaimasu'] },
+  { id: 'ohumble', title: 'Let me … · お…します', pattern: 'お [ます-stem] します',
+    note: 'お + ます-stem + します offers to do something for someone, humbly: にもつを おもちします, “let me carry your bags”.',
+    more: 'Ask with しましょうか: おてつだい しましょうか, “shall I help?”. Some verbs take ご: ごあんない します.',
+    examples: ['s_omochi_shimasu', 's_otetsudai_shimasu', 's_omise_shimasu', 's_okaeshi_shimasu'] },
+  { id: 'naide2', title: 'Without doing … · …ないで', pattern: '[ない-form] で [main action]',
+    note: 'ない-form + で says you did something without doing something else: あさごはんを たべないで いきました, “I went without eating breakfast”.',
+    more: 'You met …ないで ください (please don’t). Here the same form joins two actions.',
+    examples: ['s_tabenaide_itta', 's_jisho_tsukawanaide', 's_nenaide', 's_kasa_motanaide'] },
+  { id: 'kadouka', title: 'Whether … / what … · …か (どうか)', pattern: '[plain form] か どうか / [question word … plain form] か',
+    note: 'A question can sit inside a sentence. Yes-no questions take か どうか: くる か どうか わかりません, “I don’t know whether he’s coming”. Questions with なに, どこ, なんじ just take か: なんじに はじまるか しっていますか.',
+    more: 'Common endings: わかりません, しっていますか, わすれました, おしえて ください.',
+    examples: ['s_kuru_kadouka', 's_nanji_hajimaru_ka', 's_doko_nakushita_ka', 's_oishii_kadouka'] },
+  { id: 'toiu', title: 'Called … · …という', pattern: '[name] という [noun]',
+    note: 'という names something the listener may not know: 「さくら」という みせ, “a shop called Sakura”. どういう いみ asks “what does it mean?”.',
+    more: 'In speech it often shortens to って: さくらって みせ.',
+    examples: ['s_toiu_mise', 's_douiu_imi', 's_toiu_hito', 's_toiu_eiga'] },
+  { id: 'yasuinikui', title: 'Easy to … / hard to … · …やすい / …にくい', pattern: '[ます-stem] やすい / にくい',
+    note: 'ます-stem + やすい means easy to do; + にくい means hard to do: よみやすい, “easy to read”; あるきにくい, “hard to walk in”. They work like い-adjectives.',
+    more: 'Past: わかりにくかったです. Before a noun: つかいやすい ペン.',
+    examples: ['s_yomiyasui', 's_tsukaiyasui', 's_wakarinikui', 's_arukinikui'] },
 );
 export const grammar = (id: string) => GRAMMAR.find((g) => g.id === id)!;
 
@@ -740,7 +766,7 @@ export interface Step {
 export interface Chapter { title: string; can: string; story: string; cover: Scene; sign?: { scene: Scene; title: string; text: string }; steps: Step[] }
 
 const K1 = 'あいうえおかきくけこ', K2 = K1 + 'さしすせそ', K3 = K2 + 'たちつてと', K4 = K3 + 'なにぬねの', K5 = K4 + 'はひふへほ', K6 = K5 + 'まみむめも', K7 = K6 + 'やゆよらりるれろ', K8 = K7 + 'わをん', K9 = K8 + 'がぎぐげござじずぜぞ', K10 = K9 + 'だぢづでどばびぶべぼ', K11 = K10 + 'ぱぴぷぺぽ', K12 = K11 + 'ゃゅょ', K13 = K12 + 'っ';
-const K14 = K13 + 'アイウエオ', K15 = K14 + 'カキクケコー', K16 = K15 + 'サシスセソ', K17 = K16 + 'タチツテト', K18 = K17 + 'ナニヌネノ', K19 = K18 + 'ハヒフヘホ', K20 = K19 + 'マミムメモ', K21 = K20 + 'ヤユヨラリルレロ', K22 = K21 + 'ワヲン', K23 = K22 + 'ガギグゲゴザジズゼゾ', K24 = K23 + 'ダヂヅデドバビブベボ', K25 = K24 + 'パピプペポ', K26 = K25 + 'ャュョ', K27 = K26 + 'ッ', K28 = K27 + '一二三四五', K29 = K28 + '六七八九十', K30 = K29 + '百千万円時', K31 = K30 + '日本人', K32 = K31 + '上下中', K33 = K32 + '月火水', K34 = K33 + '木金土', K35 = K34 + '大小山', K36 = K35 + '川天口', K37 = K36 + '女男子', K38 = K37 + '今私何', K39 = K38 + '右左外', K40 = K39 + '東西南', K41 = K40 + '北学国', K42 = K41 + '父母友', K43 = K42 + '高安長', K44 = K43 + '新書毎', K45 = K44 + '行来見', K46 = K45 + '食飲読', K47 = K46 + '聞話生', K48 = K47 + '先名語', K49 = K48 + '午前後', K50 = K49 + '半分休', K51 = K50 + '年週曜', K52 = K51 + '電車駅', K53 = K52 + '道店気', K54 = K53 + '雨入出', K55 = K54 + '買立言', K56 = K55 + '間校古', K57 = K56 + '白社会', K58 = K57 + '体病院', K59 = K58 + '医心元', K60 = K59 + 'ァィゥェォ', K61 = K60 + '物料理', K62 = K61 + '肉鳥飯', K63 = K62 + '海空港', K64 = K63 + '親切英', K65 = K64 + '音楽歌', K66 = K65 + '家族犬', K67 = K66 + '夏魚寺', K68 = K67 + '足走場', K69 = K68 + '地旅館', K70 = K69 + '起寝使', K71 = K70 + '自転借', K72 = K71 + '待教洗', K73 = K72 + '写真字', K74 = K73 + '習歩集', K75 = K74 + '結婚主', K76 = K75 + '宿題図', K77 = K76 + '試験終', K78 = K77 + '洋服貸', K79 = K78 + '春秋冬', K80 = K79 + '兄姉様', K81 = K80 + '質問多';
+const K14 = K13 + 'アイウエオ', K15 = K14 + 'カキクケコー', K16 = K15 + 'サシスセソ', K17 = K16 + 'タチツテト', K18 = K17 + 'ナニヌネノ', K19 = K18 + 'ハヒフヘホ', K20 = K19 + 'マミムメモ', K21 = K20 + 'ヤユヨラリルレロ', K22 = K21 + 'ワヲン', K23 = K22 + 'ガギグゲゴザジズゼゾ', K24 = K23 + 'ダヂヅデドバビブベボ', K25 = K24 + 'パピプペポ', K26 = K25 + 'ャュョ', K27 = K26 + 'ッ', K28 = K27 + '一二三四五', K29 = K28 + '六七八九十', K30 = K29 + '百千万円時', K31 = K30 + '日本人', K32 = K31 + '上下中', K33 = K32 + '月火水', K34 = K33 + '木金土', K35 = K34 + '大小山', K36 = K35 + '川天口', K37 = K36 + '女男子', K38 = K37 + '今私何', K39 = K38 + '右左外', K40 = K39 + '東西南', K41 = K40 + '北学国', K42 = K41 + '父母友', K43 = K42 + '高安長', K44 = K43 + '新書毎', K45 = K44 + '行来見', K46 = K45 + '食飲読', K47 = K46 + '聞話生', K48 = K47 + '先名語', K49 = K48 + '午前後', K50 = K49 + '半分休', K51 = K50 + '年週曜', K52 = K51 + '電車駅', K53 = K52 + '道店気', K54 = K53 + '雨入出', K55 = K54 + '買立言', K56 = K55 + '間校古', K57 = K56 + '白社会', K58 = K57 + '体病院', K59 = K58 + '医心元', K60 = K59 + 'ァィゥェォ', K61 = K60 + '物料理', K62 = K61 + '肉鳥飯', K63 = K62 + '海空港', K64 = K63 + '親切英', K65 = K64 + '音楽歌', K66 = K65 + '家族犬', K67 = K66 + '夏魚寺', K68 = K67 + '足走場', K69 = K68 + '地旅館', K70 = K69 + '起寝使', K71 = K70 + '自転借', K72 = K71 + '待教洗', K73 = K72 + '写真字', K74 = K73 + '習歩集', K75 = K74 + '結婚主', K76 = K75 + '宿題図', K77 = K76 + '試験終', K78 = K77 + '洋服貸', K79 = K78 + '春秋冬', K80 = K79 + '兄姉様', K81 = K80 + '質問多', K82 = K81 + '茶皿枚', K83 = K82 + '払笑痛', K84 = K83 + '最続声';
 const ks = (s: string) => [...s].map((k) => `k:${k}`);
 export const CHAPTERS: Chapter[] = [
   { title: 'First words', can: 'greet people, say thank you and excuse me, and read ten letters', cover: 'morning',
@@ -1944,6 +1970,58 @@ export const CHAPTERS: Chapter[] = [
         kana: K81, items: [], scene: 'guest', tags: ['speak'] },
       { title: 'The big check', sub: 'A test on chapters 85 to 87', mins: 12, can: '', next: '', story: 'The president sent a card: また いらっしゃって ください.',
         kana: K81, items: [], scene: 'test', tags: ['read', 'listen'] },
+    ] },
+  { title: 'At your service', can: 'speak humbly about yourself, offer help politely, and read 茶, 皿 and 枚', cover: 'atyourservice',
+    story: 'Kenji has to call a client, then visit them. This time, the polite words are about himself.',
+    sign: { scene: 'kanji54', title: 'You can read this', text: 'お茶 is tea, お皿 is a plate, and 一枚 counts one flat thing: a plate, a ticket, a sheet of paper.' },
+    steps: [
+      { title: 'My name is Kenji', sub: 'もうします, まいります, いたします', mins: 12, can: 'You can speak humbly about yourself', story: '“ケンジと もうします.” His first business call.', next: 'Next: let me.',
+        kana: K81, items: ['w:mairimasu', 'w:itashimasu', 'g:kenjou'], scene: 'phone', tags: ['listen', 'speak'] },
+      { title: 'Let me carry that', sub: 'お…します, にもつ', mins: 10, can: 'You can offer to do something, politely', story: '“にもつを おもちします.” The client had three bags.', next: 'Next: three kanji.',
+        kana: K81, items: ['w:nimotsu', 'g:ohumble'], scene: 'luggage', tags: ['listen', 'speak'] },
+      { title: 'Tea, plate, flat things', sub: '茶 皿 枚, さら, いちまい', mins: 11, can: 'You can read and write 茶, 皿 and 枚', story: 'At the client’s office: お茶, on a small 皿.', next: 'Next: the visit, then the chapter check.',
+        kana: K82, items: [...[...'茶皿枚'].map((k) => `k:${k}`), 'w:sara', 'w:ichimai'], scene: 'kanji54', tags: ['read'] },
+      { title: 'Put it together', sub: 'The client visit and the chapter check', mins: 9, can: '', next: '', story: 'The client signed. Kenji bowed so low he nearly hit the table.',
+        kana: K82, items: [], scene: 'visiting', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'Without a thought', can: 'say what you did without doing, ask whether and what, and read 払, 笑 and 痛', cover: 'dictionary',
+    story: 'Mika rushes out of the house without breakfast, without an umbrella, and soon without her wallet.',
+    sign: { scene: 'kanji55', title: 'You can read this', text: '払います is pay, 笑います is laugh, and 痛い is painful. One bad day in three kanji.' },
+    steps: [
+      { title: 'Without eating breakfast', sub: '…ないで, じしょ', mins: 10, can: 'You can say what you did without doing something', story: '“あさごはんを たべないで いきました.” Mika’s stomach complained all morning.', next: 'Next: whether.',
+        kana: K82, items: ['w:jisho', 'g:naide2'], scene: 'dictionary', tags: ['listen', 'speak'] },
+      { title: 'I don’t know whether', sub: '…か どうか, question word …か', mins: 11, can: 'You can ask and say whether and what', story: '“さいふを どこで なくしたか わかりません.” Not again.', next: 'Next: three kanji.',
+        kana: K82, items: ['g:kadouka'], scene: 'lostitem', tags: ['listen', 'speak'] },
+      { title: 'Pay, laugh, hurt', sub: '払 笑 痛, わらいます', mins: 11, can: 'You can read and write 払, 笑 and 痛', story: 'The ticket machine said 払って ください. Mika had no money.', next: 'Next: the bad day, then the chapter check.',
+        kana: K83, items: [...[...'払笑痛'].map((k) => `k:${k}`), 'w:waraimasu'], scene: 'kanji55', tags: ['read'] },
+      { title: 'Put it together', sub: 'The bad day and the chapter check', mins: 9, can: '', next: '', story: 'Aya paid for her ticket. Mika laughed about it, eventually.',
+        kana: K83, items: [], scene: 'laughing', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'Easy to read', can: 'name things with という, say what is easy or hard to do, and read 最, 続 and 声', cover: 'book',
+    story: 'Aya finds a book by an author called “Tsuki”. The first chapter is hard going. The rest, she cannot put down.',
+    sign: { scene: 'kanji56', title: 'You can read this', text: '最高 is the very best. 続く is go on: to be continued. 声 is a voice.' },
+    steps: [
+      { title: 'A shop called Sakura', sub: '…という, いみ', mins: 10, can: 'You can name things the listener may not know', story: '“「さくら」という みせを しって いますか.” Nobody did.', next: 'Next: easy and hard.',
+        kana: K83, items: ['w:imi', 'g:toiu'], scene: 'meaning', tags: ['listen', 'speak'] },
+      { title: 'Easy to read', sub: '…やすい / …にくい, くつ', mins: 11, can: 'You can say what is easy or hard to do', story: '“この ほんは よみやすいです.” Aya’s new favourite.', next: 'Next: three kanji.',
+        kana: K83, items: ['w:kutsu', 'g:yasuinikui'], scene: 'shoes', tags: ['listen', 'speak'] },
+      { title: 'Most, continue, voice', sub: '最 続 声, さいしょ, つづきます, こえ', mins: 12, can: 'You can read and write 最, 続 and 声', story: 'At the end of the chapter: 続く.', next: 'Next: the book, then the chapter check.',
+        kana: K84, items: [...[...'最続声'].map((k) => `k:${k}`), 'w:saisho', 'w:tsuzukimasu', 'w:koe'], scene: 'kanji56', tags: ['read'] },
+      { title: 'Put it together', sub: 'The book and the chapter check', mins: 9, can: '', next: '', story: 'Aya finished it in a night. Then she lent it to Mika.',
+        kana: K84, items: [], scene: 'book', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'Review: keigo and more', can: 'follow humble and polite speech, embedded questions and descriptions', cover: 'visiting',
+    story: 'A review of humble speech, without, whether, called and easy to. Nothing new.',
+    sign: { scene: 'kanji56', title: 'You can read this', text: 'One hundred and seventy-four kanji. お茶, 一枚, 最高, 続く: menus, tickets and books.' },
+    steps: [
+      { title: 'Read it', sub: 'A call, a bad day, a book', mins: 9, can: 'You can read polite calls, mishaps and reviews', story: 'Mika read Aya’s book review.', next: 'Next: the same by ear.',
+        kana: K84, items: [], scene: 'book', tags: ['read'] },
+      { title: 'Listen', sub: 'Keigo by ear', mins: 8, can: 'You can follow humble and polite speech', story: 'Then Kenji’s client called back.', next: 'Next: your turn.',
+        kana: K84, items: [], scene: 'talk', tags: ['listen'] },
+      { title: 'Your turn', sub: 'Build it and say it', mins: 9, can: 'You can speak humbly and ask whether', story: 'Kenji practised his business call one more time.', next: 'Next: the check for chapters 89 to 91.',
+        kana: K84, items: [], scene: 'phone', tags: ['speak'] },
+      { title: 'The big check', sub: 'A test on chapters 89 to 91', mins: 12, can: '', next: '', story: 'The client called again. This time, to say thank you.',
+        kana: K84, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
 ];
 

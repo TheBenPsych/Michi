@@ -369,6 +369,15 @@ export const KANJI: Kana[] = [
   { k: '質', r: 'shitsu', mean: 'quality; ask', line: 'shitsumon', hook: 'Two axes over a pile of money: weigh up its quality.' },
   { k: '問', r: 'mon', mean: 'question', line: 'shitsumon', hook: 'A mouth (口) inside a gate: someone at the door with a question.' },
   { k: '多', r: 'ō', mean: 'many', line: 'ooi', hook: 'Two crescent evenings, one stacked on the other: many nights.' },
+  { k: '茶', r: 'cha', mean: 'tea', line: 'ocha', hook: 'Grass on top, a person under a roof, and a tree (木) below: tea leaves from a bush.' },
+  { k: '皿', r: 'sara', mean: 'plate, dish', line: 'sara', hook: 'A dish seen from the side, with dividers for the food.' },
+  { k: '枚', r: 'mai', mean: 'counter for flat things', line: 'ichimai', hook: 'A tree (木) beside a hand with a stick: wood cut into flat boards.', like: '木' },
+  { k: '払', r: 'hara', mean: 'pay', line: 'haraimasu', hook: 'A hand (扌) beside a small private sign: pay out of your own hand.' },
+  { k: '笑', r: 'wara', mean: 'laugh, smile', line: 'waraimasu', hook: 'Bamboo (⺮) leaves on top of a person laughing with arms flung wide.', like: '天' },
+  { k: '痛', r: 'ita', mean: 'pain, hurt', line: 'itai', hook: 'The sickbed roof on the left, with a pain running through the middle.' },
+  { k: '最', r: 'sai', mean: 'most', line: 'saisho', hook: 'The sun (日) over a hand taking the ear of the best: the very most.' },
+  { k: '続', r: 'tsuzu', mean: 'continue', line: 'tsuzukimasu', hook: 'Thread on the left, a long line of goods to sell on the right: it goes on and on.', like: '読' },
+  { k: '声', r: 'koe', mean: 'voice', line: 'koe', hook: 'A warrior standing over a door: a voice calling from the doorway.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
