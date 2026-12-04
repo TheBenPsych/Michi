@@ -44,6 +44,16 @@ export async function sayKana(k: string, slow = false) {
   } catch { /* no Japanese voice installed: stay silent */ }
 }
 
+/** Any Japanese word or sentence, read by the device's own Japanese voice (dictionary words have no recordings). */
+export async function sayText(text: string, slow = false) {
+  stopAll();
+  const rate = slow ? 0.6 : 0.9;
+  try {
+    if (native) { await TextToSpeech.speak({ text, lang: 'ja-JP', rate, pitch: 1, volume: 1 }); return; }
+    if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(text); u.lang = 'ja-JP'; u.rate = rate; speechSynthesis.speak(u); }
+  } catch { /* no Japanese voice installed */ }
+}
+
 let ctx: AudioContext | null = null;
 function tone(freq: number, start: number, dur: number, type: OscillatorType = 'sine', vol = 0.06) {
   ctx ||= new AudioContext();
