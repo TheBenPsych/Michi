@@ -423,6 +423,15 @@ export const KANJI: Kana[] = [
   { k: '経', r: 'kei', mean: 'pass through; manage', line: 'keiken', hook: 'Threads on the left, the long threads of a loom on the right: everything you pass through.' },
   { k: '留', r: 'ryū', mean: 'stay, stop', line: 'ryuugaku', hook: 'A field under a gate that stays shut: stay where you are.' },
   { k: '職', r: 'shoku', mean: 'job, post', line: 'shuushoku', hook: 'An ear on the left, listening, beside a sound and a weapon: your post, your work.' },
+  { k: '関', r: 'kan', mean: 'barrier; connection', line: 'kankei', hook: 'A gate with a bar across it: the checkpoint where things connect.' },
+  { k: '係', r: 'kei', mean: 'connection; person in charge', line: 'kankei', hook: 'A person (亻) holding a thread that ties them to something: connected.' },
+  { k: '特', r: 'toku', mean: 'special', line: 'tokubetsu', hook: 'An ox beside a temple: the special one kept for the festival.' },
+  { k: '感', r: 'kan', mean: 'feeling', line: 'kanjimasu', hook: 'A heart (心) under everything it takes in: feeling.' },
+  { k: '覚', r: 'obo', mean: 'remember; wake', line: 'oboemasu', hook: 'Three sparks over seeing (見): it suddenly clicks, and you remember.', like: '見' },
+  { k: '思', r: 'omo', mean: 'think', line: 'omoide', hook: 'A field on top of a heart (心): the heart turns things over, thinking.' },
+  { k: '増', r: 'fu', mean: 'increase', line: 'fuemasu', hook: 'Earth (土) piled beside a stack that keeps growing: more and more.' },
+  { k: '減', r: 'he', mean: 'decrease', line: 'herimasu', hook: 'Water (氵) running out beside everything you own: less and less.' },
+  { k: '比', r: 'kura', mean: 'compare', line: 'kurabemasu', hook: 'Two people side by side, the same shape: compare them.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
