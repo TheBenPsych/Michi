@@ -1,11 +1,12 @@
 /** The course chapters as short steps, plus the generic "learn a row of kana" lesson used by the trainer. */
+import { convoCards } from './convo';
 import { Card } from './engine';
 import { hearNumber, grammarNote, buildLine, meaningOf, dialogue, pickPic, hear, meetKana, writeKana, recallSound, recallLetter, meetWord, spell, typeSound, sayIt, whenPhrase, whichPhrase, choose, shuffle, pick, practise, rl, compareSounds } from './cards';
 import { soundAlike, KANJI } from './data/kana';
 import { sayLine } from './audio';
 import { h } from './ui';
 import { S } from './store';
-import { phrase, L, GRAMMAR, WORDS } from './data/content';
+import { phrase, L, GRAMMAR, WORDS, where } from './data/content';
 
 /** Teach a row: meet, trace and write each letter (practice, not graded), with an ungraded recall after three. Only then the graded mix. Known letters skip the teaching. */
 export function kanaLesson(row: string[], review: string[] = [], known: string[] = S.kana): Card[] {
@@ -32,7 +33,12 @@ export function wordSet(ids: string[], old: string[] = []): Card[] {
 }
 
 const GREET = ['ohayo', 'konnichiwa', 'konbanwa'], ALLP = [...GREET, 'arigato', 'sumimasen'];
+/** A step's cards. The last step of a chapter ends with the chapter's spoken conversation, when it has one. */
 export function stepCards(n: number, base: string[] = S.kana): Card[] {
+  const cards = stepCards0(n, base), w = where(n);
+  return w.i === w.count - 1 ? [...cards, ...convoCards(w.ch)] : cards;
+}
+function stepCards0(n: number, base: string[] = S.kana): Card[] {
   if (n >= 665) return chapter159(n - 665);
   if (n >= 661) return chapter158(n - 661, base);
   if (n >= 657) return chapter157(n - 657, base);
