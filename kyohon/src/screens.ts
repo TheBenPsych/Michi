@@ -19,7 +19,7 @@ import { saveProgress, openProgress } from './transfer';
 import { updateRows } from './update';
 import { shelf } from './shelf';
 import { LIGHT_PALS, DARK_PALS } from './themes';
-import { practiceHub } from './gym';
+import { practiceHub, newTools, chapterPractice } from './gym';
 import { progressRows, testOut } from './progress';
 
 const top = (title: string, back: () => void = home) => h('div', { class: 'top' }, h('button', { class: 'x', 'aria-label': 'Back', onclick: back }, ic('back', '')), h('h2', null, title), h('span', { class: 'sp' }));
@@ -28,7 +28,7 @@ type TabName = 'today' | 'course' | 'kana' | 'words' | 'shelf' | 'me';
 export const tabs = (cur: TabName) => h('nav', { class: 'tabs', 'aria-label': 'Main' }, h('div', { class: 'brand', 'aria-hidden': 'true' }, logo(), 'Shirube', dev.on ? h('span', { class: 'devtag' }, 'DEV') : null), ...([
   ['today', 'Today', ic('home'), home], ['course', 'Course', ic('book'), chapterCover], ['kana', 'Practice', h('span', { class: 'ka', 'aria-hidden': 'true' }, 'あ'), practiceHub],
   ['words', 'Words', ic('cards'), wordList], ['shelf', 'Shelf', ic('search'), () => shelf()], ['me', 'Me', ic('user'), me],
-] as [TabName, string, Node, () => void][]).map(([k, name, icon, go], i) => h('button', { 'aria-current': k === cur ? 'page' : null, onclick: () => { if (k !== cur) go(); } }, icon, h('span', null, name), h('kbd', null, String(i + 1)))));
+] as [TabName, string, Node, () => void][]).map(([k, name, icon, go], i) => h('button', { 'aria-current': k === cur ? 'page' : null, onclick: () => { if (k !== cur) go(); } }, icon, h('span', null, name), k === 'kana' && newTools().length ? h('i', { class: 'tabdot', 'aria-label': 'New practice' }) : null, h('kbd', null, String(i + 1)))));
 const SEAL = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
 /** The way-marker logo, drawn in the current theme's colours. */
 const logo = () => { const s = h('span', { class: 'logo' }); s.innerHTML = markSvg(null, 'var(--accent)', 'var(--raise)', 'var(--hair)', 'var(--fg)'); return s; };
@@ -308,8 +308,19 @@ function chapterResult(stats: Stats, ch: number) {
       newKana.length ? h('div', { class: 'kg5', lang: 'ja', style: { width: '100%' } }, ...newKana.map((k) => h('span', null, k))) : null,
       h('div', { class: 'foot' }, h('span', { class: 'hint', style: { textAlign: 'left' } }, 'Finished', h('br'), h('b', { style: { color: 'var(--fg)' } }, date)), h('div', { class: 'seal sm', 'aria-hidden': 'true' }, SEAL[ch] ?? '終'))),
     stats.asked ? h('p', { class: 'hint c' }, `Chapter check: ${stats.right} of ${stats.asked} right on the first try.`) : null,
-    missed.length ? h('div', { class: 'res' }, h('span', { class: 'ey' }, 'Worth another look'), h('span', { class: 'p' }, missed.map(label).join(' · ')), h('span', { class: 'hint' }, 'These open tomorrow’s warm-up.')) : null),
+    missed.length ? h('div', { class: 'res' }, h('span', { class: 'ey' }, 'Worth another look'), h('span', { class: 'p' }, missed.map(label).join(' · ')), h('span', { class: 'hint' }, 'These open tomorrow’s warm-up.')) : null,
+    nowInPractice(ch)),
   h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: () => (c.sign ? signMoment(c.sign) : nextPart()) }, 'Next')));
+}
+/** What this chapter opened in the Practice tab: new tools, and practice built on what it just taught. */
+function nowInPractice(ch: number) {
+  const fresh = newTools(), items = chapterPractice(ch);
+  if (!fresh.length && !items.length) return null;
+  const row = (k: string, name: string, sub: string, go: () => void) => h('button', { class: 'rowcard', onclick: go }, h('span', { class: 'ib read jp', style: { fontSize: '1.2rem' } }, k), h('span', { class: 'tx' }, h('b', null, name), h('span', { class: 'hint' }, sub)), ic('chev', 'ico'));
+  return h('div', { class: 'res', style: { gap: '8px' } }, h('span', { class: 'ey' }, 'Now in Practice'),
+    ...fresh.map((t) => row(t.k, t.name, `New tool · ${t.sub}`, () => { if (!S.tools.includes(t.id)) { S.tools.push(t.id); save(); } t.go(); })),
+    ...items.slice(0, 4).map((x) => row(x.k, x.name, x.sub, x.go)),
+    h('span', { class: 'hint' }, 'Optional. It is all waiting in the Practice tab whenever you want it.'));
 }
 function signMoment(sg: NonNullable<(typeof CHAPTERS)[number]['sign']>) {
   show(h('div', { class: 'pg' }, ill(sg.scene),

@@ -25,9 +25,9 @@ export function library() {
   show(top('Library', practiceHub), h('div', { class: 'pg' },
     h('p', { class: 'p' }, 'Short stories written for each stage of the course, read aloud by Nanami and Keita. Read for the gist: tap any word you need, then two quick questions.'),
     h('div', { class: 'list2 plist' }, ...TEXTS.map((t) => h('button', { class: 'li', disabled: !open(t.step), onclick: () => open(t.step) && readStory(t) },
-      h('span', { class: 'shw wide' }, ja(t.title), h('span', { class: 'hint' }, open(t.step) ? t.en : `Opens at chapter ${chOf(t.step)}`)), open(t.step) ? ic('chev', 'ico') : h('span', { class: 'hint' }, 'Later'))))));
+      h('span', { class: 'shw wide' }, open(t.step) ? ja(t.title) : h('span', null, t.en), h('span', { class: 'hint' }, open(t.step) ? t.en : `Opens at chapter ${chOf(t.step)}`)), open(t.step) ? ic('chev', 'ico') : h('span', { class: 'hint' }, 'Later'))))));
 }
-function readStory(t: Txt) {
+export function readStory(t: Txt) {
   const body = h('div', { class: 'pg rdpg' }), v = show(top(t.title, library), body);
   let stop = false;
   const all = async () => { stop = false; for (let i = 0; i < t.s.length && !stop; i++) { await playClip(`lb_${t.id}_${i}`, t.voice); } };
@@ -79,7 +79,7 @@ export function realSpeed() {
     h('div', { class: 'list2 plist' }, ...TALKS.map((t) => h('button', { class: 'li', disabled: !open(t.step), onclick: () => open(t.step) && talk(t, 'n') },
       h('span', { class: 'shw wide' }, h('span', null, t.title), h('span', { class: 'hint' }, open(t.step) ? `${t.l.length} lines` : `Opens at chapter ${chOf(t.step)}`)), open(t.step) ? ic('chev', 'ico') : h('span', { class: 'hint' }, 'Later'))))));
 }
-function talk(t: Talk, mode: Mode, shown = false) {
+export function talk(t: Talk, mode: Mode, shown = false) {
   noiseOff();
   const clip = (i: number) => (mode === 't' ? [`rs_${t.id}_${i}_t`, t.l[i][0]] : [`rs_${t.id}_${i}_n`, `${t.l[i][0]}q`]);
   let stop = false;

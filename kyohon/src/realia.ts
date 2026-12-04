@@ -23,9 +23,9 @@ export function realDocs() {
   show(top('Real documents', practiceHub), h('div', { class: 'pg' },
     h('p', { class: 'p' }, 'Menus, receipts, timetables, signs and forms, laid out the way you will meet them in Japan. Find the one thing you need: tap any word for the dictionary, then answer three questions.'),
     h('div', { class: 'list2 plist' }, ...DOCS.map((d) => h('button', { class: 'li', disabled: !open(d.step), onclick: () => open(d.step) && docPage(d) },
-      h('span', { class: 'shw wide' }, ja(d.title), h('span', { class: 'hint' }, open(d.step) ? d.en : `Opens at chapter ${chOf(d.step)}`)), open(d.step) ? ic('chev', 'ico') : h('span', { class: 'hint' }, 'Later'))))));
+      h('span', { class: 'shw wide' }, open(d.step) ? ja(d.title) : h('span', null, d.en), h('span', { class: 'hint' }, open(d.step) ? d.en : `Opens at chapter ${chOf(d.step)}`)), open(d.step) ? ic('chev', 'ico') : h('span', { class: 'hint' }, 'Later'))))));
 }
-function docPage(d: Doc) {
+export function docPage(d: Doc) {
   const body = h('div', { class: 'pg rdpg' }), v = show(top(d.en, realDocs), body);
   withDict(body, () => {
     clear(body);

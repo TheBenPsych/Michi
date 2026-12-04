@@ -530,3 +530,5 @@ kbd{font-family:var(--en);font-size:.72rem;font-weight:600;padding:1px 7px;borde
 .chip[aria-pressed]{cursor:pointer;white-space:nowrap}
 button.chip{border:0;cursor:pointer;font-family:inherit;min-height:36px;height:auto}
 .plist .li>.tx{display:flex;flex-direction:column;gap:2px;flex:1;text-align:left}
+.tabs button{position:relative}.tabdot{position:absolute;top:6px;left:calc(50% + 8px);width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.newchip{margin-left:8px;height:20px;vertical-align:middle}
