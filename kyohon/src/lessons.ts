@@ -33,6 +33,10 @@ export function wordSet(ids: string[], old: string[] = []): Card[] {
 
 const GREET = ['ohayo', 'konnichiwa', 'konbanwa'], ALLP = [...GREET, 'arigato', 'sumimasen'];
 export function stepCards(n: number, base: string[] = S.kana): Card[] {
+  if (n >= 256) return chapter57(n - 256, base);
+  if (n >= 253) return chapter56(n - 253, base);
+  if (n >= 248) return chapter55(n - 248, base);
+  if (n >= 243) return chapter54(n - 243, base);
   if (n >= 239) return chapter53(n - 239, base);
   if (n >= 236) return chapter52(n - 236, base);
   if (n >= 231) return chapter51(n - 231, base);
@@ -298,7 +302,7 @@ function chapter6(n: number, base: string[]): Card[] {
 }
 
 /** A question about a short text: shown to read, or played to hear. Only material from earlier chapters, so it may be graded. */
-const INTRO: Record<string, 'f' | 'm'> = { r_aya: 'f', r_kato: 'm', r_sato: 'm', r_mika: 'f', r_menu: 'f', r_store: 'm', r_cups: 'f', r_diary: 'f', r_kenji: 'm', r_invite: 'f', r_room: 'f', r_weekend: 'm', r_note: 'f', r_postcard: 'f', r_likes: 'm', r_town: 'f', r_sign: 'm', r_morning: 'f', r_way: 'f', r_family: 'f', r_now: 'm', r_aya2: 'f', r_message: 'f', r_chat: 'm', r_party: 'f', r_weekend2: 'f', r_photo: 'm', r_cinema: 'f', r_seasons: 'f', r_plan: 'm', r_nowhere: 'f', r_dream: 'f', r_holiday: 'm', r_never: 'f' };
+const INTRO: Record<string, 'f' | 'm'> = { r_aya: 'f', r_kato: 'm', r_sato: 'm', r_mika: 'f', r_menu: 'f', r_store: 'm', r_cups: 'f', r_diary: 'f', r_kenji: 'm', r_invite: 'f', r_room: 'f', r_weekend: 'm', r_note: 'f', r_postcard: 'f', r_likes: 'm', r_town: 'f', r_sign: 'm', r_morning: 'f', r_way: 'f', r_family: 'f', r_now: 'm', r_aya2: 'f', r_message: 'f', r_chat: 'm', r_party: 'f', r_weekend2: 'f', r_photo: 'm', r_cinema: 'f', r_seasons: 'f', r_plan: 'm', r_nowhere: 'f', r_dream: 'f', r_holiday: 'm', r_never: 'f', r_doctor: 'm', r_forecast: 'f', r_excuse: 'f' };
 function about(id: string, by: 'read' | 'hear', q: string, right: string, wrong: string[]): Card {
   return choose({ tag: by === 'read' ? 'read' : 'listen', cols: 1, prompt: by === 'read' ? `Read it. ${q}` : `Listen. ${q}`,
     pre: by === 'read' ? () => rl(id) : undefined, audio: by === 'hear' ? () => sayLine(id, INTRO[id]) : undefined,
@@ -1859,5 +1863,133 @@ function chapter53(n: number, base: string[]): Card[] {
       formQ('g:tai', 'たい form', 'のみます', 'のみたい', ['のむたい', 'のんだい']),
     ]),
     sayIt({ id: 's_sensei_naritai', cue: 'Last one: say you want to become a Japanese teacher.', scene: 'teacher', text: true, item: 'g:naritai' }),
+  ];
+}
+
+const NDESU = ['s_doushita', 's_atama_itai', 's_onaka_itai', 's_nodo_itai', 's_genki_nai'], SUGI = ['s_tabesugi', 's_nomisugi', 's_takasugi', 's_samusugi', 's_netsu_aru', 's_kaze_hiita'];
+const HOU = ['s_kusuri_hou', 's_yasunda_hou', 's_ikanai_hou', 's_neta_hou'], BODYW = ['atama', 'onaka', 'nodo', 'itai'], J30 = [...'白社会'];
+function chapter54(n: number, base: string[]): Card[] {
+  if (n === 0) return [...wordSet(BODYW, ['kami', 'me']), grammarNote('ndesu', ['s_doushita', 's_atama_itai', 's_nodo_itai']),
+    practise(meaningOf('s_onaka_itai', NDESU, 'g:ndesu')), practise(buildLine('s_atama_itai', NDESU, 'g:ndesu')), practise(buildLine('s_doushita', NDESU, 'g:ndesu')),
+    meaningOf('s_genki_nai', NDESU, 'g:ndesu'), buildLine('s_nodo_itai', NDESU, 'g:ndesu'), meaningOf('s_nodo_itai', NDESU, 'g:ndesu'), buildLine('s_onaka_itai', NDESU, 'g:ndesu'), meaningOf('s_doushita', NDESU, 'g:ndesu'),
+    ...shuffle([spell('atama', 'pic'), spell('onaka', 'audio'), spell('nodo', 'pic'), spell('itai', 'audio')]),
+    sayIt({ id: 's_atama_itai', cue: 'Aya asks what the matter is. You have a headache.', partner: { id: 's_doushita', who: 'Aya' }, item: 'g:ndesu' }),
+  ];
+  if (n === 1) return [...wordSet(['kaze_cold', 'netsu'], ['atama', 'itai']), grammarNote('sugiru', ['s_tabesugi', 's_takasugi', 's_kaze_hiita']),
+    practise(meaningOf('s_nomisugi', SUGI, 'g:sugiru')), practise(buildLine('s_tabesugi', SUGI, 'g:sugiru')), practise(formQ('g:sugiru', 'too much form', 'たべます', 'たべすぎます', ['たべるすぎます', 'たべてすぎます'])),
+    meaningOf('s_samusugi', SUGI, 'g:sugiru'), buildLine('s_takasugi', SUGI, 'g:sugiru'), meaningOf('s_netsu_aru', SUGI, 'g:sugiru'), buildLine('s_kaze_hiita', SUGI, 'g:sugiru'), meaningOf('s_takasugi', SUGI, 'g:sugiru'),
+    formQ('g:sugiru', 'too much form', 'たかい', 'たかすぎます', ['たかいすぎます', 'たかくすぎます']),
+    spell('kaze_cold', 'audio'), spell('netsu', 'pic'),
+    sayIt({ id: 's_kaze_hiita', cue: 'Call your teacher: you’ve caught a cold.', scene: 'sickbed', text: true, item: 'g:sugiru' }),
+  ];
+  if (n === 2) return [...kanaLesson(J30, [...J26, ...J27, ...J28, ...J29], base), ...J30.map((k) => practise(recallLetter(k)))];
+  if (n === 3) return [...wordSet(['kusuri', 'yasumimasu'], ['kaze_cold', 'netsu']), grammarNote('hougaii', ['s_kusuri_hou', 's_yasunda_hou', 's_ikanai_hou']),
+    practise(meaningOf('s_neta_hou', HOU, 'g:hougaii')), practise(buildLine('s_kusuri_hou', HOU, 'g:hougaii')), practise(buildLine('s_yasunda_hou', HOU, 'g:hougaii')),
+    meaningOf('s_ikanai_hou', HOU, 'g:hougaii'), buildLine('s_neta_hou', HOU, 'g:hougaii'), meaningOf('s_kusuri_hou', HOU, 'g:hougaii'), buildLine('s_ikanai_hou', HOU, 'g:hougaii'), meaningOf('s_yasunda_hou', HOU, 'g:hougaii'),
+    choose({ tag: 'read', item: 'g:hougaii', cols: 1, prompt: 'You should take medicine:', opts: [{ jp: 'くすりを のんだ ほうが いいですよ', ok: true }, { jp: 'くすりを のむ ほうが いいですよ' }, { jp: 'くすりを のんで ほうが いいですよ' }], ok: 'Correct. Advice uses the casual past: のんだ.', no: 'Advice uses the past: のんだ ほうが いいですよ.' }),
+    spell('kusuri', 'pic'), spell('yasumimasu', 'audio'),
+    sayIt({ id: 's_yasunda_hou', cue: 'Kenji has a fever. Tell him he should rest at home.', scene: 'bed', text: true, item: 'g:hougaii' }),
+  ];
+  return [
+    dialogue('Dr Aya.', [['Aya', 'f', 's_doushita'], ['Kenji', 'm', 's_atama_itai'], ['Kenji', 'm', 's_tabesugi'], ['Aya', 'f', 's_kusuri_hou']]),
+    ...shuffle<Card>([
+      recallSound(pick(J30, 1)[0]), recallLetter(pick([...J29, ...J30], 1)[0]), writeKana(pick(J30, 1)[0], 'free'), writeKana(pick(J29, 1)[0], 'free'),
+      spell(pick(BODYW, 1)[0], 'pic'), spell(pick(['kaze_cold', 'netsu', 'kusuri', 'yasumimasu'], 1)[0], 'audio'), spell(pick(WISH, 1)[0], 'pic'),
+      buildLine(pick(NDESU, 1)[0], NDESU, 'g:ndesu'), meaningOf(pick(NDESU, 1)[0], NDESU, 'g:ndesu'), buildLine(pick(SUGI, 1)[0], SUGI, 'g:sugiru'), meaningOf(pick(SUGI, 1)[0], SUGI, 'g:sugiru'),
+      buildLine(pick(HOU, 1)[0], HOU, 'g:hougaii'), meaningOf(pick(HOU, 1)[0], HOU, 'g:hougaii'),
+    ]),
+    sayIt({ id: 's_onaka_itai', cue: 'Last one: tell the nurse your stomach hurts.', scene: 'stomach', text: true, item: 'g:ndesu' }),
+  ];
+}
+
+const NODE = ['s_shiken_node', 's_kaze_node', 's_isogashii_node', 's_ame_node'], NAKE = ['s_benkyou_nakereba', 's_kusuri_nakereba', 's_okinakereba', 's_kaeranakereba', 's_hatarakanakereba'];
+const DESHOU = ['s_ame_deshou', 's_kumori_deshou', 's_samui_deshou', 's_kenji_kuru_deshou', 's_tsukareta_deshou'], J31 = [...'体病院'];
+function chapter55(n: number, base: string[]): Card[] {
+  if (n === 0) return [...wordSet(['shiken'], ['kusuri', 'netsu']), grammarNote('node', ['s_shiken_node', 's_kaze_node', 's_ame_node']),
+    practise(meaningOf('s_isogashii_node', NODE, 'g:node')), practise(buildLine('s_shiken_node', NODE, 'g:node')), practise(buildLine('s_kaze_node', NODE, 'g:node')),
+    meaningOf('s_ame_node', NODE, 'g:node'), buildLine('s_isogashii_node', NODE, 'g:node'), meaningOf('s_shiken_node', NODE, 'g:node'), buildLine('s_ame_node', NODE, 'g:node'), meaningOf('s_kaze_node', NODE, 'g:node'),
+    choose({ tag: 'read', item: 'g:node', cols: 1, prompt: 'Because it’s raining: あめ＿ので', opts: [{ jp: 'な', ok: true }, { jp: 'だ' }, { jp: 'の' }], ok: 'Correct. Nouns add な before ので.', no: 'Nouns take な: あめなので.' }),
+    spell('shiken', 'pic'),
+    sayIt({ id: 's_shiken_node', cue: 'Aya invites you to karaoke. You have an exam tomorrow, so you’ll study.', scene: 'exam', text: true, item: 'g:node' }),
+  ];
+  if (n === 1) return [...wordSet(['karada'], ['shiken', 'atama']), grammarNote('nakereba', ['s_benkyou_nakereba', 's_okinakereba', 's_kaeranakereba']),
+    practise(meaningOf('s_kusuri_nakereba', NAKE, 'g:nakereba')), practise(buildLine('s_benkyou_nakereba', NAKE, 'g:nakereba')), practise(formQ('g:nakereba', 'must form', 'いきます', 'いかなければ', ['いきなければ', 'いくなければ'])),
+    meaningOf('s_hatarakanakereba', NAKE, 'g:nakereba'), buildLine('s_okinakereba', NAKE, 'g:nakereba'), meaningOf('s_okinakereba', NAKE, 'g:nakereba'), buildLine('s_kaeranakereba', NAKE, 'g:nakereba'), meaningOf('s_kaeranakereba', NAKE, 'g:nakereba'),
+    formQ('g:nakereba', 'must form', 'たべます', 'たべなければ', ['たべかなければ', 'たばなければ']), formQ('g:nakereba', 'must form', 'します', 'しなければ', ['すなければ', 'さなければ']),
+    spell('karada', 'audio'),
+    sayIt({ id: 's_kaeranakereba', cue: 'It’s late at the party. Say you have to go home now.', scene: 'gohome', text: true, item: 'g:nakereba' }),
+  ];
+  if (n === 2) return [...kanaLesson(J31, [...J27, ...J28, ...J29, ...J30], base), ...J31.map((k) => practise(recallLetter(k)))];
+  if (n === 3) return [...wordSet(['kumori', 'byouin'], ['hare', 'tenki']), grammarNote('deshou', ['s_ame_deshou', 's_kumori_deshou', 's_tsukareta_deshou']),
+    practise(meaningOf('s_samui_deshou', DESHOU, 'g:deshou')), practise(buildLine('s_ame_deshou', DESHOU, 'g:deshou')), practise(buildLine('s_kumori_deshou', DESHOU, 'g:deshou')),
+    meaningOf('s_kenji_kuru_deshou', DESHOU, 'g:deshou'), buildLine('s_samui_deshou', DESHOU, 'g:deshou'), meaningOf('s_tsukareta_deshou', DESHOU, 'g:deshou'), buildLine('s_kenji_kuru_deshou', DESHOU, 'g:deshou'), meaningOf('s_ame_deshou', DESHOU, 'g:deshou'),
+    spell('kumori', 'pic'), spell('byouin', 'audio'),
+    sayIt({ id: 's_ame_deshou', cue: 'You are reading the weather. Say it will probably rain tomorrow.', scene: 'forecast', text: true, item: 'g:deshou' }),
+  ];
+  return [
+    dialogue('Exam week.', [['Aya', 'f', 's_karaoke_iki'], ['Mika', 'f', 's_shiken_node'], ['Kenji', 'm', 's_benkyou_nakereba'], ['Aya', 'f', 's_tsukareta_deshou']]),
+    ...shuffle<Card>([
+      recallSound(pick(J31, 1)[0]), recallLetter(pick([...J30, ...J31], 1)[0]), writeKana(pick(J31, 1)[0], 'free'), writeKana(pick(J30, 1)[0], 'free'),
+      spell(pick(['shiken', 'karada', 'kumori', 'byouin'], 1)[0], 'pic'), spell(pick(BODYW, 1)[0], 'audio'), spell(pick(['kusuri', 'netsu'], 1)[0], 'pic'),
+      buildLine(pick(NODE, 1)[0], NODE, 'g:node'), meaningOf(pick(NODE, 1)[0], NODE, 'g:node'), buildLine(pick(NAKE, 1)[0], NAKE, 'g:nakereba'), meaningOf(pick(NAKE, 1)[0], NAKE, 'g:nakereba'),
+      buildLine(pick(DESHOU, 1)[0], DESHOU, 'g:deshou'), meaningOf(pick(DESHOU, 1)[0], DESHOU, 'g:deshou'),
+    ]),
+    sayIt({ id: 's_benkyou_nakereba', cue: 'Last one: say you have to study.', scene: 'study', text: true, item: 'g:nakereba' }),
+  ];
+}
+
+const NDESU2 = ['s_doushite_yasunda', 's_kaze_hiitandesu', 's_kaisha_ikanakatta', 's_ani_atta', 's_tomodachi_au'], J32 = [...'医心元'];
+function chapter56(n: number, base: string[]): Card[] {
+  if (n === 0) return [...wordSet(['kaisha', 'aimasu'], ['byouin', 'shiken']), grammarNote('ndesu2', ['s_doushite_yasunda', 's_kaze_hiitandesu', 's_ani_atta']),
+    practise(meaningOf('s_kaisha_ikanakatta', NDESU2, 'g:ndesu2')), practise(buildLine('s_kaze_hiitandesu', NDESU2, 'g:ndesu2')), practise(buildLine('s_tomodachi_au', NDESU2, 'g:ndesu2')),
+    meaningOf('s_ani_atta', NDESU2, 'g:ndesu2'), buildLine('s_doushite_yasunda', NDESU2, 'g:ndesu2'), meaningOf('s_tomodachi_au', NDESU2, 'g:ndesu2'), buildLine('s_ani_atta', NDESU2, 'g:ndesu2'), meaningOf('s_doushite_yasunda', NDESU2, 'g:ndesu2'),
+    choose({ tag: 'read', item: 'g:ndesu2', cols: 1, prompt: 'I met my brother: あに＿ あいました', opts: [{ jp: 'に', ok: true }, { jp: 'を' }, { jp: 'で' }], ok: 'Correct. You meet に a person.', no: 'あいます takes に: あにに あいました.' }),
+    spell('kaisha', 'pic'), spell('aimasu', 'audio'),
+    sayIt({ id: 's_kaze_hiitandesu', cue: 'Mr Katō asks why you were off yesterday. You’d caught a cold.', partner: { id: 's_doushite_yasunda', who: 'Mr Katō' }, item: 'g:ndesu2' }),
+  ];
+  if (n === 1) return [...kanaLesson(J32, [...J28, ...J29, ...J30, ...J31], base), ...J32.map((k) => practise(recallLetter(k)))];
+  return [
+    dialogue('Kenji’s excuses.', [['Mr Katō', 'm', 's_doushite_yasunda'], ['Kenji', 'm', 's_kaze_hiitandesu'], ['Aya', 'f', 's_kaisha_ikanakatta'], ['Kenji', 'm', 's_ani_atta']]),
+    ...shuffle<Card>([
+      recallSound(pick(J32, 1)[0]), recallLetter(pick([...J31, ...J32], 1)[0]), writeKana(pick(J32, 1)[0], 'free'), writeKana(pick(J31, 1)[0], 'free'),
+      spell(pick(['kaisha', 'aimasu'], 1)[0], 'pic'), spell(pick(BODYW, 1)[0], 'audio'), spell(pick(['shiken', 'kumori'], 1)[0], 'pic'),
+      buildLine(pick(NDESU2, 1)[0], NDESU2, 'g:ndesu2'), meaningOf(pick(NDESU2, 1)[0], NDESU2, 'g:ndesu2'), meaningOf(pick(HOU, 1)[0], HOU, 'g:hougaii'), buildLine(pick(NODE, 1)[0], NODE, 'g:node'),
+      meaningOf(pick(DESHOU, 1)[0], DESHOU, 'g:deshou'), buildLine(pick(SUGI, 1)[0], SUGI, 'g:sugiru'),
+    ]),
+    sayIt({ id: 's_tomodachi_au', cue: 'Last one: say you are meeting a friend tomorrow.', scene: 'handshake', text: true, item: 'g:ndesu2' }),
+  ];
+}
+
+function chapter57(n: number, base: string[]): Card[] {
+  const q = about;
+  if (n === 0) return [
+    practise(q('r_doctor', 'read', 'What hurts?', 'The throat', ['The head', 'The stomach'])), q('r_doctor', 'read', 'What else is wrong?', 'A fever', ['A cough', 'Nothing']),
+    q('r_doctor', 'read', 'What does the doctor say to do?', 'Take medicine and rest', ['Go to work', 'Eat a lot']),
+    practise(q('r_forecast', 'read', 'What is the weather in the afternoon?', 'Cloudy', ['Sunny', 'Snow'])), q('r_forecast', 'read', 'Why go home early?', 'It will get cold', ['It will be hot', 'The shops close']),
+    practise(q('r_excuse', 'read', 'Why was the writer off school?', 'A cold', ['An exam', 'A trip'])), q('r_excuse', 'read', 'What must the writer do today?', 'Rest at home', ['Go to school', 'See a friend']),
+  ];
+  if (n === 1) return [
+    practise(q('r_doctor', 'hear', 'What is it?', 'A cold', ['Too much food', 'Nothing'])), q('r_forecast', 'hear', 'What about tonight?', 'Rain', ['Sun', 'Clouds']),
+    practise(q('r_excuse', 'hear', 'Does the writer still have a fever?', 'Yes', ['No', 'Only in the morning'])), q('r_forecast', 'hear', 'What about the morning?', 'Sunny', ['Rainy', 'Cloudy']),
+    meaningOf(pick(NDESU, 1)[0], NDESU, 'g:ndesu'), meaningOf(pick(HOU, 1)[0], HOU, 'g:hougaii'), meaningOf(pick(NAKE, 1)[0], NAKE, 'g:nakereba'), meaningOf(pick(DESHOU, 1)[0], DESHOU, 'g:deshou'),
+  ];
+  if (n === 2) return [
+    dialogue('Mika plays the doctor.', [['Mika', 'f', 's_doushita'], ['Kenji', 'm', 's_nodo_itai'], ['Kenji', 'm', 's_netsu_aru'], ['Mika', 'f', 's_yasunda_hou']]),
+    practise(buildLine('s_atama_itai', NDESU, 'g:ndesu')), buildLine('s_kusuri_hou', HOU, 'g:hougaii'), buildLine('s_shiken_node', NODE, 'g:node'),
+    sayIt({ id: 's_nodo_itai', cue: 'Tell the doctor your throat hurts.', scene: 'throat', text: true, item: 'g:ndesu' }),
+    sayIt({ id: 's_neta_hou', cue: 'Tell a tired friend they should go to bed early.', scene: 'bed', text: true, item: 'g:hougaii' }),
+    sayIt({ id: 's_okinakereba', cue: 'Say you have to get up early tomorrow.', scene: 'getup', text: true, item: 'g:nakereba' }),
+    sayIt({ id: 's_kaze_hiitandesu', cue: 'Your boss asks why you were off. You’d caught a cold.', partner: { id: 's_doushite_yasunda', who: 'Boss' }, item: 'g:ndesu2' }),
+  ];
+  const J = [...J30, ...J31, ...J32];
+  return [
+    ...shuffle<Card>([
+      recallSound(pick(J, 1)[0]), recallSound(pick(J, 1)[0]), recallLetter(pick(J, 1)[0]), writeKana(pick(J, 1)[0], 'free'), writeKana(pick(J, 1)[0], 'free'),
+      ...pick([...BODYW, 'kaze_cold', 'netsu', 'kusuri', 'yasumimasu', 'shiken', 'karada', 'kumori', 'byouin', 'kaisha', 'aimasu'], 4).map((id, i) => spell(id, i % 2 ? 'audio' : 'pic')),
+      buildLine(pick(NDESU, 1)[0], NDESU, 'g:ndesu'), meaningOf(pick(SUGI, 1)[0], SUGI, 'g:sugiru'), buildLine(pick(HOU, 1)[0], HOU, 'g:hougaii'), meaningOf(pick(NODE, 1)[0], NODE, 'g:node'),
+      buildLine(pick(NAKE, 1)[0], NAKE, 'g:nakereba'), meaningOf(pick(DESHOU, 1)[0], DESHOU, 'g:deshou'), buildLine(pick(NDESU2, 1)[0], NDESU2, 'g:ndesu2'), meaningOf(pick(NDESU2, 1)[0], NDESU2, 'g:ndesu2'),
+      formQ('g:sugiru', 'too much form', 'のみます', 'のみすぎます', ['のむすぎます', 'のんですぎます']),
+    ]),
+    sayIt({ id: 's_doushita', cue: 'Last one: your friend looks unwell. Ask what the matter is.', scene: 'sickbed', text: true, item: 'g:ndesu' }),
   ];
 }

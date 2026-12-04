@@ -274,6 +274,15 @@ export const KANJI: Kana[] = [
   { k: '間', r: 'kan', mean: 'interval, between', line: 'jikan', hook: 'The sun (日) seen between two doors of a gate: the gap between.', like: '聞' },
   { k: '校', r: 'kō', mean: 'school', line: 'gakkou', hook: 'A tree (木) by a place where people cross paths: school.' },
   { k: '古', r: 'furu', mean: 'old', line: 'furui', hook: 'Ten (十) mouths (口) have told this story: old.' },
+  { k: '白', r: 'shiro', mean: 'white', line: 'shiroi', hook: 'The sun (日) with a ray of light on top: bright white.', like: '日' },
+  { k: '社', r: 'sha', mean: 'company, shrine', line: 'kaisha', hook: 'An altar beside the earth (土): a shrine, where people gather.', like: '土' },
+  { k: '会', r: 'a', mean: 'meet', line: 'aimasu', hook: 'A roof over people sitting together: a meeting.' },
+  { k: '体', r: 'karada', mean: 'body', line: 'karada', hook: 'A person (亻) beside a book (本): the body that carries you.', like: '休' },
+  { k: '病', r: 'byō', mean: 'illness', line: 'byouin', hook: 'A sick bed (疒) holding someone with a fever: illness.' },
+  { k: '院', r: 'in', mean: 'institution', line: 'k_in', hook: 'A hill on the left, a building with a roof on the right: a hospital or institute.' },
+  { k: '医', r: 'i', mean: 'medicine, doctor', line: 'isha', hook: 'An arrow (矢) inside a box: the doctor’s tools.' },
+  { k: '心', r: 'kokoro', mean: 'heart, mind', line: 'k_kokoro', hook: 'A heart with drops around it: feelings.' },
+  { k: '元', r: 'gen', mean: 'origin, spirit', line: 'genki', hook: 'Two lines on top of a walking person: the start of everything.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KANJI];
