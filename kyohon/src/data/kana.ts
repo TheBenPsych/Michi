@@ -405,6 +405,15 @@ export const KANJI: Kana[] = [
   { k: '信', r: 'shin', mean: 'believe, trust', line: 'shinjimasu', hook: 'A person (亻) beside words (言): someone whose word you believe.', like: '言' },
   { k: '辞', r: 'ya', mean: 'quit; words', line: 'yamemasu', hook: 'A tongue on the left, a sharp needle on the right: sharp words, then you quit.' },
   { k: '貯', r: 'cho', mean: 'store up, save', line: 'chokin', hook: 'Money on the left, a roof over a fence on the right: money kept safe.' },
+  { k: '必', r: 'hitsu', mean: 'certain, must', line: 'hitsuyou', hook: 'A heart (心) with a slash cut right through it: it must be done.', like: '心' },
+  { k: '要', r: 'yō', mean: 'need, essential', line: 'hitsuyou', hook: 'A lid on top of a woman (女): what she holds close is what she needs.' },
+  { k: '変', r: 'ka', mean: 'change; strange', line: 'kawarimasu', hook: 'Tangled threads on top, a moving foot below: things shift and change.' },
+  { k: '準', r: 'jun', mean: 'standard, level', line: 'junbi', hook: 'Water (氵) and a bird above ten (十): as level as still water.' },
+  { k: '備', r: 'bi', mean: 'prepare, provide', line: 'junbi', hook: 'A person (亻) beside a quiver full of arrows: ready for anything.' },
+  { k: '急', r: 'kyū', mean: 'hurry; sudden', line: 'kyuuni', hook: 'A hand reaching down over a heart (心): the heart races, hurry.' },
+  { k: '予', r: 'yo', mean: 'beforehand', line: 'yohou', hook: 'A hand pushing something forward, a little ahead of time.' },
+  { k: '報', r: 'hō', mean: 'report, news', line: 'yohou', hook: 'Good luck on the left, a kneeling person and a hand on the right: bringing the news.' },
+  { k: '性', r: 'sei', mean: 'nature, character', line: 'seikaku', hook: 'The heart radical (忄) beside life (生): what you are like inside.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
