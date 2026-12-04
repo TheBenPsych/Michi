@@ -33,6 +33,10 @@ export function wordSet(ids: string[], old: string[] = []): Card[] {
 
 const GREET = ['ohayo', 'konnichiwa', 'konbanwa'], ALLP = [...GREET, 'arigato', 'sumimasen'];
 export function stepCards(n: number, base: string[] = S.kana): Card[] {
+  if (n >= 281) return chapter63(n - 281, base);
+  if (n >= 277) return chapter62(n - 277, base);
+  if (n >= 273) return chapter61(n - 273, base);
+  if (n >= 269) return chapter60(n - 269, base);
   if (n >= 264) return chapter59(n - 264);
   if (n >= 260) return chapter58(n - 260, base);
   if (n >= 256) return chapter57(n - 256, base);
@@ -304,7 +308,7 @@ function chapter6(n: number, base: string[]): Card[] {
 }
 
 /** A question about a short text: shown to read, or played to hear. Only material from earlier chapters, so it may be graded. */
-const INTRO: Record<string, 'f' | 'm'> = { r_aya: 'f', r_kato: 'm', r_sato: 'm', r_mika: 'f', r_menu: 'f', r_store: 'm', r_cups: 'f', r_diary: 'f', r_kenji: 'm', r_invite: 'f', r_room: 'f', r_weekend: 'm', r_note: 'f', r_postcard: 'f', r_likes: 'm', r_town: 'f', r_sign: 'm', r_morning: 'f', r_way: 'f', r_family: 'f', r_now: 'm', r_aya2: 'f', r_message: 'f', r_chat: 'm', r_party: 'f', r_weekend2: 'f', r_photo: 'm', r_cinema: 'f', r_seasons: 'f', r_plan: 'm', r_nowhere: 'f', r_dream: 'f', r_holiday: 'm', r_never: 'f', r_doctor: 'm', r_forecast: 'f', r_excuse: 'f', r_kafe: 'f', r_n5_mail: 'f', r_n5_diary: 'm', r_n5_notice: 'f' };
+const INTRO: Record<string, 'f' | 'm'> = { r_aya: 'f', r_kato: 'm', r_sato: 'm', r_mika: 'f', r_menu: 'f', r_store: 'm', r_cups: 'f', r_diary: 'f', r_kenji: 'm', r_invite: 'f', r_room: 'f', r_weekend: 'm', r_note: 'f', r_postcard: 'f', r_likes: 'm', r_town: 'f', r_sign: 'm', r_morning: 'f', r_way: 'f', r_family: 'f', r_now: 'm', r_aya2: 'f', r_message: 'f', r_chat: 'm', r_party: 'f', r_weekend2: 'f', r_photo: 'm', r_cinema: 'f', r_seasons: 'f', r_plan: 'm', r_nowhere: 'f', r_dream: 'f', r_holiday: 'm', r_never: 'f', r_doctor: 'm', r_forecast: 'f', r_excuse: 'f', r_kafe: 'f', r_n5_mail: 'f', r_n5_diary: 'm', r_n5_notice: 'f', r_baito: 'm', r_shokudou: 'f', r_kuukou: 'm' };
 function about(id: string, by: 'read' | 'hear', q: string, right: string, wrong: string[]): Card {
   return choose({ tag: by === 'read' ? 'read' : 'listen', cols: 1, prompt: by === 'read' ? `Read it. ${q}` : `Listen. ${q}`,
     pre: by === 'read' ? () => rl(id) : undefined, audio: by === 'hear' ? () => sayLine(id, INTRO[id]) : undefined,
@@ -2056,5 +2060,116 @@ function chapter59(n: number): Card[] {
       ...pick(N5G, 6).map(gq), ...pick(N5R, 4).map((r, i) => q(r[0], i % 2 ? 'hear' : 'read', r[1], r[2], r[3])),
     ]),
     sayIt({ id: 's_kaze_hiitandesu', cue: 'Last one: your teacher asks why you missed the practice test. You’d caught a cold.', partner: { id: 's_doushite_yasunda', who: 'Mr Katō' } }),
+  ];
+}
+
+/** A grammar step: new words, the note, practice, then the graded mix, spelling and one line to say. */
+const gStep = (ws: string[], old: string[], g: string, pool: string[], extra: Card[], say: Card): Card[] => [
+  ...(ws.length ? wordSet(ws, old) : []), grammarNote(g, pool.slice(0, 3)),
+  practise(meaningOf(pool[0], pool, `g:${g}`)), practise(buildLine(pool[1], pool, `g:${g}`)), practise(buildLine(pool[2], pool, `g:${g}`)),
+  ...shuffle(pool).slice(0, 5).map((id, i) => (i % 2 ? buildLine(id, pool, `g:${g}`) : meaningOf(id, pool, `g:${g}`))),
+  ...extra, ...ws.map((id, i) => spell(id, i % 2 ? 'audio' : 'pic')), say];
+const KANOU = ['s_taberaremasu', 's_hai_taberaremasu', 's_hayaku_okiraremasen', 's_ashita_koraremasu', 's_eiga_miraremasu'];
+const KANOU2 = ['s_oyogemasu', 's_nihongo_hanasemasu', 's_kanji_yomemasu', 's_unten_dekimasu', 's_ryouri_tsukuremasu', 's_ikemasen_kara'];
+const SHI = ['s_yasui_shi', 's_hima_ja_nai_shi', 's_shigoto_omoshiroi_shi', 's_tsumaranai_shi'], SOU = ['s_oishisou', 's_karasou', 's_takasou', 's_genkisou', 's_amasou', 's_tsumaranasasou'];
+const TEMIRU = ['s_tabetemimasu', 's_tsukuttemimasu', 's_ittemitai', 's_hanashitemite', 's_nondemimasu'], NARA = ['s_supootsu_nara', 's_nomimono_nara', 's_tabemono_nara', 's_doyoubi_nara'];
+const KAI = ['s_sankai_oyogu', 's_nikai_denwa', 's_nankai_iku', 's_ikkai_kaeru'], J33 = [...'物料理'], J34 = [...'肉鳥飯'], J35 = [...'海空港'];
+const W60 = ['mensetsu', 'eigo', 'kyuuryou'], W61 = ['yasai', 'karai', 'tsumaranai'], FREQ = ['ichinichi', 'isshuukan', 'kai_times'];
+const kanjiStep = (j: string[], old: string[], ws: string[], oldW: string[], base: string[]) => [...kanaLesson(j, old, base), ...j.map((k) => practise(recallLetter(k))), ...(ws.length ? [...wordSet(ws, oldW), ...ws.map((id, i) => spell(id, i % 2 ? 'audio' : 'pic'))] : [])];
+function chapter60(n: number, base: string[]): Card[] {
+  if (n === 0) return gStep(W60, ['shigoto', 'arubaito'], 'kanou', KANOU, [
+    formQ('g:kanou', 'potential form', 'たべます', 'たべられます', ['たべます', 'たべさせます']), formQ('g:kanou', 'potential form', 'きます (come)', 'こられます', ['きられます', 'くられます'])],
+    sayIt({ id: 's_hai_taberaremasu', cue: 'The interviewer asks if you can eat sushi. You can.', partner: { id: 's_taberaremasu', who: 'Interviewer' }, item: 'g:kanou' }));
+  if (n === 1) return gStep(['unten', 'dekimasu'], W60, 'kanou2', KANOU2, [
+    practise(formQ('g:kanou2', 'potential form', 'およぎます', 'およげます', ['およがれます', 'およぎられます'])), formQ('g:kanou2', 'potential form', 'よみます', 'よめます', ['よまれます', 'よみられます']),
+    formQ('g:kanou2', 'potential form', 'します', 'できます', ['しられます', 'せます'])],
+    sayIt({ id: 's_unten_dekimasu', cue: 'The interviewer wants to know your skills. Say you can drive.', scene: 'driving', text: true, item: 'g:kanou2' }));
+  if (n === 2) return kanjiStep(J33, [...J30, ...J31, ...J32], ['tabemono'], ['nomimono', 'ryouri'], base);
+  return [
+    practise(about('r_baito', 'read', 'What job is this about?', 'Kenji’s job interview', ['Aya’s new job', 'A school exam'])), about('r_baito', 'read', 'How much English can Kenji speak?', 'A little', ['None', 'Very well']),
+    about('r_baito', 'hear', 'What else can Kenji do?', 'Drive', ['Swim', 'Cook']),
+    dialogue('Kenji’s interview.', [['Interviewer', 'f', 's_ashita_koraremasu'], ['Kenji', 'm', 's_unten_dekimasu'], ['Interviewer', 'f', 's_taberaremasu'], ['Kenji', 'm', 's_hai_taberaremasu']]),
+    ...shuffle<Card>([
+      recallSound(pick(J33, 1)[0]), recallLetter(pick(J33, 1)[0]), writeKana(pick(J33, 1)[0], 'free'),
+      ...pick([...W60, 'unten', 'dekimasu', 'tabemono'], 3).map((id, i) => spell(id, i % 2 ? 'audio' : 'pic')),
+      buildLine(pick(KANOU, 1)[0], KANOU, 'g:kanou'), meaningOf(pick(KANOU2, 1)[0], KANOU2, 'g:kanou2'), buildLine(pick(KANOU2, 1)[0], KANOU2, 'g:kanou2'),
+      formQ('g:kanou2', 'potential form', 'はなします', 'はなせます', ['はなされます', 'はなしられます']),
+    ]),
+    sayIt({ id: 's_nihongo_hanasemasu', cue: 'Last one: someone asks if you speak Japanese. Say you can, a little.', scene: 'talk', text: true, item: 'g:kanou2' }),
+  ];
+}
+function chapter61(n: number, base: string[]): Card[] {
+  if (n === 0) return gStep(W61, ['oishii', 'yasui'], 'shi', SHI, [
+    choose({ tag: 'read', item: 'g:shi', cols: 1, prompt: 'It’s quiet, and it’s pretty: しずか＿し、きれいだし', opts: [{ jp: 'だ', ok: true }, { jp: 'な' }, { jp: 'の' }], ok: 'Correct. な-adjectives add だ before し.', no: 'な-adjectives take だ: しずかだし.' })],
+    sayIt({ id: 's_yasui_shi', cue: 'A friend asks why you like this restaurant. It’s cheap, it’s tasty.', scene: 'restaurant', text: true, item: 'g:shi' }));
+  if (n === 1) return gStep(['amai'], W61, 'sou', SOU, [
+    practise(formQ('g:sou', 'looks-like form', 'おいしい', 'おいしそう', ['おいしいそう', 'おいしくそう'])), formQ('g:sou', 'looks-like form', 'いい', 'よさそう', ['いいそう', 'いそう']),
+    formQ('g:sou', 'looks-like form', 'げんき', 'げんきそう', ['げんきなそう', 'げんきいそう'])],
+    sayIt({ id: 's_oishisou', cue: 'Your friend sets down a beautiful plate of food. React.', scene: 'yum', text: true, item: 'g:sou' }));
+  if (n === 2) return kanjiStep(J34, [...J31, ...J32, ...J33], ['gohan', 'sakana'], ['niku', 'tori'], base);
+  return [
+    practise(about('r_shokudou', 'read', 'Where is the restaurant?', 'Near the station', ['Near the school', 'By the sea'])), about('r_shokudou', 'read', 'Why is it busy?', 'It’s cheap and tasty', ['It’s new', 'It’s open late']),
+    about('r_shokudou', 'hear', 'How often does the writer go?', 'Twice a week', ['Once a week', 'Every day']),
+    dialogue('Mika and Aya at the window.', [['Aya', 'f', 's_yasui_shi'], ['Mika', 'f', 's_oishisou'], ['Kenji', 'm', 's_karasou'], ['Aya', 'f', 's_amasou']]),
+    ...shuffle<Card>([
+      recallSound(pick(J34, 1)[0]), recallLetter(pick([...J33, ...J34], 1)[0]), writeKana(pick(J34, 1)[0], 'free'),
+      ...pick([...W61, 'amai', 'gohan', 'sakana'], 3).map((id, i) => spell(id, i % 2 ? 'audio' : 'pic')),
+      buildLine(pick(SHI, 1)[0], SHI, 'g:shi'), meaningOf(pick(SOU, 1)[0], SOU, 'g:sou'), buildLine(pick(SOU, 1)[0], SOU, 'g:sou'),
+    ]),
+    sayIt({ id: 's_genkisou', cue: 'Last one: you see Kenji after his holiday. Tell Aya he looks well.', scene: 'energetic', text: true, item: 'g:sou' }),
+  ];
+}
+function chapter62(n: number, base: string[]): Card[] {
+  if (n === 0) return gStep([], [], 'temiru', TEMIRU, [
+    practise(formQ('g:temiru', 'try-it form', 'たべます', 'たべてみます', ['たべみます', 'たべるみます'])), formQ('g:temiru', 'try-it form', 'いきます', 'いってみます', ['いきてみます', 'いくみます'])],
+    sayIt({ id: 's_ittemitai', cue: 'Aya asks where you want to travel. Say you’d like to go to Kyoto some time.', scene: 'kyoto', text: true, item: 'g:temiru' }));
+  if (n === 1) return [...gStep(FREQ, ['mainichi', 'jikan'], 'nara', NARA, [], sayIt({ id: 's_doyoubi_nara', cue: 'A friend asks when you’re free. Saturday works.', scene: 'sat', text: true, item: 'g:nara' })),
+    grammarNote('kai', KAI.slice(0, 3)), practise(meaningOf('s_sankai_oyogu', KAI, 'g:kai')), practise(buildLine('s_nikai_denwa', KAI, 'g:kai')),
+    meaningOf('s_ikkai_kaeru', KAI, 'g:kai'), buildLine('s_nankai_iku', KAI, 'g:kai'), buildLine('s_sankai_oyogu', KAI, 'g:kai'),
+    choose({ tag: 'read', item: 'g:kai', cols: 1, prompt: 'Once a year: いちねんに＿', opts: [{ jp: 'いっかい', ok: true }, { jp: 'いちかい' }, { jp: 'ひとかい' }], ok: 'Correct. One time is いっかい.', no: 'Once is いっかい, with a small っ.' }),
+    sayIt({ id: 's_sankai_oyogu', cue: 'The doctor asks how often you swim. Three times a week.', scene: 'swim', text: true, item: 'g:kai' })];
+  if (n === 2) return [...kanjiStep(J35, [...J32, ...J33, ...J34], ['sora', 'kuukou'], ['umi', 'hikouki'], base), meaningOf('s_kuukou_made', ['s_kuukou_made', 's_sora_kirei', 's_sankai_oyogu']), buildLine('s_sora_kirei', ['s_kuukou_made', 's_sora_kirei', 's_nikai_denwa'])];
+  return [
+    practise(about('r_kuukou', 'read', 'How is the writer travelling?', 'By plane', ['By car', 'By bus'])), about('r_kuukou', 'read', 'How long to the airport?', 'An hour by train', ['Two hours by bus', 'Ten minutes on foot']),
+    about('r_kuukou', 'hear', 'What would the writer like to try?', 'Swimming in the sea', ['Climbing a mountain', 'Cooking fish']),
+    dialogue('Planning the weekend.', [['Aya', 'f', 's_doyoubi_nara'], ['Mika', 'f', 's_ittemitai'], ['Kenji', 'm', 's_kuukou_made'], ['Aya', 'f', 's_sora_kirei']]),
+    ...shuffle<Card>([
+      recallSound(pick(J35, 1)[0]), recallLetter(pick([...J34, ...J35], 1)[0]), writeKana(pick(J35, 1)[0], 'free'),
+      ...pick([...FREQ, 'sora', 'kuukou'], 3).map((id, i) => spell(id, i % 2 ? 'audio' : 'pic')),
+      buildLine(pick(TEMIRU, 1)[0], TEMIRU, 'g:temiru'), meaningOf(pick(NARA, 1)[0], NARA, 'g:nara'), buildLine(pick(KAI, 1)[0], KAI, 'g:kai'),
+    ]),
+    sayIt({ id: 's_tabetemimasu', cue: 'Last one: you’ve never had sushi. Say you’ll try it.', scene: 'sushi', text: true, item: 'g:temiru' }),
+  ];
+}
+function chapter63(n: number, base: string[]): Card[] {
+  const q = about;
+  if (n === 0) return [
+    practise(q('r_baito', 'read', 'Can Kenji come in early?', 'Yes', ['No', 'Only on Mondays'])), q('r_baito', 'read', 'What can Kenji speak a little of?', 'English', ['Chinese', 'French']),
+    practise(q('r_shokudou', 'read', 'What looks delicious?', 'The fish and the vegetables', ['The cakes', 'The meat'])), q('r_shokudou', 'read', 'Are there many people?', 'Yes, always', ['No, never', 'Only at night']),
+    practise(q('r_kuukou', 'read', 'What food is good there?', 'Fish', ['Meat', 'Cake'])), q('r_kuukou', 'read', 'When is the trip?', 'Tomorrow', ['Next year', 'Today']),
+  ];
+  if (n === 1) return [
+    practise(q('r_baito', 'hear', 'What can Kenji do?', 'Drive', ['Cook', 'Swim'])), q('r_shokudou', 'hear', 'Where is the restaurant?', 'Near the station', ['By the sea', 'At the airport']),
+    practise(q('r_kuukou', 'hear', 'How does the writer get to the airport?', 'By train', ['By car', 'On foot'])), q('r_shokudou', 'hear', 'What is it like?', 'Cheap and tasty', ['Expensive', 'Quiet']),
+    meaningOf(pick(KANOU2, 1)[0], KANOU2, 'g:kanou2'), meaningOf(pick(SOU, 1)[0], SOU, 'g:sou'), meaningOf(pick(TEMIRU, 1)[0], TEMIRU, 'g:temiru'), meaningOf(pick(KAI, 1)[0], KAI, 'g:kai'),
+  ];
+  if (n === 2) return [
+    dialogue('Mika practises for an interview.', [['Kenji', 'm', 's_ashita_koraremasu'], ['Mika', 'f', 's_nihongo_hanasemasu'], ['Kenji', 'm', 's_oyogemasu'], ['Mika', 'f', 's_ryouri_tsukuremasu']]),
+    practise(buildLine('s_unten_dekimasu', KANOU2, 'g:kanou2')), buildLine('s_yasui_shi', SHI, 'g:shi'), buildLine('s_nomimono_nara', NARA, 'g:nara'),
+    sayIt({ id: 's_ryouri_tsukuremasu', cue: 'Tell the interviewer you can make Japanese food.', scene: 'cooking', text: true, item: 'g:kanou2' }),
+    sayIt({ id: 's_karasou', cue: 'Warn a friend: the ramen looks spicy.', scene: 'spicy', text: true, item: 'g:sou' }),
+    sayIt({ id: 's_nikai_denwa', cue: 'Say you phone home twice a day.', scene: 'phone', text: true, item: 'g:kai' }),
+    sayIt({ id: 's_hai_taberaremasu', cue: 'Someone asks if you can eat sushi. You can.', partner: { id: 's_taberaremasu', who: 'Aya' }, item: 'g:kanou' }),
+  ];
+  const J = [...J33, ...J34, ...J35];
+  return [
+    ...shuffle<Card>([
+      recallSound(pick(J, 1)[0]), recallSound(pick(J, 1)[0]), recallLetter(pick(J, 1)[0]), writeKana(pick(J, 1)[0], 'free'), writeKana(pick(J, 1)[0], 'free'),
+      ...pick([...W60, ...W61, ...FREQ, 'unten', 'dekimasu', 'amai', 'gohan', 'sakana', 'sora', 'kuukou'], 4).map((id, i) => spell(id, i % 2 ? 'audio' : 'pic')),
+      buildLine(pick(KANOU, 1)[0], KANOU, 'g:kanou'), meaningOf(pick(KANOU2, 1)[0], KANOU2, 'g:kanou2'), buildLine(pick(SHI, 1)[0], SHI, 'g:shi'), meaningOf(pick(SOU, 1)[0], SOU, 'g:sou'),
+      buildLine(pick(TEMIRU, 1)[0], TEMIRU, 'g:temiru'), meaningOf(pick(NARA, 1)[0], NARA, 'g:nara'), buildLine(pick(KAI, 1)[0], KAI, 'g:kai'),
+      formQ('g:kanou2', 'potential form', 'つくります', 'つくれます', ['つくられます', 'つくりられます']),
+    ]),
+    sayIt({ id: 's_oyogemasu', cue: 'Last one: you’re planning a beach trip. Ask your friend if they can swim.', scene: 'swim', text: true, item: 'g:kanou2' }),
   ];
 }
