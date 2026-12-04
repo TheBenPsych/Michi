@@ -18,7 +18,7 @@ const ROW: Record<string, [string, string, string, string]> = { // u-ending → 
 };
 const TE: Record<string, [string, string]> = { う: ['って', 'った'], つ: ['って', 'った'], る: ['って', 'った'], む: ['んで', 'んだ'], ぶ: ['んで', 'んだ'], ぬ: ['んで', 'んだ'], く: ['いて', 'いた'], ぐ: ['いで', 'いだ'], す: ['して', 'した'] };
 
-export type VForm = 'masu' | 'masen' | 'mashita' | 'masendeshita' | 'mashou' | 'te' | 'nai' | 'ta' | 'nakatta' | 'tai' | 'pot' | 'teiru' | 'vol';
+export type VForm = 'masu' | 'masen' | 'mashita' | 'masendeshita' | 'mashou' | 'te' | 'nai' | 'ta' | 'nakatta' | 'tai' | 'pot' | 'teiru' | 'vol' | 'pass' | 'caus' | 'ba';
 /** Each form: its name, the grammar note that teaches it (unlocks it), and the rule in one line. */
 export const VFORMS: Record<VForm, { name: string; g: string; rule: string }> = {
   masu: { name: 'polite (ます)', g: 'masu', rule: 'る-verbs: drop る, add ます. う-verbs: change the last sound to the i-row (のむ → のみ), add ます.' },
@@ -34,6 +34,9 @@ export const VFORMS: Record<VForm, { name: string; g: string; rule: string }> = 
   pot: { name: 'can (potential)', g: 'kanou2', rule: 'る-verbs: drop る, add られる. う-verbs: change to the e-row and add る (のむ → のめる). する → できる, くる → こられる.' },
   teiru: { name: 'doing now (ている)', g: 'teiru', rule: 'The te-form + いる.' },
   vol: { name: 'let’s (casual, よう)', g: 'ou', rule: 'る-verbs: drop る, add よう. う-verbs: change to the o-row and add う (のむ → のもう). する → しよう, くる → こよう.' },
+  pass: { name: 'passive (られる)', g: 'ukemi', rule: 'る-verbs: drop る, add られる. う-verbs: change to the a-row and add れる (う becomes わ: かう → かわれる). する → される, くる → こられる.' },
+  caus: { name: 'causative (させる)', g: 'shieki', rule: 'る-verbs: drop る, add させる. う-verbs: change to the a-row and add せる (のむ → のませる). する → させる, くる → こさせる.' },
+  ba: { name: 'if (ば)', g: 'ba', rule: 'る-verbs: drop る, add れば. う-verbs: change to the e-row and add ば (のむ → のめば). する → すれば, くる → くれば.' },
 };
 
 /** One form of a verb, in kana (r) and as written (k). */
@@ -42,19 +45,20 @@ export function conj(v: Verb, f: VForm): { r: string; k: string } {
     const stem = s.slice(0, -1), u = s.slice(-1);
     // する verbs (勉強する) and 来る are irregular; 行く has one irregular te/ta form.
     if (v.c === 'suru') {
-      const p = s.slice(0, -2), m: Record<VForm, string> = { masu: 'します', masen: 'しません', mashita: 'しました', masendeshita: 'しませんでした', mashou: 'しましょう', te: 'して', nai: 'しない', ta: 'した', nakatta: 'しなかった', tai: 'したい', pot: 'できる', teiru: 'している', vol: 'しよう' };
+      const p = s.slice(0, -2), m: Record<VForm, string> = { masu: 'します', masen: 'しません', mashita: 'しました', masendeshita: 'しませんでした', mashou: 'しましょう', te: 'して', nai: 'しない', ta: 'した', nakatta: 'しなかった', tai: 'したい', pot: 'できる', teiru: 'している', vol: 'しよう', pass: 'される', caus: 'させる', ba: 'すれば' };
       return p + m[f];
     }
     if (v.c === 'kuru') {
-      const ki = kana ? 'き' : '来', ko = kana ? 'こ' : '来';
-      const m: Record<VForm, string> = { masu: ki + 'ます', masen: ki + 'ません', mashita: ki + 'ました', masendeshita: ki + 'ませんでした', mashou: ki + 'ましょう', te: ki + 'て', nai: ko + 'ない', ta: ki + 'た', nakatta: ko + 'なかった', tai: ki + 'たい', pot: ko + 'られる', teiru: ki + 'ている', vol: ko + 'よう' };
+      const ki = kana ? 'き' : '来', ko = kana ? 'こ' : '来', ku = kana ? 'く' : '来';
+      const m: Record<VForm, string> = { masu: ki + 'ます', masen: ki + 'ません', mashita: ki + 'ました', masendeshita: ki + 'ませんでした', mashou: ki + 'ましょう', te: ki + 'て', nai: ko + 'ない', ta: ki + 'た', nakatta: ko + 'なかった', tai: ki + 'たい', pot: ko + 'られる', teiru: ki + 'ている', vol: ko + 'よう', pass: ko + 'られる', caus: ko + 'させる', ba: ku + 'れば' };
       return m[f];
     }
     const ru = v.c === 'ru';
     const i = ru ? stem : stem + ROW[u][0], a = ru ? stem : stem + ROW[u][1], e = ru ? stem : stem + ROW[u][2], o = ru ? stem : stem + ROW[u][3];
     const [te, ta] = ru ? [stem + 'て', stem + 'た'] : v.c === 'iku' ? [stem + 'って', stem + 'った'] : [stem + TE[u][0], stem + TE[u][1]];
     const m: Record<VForm, string> = { masu: i + 'ます', masen: i + 'ません', mashita: i + 'ました', masendeshita: i + 'ませんでした', mashou: i + 'ましょう', te, nai: a + 'ない', ta, nakatta: a + 'なかった',
-      tai: i + 'たい', pot: ru ? stem + 'られる' : e + 'る', teiru: te + 'いる', vol: ru ? stem + 'よう' : o + 'う' };
+      tai: i + 'たい', pot: ru ? stem + 'られる' : e + 'る', teiru: te + 'いる', vol: ru ? stem + 'よう' : o + 'う',
+      pass: ru ? stem + 'られる' : a + 'れる', caus: ru ? stem + 'させる' : a + 'せる', ba: ru ? stem + 'れば' : e + 'ば' };
     return m[f];
   };
   return { r: go(v.r, true), k: go(v.k, false) };
