@@ -1,5 +1,6 @@
 /** The course chapters as short steps, plus the generic "learn a row of kana" lesson used by the trainer. */
 import { convoCards } from './convo';
+import { withDrills } from './drills';
 import { Card } from './engine';
 import { hearNumber, grammarNote, buildLine, meaningOf, dialogue, pickPic, hear, meetKana, writeKana, recallSound, recallLetter, meetWord, spell, typeSound, sayIt, whenPhrase, whichPhrase, choose, shuffle, pick, practise, rl, compareSounds, fillGap, gapTier, GapTier } from './cards';
 import { soundAlike, KANJI } from './data/kana';
@@ -35,7 +36,7 @@ export function wordSet(ids: string[], old: string[] = []): Card[] {
 const GREET = ['ohayo', 'konnichiwa', 'konbanwa'], ALLP = [...GREET, 'arigato', 'sumimasen'];
 /** A step's cards. The last step of a chapter ends with the chapter's spoken conversation, when it has one. */
 export function stepCards(n: number, base: string[] = S.kana): Card[] {
-  const cards = withGaps(stepCards0(n, base), gapTier(where(n).ch)), w = where(n);
+  const cards = withDrills(withGaps(stepCards0(n, base), gapTier(where(n).ch)), n), w = where(n);
   return w.i === w.count - 1 ? [...cards, ...convoCards(w.ch)] : cards;
 }
 /** Fill-the-gap ladder: an ungraded gap before the step's first sentence build, and a graded one (another line, same grammar) before its first graded build. */

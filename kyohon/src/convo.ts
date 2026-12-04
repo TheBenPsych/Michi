@@ -20,7 +20,7 @@ export const convoFor = (ch: number): Convo | undefined => CONVO[String(ch + 1)]
 
 const ja = (t: string, cls = '') => h('span', { class: `jp ${cls}`, lang: 'ja' }, t);
 /** Spoken Japanese as plain hiragana (kanji read through the dictionary), without spaces or punctuation. */
-const kanaOf = (s: string) => hira(tokenize(s).map((t) => (t.hit ? ruby(t.t, t.hit).map(([a, r]) => r || a).join('') : t.t)).join('')).replace(/[\s。、！？!?.,「」…]/g, '');
+export const kanaOf = (s: string) => hira(tokenize(s).map((t) => (t.hit ? ruby(t.t, t.hit).map(([a, r]) => r || a).join('') : t.t)).join('')).replace(/[\s。、！？!?.,「」…]/g, '');
 const bigrams = (s: string) => { const out = new Set<string>(); for (let i = 0; i < s.length - 1; i++) out.add(s.slice(i, i + 2)); return out; };
 const sim = (a: string, b: string) => { const A = bigrams(a), B = bigrams(b); let n = 0; A.forEach((x) => { if (B.has(x)) n++; }); return (2 * n) / (A.size + B.size || 1); };
 /** How well something heard fits an answer. With an open slot, only the fixed words count, and the slot may hold anything. */
