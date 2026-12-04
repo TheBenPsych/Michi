@@ -324,6 +324,15 @@ export const KANJI: Kana[] = [
   { k: '家', r: 'ie', mean: 'house, family', line: 'ie', hook: 'A roof over a pig: in old farms the pig lived in the house.' },
   { k: '族', r: 'zoku', mean: 'tribe, family', line: 'kazoku', hook: 'A flag with arrows under it: people who fight under one flag. 家族 is a family.' },
   { k: '犬', r: 'inu', mean: 'dog', line: 'inu', hook: 'Big (大) with a dot for the ear: a big dog.', like: '大' },
+  { k: '夏', r: 'natsu', mean: 'summer', line: 'natsu', hook: 'A head on top and dragging feet below: someone trudging slowly through the summer heat.' },
+  { k: '魚', r: 'sakana', mean: 'fish', line: 'sakana', hook: 'A fish standing on its tail: the head on top, the scaly body (田) and four drops for the tail fin.' },
+  { k: '寺', r: 'tera', mean: 'temple', line: 'otera', hook: 'Earth (土) over a measuring hand (寸): the place where the rules were kept. A temple.', like: '時' },
+  { k: '足', r: 'ashi', mean: 'foot, leg', line: 'ashi', hook: 'A knee cap (口) over a foot stepping forward.', like: '走' },
+  { k: '走', r: 'hashi', mean: 'run', line: 'hashirimasu', hook: 'Earth (土) over a foot taking a big stride: running.', like: '足' },
+  { k: '場', r: 'ba', mean: 'place', line: 'basho', hook: 'Earth (土) beside the sun (日) rising over the land: an open place.' },
+  { k: '地', r: 'chi', mean: 'ground, land', line: 'chizu', hook: 'Earth (土) and a snake winding over it: the land. It begins ちず, a map.' },
+  { k: '旅', r: 'ryo', mean: 'travel', line: 'ryokou', hook: 'A flag with people walking under it: a group on a journey.', like: '族' },
+  { k: '館', r: 'kan', mean: 'building, hall', line: 'ryokan', hook: 'Food (the left of 食) beside a roof over rooms: a hall where travellers eat. 旅館 is an inn.', like: '飯' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
