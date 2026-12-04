@@ -26,6 +26,7 @@ export type Scene = 'morning' | 'day' | 'evening' | 'gift' | 'excuse' | 'house' 
   | 'kanji15' | 'kanji16' | 'kanji17' | 'portrait' | 'everydaysign'
   | 'swim' | 'sea' | 'busy' | 'think' | 'weather' | 'sunny' | 'say' | 'forget' | 'worry' | 'goodat' | 'badat' | 'cooking' | 'party' | 'karaoke' | 'mysterybox'
   | 'kanji18' | 'kanji19' | 'kanji20' | 'chat' | 'message'
+  | 'dance' | 'sing' | 'tired' | 'memorize' | 'begin' | 'glasses' | 'hat' | 'notyet' | 'homework' | 'finish' | 'colours' | 'black' | 'white' | 'kanji21' | 'kanji22' | 'kanji23' | 'album'
   | 'cafe' | 'cocoa' | 'kiwi' | 'icecream' | 'ski' | 'sauce' | 'yum' | 'cakesign' | 'menu' | 'pointing';
 
 export interface Phrase { id: string; scene: Scene; when: string; cue: string }
@@ -122,6 +123,11 @@ export const WORDS: Word[] = [
   { id: 'wasuremasu', scene: 'forget', step: 183 }, { id: 'shinpai', scene: 'worry', step: 183 },
   { id: 'jouzu', scene: 'goodat', step: 185 }, { id: 'heta', scene: 'badat', step: 185 }, { id: 'ryouri', scene: 'cooking', step: 185 }, { id: 'tsukurimasu', scene: 'cooking', step: 185 },
   { id: 'paatii', scene: 'party', step: 187, mixed: true }, { id: 'karaoke', scene: 'karaoke', step: 187 }, { id: 'nanika', scene: 'mysterybox', step: 187 }, { id: 'nomimono', scene: 'drink', step: 187 },
+  { id: 'odorimasu', scene: 'dance', step: 194 }, { id: 'utaimasu', scene: 'sing', step: 194 }, { id: 'hikimasu', scene: 'piano', step: 194 },
+  { id: 'tsukaremasu', scene: 'tired', step: 195 }, { id: 'oboemasu', scene: 'memorize', step: 197 }, { id: 'hajimarimasu', scene: 'begin', step: 197 },
+  { id: 'megane', scene: 'glasses', step: 199 }, { id: 'kakemasu', scene: 'glasses', step: 199 }, { id: 'boushi', scene: 'hat', step: 199 }, { id: 'kaburimasu', scene: 'hat', step: 199 },
+  { id: 'mou', scene: 'finish', step: 201 }, { id: 'mada', scene: 'notyet', step: 201 }, { id: 'shukudai', scene: 'homework', step: 201 }, { id: 'owarimasu', scene: 'finish', step: 201 },
+  { id: 'iro', scene: 'colours', step: 203 }, { id: 'akai', scene: 'red', step: 203 }, { id: 'aoi', scene: 'blue', step: 203 }, { id: 'shiroi', scene: 'white', step: 203 }, { id: 'kuroi', scene: 'black', step: 203 },
   { id: 'okaasan', scene: 'mother', step: 28 }, { id: 'otousan', scene: 'father', step: 28 }, { id: 'oniisan', scene: 'brother', step: 28 }, { id: 'oneesan', scene: 'sister', step: 28 },
 ];
 export const word = (id: string) => WORDS.find((w) => w.id === id)!;
@@ -411,6 +417,30 @@ GRAMMAR.push(
     note: 'なにか is “something / anything” in questions and offers: なにか のみませんか. なにも with a negative verb means “nothing”: なにも たべませんでした.',
     more: 'を drops after なにか and なにも. The same pattern gives どこか (somewhere) and だれも (nobody).',
     examples: ['s_nanika_tabe', 's_nanimo', 's_nanika_nomi', 's_karaoke_iki', 's_paatii_tanoshikatta'] },
+  { id: 'ta', title: 'Casual past · …た', pattern: 'みた · いった · よんだ · した · きた',
+    note: 'The short past is the て form with え swapped for あ: みて → みた, いって → いった, よんで → よんだ. With friends: きのう なに した? “What did you do yesterday?”',
+    more: 'Every verb follows its て form, so if you know the て form you know the past: うたって → うたった, おどって → おどった.',
+    examples: ['s_kinou_nani_shita', 's_eiga_mita', 's_karaoke_utatta', 's_hon_yonda', 's_umi_itta'] },
+  { id: 'nakatta', title: 'Casual past negative · …なかった', pattern: 'いかない → いかなかった',
+    note: 'To say you didn’t do something, casually, change the ない of the negative to なかった: いかない → いかなかった, しない → しなかった.',
+    more: 'い-adjectives work the same way: たのしい → たのしかった, and ない → なかった. つかれた, “I’m tired”, is past in form because you became tired.',
+    examples: ['s_nanimo_shinakatta', 's_ikanakatta', 's_tabenakatta', 's_tsukareta', 's_un_tanoshikatta'] },
+  { id: 'omou2', title: 'Past inside と おもいます, と いっていました', pattern: '[short past] と おもいます / いっていました',
+    note: 'The short past goes inside と おもいます and と いっていました just like the present: パーティーは たのしかったと おもいます, “I think the party was fun”.',
+    more: 'The tense inside the quote is the speaker’s own: ケンジさんは つかれたと いっていました, “Kenji said he was tired”.',
+    examples: ['s_hajimatta_omoimasu', 's_tsukareta_itte', 's_oboenakatta_itte', 's_tanoshikatta_omoimasu', 's_piano_hiita_itte'] },
+  { id: 'rel', title: 'The person wearing glasses · describing with verbs', pattern: '[verb phrase] ひと',
+    note: 'Put a short-form verb phrase in front of a noun to describe it: めがねを かけている ひと, “the person wearing glasses”. It works with any noun: きのう みた えいが, “the film I saw yesterday”.',
+    more: 'Glasses are “hung” (かけます) and hats are “put on the head” (かぶります); with ている they describe what someone is wearing now.',
+    examples: ['s_megane_hito', 's_boushi_hito', 's_utatteiru_hito', 's_piano_hito', 's_kinou_mita_eiga'] },
+  { id: 'mada', title: 'もう, まだ · already, not yet', pattern: 'もう [verb]ました · まだ [verb]ていません',
+    note: 'もう たべましたか asks “Have you eaten yet?”. Answer はい, もう たべました, or いいえ, まだ たべていません: “not yet” uses ていません, not ませんでした.',
+    more: 'まだ たべませんでした would mean you missed your chance. ていません says it can still happen.',
+    examples: ['s_mou_tabemashita', 's_mada_tabeteimasen', 's_shukudai_mada', 's_mou_owarimashita', 's_mou_hajimarimashita'] },
+  { id: 'iro', title: 'Colours · あか and あかい', pattern: 'あかい セーター · あかが すきです',
+    note: 'The basic colours have an い-adjective form for describing things (あかい セーター, しろい ねこ) and a noun form for talking about the colour itself (あおが すきです).',
+    more: 'なにいろ asks “what colour?”. Colours behave like any い-adjective: あかくない, あおかった.',
+    examples: ['s_akai_seetaa', 's_kuroi_boushi', 's_nani_iro', 's_ao_suki', 's_shiroi_neko', 's_aoi_megane'] },
 );
 export const grammar = (id: string) => GRAMMAR.find((g) => g.id === id)!;
 
@@ -425,7 +455,7 @@ export interface Step {
 export interface Chapter { title: string; can: string; story: string; cover: Scene; sign?: { scene: Scene; title: string; text: string }; steps: Step[] }
 
 const K1 = 'あいうえおかきくけこ', K2 = K1 + 'さしすせそ', K3 = K2 + 'たちつてと', K4 = K3 + 'なにぬねの', K5 = K4 + 'はひふへほ', K6 = K5 + 'まみむめも', K7 = K6 + 'やゆよらりるれろ', K8 = K7 + 'わをん', K9 = K8 + 'がぎぐげござじずぜぞ', K10 = K9 + 'だぢづでどばびぶべぼ', K11 = K10 + 'ぱぴぷぺぽ', K12 = K11 + 'ゃゅょ', K13 = K12 + 'っ';
-const K14 = K13 + 'アイウエオ', K15 = K14 + 'カキクケコー', K16 = K15 + 'サシスセソ', K17 = K16 + 'タチツテト', K18 = K17 + 'ナニヌネノ', K19 = K18 + 'ハヒフヘホ', K20 = K19 + 'マミムメモ', K21 = K20 + 'ヤユヨラリルレロ', K22 = K21 + 'ワヲン', K23 = K22 + 'ガギグゲゴザジズゼゾ', K24 = K23 + 'ダヂヅデドバビブベボ', K25 = K24 + 'パピプペポ', K26 = K25 + 'ャュョ', K27 = K26 + 'ッ', K28 = K27 + '一二三四五', K29 = K28 + '六七八九十', K30 = K29 + '百千万円時', K31 = K30 + '日本人', K32 = K31 + '上下中', K33 = K32 + '月火水', K34 = K33 + '木金土', K35 = K34 + '大小山', K36 = K35 + '川天口', K37 = K36 + '女男子', K38 = K37 + '今私何', K39 = K38 + '右左外', K40 = K39 + '東西南', K41 = K40 + '北学国', K42 = K41 + '父母友', K43 = K42 + '高安長', K44 = K43 + '新書毎', K45 = K44 + '行来見', K46 = K45 + '食飲読', K47 = K46 + '聞話生';
+const K14 = K13 + 'アイウエオ', K15 = K14 + 'カキクケコー', K16 = K15 + 'サシスセソ', K17 = K16 + 'タチツテト', K18 = K17 + 'ナニヌネノ', K19 = K18 + 'ハヒフヘホ', K20 = K19 + 'マミムメモ', K21 = K20 + 'ヤユヨラリルレロ', K22 = K21 + 'ワヲン', K23 = K22 + 'ガギグゲゴザジズゼゾ', K24 = K23 + 'ダヂヅデドバビブベボ', K25 = K24 + 'パピプペポ', K26 = K25 + 'ャュョ', K27 = K26 + 'ッ', K28 = K27 + '一二三四五', K29 = K28 + '六七八九十', K30 = K29 + '百千万円時', K31 = K30 + '日本人', K32 = K31 + '上下中', K33 = K32 + '月火水', K34 = K33 + '木金土', K35 = K34 + '大小山', K36 = K35 + '川天口', K37 = K36 + '女男子', K38 = K37 + '今私何', K39 = K38 + '右左外', K40 = K39 + '東西南', K41 = K40 + '北学国', K42 = K41 + '父母友', K43 = K42 + '高安長', K44 = K43 + '新書毎', K45 = K44 + '行来見', K46 = K45 + '食飲読', K47 = K46 + '聞話生', K48 = K47 + '先名語', K49 = K48 + '午前後', K50 = K49 + '半分休';
 const ks = (s: string) => [...s].map((k) => `k:${k}`);
 export const CHAPTERS: Chapter[] = [
   { title: 'First words', can: 'greet people, say thank you and excuse me, and read ten letters', cover: 'morning',
@@ -1018,6 +1048,58 @@ export const CHAPTERS: Chapter[] = [
         kana: K47, items: [], scene: 'party', tags: ['speak'] },
       { title: 'The big check', sub: 'A test on chapters 38 to 40', mins: 12, can: '', next: '', story: 'Mr Katō handed back the test. On top: すばらしい.',
         kana: K47, items: [], scene: 'test', tags: ['read', 'listen'] },
+    ] },
+  { title: 'What did you do?', can: 'talk casually about the past, say what you didn’t do, pass on past events, and read 先, 名 and 語', cover: 'sing',
+    story: 'Monday at lunch. Aya wants the full story of the weekend: who sang, who danced, and who fell asleep at karaoke.',
+    sign: { scene: 'kanji21', title: 'You can read this', text: '先生 is on every teacher’s door, 名 is the name on a form, and 語 ends every language: にほん語.' },
+    steps: [
+      { title: 'I watched a film', sub: 'The casual past: みた, いった, よんだ', mins: 11, can: 'You can say what you did, casually', story: '“きのう なに した?” “えいがを みた.”', next: 'Next: what you didn’t do.',
+        kana: K47, items: ['w:odorimasu', 'w:utaimasu', 'w:hikimasu', 'g:ta'], scene: 'sing', tags: ['listen', 'speak'] },
+      { title: 'I didn’t go', sub: '…なかった, つかれた', mins: 10, can: 'You can say what you didn’t do, casually', story: '“パーティーに いかなかった. つかれた.” Kenji yawned.', next: 'Next: three kanji.',
+        kana: K47, items: ['w:tsukaremasu', 'g:nakatta'], scene: 'tired', tags: ['listen', 'speak'] },
+      { title: 'Ahead, name, language', sub: '先 名 語', mins: 11, can: 'You can read and write 先, 名 and 語', story: 'Mika wrote her 名 on the class list, under 先生.', next: 'Next: what people said happened.',
+        kana: K48, items: [...'先名語'].map((k) => `k:${k}`), scene: 'kanji21', tags: ['read'] },
+      { title: 'She said she didn’t', sub: 'Past inside と おもいます, と いっていました', mins: 10, can: 'You can pass on what happened', story: '“あやさんは かんじを おぼえなかったと いっていました.” Mr Katō sighed.', next: 'Next: the weekend aloud, then the chapter check.',
+        kana: K48, items: ['w:oboemasu', 'w:hajimarimasu', 'g:omou2'], scene: 'memorize', tags: ['listen', 'speak'] },
+      { title: 'Put it together', sub: 'The weekend story and the chapter check', mins: 9, can: '', next: '', story: 'Aya laughed so hard she missed the bell.',
+        kana: K48, items: [], scene: 'dance', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'Who is that?', can: 'describe people by what they are doing or wearing, say what has or hasn’t happened yet, and read 午, 前 and 後', cover: 'album',
+    story: 'Mika shows her family photos to Mr Sato next door. Who is the one with the glasses? And has she finished her homework yet?',
+    sign: { scene: 'kanji22', title: 'You can read this', text: '午前 and 午後 are on every opening-hours sign: morning and afternoon. 前 and 後 also mean in front and behind.' },
+    steps: [
+      { title: 'The one with glasses', sub: 'めがねを かけている ひと', mins: 11, can: 'You can describe people by what they are doing or wearing', story: '“めがねを かけている ひとは だれですか?” Mr Sato squinted at the photo.', next: 'Next: three kanji.',
+        kana: K48, items: ['w:megane', 'w:kakemasu', 'w:boushi', 'w:kaburimasu', 'g:rel'], scene: 'album', tags: ['listen', 'speak'] },
+      { title: 'Morning, before, after', sub: '午 前 後', mins: 11, can: 'You can read and write 午, 前 and 後', story: 'The shop door said 午前 and 午後. Mika could read both.', next: 'Next: already and not yet.',
+        kana: K49, items: [...'午前後'].map((k) => `k:${k}`), scene: 'kanji22', tags: ['read'] },
+      { title: 'Not yet', sub: 'もう, まだ', mins: 10, can: 'You can say what has or hasn’t happened yet', story: '“しゅくだいは もう おわりましたか?” “まだ です.”', next: 'Next: the photos aloud, then the chapter check.',
+        kana: K49, items: ['w:mou', 'w:mada', 'w:shukudai', 'w:owarimasu', 'g:mada'], scene: 'homework', tags: ['listen', 'speak'] },
+      { title: 'Put it together', sub: 'The photo album and the chapter check', mins: 9, can: '', next: '', story: 'Mr Sato found himself in one of the photos, wearing a hat.',
+        kana: K49, items: [], scene: 'album', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'Colours', can: 'name and describe colours, and read 半, 分 and 休', cover: 'colours',
+    story: 'Aya is choosing a sweater, and Mika has opinions. Red? Blue? Black like everything else she owns?',
+    sign: { scene: 'kanji23', title: 'You can read this', text: '半 and 分 tell the time: 三時半, 十分. 休 is on every closed shop: 休み.' },
+    steps: [
+      { title: 'A red sweater', sub: 'あかい, あおい, しろい, くろい', mins: 10, can: 'You can name colours and describe things by colour', story: '“なにいろが すきですか?” “くろです.” Of course.', next: 'Next: three kanji.',
+        kana: K49, items: ['w:iro', 'w:akai', 'w:aoi', 'w:shiroi', 'w:kuroi', 'g:iro'], scene: 'colours', tags: ['listen', 'speak'] },
+      { title: 'Half, minute, rest', sub: '半 分 休', mins: 11, can: 'You can read and write 半, 分 and 休', story: 'The shop sign said 休み. They were too late.', next: 'Next: the shopping aloud, then the chapter check.',
+        kana: K50, items: [...'半分休'].map((k) => `k:${k}`), scene: 'kanji23', tags: ['read'] },
+      { title: 'Put it together', sub: 'The sweater hunt and the chapter check', mins: 9, can: '', next: '', story: 'Aya bought a red one. Mika bought a black one.',
+        kana: K50, items: [], scene: 'red', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'Review: then and now', can: 'read and follow stories about the past and descriptions of people, and talk about your weekend', cover: 'album',
+    story: 'Mr Katō asks everyone to write about last weekend. Nothing new: just what happened, who was there, and what they were wearing.',
+    sign: { scene: 'kanji22', title: 'You can read this', text: 'Seventy-five kanji now. You can read the time (三時半), the opening hours (午前, 午後) and the teacher’s name on the door (先生).' },
+    steps: [
+      { title: 'Read it', sub: 'A weekend, a photo, a cinema', mins: 9, can: 'You can read short stories about the past', story: 'Mika read the essays pinned to the board.', next: 'Next: the same by ear.',
+        kana: K50, items: [], scene: 'album', tags: ['read'] },
+      { title: 'Listen', sub: 'Past and people by ear', mins: 8, can: 'You can follow talk about the past when you hear it', story: 'Then Mr Katō read them aloud.', next: 'Next: your weekend.',
+        kana: K50, items: [], scene: 'talk', tags: ['listen'] },
+      { title: 'Your weekend', sub: 'Build it and say it', mins: 9, can: 'You can tell someone about your weekend', story: 'Mika told the class about karaoke, and Kenji falling asleep.', next: 'Next: the check for chapters 42 to 44.',
+        kana: K50, items: [], scene: 'sing', tags: ['speak'] },
+      { title: 'The big check', sub: 'A test on chapters 42 to 44', mins: 12, can: '', next: '', story: 'Mr Katō handed back the test. On top: たいへん よく できました.',
+        kana: K50, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
 ];
 

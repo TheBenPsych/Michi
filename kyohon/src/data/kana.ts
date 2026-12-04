@@ -247,6 +247,15 @@ export const KANJI: Kana[] = [
   { k: '聞', r: 'kiku', mean: 'listen, ask', line: 'kikimasu', hook: 'An ear (耳) between the two doors of a gate: listening in.' },
   { k: '話', r: 'hanasu', mean: 'speak', line: 'hanashimasu', hook: 'Words (言) from a tongue (舌): speaking.', like: '読' },
   { k: '生', r: 'sei', mean: 'life; student', line: 'k_sei', hook: 'A sprout pushing up through the ground: life.' },
+  { k: '先', r: 'sen', mean: 'ahead, previous', line: 'sensei', hook: 'A person (儿) with a foot stepping out ahead: the one who goes first.' },
+  { k: '名', r: 'na', mean: 'name', line: 'namae', hook: 'An evening moon (夕) over a mouth (口): in the dark you call out your name.' },
+  { k: '語', r: 'go', mean: 'language', line: 'k_go', hook: 'Words (言) beside five (五) and a mouth (口): a language.', like: '読' },
+  { k: '午', r: 'go', mean: 'noon', line: 'gogo', hook: 'A pestle standing straight up: the sun at noon.', like: '千' },
+  { k: '前', r: 'mae', mean: 'before, front', line: 'mae', hook: 'Horns over a moon and a knife: the one at the front.' },
+  { k: '後', r: 'ushiro', mean: 'after, behind', line: 'ushiro', hook: 'A slow step (彳) with short threads trailing behind: after.' },
+  { k: '半', r: 'han', mean: 'half', line: 'k_han', hook: 'A cow split down the middle: half.' },
+  { k: '分', r: 'fun', mean: 'minute; divide', line: 'k_fun', hook: 'A knife (刀) under a split roof: dividing time into minutes.' },
+  { k: '休', r: 'yasu', mean: 'rest', line: 'yasumi', hook: 'A person (亻) leaning on a tree (木): resting.', like: '木' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KANJI];
