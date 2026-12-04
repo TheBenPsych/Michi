@@ -513,6 +513,15 @@ export const KANJI: Kana[] = [
   { k: '暑', r: 'atsu', mean: 'hot (weather)', line: 'atsui', hook: 'The sun (日) above a person: the sun beating down, hot.' },
   { k: '静', r: 'shizu', mean: 'quiet', line: 'shizuka', hook: 'Blue on the left and a hand holding something still on the right: calm, quiet.' },
   { k: '夢', r: 'yume', mean: 'dream', line: 'yume', hook: 'Grass and an eye on top, evening below: what you see in the evening, a dream.' },
+  { k: '知', r: 'shi', mean: 'know', line: 'shirimasu', hook: 'An arrow on the left and a mouth (口) on the right: words that fly straight to the point, knowing.' },
+  { k: '発', r: 'hatsu', mean: 'set out; emit', line: 'happyou', hook: 'Two feet stepping out on top, a bow drawn below: setting off, sending out.' },
+  { k: '表', r: 'omote', mean: 'surface; show', line: 'happyou', hook: 'A coat with fur showing on the outside: the surface, what you show.' },
+  { k: '品', r: 'shina', mean: 'goods; quality', line: 'sakuhin', hook: 'Three boxes (口) stacked up: goods on a shop shelf.', like: '口' },
+  { k: '番', r: 'ban', mean: 'number; turn', line: 'bangou', hook: 'Seeds scattered over a rice field: taking turns to sow, row by row.' },
+  { k: '号', r: 'gō', mean: 'number, sign', line: 'bangou', hook: 'A mouth (口) over a bent line: calling out a number.' },
+  { k: '低', r: 'hiku', mean: 'low', line: 'hikui', hook: 'A person (亻) beside a line that hangs down to the floor: low.' },
+  { k: '直', r: 'nao', mean: 'straight; fix', line: 'naoshimasu', hook: 'Ten eyes looking dead ahead: straight, and putting things right.', like: '真' },
+  { k: '暖', r: 'atata', mean: 'warm (weather)', line: 'atatakai', hook: 'The sun (日) on the left and a hand reaching over on the right: warmth you can feel.', like: '暑' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
