@@ -45,6 +45,7 @@ export type Scene = 'morning' | 'day' | 'evening' | 'gift' | 'excuse' | 'house' 
   | 'health' | 'habit' | 'effort' | 'needed' | 'change' | 'sudden' | 'personality' | 'kanji66' | 'kanji67' | 'kanji68'
   | 'overtime' | 'cause' | 'substitute' | 'jobstart' | 'confident' | 'mistake' | 'success' | 'experience' | 'kanji69' | 'kanji70' | 'kanji71'
   | 'interest' | 'memories' | 'connection' | 'special' | 'result' | 'culture' | 'opinion' | 'problem' | 'feel' | 'increase' | 'decrease' | 'compare' | 'kanji72' | 'kanji73' | 'kanji74'
+  | 'reason' | 'truth' | 'different' | 'certain' | 'olddays' | 'explain' | 'understand' | 'secret' | 'pretend' | 'river' | 'kanji75' | 'kanji76' | 'kanji77'
   | 'cafe' | 'cocoa' | 'kiwi' | 'icecream' | 'ski' | 'sauce' | 'yum' | 'cakesign' | 'menu' | 'pointing';
 
 export interface Phrase { id: string; scene: Scene; when: string; cue: string }
@@ -175,6 +176,7 @@ export const WORDS: Word[] = [
   { id: 'kenkou', scene: 'health', step: 446 }, { id: 'shuukan', scene: 'habit', step: 446 }, { id: 'doryoku', scene: 'effort', step: 447 }, { id: 'hitsuyou', scene: 'needed', step: 448 }, { id: 'kawarimasu', scene: 'change', step: 448 }, { id: 'tenkin', scene: 'moving', step: 450 }, { id: 'saikin', scene: 'weekcal', step: 451 }, { id: 'kyuuni', scene: 'sudden', step: 452 }, { id: 'seikaku', scene: 'personality', step: 454 }, { id: 'yohou', scene: 'forecast', step: 455 }, { id: 'yotei', scene: 'calendar', step: 456 },
   { id: 'kaigai', scene: 'globe', step: 462 }, { id: 'ryuugaku', scene: 'plane', step: 462 }, { id: 'zangyou', scene: 'overtime', step: 463 }, { id: 'genin', scene: 'cause', step: 464 }, { id: 'kawari', scene: 'substitute', step: 464 }, { id: 'shuushoku', scene: 'jobstart', step: 466 }, { id: 'jishin', scene: 'confident', step: 467 }, { id: 'shippai', scene: 'mistake', step: 468 }, { id: 'seikou', scene: 'success', step: 468 }, { id: 'keiken', scene: 'experience', step: 470 },
   { id: 'kyoumi', scene: 'interest', step: 478 }, { id: 'omoide', scene: 'memories', step: 479 }, { id: 'kankei', scene: 'connection', step: 480 }, { id: 'tokubetsu', scene: 'special', step: 480 }, { id: 'kekka', scene: 'result', step: 482 }, { id: 'bunka', scene: 'culture', step: 483 }, { id: 'iken', scene: 'opinion', step: 483 }, { id: 'mondai', scene: 'problem', step: 483 }, { id: 'kanjimasu', scene: 'feel', step: 484 }, { id: 'fuemasu', scene: 'increase', step: 488 }, { id: 'herimasu', scene: 'decrease', step: 488 }, { id: 'kurabemasu', scene: 'compare', step: 488 },
+  { id: 'riyuu', scene: 'reason', step: 494 }, { id: 'hontou', scene: 'truth', step: 495 }, { id: 'chigaimasu', scene: 'different', step: 496 }, { id: 'tashika', scene: 'certain', step: 496 }, { id: 'mukashi', scene: 'olddays', step: 498 }, { id: 'setsumei', scene: 'explain', step: 499 }, { id: 'rikai', scene: 'understand', step: 500 }, { id: 'himitsu', scene: 'secret', step: 503 },
   { id: 'okaasan', scene: 'mother', step: 28 }, { id: 'otousan', scene: 'father', step: 28 }, { id: 'oniisan', scene: 'brother', step: 28 }, { id: 'oneesan', scene: 'sister', step: 28 },
 ];
 export const word = (id: string) => WORDS.find((w) => w.id === id)!;
@@ -908,6 +910,30 @@ GRAMMAR.push(
     note: 'ずに is a written, slightly formal ないで: たべずに でかけました, “I went out without eating”. Drop ない and add ずに: つかわない → つかわずに. する becomes せずに.',
     more: 'くる becomes こずに. In speech, ないで is more common; in writing and news, ずに.',
     examples: ['s_tabezuni', 's_tsukawazuni', 's_iwazuni', 's_sezuni'] },
+  { id: 'wake', title: 'No wonder / it’s not that · …わけ', pattern: '[plain form] わけです / わけでは ありません / わけが ありません',
+    note: 'わけ is the reason behind things. わけです: so that’s why, no wonder: つかれる わけですね. わけでは ありません: it’s not that…: きらいな わけでは ありません. わけが ありません: there’s no way: わかる わけが ありません.',
+    more: 'な-adjectives and nouns take な before わけ: きらいな わけ.',
+    examples: ['s_tsukareru_wake', 's_kirai_na_wake', 's_wakaru_wake_ga_nai', 's_sorede_wake'] },
+  { id: 'hazuganai', title: 'Can’t possibly · …はずがない', pattern: '[plain form] はずが ありません',
+    note: 'はずが ありません says something can’t possibly be so, by your logic: かれが うそを つく はずが ありません. You met はず (should be). This is its strong negative.',
+    more: 'はずなのに: it should be so, but it isn’t: かぎを かけた はずなのに、あいて います.',
+    examples: ['s_uso_hazuganai', 's_hontou_hazuganai', 's_kagi_hazunanoni', 's_shiranai_hazuganai'] },
+  { id: 'monoda', title: 'Used to / should / how … · …ものだ', pattern: '[た-form] ものです / [dictionary form] ものです',
+    note: 'ものです after the た-form looks back: used to: よく あそんだ ものです. After the dictionary form it states what one should do, or what is just how things are: としよりは たいせつに する ものです; じかんが たつのは はやい ものですね.',
+    more: 'ものでは ありません: you shouldn’t: ひとの ものを かってに つかう ものでは ありません.',
+    examples: ['s_asonda_mono', 's_taisetsu_ni_suru_mono', 's_hayai_mono', 's_tsukau_monodewa'] },
+  { id: 'kotowanai', title: 'No need to … · …ことはない', pattern: '[dictionary form] ことは ありません',
+    note: 'ことは ありません says there is no need: しんぱいする ことは ありません, “there’s no need to worry”. It reassures.',
+    more: 'Compare なくても いいです (you don’t have to): ことは ない sounds warmer and more definite.',
+    examples: ['s_shinpai_koto_nai', 's_isogu_koto_nai', 's_ayamaru_koto_nai', 's_setsumei_koto_nai'] },
+  { id: 'mama', title: 'As it is / left on · …まま', pattern: '[た-form / noun の / この・その] まま',
+    note: 'まま means a state stays unchanged: でんきを つけた まま ねました, “I slept with the light left on”. Nouns take の: くつの まま, “with your shoes on”. その ままで いい: it’s fine as it is.',
+    more: 'It often describes something that should have changed and didn’t.',
+    examples: ['s_kutsu_mama', 's_denki_mama', 's_sono_mama', 's_mado_mama'] },
+  { id: 'furi', title: 'Pretend to … · …ふりをする', pattern: '[plain form] ふりを する',
+    note: 'ふりを する means pretend: しらない ふりを しました, “he pretended not to know”; ねて いる ふりを しました, “I pretended to be asleep”.',
+    more: 'Nouns take の: びょうきの ふり, pretending to be ill.',
+    examples: ['s_shiranai_furi', 's_neteiru_furi', 's_wakatta_furi', 's_himitsu_furi'] },
 );
 export const grammar = (id: string) => GRAMMAR.find((g) => g.id === id)!;
 
@@ -922,7 +948,7 @@ export interface Step {
 export interface Chapter { title: string; can: string; story: string; cover: Scene; sign?: { scene: Scene; title: string; text: string }; steps: Step[] }
 
 const K1 = 'あいうえおかきくけこ', K2 = K1 + 'さしすせそ', K3 = K2 + 'たちつてと', K4 = K3 + 'なにぬねの', K5 = K4 + 'はひふへほ', K6 = K5 + 'まみむめも', K7 = K6 + 'やゆよらりるれろ', K8 = K7 + 'わをん', K9 = K8 + 'がぎぐげござじずぜぞ', K10 = K9 + 'だぢづでどばびぶべぼ', K11 = K10 + 'ぱぴぷぺぽ', K12 = K11 + 'ゃゅょ', K13 = K12 + 'っ';
-const K14 = K13 + 'アイウエオ', K15 = K14 + 'カキクケコー', K16 = K15 + 'サシスセソ', K17 = K16 + 'タチツテト', K18 = K17 + 'ナニヌネノ', K19 = K18 + 'ハヒフヘホ', K20 = K19 + 'マミムメモ', K21 = K20 + 'ヤユヨラリルレロ', K22 = K21 + 'ワヲン', K23 = K22 + 'ガギグゲゴザジズゼゾ', K24 = K23 + 'ダヂヅデドバビブベボ', K25 = K24 + 'パピプペポ', K26 = K25 + 'ャュョ', K27 = K26 + 'ッ', K28 = K27 + '一二三四五', K29 = K28 + '六七八九十', K30 = K29 + '百千万円時', K31 = K30 + '日本人', K32 = K31 + '上下中', K33 = K32 + '月火水', K34 = K33 + '木金土', K35 = K34 + '大小山', K36 = K35 + '川天口', K37 = K36 + '女男子', K38 = K37 + '今私何', K39 = K38 + '右左外', K40 = K39 + '東西南', K41 = K40 + '北学国', K42 = K41 + '父母友', K43 = K42 + '高安長', K44 = K43 + '新書毎', K45 = K44 + '行来見', K46 = K45 + '食飲読', K47 = K46 + '聞話生', K48 = K47 + '先名語', K49 = K48 + '午前後', K50 = K49 + '半分休', K51 = K50 + '年週曜', K52 = K51 + '電車駅', K53 = K52 + '道店気', K54 = K53 + '雨入出', K55 = K54 + '買立言', K56 = K55 + '間校古', K57 = K56 + '白社会', K58 = K57 + '体病院', K59 = K58 + '医心元', K60 = K59 + 'ァィゥェォ', K61 = K60 + '物料理', K62 = K61 + '肉鳥飯', K63 = K62 + '海空港', K64 = K63 + '親切英', K65 = K64 + '音楽歌', K66 = K65 + '家族犬', K67 = K66 + '夏魚寺', K68 = K67 + '足走場', K69 = K68 + '地旅館', K70 = K69 + '起寝使', K71 = K70 + '自転借', K72 = K71 + '待教洗', K73 = K72 + '写真字', K74 = K73 + '習歩集', K75 = K74 + '結婚主', K76 = K75 + '宿題図', K77 = K76 + '試験終', K78 = K77 + '洋服貸', K79 = K78 + '春秋冬', K80 = K79 + '兄姉様', K81 = K80 + '質問多', K82 = K81 + '茶皿枚', K83 = K82 + '払笑痛', K84 = K83 + '最続声', K85 = K84 + '弟妹若', K86 = K85 + '送重遅', K87 = K86 + '初台風', K88 = K87 + '怒泣嫌', K89 = K88 + '運守拾', K90 = K89 + '野菜由', K91 = K90 + '負勝悲', K92 = K91 + '別決方', K93 = K92 + '信辞貯', K94 = K93 + '必要変', K95 = K94 + '準備急', K96 = K95 + '予報性', K97 = K96 + '原因代', K98 = K97 + '失敗成', K99 = K98 + '経留職', K100 = K99 + '関係特', K101 = K100 + '感覚思', K102 = K101 + '増減比';
+const K14 = K13 + 'アイウエオ', K15 = K14 + 'カキクケコー', K16 = K15 + 'サシスセソ', K17 = K16 + 'タチツテト', K18 = K17 + 'ナニヌネノ', K19 = K18 + 'ハヒフヘホ', K20 = K19 + 'マミムメモ', K21 = K20 + 'ヤユヨラリルレロ', K22 = K21 + 'ワヲン', K23 = K22 + 'ガギグゲゴザジズゼゾ', K24 = K23 + 'ダヂヅデドバビブベボ', K25 = K24 + 'パピプペポ', K26 = K25 + 'ャュョ', K27 = K26 + 'ッ', K28 = K27 + '一二三四五', K29 = K28 + '六七八九十', K30 = K29 + '百千万円時', K31 = K30 + '日本人', K32 = K31 + '上下中', K33 = K32 + '月火水', K34 = K33 + '木金土', K35 = K34 + '大小山', K36 = K35 + '川天口', K37 = K36 + '女男子', K38 = K37 + '今私何', K39 = K38 + '右左外', K40 = K39 + '東西南', K41 = K40 + '北学国', K42 = K41 + '父母友', K43 = K42 + '高安長', K44 = K43 + '新書毎', K45 = K44 + '行来見', K46 = K45 + '食飲読', K47 = K46 + '聞話生', K48 = K47 + '先名語', K49 = K48 + '午前後', K50 = K49 + '半分休', K51 = K50 + '年週曜', K52 = K51 + '電車駅', K53 = K52 + '道店気', K54 = K53 + '雨入出', K55 = K54 + '買立言', K56 = K55 + '間校古', K57 = K56 + '白社会', K58 = K57 + '体病院', K59 = K58 + '医心元', K60 = K59 + 'ァィゥェォ', K61 = K60 + '物料理', K62 = K61 + '肉鳥飯', K63 = K62 + '海空港', K64 = K63 + '親切英', K65 = K64 + '音楽歌', K66 = K65 + '家族犬', K67 = K66 + '夏魚寺', K68 = K67 + '足走場', K69 = K68 + '地旅館', K70 = K69 + '起寝使', K71 = K70 + '自転借', K72 = K71 + '待教洗', K73 = K72 + '写真字', K74 = K73 + '習歩集', K75 = K74 + '結婚主', K76 = K75 + '宿題図', K77 = K76 + '試験終', K78 = K77 + '洋服貸', K79 = K78 + '春秋冬', K80 = K79 + '兄姉様', K81 = K80 + '質問多', K82 = K81 + '茶皿枚', K83 = K82 + '払笑痛', K84 = K83 + '最続声', K85 = K84 + '弟妹若', K86 = K85 + '送重遅', K87 = K86 + '初台風', K88 = K87 + '怒泣嫌', K89 = K88 + '運守拾', K90 = K89 + '野菜由', K91 = K90 + '負勝悲', K92 = K91 + '別決方', K93 = K92 + '信辞貯', K94 = K93 + '必要変', K95 = K94 + '準備急', K96 = K95 + '予報性', K97 = K96 + '原因代', K98 = K97 + '失敗成', K99 = K98 + '経留職', K100 = K99 + '関係特', K101 = K100 + '感覚思', K102 = K101 + '増減比', K103 = K102 + '違当確', K104 = K103 + '説明解', K105 = K104 + '昔秘密';
 const ks = (s: string) => [...s].map((k) => `k:${k}`);
 export const CHAPTERS: Chapter[] = [
   { title: 'First words', can: 'greet people, say thank you and excuse me, and read ten letters', cover: 'morning',
@@ -2490,6 +2516,58 @@ export const CHAPTERS: Chapter[] = [
         kana: K102, items: [], scene: 'classroom', tags: ['speak'] },
       { title: 'The big check', sub: 'A test on chapters 113 to 115', mins: 12, can: '', next: '', story: 'Mika’s teacher asked her to give the talk again, to the whole school.',
         kana: K102, items: [], scene: 'test', tags: ['read', 'listen'] },
+    ] },
+  { title: 'So that’s why', can: 'explain the reason behind things, say something can’t possibly be, and read 違, 当 and 確', cover: 'reason',
+    story: 'Mika has gone quiet. Aya wants to know why.',
+    sign: { scene: 'kanji75', title: 'You can read this', text: '違います is be different or wrong, 本当 is true, and 確か is certain.' },
+    steps: [
+      { title: 'No wonder you’re tired', sub: '…わけ, りゆう', mins: 12, can: 'You can say no wonder, it’s not that, and there’s no way', story: '“つかれる わけですね.” Aya, to Mika, after a long day.', next: 'Next: can’t possibly.',
+        kana: K102, items: ['w:riyuu', 'g:wake'], scene: 'reason', tags: ['listen', 'speak'] },
+      { title: 'He can’t be lying', sub: '…はずがない, ほんとう', mins: 11, can: 'You can say something can’t possibly be so', story: '“かれが うそを つく はずが ありません.” Aya, about Kenji.', next: 'Next: three kanji.',
+        kana: K102, items: ['w:hontou', 'g:hazuganai'], scene: 'truth', tags: ['listen', 'speak'] },
+      { title: 'Differ, hit, certain', sub: '違 当 確, ちがいます, たしか', mins: 12, can: 'You can read and write 違, 当 and 確', story: 'On Mika’s exam paper: 違 in red. Many times.', next: 'Next: the reason, then the chapter check.',
+        kana: K103, items: [...[...'違当確'].map((k) => `k:${k}`), 'w:chigaimasu', 'w:tashika'], scene: 'kanji75', tags: ['read'] },
+      { title: 'Put it together', sub: 'Mika’s reason and the chapter check', mins: 9, can: '', next: '', story: 'Mika laughed for the first time in a week. Then she opened her textbook.',
+        kana: K103, items: [], scene: 'friends', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'Back in the day', can: 'talk about what you used to do and what one should do, say there’s no need, and read 説, 明 and 解', cover: 'olddays',
+    story: 'Kenji walks by the river where he played with his grandfather.',
+    sign: { scene: 'kanji76', title: 'You can read this', text: '説明 is an explanation, and 理解 is understanding. 明るい means bright.' },
+    steps: [
+      { title: 'I used to play here', sub: '…ものだ, むかし', mins: 12, can: 'You can talk about the past, and how things should be', story: '“よく この かわで あそんだ ものです.” Kenji, at the riverbank.', next: 'Next: no need.',
+        kana: K103, items: ['w:mukashi', 'g:monoda'], scene: 'olddays', tags: ['listen', 'speak'] },
+      { title: 'No need to worry', sub: '…ことはない, せつめい', mins: 11, can: 'You can reassure someone there’s no need', story: '“しんぱいする ことは ありません.” His grandfather’s favourite words.', next: 'Next: three kanji.',
+        kana: K103, items: ['w:setsumei', 'g:kotowanai'], scene: 'explain', tags: ['listen', 'speak'] },
+      { title: 'Explain, bright, solve', sub: '説 明 解, りかい', mins: 12, can: 'You can read and write 説, 明 and 解', story: 'In the new phone box: 説明書. Kenji could read the first two kanji.', next: 'Next: Kenji’s grandfather, then the chapter check.',
+        kana: K104, items: [...[...'説明解'].map((k) => `k:${k}`), 'w:rikai'], scene: 'kanji76', tags: ['read'] },
+      { title: 'Put it together', sub: 'The river and the chapter check', mins: 9, can: '', next: '', story: 'Kenji skipped a stone across the water. Four bounces, like his grandfather.',
+        kana: K104, items: [], scene: 'river', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'The surprise', can: 'say something stayed as it was, say someone pretended, and read 昔, 秘 and 密', cover: 'secret',
+    story: 'Aya’s birthday is coming. Everyone knows except Aya. Or so they think.',
+    sign: { scene: 'kanji77', title: 'You can read this', text: '昔 is long ago, and 秘密 is a secret.' },
+    steps: [
+      { title: 'With the lights off', sub: '…まま', mins: 11, can: 'You can say a state stayed unchanged', story: '“でんきを つけた まま ねて しまいました.” Mika, who was supposed to plan the party.', next: 'Next: pretending.',
+        kana: K104, items: ['g:mama'], scene: 'sleep', tags: ['listen', 'speak'] },
+      { title: 'I pretended not to know', sub: '…ふりをする, ひみつ', mins: 11, can: 'You can say someone pretended', story: '“しらない ふりを しました.” Kenji, very badly.', next: 'Next: three kanji.',
+        kana: K104, items: ['w:himitsu', 'g:furi'], scene: 'pretend', tags: ['listen', 'speak'] },
+      { title: 'Long ago, secret', sub: '昔 秘 密', mins: 11, can: 'You can read and write 昔, 秘 and 密', story: 'On the party card: 秘密. Hidden in Mika’s bag.', next: 'Next: the party, then the chapter check.',
+        kana: K105, items: [...[...'昔秘密'].map((k) => `k:${k}`)], scene: 'kanji77', tags: ['read'] },
+      { title: 'Put it together', sub: 'The surprise party and the chapter check', mins: 9, can: '', next: '', story: 'Aya walked in, and pretended to be surprised. She had known for a week.',
+        kana: K105, items: [], scene: 'party', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'Review: reasons, habits and secrets', can: 'follow わけ, はずがない, ものだ, ことはない, まま and ふり', cover: 'party',
+    story: 'A review of no wonder, can’t possibly, used to, no need, as it is and pretend. Nothing new.',
+    sign: { scene: 'kanji77', title: 'You can read this', text: 'Two hundred and thirty-seven kanji. 本当, 説明, 秘密: true stories, instructions and secrets.' },
+    steps: [
+      { title: 'Read it', sub: 'A reason, a river, a secret', mins: 9, can: 'You can read explanations and memories', story: 'Mika read Kenji’s story about his grandfather.', next: 'Next: the same by ear.',
+        kana: K105, items: [], scene: 'book', tags: ['read'] },
+      { title: 'Listen', sub: 'Reasons by ear', mins: 8, can: 'You can follow explanations and reassurance', story: 'Then Aya told her side of the party.', next: 'Next: your turn.',
+        kana: K105, items: [], scene: 'talk', tags: ['listen'] },
+      { title: 'Your turn', sub: 'Build it and say it', mins: 9, can: 'You can explain, reassure and remember', story: 'Kenji practised a toast for Aya.', next: 'Next: the check for chapters 117 to 119.',
+        kana: K105, items: [], scene: 'party', tags: ['speak'] },
+      { title: 'The big check', sub: 'A test on chapters 117 to 119', mins: 12, can: '', next: '', story: 'Aya kept the party card. 秘密, it still said.',
+        kana: K105, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
 ];
 

@@ -432,6 +432,15 @@ export const KANJI: Kana[] = [
   { k: '増', r: 'fu', mean: 'increase', line: 'fuemasu', hook: 'Earth (土) piled beside a stack that keeps growing: more and more.' },
   { k: '減', r: 'he', mean: 'decrease', line: 'herimasu', hook: 'Water (氵) running out beside everything you own: less and less.' },
   { k: '比', r: 'kura', mean: 'compare', line: 'kurabemasu', hook: 'Two people side by side, the same shape: compare them.' },
+  { k: '違', r: 'chiga', mean: 'differ; wrong', line: 'chigaimasu', hook: 'The road radical (⻌) around a strap pulled two ways: heading different ways.' },
+  { k: '当', r: 'tō', mean: 'hit; right, proper', line: 'hontou', hook: 'Three small marks over a hand: right on target.' },
+  { k: '確', r: 'tashi', mean: 'certain, sure', line: 'tashika', hook: 'A stone beside a bird on its perch: solid and certain.' },
+  { k: '説', r: 'setsu', mean: 'explain; theory', line: 'setsumei', hook: 'Words (言) beside a person opening their hands: explaining.' },
+  { k: '明', r: 'mei', mean: 'bright, clear', line: 'setsumei', hook: 'The sun (日) and the moon (月) together: as bright and clear as can be.' },
+  { k: '解', r: 'kai', mean: 'untie, solve, understand', line: 'rikai', hook: 'A horn, a knife and an ox: take it apart to see how it works.' },
+  { k: '昔', r: 'mukashi', mean: 'long ago', line: 'mukashi', hook: 'Layers of time piled above the sun (日): days long gone.' },
+  { k: '秘', r: 'hi', mean: 'secret', line: 'himitsu', hook: 'A grain plant beside 必: the seed that must be kept hidden.' },
+  { k: '密', r: 'mitsu', mean: 'close, dense; secret', line: 'himitsu', hook: 'A roof over 必 over a mountain (山): packed tight and kept close.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
