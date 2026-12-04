@@ -1,7 +1,7 @@
 /** The course chapters as short steps, plus the generic "learn a row of kana" lesson used by the trainer. */
 import { convoCards } from './convo';
 import { Card } from './engine';
-import { hearNumber, grammarNote, buildLine, meaningOf, dialogue, pickPic, hear, meetKana, writeKana, recallSound, recallLetter, meetWord, spell, typeSound, sayIt, whenPhrase, whichPhrase, choose, shuffle, pick, practise, rl, compareSounds } from './cards';
+import { hearNumber, grammarNote, buildLine, meaningOf, dialogue, pickPic, hear, meetKana, writeKana, recallSound, recallLetter, meetWord, spell, typeSound, sayIt, whenPhrase, whichPhrase, choose, shuffle, pick, practise, rl, compareSounds, fillGap, gapTier, GapTier } from './cards';
 import { soundAlike, KANJI } from './data/kana';
 import { sayLine } from './audio';
 import { h } from './ui';
@@ -35,8 +35,22 @@ export function wordSet(ids: string[], old: string[] = []): Card[] {
 const GREET = ['ohayo', 'konnichiwa', 'konbanwa'], ALLP = [...GREET, 'arigato', 'sumimasen'];
 /** A step's cards. The last step of a chapter ends with the chapter's spoken conversation, when it has one. */
 export function stepCards(n: number, base: string[] = S.kana): Card[] {
-  const cards = stepCards0(n, base), w = where(n);
+  const cards = withGaps(stepCards0(n, base), gapTier(where(n).ch)), w = where(n);
   return w.i === w.count - 1 ? [...cards, ...convoCards(w.ch)] : cards;
+}
+/** Fill-the-gap ladder: an ungraded gap before the step's first sentence build, and a graded one (another line, same grammar) before its first graded build. */
+export function withGaps(cards: Card[], tier: GapTier): Card[] {
+  const out = [...cards], builds = cards.filter((c) => c.gap && L[c.gap.id]?.chunks.length >= 2);
+  if (!builds.length) return out;
+  const first = builds[0], g = first.gap!;
+  out.splice(out.indexOf(first), 0, practise(fillGap(g.id, g.pool, first.item ?? first.learn, tier)));
+  const graded = builds.find((c) => !c.practice && c.item);
+  if (graded) {
+    const built = new Set(builds.map((c) => c.gap!.id)), pool = graded.gap!.pool;
+    const line = pool.find((x) => !built.has(x) && L[x]?.chunks.length >= 2 && L[x].chunks.every((c) => c[1])) ?? graded.gap!.id;
+    out.splice(out.indexOf(graded), 0, fillGap(line, pool, graded.item, tier));
+  }
+  return out;
 }
 function stepCards0(n: number, base: string[] = S.kana): Card[] {
   if (n >= 729) return chapter175(n - 729);
