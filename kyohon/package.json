@@ -19,8 +19,8 @@
     "@capacitor/haptics": "^8.0.2",
     "@capacitor/local-notifications": "^8.3.1",
     "@capacitor/share": "^8.0.3",
-    "@fontsource/lexend": "^5.3.0",
-    "@fontsource/zen-maru-gothic": "^5.3.1"
+    "@fontsource/klee-one": "^5.3.1",
+    "@fontsource/lexend": "^5.3.0"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.6.0",

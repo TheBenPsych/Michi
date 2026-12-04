@@ -1,7 +1,12 @@
-/* Lexend for Latin/romaji (readability), Zen Maru Gothic for kana/kanji (clean, textbook-shaped kana: き さ keep their separate strokes). Bundled offline. */
-@font-face { font-family: 'Lexend'; font-display: swap; font-weight: 100 599; src: url('@fontsource/lexend/files/lexend-latin-500-normal.woff2') format('woff2'); }
+/* Lexend for Latin/romaji. Klee One (textbook/kyokasho-style) for ALL kana/kanji: its letters match the handwritten forms taught on the writing pad (one-stroke そ, split さ き り). Use only this one Japanese font everywhere; other fonts appear only in the later 'Reading other fonts' lesson. Bundled offline. */
 @font-face { font-family: 'Lexend'; font-display: swap; font-weight: 600 900; src: url('@fontsource/lexend/files/lexend-latin-700-normal.woff2') format('woff2'); }
 @font-face { font-family: 'Lexend'; font-display: swap; font-weight: 100 599; src: url('@fontsource/lexend/files/lexend-latin-ext-500-normal.woff2') format('woff2'); unicode-range: U+0100-024F, U+1E00-1EFF; }
 @font-face { font-family: 'Lexend'; font-display: swap; font-weight: 600 900; src: url('@fontsource/lexend/files/lexend-latin-ext-700-normal.woff2') format('woff2'); unicode-range: U+0100-024F, U+1E00-1EFF; }
-@font-face { font-family: 'Zen Maru Gothic'; font-display: swap; font-weight: 100 599; src: url('@fontsource/zen-maru-gothic/files/zen-maru-gothic-japanese-500-normal.woff2') format('woff2'); }
-@font-face { font-family: 'Zen Maru Gothic'; font-display: swap; font-weight: 600 900; src: url('@fontsource/zen-maru-gothic/files/zen-maru-gothic-japanese-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Klee One'; font-display: swap; font-weight: 100 900; src: url('@fontsource/klee-one/files/klee-one-japanese-600-normal.woff2') format('woff2'); }
+/* Other looks, used ONLY by the 'Reading other fonts' chapter (after N5). Kana + course kanji only (scripts/subset-fonts.py). */
+@font-face { font-family: 'V Gothic'; font-display: block; src: url('./assets/fonts/v-gothic.woff2') format('woff2'); }
+@font-face { font-family: 'V Mincho'; font-display: block; src: url('./assets/fonts/v-mincho.woff2') format('woff2'); }
+@font-face { font-family: 'V Sans'; font-display: block; src: url('./assets/fonts/v-sans.woff2') format('woff2'); }
+@font-face { font-family: 'V Pen'; font-display: block; src: url('./assets/fonts/v-pen.woff2') format('woff2'); }
+@font-face { font-family: 'V Brush'; font-display: block; src: url('./assets/fonts/v-brush.woff2') format('woff2'); }
+@font-face { font-family: 'V Pop'; font-display: block; src: url('./assets/fonts/v-pop.woff2') format('woff2'); }
