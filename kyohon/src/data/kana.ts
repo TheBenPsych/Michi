@@ -531,6 +531,15 @@ export const KANJI: Kana[] = [
   { k: '早', r: 'haya', mean: 'early', line: 'hayaku', hook: 'The sun (日) just above the ten (十) on the horizon: early in the day.' },
   { k: '少', r: 'suko', mean: 'a little, few', line: 'sukoshi', hook: 'Small (小) with one more stroke sweeping away: a little less, a few.', like: '小' },
   { k: '力', r: 'chikara', mean: 'strength, power', line: 'chikara', hook: 'An arm flexed to show its muscle: strength.' },
+  { k: '始', r: 'haji', mean: 'begin', line: 'hajimarimasu', hook: 'A woman (女) on the left and a mouth (口) under a nose on the right: the first breath, the beginning.' },
+  { k: '持', r: 'mo', mean: 'hold, have', line: 'mochimasu', hook: 'A hand (扌) beside a temple (寺): holding on to something precious.', like: '時' },
+  { k: '開', r: 'a', mean: 'open', line: 'akemasu', hook: 'A double gate with the bar lifted out by two hands: open.', like: '間' },
+  { k: '赤', r: 'aka', mean: 'red', line: 'akai', hook: 'Earth (土) over a fire burning below: red.' },
+  { k: '青', r: 'ao', mean: 'blue', line: 'aoi', hook: 'New shoots on top, the moon (月) below: the blue-green of young plants at night.' },
+  { k: '黒', r: 'kuro', mean: 'black', line: 'kuroi', hook: 'A smoky window over a fire, with soot rising: black.' },
+  { k: '色', r: 'iro', mean: 'colour', line: 'iro', hook: 'A person bending over another: the colour that comes to their faces.' },
+  { k: '味', r: 'aji', mean: 'taste', line: 'aji', hook: 'A mouth (口) beside a tree (木) not yet fully grown: tasting fruit before it is ripe.', like: '妹' },
+  { k: '夕', r: 'yū', mean: 'evening', line: 'yuugata', hook: 'A crescent moon low in the sky: early evening.', like: '多' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
