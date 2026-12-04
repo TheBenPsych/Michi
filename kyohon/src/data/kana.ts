@@ -351,6 +351,15 @@ export const KANJI: Kana[] = [
   { k: '結', r: 'ketsu', mean: 'tie, join', line: 'kekkon', hook: 'Thread on the left and a lucky knot on the right: tie the two together.' },
   { k: '婚', r: 'kon', mean: 'marriage', line: 'kekkon', hook: 'A woman (女) beside a setting sun (日): weddings were once held at dusk.' },
   { k: '主', r: 'shu', mean: 'main; master', line: 'shujin', hook: 'A lamp with a flame on top: the head of the house keeps the light. 主人 is husband.', like: '生' },
+  { k: '宿', r: 'shuku', mean: 'stay, lodge', line: 'shukudai', hook: 'A roof over a person (亻) and a hundred (百): an inn where a hundred guests stay.' },
+  { k: '題', r: 'dai', mean: 'title, topic', line: 'shukudai', hook: 'A sun over a foot, beside a big head: the title at the head of the page.' },
+  { k: '図', r: 'to', mean: 'drawing, map', line: 'toshokan', hook: 'A frame with a drawing inside it: a plan or a map.', like: '国' },
+  { k: '試', r: 'shi', mean: 'try, test', line: 'shiken', hook: 'Words (言) beside a builder’s square: try your words out.' },
+  { k: '験', r: 'ken', mean: 'test, check', line: 'shiken', hook: 'A horse on the left: you test a horse before you buy it.' },
+  { k: '終', r: 'o', mean: 'end, finish', line: 'owarimasu', hook: 'Thread on the left and winter on the right: the year’s thread ends in winter.' },
+  { k: '洋', r: 'yō', mean: 'ocean; Western', line: 'youfuku', hook: 'Water (氵) beside a sheep with horns: from across the ocean, the West.' },
+  { k: '服', r: 'fuku', mean: 'clothes', line: 'youfuku', hook: 'The moon (月) beside a kneeling person: clothes made to fit the body.' },
+  { k: '貸', r: 'ka', mean: 'lend', line: 'kashimasu', hook: 'A person above a pile of money, handing it over: lend.', like: '借' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
