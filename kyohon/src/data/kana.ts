@@ -441,6 +441,15 @@ export const KANJI: Kana[] = [
   { k: '昔', r: 'mukashi', mean: 'long ago', line: 'mukashi', hook: 'Layers of time piled above the sun (日): days long gone.' },
   { k: '秘', r: 'hi', mean: 'secret', line: 'himitsu', hook: 'A grain plant beside 必: the seed that must be kept hidden.' },
   { k: '密', r: 'mitsu', mean: 'close, dense; secret', line: 'himitsu', hook: 'A roof over 必 over a mountain (山): packed tight and kept close.' },
+  { k: '頼', r: 'tano', mean: 'request; rely on', line: 'tanomimasu', hook: 'A bundle on the left, a head on the right: bowing your head to ask a favour.' },
+  { k: '伝', r: 'tsuta', mean: 'pass on, convey', line: 'tsutaemasu', hook: 'A person (亻) beside a cloud of words drifting away: passing the message on.' },
+  { k: '届', r: 'todo', mean: 'deliver, reach', line: 'todokimasu', hook: 'A door frame over something sent out: it reaches the door.' },
+  { k: '熱', r: 'netsu', mean: 'heat; fever', line: 'netsu', hook: 'A hand holding a plant over four flames: hot.' },
+  { k: '薬', r: 'kusuri', mean: 'medicine', line: 'kusuri', hook: 'Grass (艹) over music (楽): the plant that makes you feel good again.' },
+  { k: '治', r: 'nao', mean: 'heal; govern', line: 'naorimasu', hook: 'Water (氵) beside a platform (台): calm waters, everything settles and heals.', like: '台' },
+  { k: '忘', r: 'wasu', mean: 'forget', line: 'wasuremasu', hook: 'Something gone, on top of the heart (心): it slipped from your heart.' },
+  { k: '注', r: 'chū', mean: 'pour; pay attention', line: 'chuui', hook: 'Water (氵) beside a lord (主): pour carefully, pay attention.', like: '主' },
+  { k: '意', r: 'i', mean: 'mind, meaning', line: 'chuui', hook: 'A sound (音) over a heart (心): what the heart says is your meaning.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
