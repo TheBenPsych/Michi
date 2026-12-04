@@ -33,6 +33,10 @@ export function wordSet(ids: string[], old: string[] = []): Card[] {
 
 const GREET = ['ohayo', 'konnichiwa', 'konbanwa'], ALLP = [...GREET, 'arigato', 'sumimasen'];
 export function stepCards(n: number, base: string[] = S.kana): Card[] {
+  if (n >= 729) return chapter175(n - 729);
+  if (n >= 725) return chapter174(n - 725, base);
+  if (n >= 721) return chapter173(n - 721, base);
+  if (n >= 717) return chapter172(n - 717, base);
   if (n >= 713) return chapter171(n - 713);
   if (n >= 709) return chapter170(n - 709, base);
   if (n >= 705) return chapter169(n - 705, base);
@@ -417,7 +421,7 @@ function chapter6(n: number, base: string[]): Card[] {
 }
 
 /** A question about a short text: shown to read, or played to hear. Only material from earlier chapters, so it may be graded. */
-const INTRO: Record<string, 'f' | 'm'> = { r_aya: 'f', r_kato: 'm', r_sato: 'm', r_mika: 'f', r_menu: 'f', r_store: 'm', r_cups: 'f', r_diary: 'f', r_kenji: 'm', r_invite: 'f', r_room: 'f', r_weekend: 'm', r_note: 'f', r_postcard: 'f', r_likes: 'm', r_town: 'f', r_sign: 'm', r_morning: 'f', r_way: 'f', r_family: 'f', r_now: 'm', r_aya2: 'f', r_message: 'f', r_chat: 'm', r_party: 'f', r_weekend2: 'f', r_photo: 'm', r_cinema: 'f', r_seasons: 'f', r_plan: 'm', r_nowhere: 'f', r_dream: 'f', r_holiday: 'm', r_never: 'f', r_doctor: 'm', r_forecast: 'f', r_excuse: 'f', r_kafe: 'f', r_n5_mail: 'f', r_n5_diary: 'm', r_n5_notice: 'f', r_baito: 'm', r_shokudou: 'f', r_kuukou: 'm', r_tanjoubi: 'f', r_soudan: 'm', r_kazoku: 'f', r_ryokan: 'f', r_junbi: 'm', r_hashiru: 'm', r_tetsudai: 'f', r_onegai: 'm', r_kodomo: 'f', r_uwasa: 'f', r_hikkoshi: 'f', r_kami: 'm', r_sushiya: 'm', r_heya: 'f', r_jugyou: 'f', r_shachou: 'm', r_orei: 'f', r_hazu: 'f', r_denwa: 'm', r_taihen: 'f', r_hon: 'f', r_dorobou: 'f', r_imouto: 'm', r_taifuu: 'f', r_kosodate: 'f', r_oya: 'm', r_shiken: 'f', r_shiai: 'f', r_kimeta: 'm', r_uso: 'f', r_shuukan: 'f', r_tenkin: 'm', r_yohou: 'f', r_ryuugaku: 'f', r_mensetsu: 'm', r_koukan: 'f', r_furusato: 'm', r_happyou: 'f', r_jikan: 'm', r_wake: 'f', r_mukashi: 'm', r_himitsu: 'f', r_dengon: 'm', r_kaze: 'f', r_tsuideni: 'f', r_kaigi: 'm', r_chigai: 'f', r_kaimono: 'f', r_shiaibi: 'm', r_make: 'f', r_mirai: 'f', r_chousa: 'm', r_kagi: 'f', r_denki: 'f', r_shinsha: 'f', r_senpai: 'f', r_kokyou: 'f', r_kankou: 'm', r_kokusai: 'f', r_kikai: 'f', r_kyouto: 'f', r_hikkoshibi: 'f', r_renshuu: 'm', r_shigoto: 'm', r_semaiheya: 'f', r_tsuukin: 'f', r_kenji_happyou: 'm', r_tenrankai: 'f', r_katazuke: 'f', r_marason: 'm', r_shuuden: 'f', r_shizen: 'f', r_panya: 'm', r_shoubu: 'f', r_meibutsu: 'f', r_kouhai: 'm', r_kouzui: 'f', r_chikoku: 'f', r_konsaato: 'f', r_borantia: 'm', r_mokuhyou: 'f' };
+const INTRO: Record<string, 'f' | 'm'> = { r_aya: 'f', r_kato: 'm', r_sato: 'm', r_mika: 'f', r_menu: 'f', r_store: 'm', r_cups: 'f', r_diary: 'f', r_kenji: 'm', r_invite: 'f', r_room: 'f', r_weekend: 'm', r_note: 'f', r_postcard: 'f', r_likes: 'm', r_town: 'f', r_sign: 'm', r_morning: 'f', r_way: 'f', r_family: 'f', r_now: 'm', r_aya2: 'f', r_message: 'f', r_chat: 'm', r_party: 'f', r_weekend2: 'f', r_photo: 'm', r_cinema: 'f', r_seasons: 'f', r_plan: 'm', r_nowhere: 'f', r_dream: 'f', r_holiday: 'm', r_never: 'f', r_doctor: 'm', r_forecast: 'f', r_excuse: 'f', r_kafe: 'f', r_n5_mail: 'f', r_n5_diary: 'm', r_n5_notice: 'f', r_baito: 'm', r_shokudou: 'f', r_kuukou: 'm', r_tanjoubi: 'f', r_soudan: 'm', r_kazoku: 'f', r_ryokan: 'f', r_junbi: 'm', r_hashiru: 'm', r_tetsudai: 'f', r_onegai: 'm', r_kodomo: 'f', r_uwasa: 'f', r_hikkoshi: 'f', r_kami: 'm', r_sushiya: 'm', r_heya: 'f', r_jugyou: 'f', r_shachou: 'm', r_orei: 'f', r_hazu: 'f', r_denwa: 'm', r_taihen: 'f', r_hon: 'f', r_dorobou: 'f', r_imouto: 'm', r_taifuu: 'f', r_kosodate: 'f', r_oya: 'm', r_shiken: 'f', r_shiai: 'f', r_kimeta: 'm', r_uso: 'f', r_shuukan: 'f', r_tenkin: 'm', r_yohou: 'f', r_ryuugaku: 'f', r_mensetsu: 'm', r_koukan: 'f', r_furusato: 'm', r_happyou: 'f', r_jikan: 'm', r_wake: 'f', r_mukashi: 'm', r_himitsu: 'f', r_dengon: 'm', r_kaze: 'f', r_tsuideni: 'f', r_kaigi: 'm', r_chigai: 'f', r_kaimono: 'f', r_shiaibi: 'm', r_make: 'f', r_mirai: 'f', r_chousa: 'm', r_kagi: 'f', r_denki: 'f', r_shinsha: 'f', r_senpai: 'f', r_kokyou: 'f', r_kankou: 'm', r_kokusai: 'f', r_kikai: 'f', r_kyouto: 'f', r_hikkoshibi: 'f', r_renshuu: 'm', r_shigoto: 'm', r_semaiheya: 'f', r_tsuukin: 'f', r_kenji_happyou: 'm', r_tenrankai: 'f', r_katazuke: 'f', r_marason: 'm', r_shuuden: 'f', r_shizen: 'f', r_panya: 'm', r_shoubu: 'f', r_meibutsu: 'f', r_kouhai: 'm', r_kouzui: 'f', r_chikoku: 'f', r_konsaato: 'f', r_borantia: 'm', r_mokuhyou: 'f', r_yuurei: 'f', r_shucchou: 'm', r_wagaya: 'f' };
 function about(id: string, by: 'read' | 'hear', q: string, right: string, wrong: string[]): Card {
   return choose({ tag: by === 'read' ? 'read' : 'listen', cols: 1, prompt: by === 'read' ? `Read it. ${q}` : `Listen. ${q}`,
     pre: by === 'read' ? () => rl(id) : undefined, audio: by === 'hear' ? () => sayLine(id, INTRO[id]) : undefined,
@@ -5033,5 +5037,107 @@ function chapter171(n: number): Card[] {
       buildLine(pick(KOSO, 1)[0], KOSO, 'g:koso'), meaningOf(pick(TOSHITARA, 1)[0], TOSHITARA, 'g:toshitara'),
     ]),
     sayIt({ id: 's_bunya_oite', cue: 'Last one: introduce a professor at a talk. Say that in this field, he is well known.', scene: 'interview', text: true, item: 'g:nioite' }),
+  ];
+}
+
+const NANTE = ['s_yuurei_nante', 's_uso_nante', 's_benkyou_nante', 's_aeru_nante'], MONOKA = ['s_nidoto_monoka', 's_makeru_monoka', 's_shinjiru_monoka', 's_wasureru_monoka'];
+const IJOU = ['s_yakusoku_ijou', 's_hikiuketa_ijou', 's_keiyaku_ijou', 's_nihon_ijou'], ZARU = ['s_okizaru', 's_yasumazaru', 's_yarazaru', 's_chuushi_zaru'];
+const NAGARAMO = ['s_semai_nagaramo', 's_chiisai_nagaramo', 's_makenagaramo', 's_shitte_nagaramo'], MAI = ['s_osake_mai', 's_uso_mai', 's_ame_mai', 's_kare_mai'];
+const J117 = [...'同答正'], J118 = [...'短太軽'], J119 = [...'死止有'], W42 = ['yuurei', 'nidoto', 'keiyaku', 'shucchou', 'wagaya', 'kinshu'];
+function chapter172(n: number, base: string[]): Card[] {
+  if (n === 0) return gStep(['yuurei'], ['mahou'], 'nante', NANTE, [
+    practise(choose({ tag: 'read', item: 'g:nante', cols: 1, prompt: 'Studying? How BORING: べんきょう＿ つまらない', opts: [{ jp: 'なんて', ok: true }, { jp: 'こそ' }, { jp: 'さえ' }], ok: 'Correct. なんて makes light of it.', no: 'Making light of something: なんて.' })),
+    choose({ tag: 'read', item: 'g:nante', cols: 1, prompt: 'こんな ところで あえるなんて! How does the speaker feel?', opts: [{ jp: 'Happily surprised', ok: true }, { jp: 'Annoyed' }, { jp: 'Bored' }], ok: 'Correct.', no: 'なんて here shows happy surprise.' })],
+    sayIt({ id: 's_yuurei_nante', cue: 'Your friend is scared to enter the haunted house. Say there’s no such thing as ghosts.', scene: 'ghost', text: true, item: 'g:nante' }));
+  if (n === 1) return gStep(['nidoto'], ['yuurei'], 'monoka', MONOKA, [
+    practise(choose({ tag: 'read', item: 'g:monoka', cols: 1, prompt: 'There’s NO WAY I’ll lose!: まける ＿!', opts: [{ jp: 'ものか', ok: true }, { jp: 'ものだ' }, { jp: 'ことか' }], ok: 'Correct. ものか: no way!', no: 'A strong no way: ものか.' })),
+    choose({ tag: 'read', item: 'g:monoka', cols: 1, prompt: 'だれが そんな はなしを しんじる ものか means…', opts: [{ jp: 'Nobody would believe that', ok: true }, { jp: 'Who believes that story?' }, { jp: 'Everyone believes it' }], ok: 'Correct. A strong denial.', no: 'ものか turns it into a strong no: nobody would.' })],
+    sayIt({ id: 's_nidoto_monoka', cue: 'The waiter was rude and the food was cold. Tell your friend you’ll never go to that shop again.', scene: 'angry', text: true, item: 'g:monoka' }));
+  if (n === 2) return kanjiStep(J117, [...J114, ...J115, ...J116], [], [], base);
+  return [
+    practise(about('r_yuurei', 'read', 'Where did Mika go?', 'A haunted house', ['A temple', 'A cinema'])), about('r_yuurei', 'read', 'What did she think beforehand?', 'Ghosts don’t exist', ['It would be fun', 'It would be closed']),
+    about('r_yuurei', 'hear', 'Will she go again?', 'Never', ['Next week', 'Maybe']),
+    dialogue('The haunted house.', [['Mika', 'f', 's_aeru_nante'], ['Kenji', 'm', 's_shinjiru_monoka'], ['Mika', 'f', 's_makeru_monoka'], ['Kenji', 'm', 's_benkyou_nante']]),
+    ...shuffle<Card>([
+      recallSound(pick(J117, 1)[0]), recallLetter(pick(J117, 1)[0]), writeKana(pick(J117, 1)[0], 'free'),
+      spell('yuurei', 'audio'), spell('nidoto', 'pic'), spell('kotae', 'audio'),
+      buildLine(pick(NANTE, 1)[0], NANTE, 'g:nante'), meaningOf(pick(MONOKA, 1)[0], MONOKA, 'g:monoka'), buildLine(pick(MONOKA, 1)[0], MONOKA, 'g:monoka'),
+    ]),
+    sayIt({ id: 's_uso_nante', cue: 'Last one: your friend says your honest colleague lied. Say you can’t believe he would lie.', scene: 'lie', text: true, item: 'g:nante' }),
+  ];
+}
+function chapter173(n: number, base: string[]): Card[] {
+  if (n === 0) return gStep(['keiyaku'], ['nidoto'], 'ijouwa', IJOU, [
+    practise(choose({ tag: 'read', item: 'g:ijouwa', cols: 1, prompt: 'SINCE I took it on, I’ll see it through: ひきうけた ＿、さいごまで やります', opts: [{ jp: 'いじょうは', ok: true }, { jp: 'うちに' }, { jp: 'わりに' }], ok: 'Correct. いじょうは: now that.', no: 'Now that, so I must: いじょうは.' })),
+    choose({ tag: 'read', item: 'g:ijouwa', cols: 1, prompt: 'What usually comes after いじょうは?', opts: [{ jp: 'A duty or a resolve', ok: true }, { jp: 'A question' }, { jp: 'A surprise' }], ok: 'Correct: なければ ならない, べきだ…', no: 'いじょうは leads to a duty or resolve.' })],
+    sayIt({ id: 's_yakusoku_ijou', cue: 'Your friend says you could just cancel. Say now that you’ve promised, you have to keep it.', scene: 'handshake', text: true, item: 'g:ijouwa' }));
+  if (n === 1) return gStep(['shucchou'], ['keiyaku'], 'zaruoenai', ZARU, [
+    practise(choose({ tag: 'read', item: 'g:zaruoenai', cols: 1, prompt: 'If the boss says so, you HAVE TO do it: やら＿を えません', opts: [{ jp: 'ざる', ok: true }, { jp: 'ない' }, { jp: 'ず' }], ok: 'Correct. ざるを えない: no choice.', no: 'No choice: やらざるを えません.' })),
+    choose({ tag: 'read', item: 'g:zaruoenai', cols: 1, prompt: 'する becomes…', opts: [{ jp: 'せざるを えない', ok: true }, { jp: 'しざるを えない' }, { jp: 'すざるを えない' }], ok: 'Correct.', no: 'する is irregular: せざるを えない.' })],
+    sayIt({ id: 's_okizaru', cue: 'Your friend invites you out tonight. Say you have a business trip tomorrow, so you’ve no choice but to get up early.', scene: 'businesstrip', text: true, item: 'g:zaruoenai' }));
+  if (n === 2) return kanjiStep(J118, [...J115, ...J116, ...J117], [], [], base);
+  return [
+    practise(about('r_shucchou', 'read', 'Where is Kenji going?', 'Osaka', ['Kyoto', 'Tokyo'])), about('r_shucchou', 'read', 'Does he want to go?', 'Not really', ['Yes, very much', 'He doesn’t mind']),
+    about('r_shucchou', 'hear', 'How is he travelling?', 'By bullet train', ['By plane', 'By car']),
+    dialogue('The business trip.', [['Kenji', 'm', 's_hikiuketa_ijou'], ['Aya', 'f', 's_yasumazaru'], ['Kenji', 'm', 's_yarazaru'], ['Aya', 'f', 's_nihon_ijou']]),
+    ...shuffle<Card>([
+      recallSound(pick(J118, 1)[0]), recallLetter(pick([...J117, ...J118], 1)[0]), writeKana(pick(J118, 1)[0], 'free'),
+      spell('keiyaku', 'audio'), spell('shucchou', 'pic'), spell('karui', 'audio'),
+      buildLine(pick(IJOU, 1)[0], IJOU, 'g:ijouwa'), meaningOf(pick(ZARU, 1)[0], ZARU, 'g:zaruoenai'), buildLine(pick(ZARU, 1)[0], ZARU, 'g:zaruoenai'),
+    ]),
+    sayIt({ id: 's_keiyaku_ijou', cue: 'Last one: you hate your new gym, but you signed a year’s contract. Say now that you’ve signed, you can’t quit.', scene: 'contract', text: true, item: 'g:ijouwa' }),
+  ];
+}
+function chapter174(n: number, base: string[]): Card[] {
+  if (n === 0) return gStep(['wagaya'], ['shucchou'], 'nagaramo', NAGARAMO, [
+    practise(choose({ tag: 'read', item: 'g:nagaramo', cols: 1, prompt: 'Small AS it is, it works hard: ちいさい＿、よく はたらきます', opts: [{ jp: 'ながらも', ok: true }, { jp: 'ながら' }, { jp: 'ばかりか' }], ok: 'Correct. ながらも: although.', no: 'Although: ながらも.' })),
+    choose({ tag: 'read', item: 'g:nagaramo', cols: 1, prompt: 'しって いながらも、なにも いいませんでした means…', opts: [{ jp: 'Even though he knew, he said nothing', ok: true }, { jp: 'While he knew it, he spoke' }, { jp: 'He didn’t know, so he said nothing' }], ok: 'Correct.', no: 'ながらも: although he knew.' })],
+    sayIt({ id: 's_semai_nagaramo', cue: 'Show a friend round your tiny flat. Say it’s small, but it’s your happy home.', scene: 'ourhome', text: true, item: 'g:nagaramo' }));
+  if (n === 1) return gStep(['kinshu'], ['wagaya'], 'mai', MAI, [
+    practise(choose({ tag: 'read', item: 'g:mai', cols: 1, prompt: 'I will NEVER lie again: にどと うそは つく＿', opts: [{ jp: 'まい', ok: true }, { jp: 'べき' }, { jp: 'ほど' }], ok: 'Correct. まい: will not.', no: 'A firm won’t: まい.' })),
+    choose({ tag: 'read', item: 'g:mai', cols: 1, prompt: 'かれは もう くるまい. What does the speaker think?', opts: [{ jp: 'He probably won’t come now', ok: true }, { jp: 'He must come' }, { jp: 'He came already' }], ok: 'Correct. About others, まい is a guess.', no: 'About others, まい guesses: probably won’t.' })],
+    sayIt({ id: 's_osake_mai', cue: 'The morning after a big party, swear to yourself: you will not drink any more.', scene: 'nodrink', text: true, item: 'g:mai' }));
+  if (n === 2) return kanjiStep(J119, [...J116, ...J117, ...J118], [], [], base);
+  return [
+    practise(about('r_wagaya', 'read', 'What is Aya’s flat like?', 'Small but warm', ['Big and cold', 'New and expensive'])), about('r_wagaya', 'read', 'What has she given up?', 'Alcohol', ['Coffee', 'Sweets']),
+    about('r_wagaya', 'hear', 'Why did she give it up?', 'For her health', ['To save money', 'For a bet']),
+    dialogue('A healthier life.', [['Aya', 'f', 's_chiisai_nagaramo'], ['Kenji', 'm', 's_makenagaramo'], ['Aya', 'f', 's_uso_mai'], ['Kenji', 'm', 's_kare_mai']]),
+    ...shuffle<Card>([
+      recallSound(pick(J119, 1)[0]), recallLetter(pick([...J118, ...J119], 1)[0]), writeKana(pick(J119, 1)[0], 'free'),
+      spell('wagaya', 'audio'), spell('kinshu', 'pic'), spell('yuumei', 'audio'),
+      buildLine(pick(NAGARAMO, 1)[0], NAGARAMO, 'g:nagaramo'), meaningOf(pick(MAI, 1)[0], MAI, 'g:mai'), buildLine(pick(MAI, 1)[0], MAI, 'g:mai'),
+    ]),
+    sayIt({ id: 's_ame_mai', cue: 'Last one: your friend wants to take an umbrella to the picnic. Look at the clear sky and say it probably won’t rain.', scene: 'sunny', text: true, item: 'g:mai' }),
+  ];
+}
+function chapter175(n: number): Card[] {
+  const q = about;
+  if (n === 0) return [
+    practise(q('r_yuurei', 'read', 'Who invited Mika?', 'A friend', ['Her manager', 'Kenji'])), q('r_yuurei', 'read', 'How was the haunted house?', 'Terrifying', ['Boring', 'Funny']),
+    practise(q('r_shucchou', 'read', 'When is Kenji’s trip?', 'Next week', ['Tomorrow', 'Next month'])), q('r_shucchou', 'read', 'Why must he go?', 'He took it on', ['His boss is ill', 'He loves Osaka']),
+    practise(q('r_wagaya', 'read', 'Is Aya’s home big?', 'No, it’s small', ['Yes', 'Quite big'])), q('r_wagaya', 'read', 'What has she decided?', 'Not to drink any more', ['To move house', 'To get a cat']),
+  ];
+  if (n === 1) return [
+    practise(q('r_yuurei', 'hear', 'Did Mika believe in ghosts before?', 'No', ['Yes', 'A little'])), q('r_shucchou', 'hear', 'What time is Kenji’s train?', 'Six in the morning', ['Noon', 'Nine at night']),
+    practise(q('r_wagaya', 'hear', 'What is warm?', 'Her home', ['The weather', 'Her tea'])), q('r_yuurei', 'hear', 'Will Mika go back?', 'Never', ['Tomorrow', 'With Kenji']),
+    meaningOf(pick(NANTE, 1)[0], NANTE, 'g:nante'), meaningOf(pick(IJOU, 1)[0], IJOU, 'g:ijouwa'), meaningOf(pick(NAGARAMO, 1)[0], NAGARAMO, 'g:nagaramo'), meaningOf(pick(MAI, 1)[0], MAI, 'g:mai'),
+  ];
+  if (n === 2) return [
+    dialogue('Sunday lunch.', [['Mika', 'f', 's_yuurei_nante'], ['Kenji', 'm', 's_okizaru'], ['Aya', 'f', 's_osake_mai'], ['Mika', 'f', 's_wasureru_monoka']]),
+    practise(buildLine('s_nidoto_monoka', MONOKA, 'g:monoka')), buildLine('s_yakusoku_ijou', IJOU, 'g:ijouwa'), buildLine('s_semai_nagaramo', NAGARAMO, 'g:nagaramo'),
+    sayIt({ id: 's_benkyou_nante', cue: 'Play a grumpy teenager: say studying is boring.', scene: 'homework', text: true, item: 'g:nante' }),
+    sayIt({ id: 's_wasureru_monoka', cue: 'At your wedding, tell your partner you’ll never forget this day.', scene: 'wedding', text: true, item: 'g:monoka' }),
+    sayIt({ id: 's_chuushi_zaru', cue: 'You organise a picnic. Announce that because of the rain, you have to call it off.', scene: 'rain', text: true, item: 'g:zaruoenai' }),
+    sayIt({ id: 's_shitte_nagaramo', cue: 'Tell a friend about a colleague who kept a secret: even though he knew, he said nothing.', scene: 'secret', text: true, item: 'g:nagaramo' }),
+  ];
+  const J = [...J117, ...J118, ...J119];
+  return [
+    ...shuffle<Card>([
+      recallSound(pick(J, 1)[0]), recallSound(pick(J, 1)[0]), recallLetter(pick(J, 1)[0]), writeKana(pick(J, 1)[0], 'free'), writeKana(pick(J, 1)[0], 'free'),
+      ...pick(W42, 4).map((id, i) => spell(id, i % 2 ? 'audio' : 'pic')),
+      buildLine(pick(NANTE, 1)[0], NANTE, 'g:nante'), meaningOf(pick(MONOKA, 1)[0], MONOKA, 'g:monoka'), buildLine(pick(IJOU, 1)[0], IJOU, 'g:ijouwa'), meaningOf(pick(ZARU, 1)[0], ZARU, 'g:zaruoenai'),
+      buildLine(pick(NAGARAMO, 1)[0], NAGARAMO, 'g:nagaramo'), meaningOf(pick(MAI, 1)[0], MAI, 'g:mai'),
+    ]),
+    sayIt({ id: 's_yasumazaru', cue: 'Last one: your colleague is coughing at their desk. Tell them if they’re ill, they have to take time off.', scene: 'sickbed', text: true, item: 'g:zaruoenai' }),
   ];
 }
