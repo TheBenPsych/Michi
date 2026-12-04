@@ -31,6 +31,7 @@ export type Scene = 'morning' | 'day' | 'evening' | 'gift' | 'excuse' | 'house' 
   | 'dream' | 'cleaning' | 'laundry' | 'climb' | 'fuji' | 'hobby' | 'fishing' | 'globe' | 'exitdoor' | 'cakes' | 'kanji27' | 'kanji28' | 'kanji29'
   | 'head' | 'stomach' | 'throat' | 'sickbed' | 'fever' | 'medicine' | 'exam' | 'body' | 'cloudy' | 'hospital' | 'tower' | 'handshake' | 'forecast' | 'kanji30' | 'kanji31' | 'kanji32'
   | 'tissue' | 'icedtea' | 'cd' | 'fork' | 'sofa' | 'film35' | 'chef' | 'waiter' | 'halloween' | 'coaster' | 'checkin' | 'walking' | 'cafemenu' | 'n5cert'
+  | 'interview' | 'payslip' | 'driving' | 'cando' | 'food' | 'vegetables' | 'spicy' | 'bored' | 'sweet' | 'rice' | 'fish' | 'oneday' | 'tally' | 'sky' | 'airport' | 'kanji33' | 'kanji34' | 'kanji35'
   | 'cafe' | 'cocoa' | 'kiwi' | 'icecream' | 'ski' | 'sauce' | 'yum' | 'cakesign' | 'menu' | 'pointing';
 
 export interface Phrase { id: string; scene: Scene; when: string; cue: string }
@@ -147,6 +148,7 @@ export const WORDS: Word[] = [
   { id: 'shiken', scene: 'exam', step: 249 }, { id: 'karada', scene: 'body', step: 250 }, { id: 'kumori', scene: 'cloudy', step: 252 }, { id: 'byouin', scene: 'hospital', step: 252 },
   { id: 'kaisha', scene: 'tower', step: 254 }, { id: 'aimasu', scene: 'handshake', step: 254 },
   { id: 'tisshu', scene: 'tissue', step: 261 }, { id: 'aisutii', scene: 'icedtea', step: 261 }, { id: 'shiidii', scene: 'cd', step: 261 }, { id: 'kafe', scene: 'cafe', step: 262 }, { id: 'fooku', scene: 'fork', step: 262 }, { id: 'sofa', scene: 'sofa', step: 262 }, { id: 'firumu', scene: 'film35', step: 262 }, { id: 'chekkuin', scene: 'checkin', step: 263 }, { id: 'shefu', scene: 'chef', step: 263 }, { id: 'ueitaa', scene: 'waiter', step: 263 }, { id: 'harowin', scene: 'halloween', step: 263 }, { id: 'jettokoosutaa', scene: 'coaster', step: 263 }, { id: 'uookingu', scene: 'walking', step: 263 },
+  { id: 'mensetsu', scene: 'interview', step: 270 }, { id: 'eigo', scene: 'globe', step: 270 }, { id: 'kyuuryou', scene: 'payslip', step: 270 }, { id: 'unten', scene: 'driving', step: 271 }, { id: 'dekimasu', scene: 'cando', step: 271 }, { id: 'tabemono', scene: 'food', step: 272 }, { id: 'yasai', scene: 'vegetables', step: 274 }, { id: 'karai', scene: 'spicy', step: 274 }, { id: 'tsumaranai', scene: 'bored', step: 274 }, { id: 'amai', scene: 'sweet', step: 275 }, { id: 'gohan', scene: 'rice', step: 276 }, { id: 'sakana', scene: 'fish', step: 276 }, { id: 'ichinichi', scene: 'oneday', step: 279 }, { id: 'isshuukan', scene: 'weekcal', step: 279 }, { id: 'kai_times', scene: 'tally', step: 279 }, { id: 'sora', scene: 'sky', step: 280 }, { id: 'kuukou', scene: 'airport', step: 280 },
   { id: 'okaasan', scene: 'mother', step: 28 }, { id: 'otousan', scene: 'father', step: 28 }, { id: 'oniisan', scene: 'brother', step: 28 }, { id: 'oneesan', scene: 'sister', step: 28 },
 ];
 export const word = (id: string) => WORDS.find((w) => w.id === id)!;
@@ -548,6 +550,34 @@ GRAMMAR.push(
     note: 'Japanese had no “ti”, “fa” or “she”. To write them, katakana adds a small ァ ィ ゥ ェ ォ to a letter: テ + ィ = ティ (ti), フ + ァ = ファ (fa), シ + ェ = シェ (she). Read the pair as one quick sound.',
     more: 'Older loanwords often use plain letters instead: チケット (ticket) has チ, not ティ. You will meet both. These small letters are katakana only.',
     examples: ['s_aisutii_kudasai', 's_harowin_paatii', 's_shefu_ryouri', 's_kafe_aimashou'] },
+  { id: 'kanou', title: 'Can do · る-verbs: たべられます', pattern: '[る-verb stem] られます',
+    note: 'The potential form says what you can do. For る-verbs, swap る for られる: たべる → たべられる, polite たべられます. くる becomes こられる. The thing you can do usually takes が: すしが たべられます.',
+    more: 'The negative works like any verb: たべられません, “I can’t eat it”. In casual talk many people drop the ら (たべれる), but write and say たべられる.',
+    examples: ['s_taberaremasu', 's_hai_taberaremasu', 's_hayaku_okiraremasen', 's_ashita_koraremasu', 's_eiga_miraremasu'] },
+  { id: 'kanou2', title: 'Can do · う-verbs: およげます', pattern: '[う-verb: u → e] ます',
+    note: 'For う-verbs, move the last sound from the u line to the e line, then add る: およぐ → およげる (polite およげます), はなす → はなせる, よむ → よめる, つくる → つくれる. する becomes できる.',
+    more: 'With a noun, できます is all you need: うんてんが できます, “I can drive”. いけません after a て-form reason means “can’t go”: いそがしくて いけません.',
+    examples: ['s_oyogemasu', 's_nihongo_hanasemasu', 's_kanji_yomemasu', 's_unten_dekimasu', 's_ryouri_tsukuremasu', 's_ikemasen_kara'] },
+  { id: 'shi', title: 'Giving reasons · …し、…し', pattern: '[plain form] し、[plain form] し',
+    note: 'し lists reasons, as if to say “for one thing … and for another …”: やすいし、おいしいし、いい みせです. Put it after the plain form; for な-adjectives and nouns add だ: しずかだし.',
+    more: 'One し is fine too: it hints there are more reasons you haven’t said. も often joins in: きゅうりょうも いいです, “the pay is good too”.',
+    examples: ['s_yasui_shi', 's_hima_ja_nai_shi', 's_shigoto_omoshiroi_shi', 's_tsumaranai_shi'] },
+  { id: 'sou', title: 'It looks … · …そうです', pattern: '[adjective minus い / な] そうです',
+    note: 'そうです after an adjective stem says how something looks: おいしい → おいしそう, “looks delicious”; げんき → げんきそう. You say it from what you can see, before you know for sure.',
+    more: 'いい becomes よさそう, and ない becomes なさそう (つまらなそう). Before a noun, add な: あまそうな ケーキ.',
+    examples: ['s_oishisou', 's_karasou', 's_takasou', 's_genkisou', 's_amasou', 's_tsumaranasasou'] },
+  { id: 'temiru', title: 'Trying it · …てみます', pattern: '[て-form] みます',
+    note: 'て-form + みる means “do it and see”: すしを たべてみます, “I’ll try eating sushi”. It is the みる of みます, see, written in kana.',
+    more: 'It takes every ending: つくってみました (I tried making it), いってみたいです (I’d like to go and see), はなしてみて ください (try saying it).',
+    examples: ['s_tabetemimasu', 's_tsukuttemimasu', 's_ittemitai', 's_hanashitemite', 's_nondemimasu'] },
+  { id: 'nara', title: 'If it’s … · …なら', pattern: '[noun] なら …',
+    note: 'なら picks up a topic someone raised and answers about it: のみものなら コーヒーが いいです, “if we’re talking drinks, coffee is good”. It often narrows the answer: テニスなら できます, “tennis, now that I can do”.',
+    more: 'なら is different from は: it reacts to what was just said, or to a choice on the table.',
+    examples: ['s_supootsu_nara', 's_nomimono_nara', 's_tabemono_nara', 's_doyoubi_nara'] },
+  { id: 'kai', title: 'How often · …に …かい', pattern: '[period] に [number] かい',
+    note: 'To say how often, put the period with に, then the count with かい (times): いっしゅうかんに さんかい, “three times a week”. Ask with なんかい.',
+    more: 'Watch the sounds: いっかい (once), にかい, さんかい, よんかい, ごかい. いちにちに means “a day”, いちねんに “a year”.',
+    examples: ['s_sankai_oyogu', 's_nikai_denwa', 's_nankai_iku', 's_ikkai_kaeru'] },
 );
 export const grammar = (id: string) => GRAMMAR.find((g) => g.id === id)!;
 
@@ -562,7 +592,7 @@ export interface Step {
 export interface Chapter { title: string; can: string; story: string; cover: Scene; sign?: { scene: Scene; title: string; text: string }; steps: Step[] }
 
 const K1 = 'あいうえおかきくけこ', K2 = K1 + 'さしすせそ', K3 = K2 + 'たちつてと', K4 = K3 + 'なにぬねの', K5 = K4 + 'はひふへほ', K6 = K5 + 'まみむめも', K7 = K6 + 'やゆよらりるれろ', K8 = K7 + 'わをん', K9 = K8 + 'がぎぐげござじずぜぞ', K10 = K9 + 'だぢづでどばびぶべぼ', K11 = K10 + 'ぱぴぷぺぽ', K12 = K11 + 'ゃゅょ', K13 = K12 + 'っ';
-const K14 = K13 + 'アイウエオ', K15 = K14 + 'カキクケコー', K16 = K15 + 'サシスセソ', K17 = K16 + 'タチツテト', K18 = K17 + 'ナニヌネノ', K19 = K18 + 'ハヒフヘホ', K20 = K19 + 'マミムメモ', K21 = K20 + 'ヤユヨラリルレロ', K22 = K21 + 'ワヲン', K23 = K22 + 'ガギグゲゴザジズゼゾ', K24 = K23 + 'ダヂヅデドバビブベボ', K25 = K24 + 'パピプペポ', K26 = K25 + 'ャュョ', K27 = K26 + 'ッ', K28 = K27 + '一二三四五', K29 = K28 + '六七八九十', K30 = K29 + '百千万円時', K31 = K30 + '日本人', K32 = K31 + '上下中', K33 = K32 + '月火水', K34 = K33 + '木金土', K35 = K34 + '大小山', K36 = K35 + '川天口', K37 = K36 + '女男子', K38 = K37 + '今私何', K39 = K38 + '右左外', K40 = K39 + '東西南', K41 = K40 + '北学国', K42 = K41 + '父母友', K43 = K42 + '高安長', K44 = K43 + '新書毎', K45 = K44 + '行来見', K46 = K45 + '食飲読', K47 = K46 + '聞話生', K48 = K47 + '先名語', K49 = K48 + '午前後', K50 = K49 + '半分休', K51 = K50 + '年週曜', K52 = K51 + '電車駅', K53 = K52 + '道店気', K54 = K53 + '雨入出', K55 = K54 + '買立言', K56 = K55 + '間校古', K57 = K56 + '白社会', K58 = K57 + '体病院', K59 = K58 + '医心元', K60 = K59 + 'ァィゥェォ';
+const K14 = K13 + 'アイウエオ', K15 = K14 + 'カキクケコー', K16 = K15 + 'サシスセソ', K17 = K16 + 'タチツテト', K18 = K17 + 'ナニヌネノ', K19 = K18 + 'ハヒフヘホ', K20 = K19 + 'マミムメモ', K21 = K20 + 'ヤユヨラリルレロ', K22 = K21 + 'ワヲン', K23 = K22 + 'ガギグゲゴザジズゼゾ', K24 = K23 + 'ダヂヅデドバビブベボ', K25 = K24 + 'パピプペポ', K26 = K25 + 'ャュョ', K27 = K26 + 'ッ', K28 = K27 + '一二三四五', K29 = K28 + '六七八九十', K30 = K29 + '百千万円時', K31 = K30 + '日本人', K32 = K31 + '上下中', K33 = K32 + '月火水', K34 = K33 + '木金土', K35 = K34 + '大小山', K36 = K35 + '川天口', K37 = K36 + '女男子', K38 = K37 + '今私何', K39 = K38 + '右左外', K40 = K39 + '東西南', K41 = K40 + '北学国', K42 = K41 + '父母友', K43 = K42 + '高安長', K44 = K43 + '新書毎', K45 = K44 + '行来見', K46 = K45 + '食飲読', K47 = K46 + '聞話生', K48 = K47 + '先名語', K49 = K48 + '午前後', K50 = K49 + '半分休', K51 = K50 + '年週曜', K52 = K51 + '電車駅', K53 = K52 + '道店気', K54 = K53 + '雨入出', K55 = K54 + '買立言', K56 = K55 + '間校古', K57 = K56 + '白社会', K58 = K57 + '体病院', K59 = K58 + '医心元', K60 = K59 + 'ァィゥェォ', K61 = K60 + '物料理', K62 = K61 + '肉鳥飯', K63 = K62 + '海空港';
 const ks = (s: string) => [...s].map((k) => `k:${k}`);
 export const CHAPTERS: Chapter[] = [
   { title: 'First words', can: 'greet people, say thank you and excuse me, and read ten letters', cover: 'morning',
@@ -1397,6 +1427,58 @@ export const CHAPTERS: Chapter[] = [
         kana: K60, items: [], scene: 'listen', tags: ['listen'] },
       { title: 'The final paper', sub: 'Everything, mixed', mins: 12, can: '', next: '', story: 'Mr Katō marked the papers overnight. Mika passed. So did Kenji, just.',
         kana: K60, items: [], scene: 'n5cert', tags: ['read', 'listen', 'speak'] },
+    ] },
+  { title: 'What can you do?', can: 'say what you can and can’t do, and read 物, 料 and 理', cover: 'interview',
+    story: 'Kenji needs a part-time job. His first interview is at a hotel by the station, and he has never been interviewed in his life.',
+    sign: { scene: 'kanji33', title: 'You can read this', text: '料理 is cooking, 食べ物 is food, and 飲み物 is a drink: you will see all three on every menu.' },
+    steps: [
+      { title: 'Can you eat sushi?', sub: '…られます, めんせつ, えいご', mins: 10, can: 'You can ask and say what you can do (る-verbs)', story: '“あさ はやく おきられますか?” The first question. Kenji hesitated.', next: 'Next: swim, speak, read.',
+        kana: K60, items: ['w:mensetsu', 'w:eigo', 'w:kyuuryou', 'g:kanou'], scene: 'interview', tags: ['listen', 'speak'] },
+      { title: 'I can drive', sub: 'およげます, はなせます, できます', mins: 11, can: 'You can say what you can do (う-verbs and する)', story: '“うんてんが できます.” That one was true.', next: 'Next: three kanji.',
+        kana: K60, items: ['w:unten', 'w:dekimasu', 'g:kanou2'], scene: 'driving', tags: ['listen', 'speak'] },
+      { title: 'Thing, ingredients, reason', sub: '物 料 理', mins: 11, can: 'You can read and write 物, 料 and 理', story: 'The hotel kitchen had a sign: 料理.', next: 'Next: the interview aloud, then the chapter check.',
+        kana: K61, items: [...'物料理'].map((k) => `k:${k}`).concat(['w:tabemono']), scene: 'kanji33', tags: ['read'] },
+      { title: 'Put it together', sub: 'Kenji’s interview and the chapter check', mins: 9, can: '', next: '', story: 'They called the next day. Kenji starts on Monday.',
+        kana: K61, items: [], scene: 'office', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'It looks delicious', can: 'give reasons, say how things look, and read 肉, 鳥 and 飯', cover: 'rice',
+    story: 'Aya finds a little restaurant near the station. Everything in the window looks delicious, and Mika wants to try all of it.',
+    sign: { scene: 'kanji34', title: 'You can read this', text: 'ご飯 is rice or a whole meal, 肉 is meat, and 鳥 is a bird: とり肉 is chicken.' },
+    steps: [
+      { title: 'Cheap, and tasty', sub: '…し、…し', mins: 10, can: 'You can give more than one reason', story: '“やすいし、おいしいし.” Aya had already decided.', next: 'Next: it looks delicious.',
+        kana: K61, items: ['w:yasai', 'w:karai', 'w:tsumaranai', 'g:shi'], scene: 'vegetables', tags: ['listen', 'speak'] },
+      { title: 'That looks delicious', sub: 'おいしそう, からそう', mins: 10, can: 'You can say how something looks', story: 'Mika pressed her nose to the window: おいしそう!', next: 'Next: three kanji.',
+        kana: K61, items: ['w:amai', 'g:sou'], scene: 'sweet', tags: ['listen', 'speak'] },
+      { title: 'Meat, bird, rice', sub: '肉 鳥 飯', mins: 11, can: 'You can read and write 肉, 鳥 and 飯', story: 'The menu on the wall: とり肉, ご飯, さかな.', next: 'Next: dinner aloud, then the chapter check.',
+        kana: K62, items: [...'肉鳥飯'].map((k) => `k:${k}`).concat(['w:gohan', 'w:sakana']), scene: 'kanji34', tags: ['read'] },
+      { title: 'Put it together', sub: 'Dinner and the chapter check', mins: 9, can: '', next: '', story: 'The curry was spicier than it looked. Kenji ordered rice twice.',
+        kana: K62, items: [], scene: 'restaurant', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'Try it', can: 'say you’ll try something, narrow down a choice, say how often, and read 海, 空 and 港', cover: 'airport',
+    story: 'Mika has never flown. Aya talks her into a weekend by the sea.',
+    sign: { scene: 'kanji35', title: 'You can read this', text: '空港 is an airport: a harbour for the sky. 海 is the sea, and 空 alone is the sky.' },
+    steps: [
+      { title: 'I’ll try it', sub: '…てみます', mins: 10, can: 'You can say you’ll try something', story: '“いってみたいです.” Mika said it before she could stop herself.', next: 'Next: if it’s…, and how often.',
+        kana: K62, items: ['g:temiru'], scene: 'trip', tags: ['listen', 'speak'] },
+      { title: 'Three times a week', sub: '…なら, …に …かい', mins: 11, can: 'You can narrow down a choice and say how often', story: '“どようびなら ひまです.” Aya booked the tickets on the spot.', next: 'Next: three kanji.',
+        kana: K62, items: ['w:ichinichi', 'w:isshuukan', 'w:kai_times', 'g:nara', 'g:kai'], scene: 'tally', tags: ['listen', 'speak'] },
+      { title: 'Sea, sky, harbour', sub: '海 空 港', mins: 11, can: 'You can read and write 海, 空 and 港', story: 'The sign at the station: 空港.', next: 'Next: the trip aloud, then the chapter check.',
+        kana: K63, items: [...'海空港'].map((k) => `k:${k}`).concat(['w:sora', 'w:kuukou']), scene: 'kanji35', tags: ['read'] },
+      { title: 'Put it together', sub: 'The weekend away and the chapter check', mins: 9, can: '', next: '', story: 'Mika swam in the sea. Twice.',
+        kana: K63, items: [], scene: 'sky', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'Review: work, food and trips', can: 'read and follow an interview, a restaurant review and a trip plan, and talk about what you can do', cover: 'restaurant',
+    story: 'The first review of the second year. Interviews, dinners and the seaside. Nothing new.',
+    sign: { scene: 'kanji35', title: 'You can read this', text: 'One hundred and eleven kanji. 料理, ご飯, 空港: menus and stations are opening up.' },
+    steps: [
+      { title: 'Read it', sub: 'An interview, a restaurant, a trip', mins: 9, can: 'You can read about work, food and travel', story: 'Mika read the notes from the month.', next: 'Next: the same by ear.',
+        kana: K63, items: [], scene: 'interview', tags: ['read'] },
+      { title: 'Listen', sub: 'Work and food by ear', mins: 8, can: 'You can follow an interview and a description', story: 'Then Kenji read them aloud, badly.', next: 'Next: your turn.',
+        kana: K63, items: [], scene: 'talk', tags: ['listen'] },
+      { title: 'Your turn', sub: 'Build it and say it', mins: 9, can: 'You can say what you can do and how things look', story: 'Mika practised for her own interview.', next: 'Next: the check for chapters 60 to 62.',
+        kana: K63, items: [], scene: 'cando', tags: ['speak'] },
+      { title: 'The big check', sub: 'A test on chapters 60 to 62', mins: 12, can: '', next: '', story: 'Mr Katō smiled: the first page of N4, done.',
+        kana: K63, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
 ];
 

@@ -306,6 +306,15 @@ export const KANJI: Kana[] = [
   { k: '医', r: 'i', mean: 'medicine, doctor', line: 'isha', hook: 'An arrow (矢) inside a box: the doctor’s tools.' },
   { k: '心', r: 'kokoro', mean: 'heart, mind', line: 'k_kokoro', hook: 'A heart with drops around it: feelings.' },
   { k: '元', r: 'gen', mean: 'origin, spirit', line: 'genki', hook: 'Two lines on top of a walking person: the start of everything.' },
+  { k: '物', r: 'mono', mean: 'thing', line: 'tabemono', hook: 'A cow (牛) beside a flag: in old markets, cows were the most valuable thing.' },
+  { k: '料', r: 'ryō', mean: 'ingredients, fee', line: 'ryouri', hook: 'Rice (米) measured with a ladle (斗): the ingredients of a meal.' },
+  { k: '理', r: 'ri', mean: 'reason, logic', line: 'ryouri', hook: 'A jewel (王) beside a village (里): cut the jewel along its natural lines. In りょうり it means preparing food.' },
+  { k: '肉', r: 'niku', mean: 'meat', line: 'niku', hook: 'A cut of meat with the ribs showing: two people inside a frame.' },
+  { k: '鳥', r: 'tori', mean: 'bird', line: 'tori', hook: 'A bird with a dot for an eye, a long tail and four feet underneath.' },
+  { k: '飯', r: 'han', mean: 'cooked rice, a meal', line: 'gohan', hook: 'Food (the left of 食) and a hand turning over (反): turning out rice into a bowl.', like: '飲' },
+  { k: '海', r: 'umi', mean: 'sea', line: 'umi', hook: 'Water drops (氵) beside 毎, every: water everywhere, the sea.', like: '毎' },
+  { k: '空', r: 'sora', mean: 'sky, empty', line: 'sora', hook: 'A roof with a hole, over work (工): look up through the hole at the empty sky.' },
+  { k: '港', r: 'kō', mean: 'harbour, port', line: 'kuukou', hook: 'Water (氵) and a crowded street: a harbour where ships come in. 空港, a sky harbour, is an airport.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
