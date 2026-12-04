@@ -31,7 +31,7 @@ export const tabs = (cur: TabName) => h('nav', { class: 'tabs', 'aria-label': 'M
 ] as [TabName, string, Node, () => void][]).map(([k, name, icon, go], i) => h('button', { 'aria-current': k === cur ? 'page' : null, onclick: () => { if (k !== cur) go(); } }, icon, h('span', null, name), k === 'kana' && newTools().length ? h('i', { class: 'tabdot', 'aria-label': 'New practice' }) : null, h('kbd', null, String(i + 1)))));
 const SEAL = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
 /** The way-marker logo, drawn in the current theme's colours. */
-const logo = () => { const s = h('span', { class: 'logo' }); s.innerHTML = markSvg(null, 'var(--accent)', 'var(--raise)', 'var(--hair)', 'var(--fg)'); return s; };
+const logo = () => { const s = h('span', { class: 'logo' }); s.innerHTML = markSvg('var(--accent)', 'var(--raise)'); return s; };
 /** The chapter the learner is in (or the last one, once everything is finished). */
 const here = () => where(Math.min(S.step, STEPS.length - 1));
 const allDone = () => S.step >= STEPS.length;
