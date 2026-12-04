@@ -342,6 +342,15 @@ export const KANJI: Kana[] = [
   { k: '待', r: 'ma', mean: 'wait', line: 'machimasu', hook: 'Going (彳) to the temple (寺): waiting at the gate.', like: '寺' },
   { k: '教', r: 'oshi', mean: 'teach', line: 'oshiemasu', hook: 'A child (子) under crossed lines, and a hand with a stick: teaching, the old way.' },
   { k: '洗', r: 'ara', mean: 'wash', line: 'araimasu', hook: 'Water (氵) beside 先: water first, then wash.', like: '先' },
+  { k: '写', r: 'sha', mean: 'copy; photograph', line: 'shashin', hook: 'A cover over a hand drawing: copy what you see, as a camera does.' },
+  { k: '真', r: 'shin', mean: 'true, real', line: 'shashin', hook: 'A camera on a tall tripod, with ten (十) on top: a picture shows what is true.' },
+  { k: '字', r: 'ji', mean: 'written character', line: 'ji_letter', hook: 'A child (子) under a roof: at home, learning to write letters.', like: '学' },
+  { k: '習', r: 'nara', mean: 'learn', line: 'naraimasu', hook: 'Two wings over 白: a young bird practising its flight again and again.', like: '白' },
+  { k: '歩', r: 'aru', mean: 'walk', line: 'arukimasu', hook: 'A foot on top and little steps below: one step at a time.' },
+  { k: '集', r: 'atsu', mean: 'gather, collect', line: 'atsumemasu', hook: 'A bird perched on a tree (木): birds gather in trees.', like: '木' },
+  { k: '結', r: 'ketsu', mean: 'tie, join', line: 'kekkon', hook: 'Thread on the left and a lucky knot on the right: tie the two together.' },
+  { k: '婚', r: 'kon', mean: 'marriage', line: 'kekkon', hook: 'A woman (女) beside a setting sun (日): weddings were once held at dusk.' },
+  { k: '主', r: 'shu', mean: 'main; master', line: 'shujin', hook: 'A lamp with a flame on top: the head of the house keeps the light. 主人 is husband.', like: '生' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];

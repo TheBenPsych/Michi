@@ -317,7 +317,7 @@ export const sayIt = (s: SaySpec): Card => ({
 /* ---------- questions built from what the learner knows ---------- */
 const kanaDistractors = (k: string, n = 2): string[] => {
   const kind = (x: string) => (isKanji(x) ? 2 : isKata(x) ? 1 : 0), kt = kind(k), mine = S.kana.filter((x) => kind(x) === kt && x !== 'ー' && [...x].length === [...k].length);
-  const like = kanaOf(k).like, r = kanaOf(k).r, pool = (mine.length >= 3 ? mine : [ALL, KALL, KANJI][kt].slice(0, 5).map((x) => x.k)).filter((x) => x !== k && x !== like && kanaOf(x)?.r !== r);
+  const like = kanaOf(k).like, r = kanaOf(k).r, pool = (mine.length >= 3 ? mine : [ALL, KALL, KANJI][kt].slice(0, 5).map((x) => x.k)).filter((x) => x !== k && x !== like && kanaOf(x)?.r !== r && !(kt === 2 && kanaOf(x)?.line === kanaOf(k).line));
   const out = like && (knows(like) || mine.length < 3) ? [like] : [];
   return [...out, ...pick(pool, n)].slice(0, n);
 };
