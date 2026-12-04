@@ -450,6 +450,15 @@ export const KANJI: Kana[] = [
   { k: '忘', r: 'wasu', mean: 'forget', line: 'wasuremasu', hook: 'Something gone, on top of the heart (心): it slipped from your heart.' },
   { k: '注', r: 'chū', mean: 'pour; pay attention', line: 'chuui', hook: 'Water (氵) beside a lord (主): pour carefully, pay attention.', like: '主' },
   { k: '意', r: 'i', mean: 'mind, meaning', line: 'chuui', hook: 'A sound (音) over a heart (心): what the heart says is your meaning.' },
+  { k: '対', r: 'tai', mean: 'opposite; towards', line: 'hantai', hook: 'A hand on the right facing a crossed sign on the left: facing each other.' },
+  { k: '反', r: 'han', mean: 'against, reverse', line: 'hantai', hook: 'A cliff with a hand pushing back against it: against.' },
+  { k: '賛', r: 'san', mean: 'agree, praise', line: 'sansei', hook: 'Two people stepping forward over money: they back you, they agree.' },
+  { k: '例', r: 'tato', mean: 'example', line: 'tatoeba', hook: 'A person (亻) lined up beside a row: one example from the line.' },
+  { k: '種', r: 'shu', mean: 'kind; seed', line: 'shurui', hook: 'A grain plant beside something heavy (重): the heavy seed of each kind.', like: '重' },
+  { k: '類', r: 'rui', mean: 'kind, sort', line: 'shurui', hook: 'Rice, a big dog (犬) and a head: sorting things into kinds.' },
+  { k: '程', r: 'tei', mean: 'extent, degree', line: 'teido', hook: 'A grain plant beside a mouth (口) and a king: measured out by degree.' },
+  { k: '度', r: 'do', mean: 'degree; times', line: 'teido', hook: 'A roof over a hand measuring with twenty fingers: how many times, what degree.' },
+  { k: '割', r: 'wari', mean: 'divide; ratio', line: 'waribiki', hook: 'A harm on the left and a knife on the right: cut it into parts.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];

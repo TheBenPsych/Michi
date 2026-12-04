@@ -47,6 +47,7 @@ export type Scene = 'morning' | 'day' | 'evening' | 'gift' | 'excuse' | 'house' 
   | 'interest' | 'memories' | 'connection' | 'special' | 'result' | 'culture' | 'opinion' | 'problem' | 'feel' | 'increase' | 'decrease' | 'compare' | 'kanji72' | 'kanji73' | 'kanji74'
   | 'reason' | 'truth' | 'different' | 'certain' | 'olddays' | 'explain' | 'understand' | 'secret' | 'pretend' | 'river' | 'kanji75' | 'kanji76' | 'kanji77'
   | 'delivery' | 'favour' | 'heal' | 'caution' | 'kanji78' | 'kanji79' | 'kanji80'
+  | 'debate' | 'delegate' | 'against' | 'kinds' | 'discount' | 'gauge' | 'kanji81' | 'kanji82' | 'kanji83'
   | 'cafe' | 'cocoa' | 'kiwi' | 'icecream' | 'ski' | 'sauce' | 'yum' | 'cakesign' | 'menu' | 'pointing';
 
 export interface Phrase { id: string; scene: Scene; when: string; cue: string }
@@ -179,6 +180,7 @@ export const WORDS: Word[] = [
   { id: 'kyoumi', scene: 'interest', step: 478 }, { id: 'omoide', scene: 'memories', step: 479 }, { id: 'kankei', scene: 'connection', step: 480 }, { id: 'tokubetsu', scene: 'special', step: 480 }, { id: 'kekka', scene: 'result', step: 482 }, { id: 'bunka', scene: 'culture', step: 483 }, { id: 'iken', scene: 'opinion', step: 483 }, { id: 'mondai', scene: 'problem', step: 483 }, { id: 'kanjimasu', scene: 'feel', step: 484 }, { id: 'fuemasu', scene: 'increase', step: 488 }, { id: 'herimasu', scene: 'decrease', step: 488 }, { id: 'kurabemasu', scene: 'compare', step: 488 },
   { id: 'riyuu', scene: 'reason', step: 494 }, { id: 'hontou', scene: 'truth', step: 495 }, { id: 'chigaimasu', scene: 'different', step: 496 }, { id: 'tashika', scene: 'certain', step: 496 }, { id: 'mukashi', scene: 'olddays', step: 498 }, { id: 'setsumei', scene: 'explain', step: 499 }, { id: 'rikai', scene: 'understand', step: 500 }, { id: 'himitsu', scene: 'secret', step: 503 },
   { id: 'todokimasu', scene: 'delivery', step: 510 }, { id: 'tanomimasu', scene: 'favour', step: 511 }, { id: 'tsutaemasu', scene: 'message', step: 512 }, { id: 'naorimasu', scene: 'heal', step: 516 }, { id: 'chuui', scene: 'caution', step: 518 },
+  { id: 'giron', scene: 'debate', step: 526 }, { id: 'daihyou', scene: 'delegate', step: 527 }, { id: 'hantai', scene: 'against', step: 528 }, { id: 'sansei', scene: 'agree', step: 528 }, { id: 'tatoeba', scene: 'pointing', step: 531 }, { id: 'shurui', scene: 'kinds', step: 532 }, { id: 'waribiki', scene: 'discount', step: 534 }, { id: 'teido', scene: 'gauge', step: 535 },
   { id: 'okaasan', scene: 'mother', step: 28 }, { id: 'otousan', scene: 'father', step: 28 }, { id: 'oniisan', scene: 'brother', step: 28 }, { id: 'oneesan', scene: 'sister', step: 28 },
 ];
 export const word = (id: string) => WORDS.find((w) => w.id === id)!;
@@ -960,6 +962,30 @@ GRAMMAR.push(
     note: 'ついでに means taking the chance to do something extra while doing something else: かいものの ついでに ゆうびんきょくに よりました, “while shopping, I dropped by the post office”.',
     more: 'On its own, ついでに これも おねがいします: while you’re at it, this too please.',
     examples: ['s_kaimono_tsuideni', 's_sanpo_tsuideni', 's_tsuideni_onegai', 's_dekakeru_tsuideni'] },
+  { id: 'saichuu', title: 'In the middle of … · …最中に', pattern: '[noun の / verb ている] さいちゅうに',
+    note: 'さいちゅうに means right in the middle of something, usually when something interrupts: かいぎの さいちゅうに でんわが なりました, “the phone rang in the middle of the meeting”.',
+    more: 'さいちゅうです on its own: いま かんがえて いる さいちゅうです, “I’m in the middle of thinking about it”.',
+    examples: ['s_kaigi_saichuu', 's_shokuji_saichuu', 's_hanashi_saichuu', 's_ima_saichuu'] },
+  { id: 'toshite', title: 'As … · …として', pattern: '[noun] として',
+    note: 'として gives the role or capacity: クラスの だいひょうと して はっぴょうしました, “I presented as the class representative”; りゅうがくせいと して, “as an exchange student”.',
+    more: 'ともだちと して いいます: I’m saying this as a friend.',
+    examples: ['s_daihyou_toshite', 's_shumi_toshite', 's_ryuugakusei_toshite', 's_tomodachi_toshite'] },
+  { id: 'nitaishite', title: 'Towards, against · …に対して', pattern: '[noun] に たいして / [plain form] のに たいして',
+    note: 'に たいして points at what an action or feeling is directed to: せんせいに たいして しつれいです, “rude towards the teacher”; しつもんに たいして こたえました, “answered the question”.',
+    more: 'のに たいして contrasts two things: あには まじめなのに たいして、おとうとは…, “whereas my older brother is serious, my younger…”.',
+    examples: ['s_sensei_nitaishite', 's_shitsumon_nitaishite', 's_keikaku_nitaishite', 's_ani_nitaishite'] },
+  { id: 'niyotte', title: 'Depending on, by … · …によって', pattern: '[noun] に よって',
+    note: 'に よって means it varies with something: ひとに よって ちがいます, “it differs from person to person”; てんきに よって, “depending on the weather”.',
+    more: 'With a passive it names who did it, in writing: ゆうめいな さっかに よって かかれました, “was written by a famous author”.',
+    examples: ['s_hito_niyotte', 's_kuni_niyotte', 's_tenki_niyotte', 's_sakka_niyotte'] },
+  { id: 'warini', title: 'For, considering … · …わりに', pattern: '[plain form / noun の] わりに',
+    note: 'わりに means the result is not what you would expect from something: やすい わりに おいしい, “tasty for the price”; としの わりに わかく みえます, “looks young for her age”.',
+    more: 'It can go either way: べんきょうした わりに てんすうが ひくかった, “for all I studied, my score was low”.',
+    examples: ['s_yasui_warini', 's_toshi_warini', 's_benkyou_warini', 's_hajimete_warini'] },
+  { id: 'kurai', title: 'So … that, about · …くらい', pattern: '[plain form / noun] くらい',
+    note: 'くらい marks degree: なきたい くらい つかれました, “so tired I could cry”. With a number it means about: ごふんくらい, “about five minutes”.',
+    more: 'After a person, as much as: かのじょくらい じょうずに なりたい. ぐらい is the same word.',
+    examples: ['s_nakitai_kurai', 's_gofun_kurai', 's_kanojo_kurai', 's_kaiwa_kurai'] },
 );
 export const grammar = (id: string) => GRAMMAR.find((g) => g.id === id)!;
 
@@ -974,7 +1000,7 @@ export interface Step {
 export interface Chapter { title: string; can: string; story: string; cover: Scene; sign?: { scene: Scene; title: string; text: string }; steps: Step[] }
 
 const K1 = 'あいうえおかきくけこ', K2 = K1 + 'さしすせそ', K3 = K2 + 'たちつてと', K4 = K3 + 'なにぬねの', K5 = K4 + 'はひふへほ', K6 = K5 + 'まみむめも', K7 = K6 + 'やゆよらりるれろ', K8 = K7 + 'わをん', K9 = K8 + 'がぎぐげござじずぜぞ', K10 = K9 + 'だぢづでどばびぶべぼ', K11 = K10 + 'ぱぴぷぺぽ', K12 = K11 + 'ゃゅょ', K13 = K12 + 'っ';
-const K14 = K13 + 'アイウエオ', K15 = K14 + 'カキクケコー', K16 = K15 + 'サシスセソ', K17 = K16 + 'タチツテト', K18 = K17 + 'ナニヌネノ', K19 = K18 + 'ハヒフヘホ', K20 = K19 + 'マミムメモ', K21 = K20 + 'ヤユヨラリルレロ', K22 = K21 + 'ワヲン', K23 = K22 + 'ガギグゲゴザジズゼゾ', K24 = K23 + 'ダヂヅデドバビブベボ', K25 = K24 + 'パピプペポ', K26 = K25 + 'ャュョ', K27 = K26 + 'ッ', K28 = K27 + '一二三四五', K29 = K28 + '六七八九十', K30 = K29 + '百千万円時', K31 = K30 + '日本人', K32 = K31 + '上下中', K33 = K32 + '月火水', K34 = K33 + '木金土', K35 = K34 + '大小山', K36 = K35 + '川天口', K37 = K36 + '女男子', K38 = K37 + '今私何', K39 = K38 + '右左外', K40 = K39 + '東西南', K41 = K40 + '北学国', K42 = K41 + '父母友', K43 = K42 + '高安長', K44 = K43 + '新書毎', K45 = K44 + '行来見', K46 = K45 + '食飲読', K47 = K46 + '聞話生', K48 = K47 + '先名語', K49 = K48 + '午前後', K50 = K49 + '半分休', K51 = K50 + '年週曜', K52 = K51 + '電車駅', K53 = K52 + '道店気', K54 = K53 + '雨入出', K55 = K54 + '買立言', K56 = K55 + '間校古', K57 = K56 + '白社会', K58 = K57 + '体病院', K59 = K58 + '医心元', K60 = K59 + 'ァィゥェォ', K61 = K60 + '物料理', K62 = K61 + '肉鳥飯', K63 = K62 + '海空港', K64 = K63 + '親切英', K65 = K64 + '音楽歌', K66 = K65 + '家族犬', K67 = K66 + '夏魚寺', K68 = K67 + '足走場', K69 = K68 + '地旅館', K70 = K69 + '起寝使', K71 = K70 + '自転借', K72 = K71 + '待教洗', K73 = K72 + '写真字', K74 = K73 + '習歩集', K75 = K74 + '結婚主', K76 = K75 + '宿題図', K77 = K76 + '試験終', K78 = K77 + '洋服貸', K79 = K78 + '春秋冬', K80 = K79 + '兄姉様', K81 = K80 + '質問多', K82 = K81 + '茶皿枚', K83 = K82 + '払笑痛', K84 = K83 + '最続声', K85 = K84 + '弟妹若', K86 = K85 + '送重遅', K87 = K86 + '初台風', K88 = K87 + '怒泣嫌', K89 = K88 + '運守拾', K90 = K89 + '野菜由', K91 = K90 + '負勝悲', K92 = K91 + '別決方', K93 = K92 + '信辞貯', K94 = K93 + '必要変', K95 = K94 + '準備急', K96 = K95 + '予報性', K97 = K96 + '原因代', K98 = K97 + '失敗成', K99 = K98 + '経留職', K100 = K99 + '関係特', K101 = K100 + '感覚思', K102 = K101 + '増減比', K103 = K102 + '違当確', K104 = K103 + '説明解', K105 = K104 + '昔秘密', K106 = K105 + '頼伝届', K107 = K106 + '熱薬治', K108 = K107 + '忘注意';
+const K14 = K13 + 'アイウエオ', K15 = K14 + 'カキクケコー', K16 = K15 + 'サシスセソ', K17 = K16 + 'タチツテト', K18 = K17 + 'ナニヌネノ', K19 = K18 + 'ハヒフヘホ', K20 = K19 + 'マミムメモ', K21 = K20 + 'ヤユヨラリルレロ', K22 = K21 + 'ワヲン', K23 = K22 + 'ガギグゲゴザジズゼゾ', K24 = K23 + 'ダヂヅデドバビブベボ', K25 = K24 + 'パピプペポ', K26 = K25 + 'ャュョ', K27 = K26 + 'ッ', K28 = K27 + '一二三四五', K29 = K28 + '六七八九十', K30 = K29 + '百千万円時', K31 = K30 + '日本人', K32 = K31 + '上下中', K33 = K32 + '月火水', K34 = K33 + '木金土', K35 = K34 + '大小山', K36 = K35 + '川天口', K37 = K36 + '女男子', K38 = K37 + '今私何', K39 = K38 + '右左外', K40 = K39 + '東西南', K41 = K40 + '北学国', K42 = K41 + '父母友', K43 = K42 + '高安長', K44 = K43 + '新書毎', K45 = K44 + '行来見', K46 = K45 + '食飲読', K47 = K46 + '聞話生', K48 = K47 + '先名語', K49 = K48 + '午前後', K50 = K49 + '半分休', K51 = K50 + '年週曜', K52 = K51 + '電車駅', K53 = K52 + '道店気', K54 = K53 + '雨入出', K55 = K54 + '買立言', K56 = K55 + '間校古', K57 = K56 + '白社会', K58 = K57 + '体病院', K59 = K58 + '医心元', K60 = K59 + 'ァィゥェォ', K61 = K60 + '物料理', K62 = K61 + '肉鳥飯', K63 = K62 + '海空港', K64 = K63 + '親切英', K65 = K64 + '音楽歌', K66 = K65 + '家族犬', K67 = K66 + '夏魚寺', K68 = K67 + '足走場', K69 = K68 + '地旅館', K70 = K69 + '起寝使', K71 = K70 + '自転借', K72 = K71 + '待教洗', K73 = K72 + '写真字', K74 = K73 + '習歩集', K75 = K74 + '結婚主', K76 = K75 + '宿題図', K77 = K76 + '試験終', K78 = K77 + '洋服貸', K79 = K78 + '春秋冬', K80 = K79 + '兄姉様', K81 = K80 + '質問多', K82 = K81 + '茶皿枚', K83 = K82 + '払笑痛', K84 = K83 + '最続声', K85 = K84 + '弟妹若', K86 = K85 + '送重遅', K87 = K86 + '初台風', K88 = K87 + '怒泣嫌', K89 = K88 + '運守拾', K90 = K89 + '野菜由', K91 = K90 + '負勝悲', K92 = K91 + '別決方', K93 = K92 + '信辞貯', K94 = K93 + '必要変', K95 = K94 + '準備急', K96 = K95 + '予報性', K97 = K96 + '原因代', K98 = K97 + '失敗成', K99 = K98 + '経留職', K100 = K99 + '関係特', K101 = K100 + '感覚思', K102 = K101 + '増減比', K103 = K102 + '違当確', K104 = K103 + '説明解', K105 = K104 + '昔秘密', K106 = K105 + '頼伝届', K107 = K106 + '熱薬治', K108 = K107 + '忘注意', K109 = K108 + '対反賛', K110 = K109 + '例種類', K111 = K110 + '割程度';
 const ks = (s: string) => [...s].map((k) => `k:${k}`);
 export const CHAPTERS: Chapter[] = [
   { title: 'First words', can: 'greet people, say thank you and excuse me, and read ten letters', cover: 'morning',
@@ -2646,6 +2672,58 @@ export const CHAPTERS: Chapter[] = [
         kana: K108, items: [], scene: 'talk', tags: ['speak'] },
       { title: 'The big check', sub: 'A test on chapters 121 to 123', mins: 12, can: '', next: '', story: 'This time, everyone came on the right day.',
         kana: K108, items: [], scene: 'test', tags: ['read', 'listen'] },
+    ] },
+  { title: 'In the middle of the meeting', can: 'say in the middle of and as, and read 対, 反 and 賛', cover: 'meeting',
+    story: 'Kenji has to present the team’s plan at a big meeting. Not everyone likes it.',
+    sign: { scene: 'kanji81', title: 'You can read this', text: '反対 is against, and 賛成 is in favour. 対 means facing each other.' },
+    steps: [
+      { title: 'Right in the middle', sub: '…最中に, ぎろん', mins: 11, can: 'You can say something happened in the middle of something', story: '“かいぎの さいちゅうに でんわが なりました.” Kenji, red-faced.', next: 'Next: as the representative.',
+        kana: K108, items: ['w:giron', 'g:saichuu'], scene: 'debate', tags: ['listen', 'speak'] },
+      { title: 'As the team’s representative', sub: '…として, だいひょう', mins: 11, can: 'You can say in what role you do something', story: '“チームの だいひょうと して はっぴょうします.” Kenji, practising in the lift.', next: 'Next: three kanji.',
+        kana: K108, items: ['w:daihyou', 'g:toshite'], scene: 'delegate', tags: ['listen', 'speak'] },
+      { title: 'For and against', sub: '対 反 賛, はんたい, さんせい', mins: 12, can: 'You can read and write 対, 反 and 賛', story: 'On the whiteboard, two columns: 賛成 and 反対.', next: 'Next: the meeting, then the chapter check.',
+        kana: K109, items: [...[...'対反賛'].map((k) => `k:${k}`), 'w:hantai', 'w:sansei'], scene: 'kanji81', tags: ['read'] },
+      { title: 'Put it together', sub: 'The meeting and the chapter check', mins: 9, can: '', next: '', story: 'The plan passed, just. Kenji switched his phone off for good.',
+        kana: K109, items: [], scene: 'meeting', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'Everyone is different', can: 'say towards or whereas, depending on, and read 例, 種 and 類', cover: 'different',
+    story: 'Aya compares herself with her serious older brother. They could not be more different.',
+    sign: { scene: 'kanji82', title: 'You can read this', text: '例えば is for example, and 種類 is kind or type.' },
+    steps: [
+      { title: 'Whereas my brother…', sub: '…に対して', mins: 12, can: 'You can say towards and whereas', story: '“あには まじめなのに たいして、わたしは のんびりして います.” Aya.', next: 'Next: depending on.',
+        kana: K109, items: ['g:nitaishite'], scene: 'siblings', tags: ['listen', 'speak'] },
+      { title: 'It depends on the person', sub: '…によって, たとえば', mins: 11, can: 'You can say something varies depending on something', story: '“ひとに よって かんがえかたが ちがいます.” Aya’s teacher.', next: 'Next: three kanji.',
+        kana: K109, items: ['w:tatoeba', 'g:niyotte'], scene: 'pointing', tags: ['listen', 'speak'] },
+      { title: 'Example, seed, kind', sub: '例 種 類, しゅるい', mins: 12, can: 'You can read and write 例, 種 and 類', story: 'On a tea shop menu: 種類が多い. Twenty kinds of tea.', next: 'Next: Aya’s essay, then the chapter check.',
+        kana: K110, items: [...[...'例種類'].map((k) => `k:${k}`), 'w:shurui'], scene: 'kanji82', tags: ['read'] },
+      { title: 'Put it together', sub: 'An essay and the chapter check', mins: 9, can: '', next: '', story: 'Aya’s brother read her essay. He didn’t laugh. Much.',
+        kana: K110, items: [], scene: 'kinds', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'Good for the price', can: 'say for or considering, say so … that, and read 割, 程 and 度', cover: 'discount',
+    story: 'Mika finds a sale at a new clothes shop. So does everyone else in town.',
+    sign: { scene: 'kanji83', title: 'You can read this', text: '割 is a tenth: 三割オフ is thirty percent off. 程度 is degree or extent, and 度 also counts times.' },
+    steps: [
+      { title: 'Cheap but good', sub: '…わりに, わりびき', mins: 11, can: 'You can say something is better or worse than you’d expect', story: '“やすい わりに いい ものでした.” Mika, holding up a coat.', next: 'Next: so much that.',
+        kana: K110, items: ['w:waribiki', 'g:warini'], scene: 'discount', tags: ['listen', 'speak'] },
+      { title: 'So crowded you can’t walk', sub: '…くらい, ていど', mins: 11, can: 'You can say how much, or about how much', story: '“あるけない くらい こんで いました.” Mika, back home and tired.', next: 'Next: three kanji.',
+        kana: K110, items: ['w:teido', 'g:kurai'], scene: 'crowd', tags: ['listen', 'speak'] },
+      { title: 'Divide, extent, degree', sub: '割 程 度', mins: 11, can: 'You can read and write 割, 程 and 度', story: 'On the shop window: 三割オフ. Thirty percent off.', next: 'Next: Mika’s shopping, then the chapter check.',
+        kana: K111, items: [...[...'割程度'].map((k) => `k:${k}`)], scene: 'kanji83', tags: ['read'] },
+      { title: 'Put it together', sub: 'The sale and the chapter check', mins: 9, can: '', next: '', story: 'The coat was a good buy. The queue for the till was not.',
+        kana: K111, items: [], scene: 'clothes', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'Review: roles, views and degrees', can: 'follow 最中に, として, に対して, によって, わりに and くらい', cover: 'opinion',
+    story: 'A review of in the middle of, as, towards, depending on, for and so … that. Nothing new.',
+    sign: { scene: 'kanji83', title: 'You can read this', text: 'Two hundred and fifty-five kanji. 反対, 種類, 程度: meetings, menus and sales.' },
+    steps: [
+      { title: 'Read it', sub: 'A meeting, an essay, a sale', mins: 9, can: 'You can read opinions and comparisons', story: 'Kenji read the meeting notes again.', next: 'Next: the same by ear.',
+        kana: K111, items: [], scene: 'memo', tags: ['read'] },
+      { title: 'Listen', sub: 'Views by ear', mins: 8, can: 'You can follow who thinks what', story: 'Then Aya told him about her brother.', next: 'Next: your turn.',
+        kana: K111, items: [], scene: 'phone', tags: ['listen'] },
+      { title: 'Your turn', sub: 'Build it and say it', mins: 9, can: 'You can give and compare opinions', story: 'Mika practised saying she was for the plan.', next: 'Next: the check for chapters 125 to 127.',
+        kana: K111, items: [], scene: 'talk', tags: ['speak'] },
+      { title: 'The big check', sub: 'A test on chapters 125 to 127', mins: 12, can: '', next: '', story: 'Everyone had a different view. That was fine.',
+        kana: K111, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
 ];
 
