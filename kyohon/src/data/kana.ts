@@ -333,6 +333,15 @@ export const KANJI: Kana[] = [
   { k: '地', r: 'chi', mean: 'ground, land', line: 'chizu', hook: 'Earth (土) and a snake winding over it: the land. It begins ちず, a map.' },
   { k: '旅', r: 'ryo', mean: 'travel', line: 'ryokou', hook: 'A flag with people walking under it: a group on a journey.', like: '族' },
   { k: '館', r: 'kan', mean: 'building, hall', line: 'ryokan', hook: 'Food (the left of 食) beside a roof over rooms: a hall where travellers eat. 旅館 is an inn.', like: '飯' },
+  { k: '起', r: 'o', mean: 'get up, wake', line: 'okimasu', hook: 'The running radical (走) with a body curled up (己) in it: uncurl and get up.', like: '走' },
+  { k: '寝', r: 'ne', mean: 'sleep', line: 'nemasu', hook: 'A roof over a bed and a sleeping body: going to bed.' },
+  { k: '使', r: 'tsuka', mean: 'use', line: 'tsukaimasu', hook: 'A person (亻) beside an official with a pen in hand: someone you use to get things done.' },
+  { k: '自', r: 'ji', mean: 'self', line: 'jitensha', hook: 'A nose: in Japan you point at your nose to say “me”. Self.', like: '白' },
+  { k: '転', r: 'ten', mean: 'turn, roll', line: 'jitensha', hook: 'A cart (車) beside a turning wheel: rolling along. 自転車 is a self-turning cart, a bicycle.', like: '車' },
+  { k: '借', r: 'ka', mean: 'borrow', line: 'karimasu', hook: 'A person (亻) beside old days (昔): borrowing from the past.' },
+  { k: '待', r: 'ma', mean: 'wait', line: 'machimasu', hook: 'Going (彳) to the temple (寺): waiting at the gate.', like: '寺' },
+  { k: '教', r: 'oshi', mean: 'teach', line: 'oshiemasu', hook: 'A child (子) under crossed lines, and a hand with a stick: teaching, the old way.' },
+  { k: '洗', r: 'ara', mean: 'wash', line: 'araimasu', hook: 'Water (氵) beside 先: water first, then wash.', like: '先' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
