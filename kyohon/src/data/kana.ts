@@ -522,6 +522,15 @@ export const KANJI: Kana[] = [
   { k: '低', r: 'hiku', mean: 'low', line: 'hikui', hook: 'A person (亻) beside a line that hangs down to the floor: low.' },
   { k: '直', r: 'nao', mean: 'straight; fix', line: 'naoshimasu', hook: 'Ten eyes looking dead ahead: straight, and putting things right.', like: '真' },
   { k: '暖', r: 'atata', mean: 'warm (weather)', line: 'atatakai', hook: 'The sun (日) on the left and a hand reaching over on the right: warmth you can feel.', like: '暑' },
+  { k: '朝', r: 'asa', mean: 'morning', line: 'asa', hook: 'The sun (日) rising through grass on the left, the moon (月) still out on the right: early morning.' },
+  { k: '昼', r: 'hiru', mean: 'noon, daytime', line: 'hiru', hook: 'A roof over the sun (日) at its highest, with a line under it: midday.', like: '書' },
+  { k: '夜', r: 'yoru', mean: 'night', line: 'yoru', hook: 'A person (亻) under a roof, with the moon slipping in at the side: night.' },
+  { k: '目', r: 'me', mean: 'eye', line: 'me', hook: 'An eye turned on its side, with the lid and pupil as the lines inside.', like: '日' },
+  { k: '耳', r: 'mimi', mean: 'ear', line: 'mimi', hook: 'The folds of an ear, drawn as a tall frame with lines across.' },
+  { k: '手', r: 'te', mean: 'hand', line: 'tegami', hook: 'A hand with the fingers spread out, and the wrist going down.' },
+  { k: '早', r: 'haya', mean: 'early', line: 'hayaku', hook: 'The sun (日) just above the ten (十) on the horizon: early in the day.' },
+  { k: '少', r: 'suko', mean: 'a little, few', line: 'sukoshi', hook: 'Small (小) with one more stroke sweeping away: a little less, a few.', like: '小' },
+  { k: '力', r: 'chikara', mean: 'strength, power', line: 'chikara', hook: 'An arm flexed to show its muscle: strength.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
