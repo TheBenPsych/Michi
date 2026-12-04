@@ -50,6 +50,7 @@ export type Scene = 'morning' | 'day' | 'evening' | 'gift' | 'excuse' | 'house' 
   | 'debate' | 'delegate' | 'against' | 'kinds' | 'discount' | 'gauge' | 'kanji81' | 'kanji82' | 'kanji83'
   | 'scary' | 'surprise' | 'pity' | 'future' | 'kanji84' | 'kanji85' | 'kanji86'
   | 'research' | 'handouts' | 'environment' | 'goback' | 'giveback' | 'dirty' | 'howto' | 'kanji87' | 'kanji88' | 'kanji89'
+  | 'rules' | 'senior' | 'follow' | 'skill' | 'getused' | 'hometown' | 'kanji90' | 'kanji91' | 'kanji92'
   | 'cafe' | 'cocoa' | 'kiwi' | 'icecream' | 'ski' | 'sauce' | 'yum' | 'cakesign' | 'menu' | 'pointing';
 
 export interface Phrase { id: string; scene: Scene; when: string; cue: string }
@@ -185,6 +186,7 @@ export const WORDS: Word[] = [
   { id: 'giron', scene: 'debate', step: 526 }, { id: 'daihyou', scene: 'delegate', step: 527 }, { id: 'hantai', scene: 'against', step: 528 }, { id: 'sansei', scene: 'agree', step: 528 }, { id: 'tatoeba', scene: 'pointing', step: 531 }, { id: 'shurui', scene: 'kinds', step: 532 }, { id: 'waribiki', scene: 'discount', step: 534 }, { id: 'teido', scene: 'gauge', step: 535 },
   { id: 'kowai', scene: 'scary', step: 542 }, { id: 'odorokimasu', scene: 'surprise', step: 543 }, { id: 'yorokobimasu', scene: 'happy', step: 544 }, { id: 'zannen', scene: 'pity', step: 546 }, { id: 'nigate', scene: 'badat', step: 547 }, { id: 'mirai', scene: 'future', step: 550 }, { id: 'kako', scene: 'olddays', step: 551 },
   { id: 'chousa', scene: 'research', step: 558 }, { id: 'kankyou', scene: 'environment', step: 559 }, { id: 'shiryou', scene: 'handouts', step: 560 }, { id: 'modorimasu', scene: 'goback', step: 562 }, { id: 'kaeshimasu', scene: 'giveback', step: 563 }, { id: 'yogoremasu', scene: 'dirty', step: 564 }, { id: 'shikata', scene: 'howto', step: 567 },
+  { id: 'kisoku', scene: 'rules', step: 574 }, { id: 'senpai', scene: 'senior', step: 575 }, { id: 'shitagaimasu', scene: 'follow', step: 576 }, { id: 'gijutsu', scene: 'skill', step: 578 }, { id: 'naremasu', scene: 'getused', step: 579 }, { id: 'kokyou', scene: 'hometown', step: 582 }, { id: 'natsukashii', scene: 'album', step: 583 },
   { id: 'okaasan', scene: 'mother', step: 28 }, { id: 'otousan', scene: 'father', step: 28 }, { id: 'oniisan', scene: 'brother', step: 28 }, { id: 'oneesan', scene: 'sister', step: 28 },
 ];
 export const word = (id: string) => WORDS.find((w) => w.id === id)!;
@@ -1038,6 +1040,30 @@ GRAMMAR.push(
     note: 'ようが ない means there is no way to do something: なおしようが ありません, “there’s no way to fix it”; れんらくの しようが ありません, “no way to contact them”.',
     more: 'なんとも いいようが ありません: I don’t know what to say. A close set phrase: しかたが ありません, it can’t be helped.',
     examples: ['s_renraku_youganai', 's_naoshi_youganai', 's_iiyou_ga_nai', 's_shikata_ga_nai'] },
+  { id: 'nishitagatte', title: 'Following; as … · …にしたがって', pattern: '[noun] に したがって / [dictionary form] に したがって',
+    note: 'After a noun, に したがって means following: きそくに したがって, “according to the rules”. After a verb it means as one thing changes, so does another: うえに いくに したがって、さむく なります, “the higher you go, the colder it gets”.',
+    more: 'The second use is like に つれて, but a little more formal.',
+    examples: ['s_kisoku_nishitagatte', 's_setsumei_nishitagatte', 's_ue_nishitagatte', 's_nareru_nishitagatte'] },
+  { id: 'wohajime', title: 'Starting with … · …をはじめ', pattern: '[noun] を はじめ(として)',
+    note: 'を はじめ picks out the main example before the rest: しゃちょうを はじめ、みんなが よろこびました, “everyone, starting with the president, was delighted”.',
+    more: 'It is a little formal, common in speeches and writing.',
+    examples: ['s_shachou_wohajime', 's_toukyou_wohajime', 's_sushi_wohajime', 's_kazoku_wohajime'] },
+  { id: 'mobamo', title: 'Both … and … · …も…ば…も', pattern: 'A も [ば form]、B も',
+    note: 'も…ば…も lists two things of the same kind: あめも ふれば、かぜも つよい, “it’s raining, and the wind is strong too”; いい ときも あれば、わるい ときも ある, “there are good times and bad times”.',
+    more: 'With people, use いれば: すきな ひとも いれば、きらいな ひとも いる.',
+    examples: ['s_ame_mo_fureba', 's_uta_mo_utaeba', 's_ii_toki_mo', 's_suki_na_hito_mo'] },
+  { id: 'kotoda', title: 'The thing to do is … · …ことだ', pattern: '[dictionary / ない form] ことだ',
+    note: 'ことだ gives firm advice: つかれたら、やすむ ことです, “if you’re tired, the thing to do is rest”; あまり しんぱいしない ことです, “try not to worry too much”.',
+    more: 'It sounds like a senior or teacher speaking. Don’t use it to someone above you.',
+    examples: ['s_yasumu_kotoda', 's_mainichi_kotoda', 's_kiku_kotoda', 's_shinpai_shinai_kotoda'] },
+  { id: 'naikotowanai', title: 'It’s not that … not · …ないことはない', pattern: '[ない form] ことは ない',
+    note: 'ない ことは ない is a careful double negative: it is possible, but… たべられない ことは ないですが、すきでは ありません, “it’s not that I can’t eat it, but I don’t like it”.',
+    more: 'It sounds hesitant. Often followed by が or けど and a “but”.',
+    examples: ['s_taberarenai_koto', 's_dekinai_koto', 's_wakaranai_koto', 's_ikenai_koto'] },
+  { id: 'tenaranai', title: 'Can’t help feeling … · …てならない', pattern: '[い-adj くて / な-adj で / て form] ならない',
+    note: 'てならない means a feeling is so strong you can’t help it: こきょうが なつかしくて なりません, “I miss my hometown terribly”; ははの ことが しんぱいで なりません, “I can’t stop worrying about my mother”.',
+    more: 'It is close to てたまらない but more written and less physical: not for cold or hunger.',
+    examples: ['s_kokyou_naranai', 's_haha_shinpai_naranai', 's_sabishikute_naranai', 's_kuyashikute_naranai'] },
 );
 export const grammar = (id: string) => GRAMMAR.find((g) => g.id === id)!;
 
@@ -1052,7 +1078,7 @@ export interface Step {
 export interface Chapter { title: string; can: string; story: string; cover: Scene; sign?: { scene: Scene; title: string; text: string }; steps: Step[] }
 
 const K1 = 'あいうえおかきくけこ', K2 = K1 + 'さしすせそ', K3 = K2 + 'たちつてと', K4 = K3 + 'なにぬねの', K5 = K4 + 'はひふへほ', K6 = K5 + 'まみむめも', K7 = K6 + 'やゆよらりるれろ', K8 = K7 + 'わをん', K9 = K8 + 'がぎぐげござじずぜぞ', K10 = K9 + 'だぢづでどばびぶべぼ', K11 = K10 + 'ぱぴぷぺぽ', K12 = K11 + 'ゃゅょ', K13 = K12 + 'っ';
-const K14 = K13 + 'アイウエオ', K15 = K14 + 'カキクケコー', K16 = K15 + 'サシスセソ', K17 = K16 + 'タチツテト', K18 = K17 + 'ナニヌネノ', K19 = K18 + 'ハヒフヘホ', K20 = K19 + 'マミムメモ', K21 = K20 + 'ヤユヨラリルレロ', K22 = K21 + 'ワヲン', K23 = K22 + 'ガギグゲゴザジズゼゾ', K24 = K23 + 'ダヂヅデドバビブベボ', K25 = K24 + 'パピプペポ', K26 = K25 + 'ャュョ', K27 = K26 + 'ッ', K28 = K27 + '一二三四五', K29 = K28 + '六七八九十', K30 = K29 + '百千万円時', K31 = K30 + '日本人', K32 = K31 + '上下中', K33 = K32 + '月火水', K34 = K33 + '木金土', K35 = K34 + '大小山', K36 = K35 + '川天口', K37 = K36 + '女男子', K38 = K37 + '今私何', K39 = K38 + '右左外', K40 = K39 + '東西南', K41 = K40 + '北学国', K42 = K41 + '父母友', K43 = K42 + '高安長', K44 = K43 + '新書毎', K45 = K44 + '行来見', K46 = K45 + '食飲読', K47 = K46 + '聞話生', K48 = K47 + '先名語', K49 = K48 + '午前後', K50 = K49 + '半分休', K51 = K50 + '年週曜', K52 = K51 + '電車駅', K53 = K52 + '道店気', K54 = K53 + '雨入出', K55 = K54 + '買立言', K56 = K55 + '間校古', K57 = K56 + '白社会', K58 = K57 + '体病院', K59 = K58 + '医心元', K60 = K59 + 'ァィゥェォ', K61 = K60 + '物料理', K62 = K61 + '肉鳥飯', K63 = K62 + '海空港', K64 = K63 + '親切英', K65 = K64 + '音楽歌', K66 = K65 + '家族犬', K67 = K66 + '夏魚寺', K68 = K67 + '足走場', K69 = K68 + '地旅館', K70 = K69 + '起寝使', K71 = K70 + '自転借', K72 = K71 + '待教洗', K73 = K72 + '写真字', K74 = K73 + '習歩集', K75 = K74 + '結婚主', K76 = K75 + '宿題図', K77 = K76 + '試験終', K78 = K77 + '洋服貸', K79 = K78 + '春秋冬', K80 = K79 + '兄姉様', K81 = K80 + '質問多', K82 = K81 + '茶皿枚', K83 = K82 + '払笑痛', K84 = K83 + '最続声', K85 = K84 + '弟妹若', K86 = K85 + '送重遅', K87 = K86 + '初台風', K88 = K87 + '怒泣嫌', K89 = K88 + '運守拾', K90 = K89 + '野菜由', K91 = K90 + '負勝悲', K92 = K91 + '別決方', K93 = K92 + '信辞貯', K94 = K93 + '必要変', K95 = K94 + '準備急', K96 = K95 + '予報性', K97 = K96 + '原因代', K98 = K97 + '失敗成', K99 = K98 + '経留職', K100 = K99 + '関係特', K101 = K100 + '感覚思', K102 = K101 + '増減比', K103 = K102 + '違当確', K104 = K103 + '説明解', K105 = K104 + '昔秘密', K106 = K105 + '頼伝届', K107 = K106 + '熱薬治', K108 = K107 + '忘注意', K109 = K108 + '対反賛', K110 = K109 + '例種類', K111 = K110 + '割程度', K112 = K111 + '驚喜怖', K113 = K112 + '残念疲', K114 = K113 + '過去未', K115 = K114 + '調査資', K116 = K115 + '戻返汚', K117 = K116 + '環境窓';
+const K14 = K13 + 'アイウエオ', K15 = K14 + 'カキクケコー', K16 = K15 + 'サシスセソ', K17 = K16 + 'タチツテト', K18 = K17 + 'ナニヌネノ', K19 = K18 + 'ハヒフヘホ', K20 = K19 + 'マミムメモ', K21 = K20 + 'ヤユヨラリルレロ', K22 = K21 + 'ワヲン', K23 = K22 + 'ガギグゲゴザジズゼゾ', K24 = K23 + 'ダヂヅデドバビブベボ', K25 = K24 + 'パピプペポ', K26 = K25 + 'ャュョ', K27 = K26 + 'ッ', K28 = K27 + '一二三四五', K29 = K28 + '六七八九十', K30 = K29 + '百千万円時', K31 = K30 + '日本人', K32 = K31 + '上下中', K33 = K32 + '月火水', K34 = K33 + '木金土', K35 = K34 + '大小山', K36 = K35 + '川天口', K37 = K36 + '女男子', K38 = K37 + '今私何', K39 = K38 + '右左外', K40 = K39 + '東西南', K41 = K40 + '北学国', K42 = K41 + '父母友', K43 = K42 + '高安長', K44 = K43 + '新書毎', K45 = K44 + '行来見', K46 = K45 + '食飲読', K47 = K46 + '聞話生', K48 = K47 + '先名語', K49 = K48 + '午前後', K50 = K49 + '半分休', K51 = K50 + '年週曜', K52 = K51 + '電車駅', K53 = K52 + '道店気', K54 = K53 + '雨入出', K55 = K54 + '買立言', K56 = K55 + '間校古', K57 = K56 + '白社会', K58 = K57 + '体病院', K59 = K58 + '医心元', K60 = K59 + 'ァィゥェォ', K61 = K60 + '物料理', K62 = K61 + '肉鳥飯', K63 = K62 + '海空港', K64 = K63 + '親切英', K65 = K64 + '音楽歌', K66 = K65 + '家族犬', K67 = K66 + '夏魚寺', K68 = K67 + '足走場', K69 = K68 + '地旅館', K70 = K69 + '起寝使', K71 = K70 + '自転借', K72 = K71 + '待教洗', K73 = K72 + '写真字', K74 = K73 + '習歩集', K75 = K74 + '結婚主', K76 = K75 + '宿題図', K77 = K76 + '試験終', K78 = K77 + '洋服貸', K79 = K78 + '春秋冬', K80 = K79 + '兄姉様', K81 = K80 + '質問多', K82 = K81 + '茶皿枚', K83 = K82 + '払笑痛', K84 = K83 + '最続声', K85 = K84 + '弟妹若', K86 = K85 + '送重遅', K87 = K86 + '初台風', K88 = K87 + '怒泣嫌', K89 = K88 + '運守拾', K90 = K89 + '野菜由', K91 = K90 + '負勝悲', K92 = K91 + '別決方', K93 = K92 + '信辞貯', K94 = K93 + '必要変', K95 = K94 + '準備急', K96 = K95 + '予報性', K97 = K96 + '原因代', K98 = K97 + '失敗成', K99 = K98 + '経留職', K100 = K99 + '関係特', K101 = K100 + '感覚思', K102 = K101 + '増減比', K103 = K102 + '違当確', K104 = K103 + '説明解', K105 = K104 + '昔秘密', K106 = K105 + '頼伝届', K107 = K106 + '熱薬治', K108 = K107 + '忘注意', K109 = K108 + '対反賛', K110 = K109 + '例種類', K111 = K110 + '割程度', K112 = K111 + '驚喜怖', K113 = K112 + '残念疲', K114 = K113 + '過去未', K115 = K114 + '調査資', K116 = K115 + '戻返汚', K117 = K116 + '環境窓', K118 = K117 + '規則従', K119 = K118 + '技術慣', K120 = K119 + '故郷懐';
 const ks = (s: string) => [...s].map((k) => `k:${k}`);
 export const CHAPTERS: Chapter[] = [
   { title: 'First words', can: 'greet people, say thank you and excuse me, and read ten letters', cover: 'morning',
@@ -2880,6 +2906,58 @@ export const CHAPTERS: Chapter[] = [
         kana: K117, items: [], scene: 'talk', tags: ['speak'] },
       { title: 'The big check', sub: 'A test on chapters 133 to 135', mins: 12, can: '', next: '', story: 'Kenji’s report got top marks. Aya’s door was locked. Mika’s lights are off.',
         kana: K117, items: [], scene: 'test', tags: ['read', 'listen'] },
+    ] },
+  { title: 'The new job', can: 'say following and starting with, and read 規, 則 and 従', cover: 'office',
+    story: 'Mika starts at a new company in April. There are a lot of rules, and a lot of people.',
+    sign: { scene: 'kanji90', title: 'You can read this', text: '規則 is a rule, and 従います is follow or obey.' },
+    steps: [
+      { title: 'According to the rules', sub: '…にしたがって, きそく', mins: 11, can: 'You can say following, and as one thing changes so does another', story: '“きそくに したがって、ゴミを わけて ください.” A sign by the office bins.', next: 'Next: starting with.',
+        kana: K117, items: ['w:kisoku', 'g:nishitagatte'], scene: 'rules', tags: ['listen', 'speak'] },
+      { title: 'Starting with the president', sub: '…をはじめ, せんぱい', mins: 11, can: 'You can pick out the main example before the rest', story: '“しゃちょうを はじめ、みんな しんせつです.” Mika, on the phone to her mother.', next: 'Next: three kanji.',
+        kana: K117, items: ['w:senpai', 'g:wohajime'], scene: 'senior', tags: ['listen', 'speak'] },
+      { title: 'Standard, rule, follow', sub: '規 則 従, したがいます', mins: 12, can: 'You can read and write 規, 則 and 従', story: 'On the first page of the staff handbook: 会社の規則.', next: 'Next: Mika’s first month, then the chapter check.',
+        kana: K118, items: [...[...'規則従'].map((k) => `k:${k}`), 'w:shitagaimasu'], scene: 'kanji90', tags: ['read'] },
+      { title: 'Put it together', sub: 'The first month and the chapter check', mins: 9, can: '', next: '', story: 'By May, Mika knew where the good coffee was. That’s the real rule.',
+        kana: K118, items: [], scene: 'office', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'Advice from a senior', can: 'give firm advice, say it’s not that … not, and read 技, 術 and 慣', cover: 'senior',
+    story: 'Mika asks her senior colleague how to get better at the job. The answer is simple, and annoying.',
+    sign: { scene: 'kanji91', title: 'You can read this', text: '技術 is skill or technique, and 慣れます is get used to.' },
+    steps: [
+      { title: 'The thing to do is practise', sub: '…ことだ, ぎじゅつ', mins: 11, can: 'You can give firm advice', story: '“まいにち れんしゅうする ことです.” Mika’s senior, not looking up.', next: 'Next: not impossible.',
+        kana: K118, items: ['w:gijutsu', 'g:kotoda'], scene: 'skill', tags: ['listen', 'speak'] },
+      { title: 'It’s not impossible', sub: '…ないことはない, なれます', mins: 12, can: 'You can say it’s possible, carefully', story: '“できない ことは ないよ.” The senior, with a small smile.', next: 'Next: three kanji.',
+        kana: K118, items: ['w:naremasu', 'g:naikotowanai'], scene: 'getused', tags: ['listen', 'speak'] },
+      { title: 'Skill, art, used to', sub: '技 術 慣', mins: 11, can: 'You can read and write 技, 術 and 慣', story: 'On a training poster: 技術は毎日から. Skill comes from every day.', next: 'Next: Mika’s question, then the chapter check.',
+        kana: K119, items: [...[...'技術慣'].map((k) => `k:${k}`)], scene: 'kanji91', tags: ['read'] },
+      { title: 'Put it together', sub: 'The advice and the chapter check', mins: 9, can: '', next: '', story: 'Mika practised every day. After a month, she stopped noticing.',
+        kana: K119, items: [], scene: 'skill', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'Missing home', can: 'say both … and, say you can’t help feeling, and read 故, 郷 and 懐', cover: 'hometown',
+    story: 'Aya has lived in Tokyo for a year. Lately she keeps thinking about her hometown.',
+    sign: { scene: 'kanji92', title: 'You can read this', text: '故郷 is your hometown, and 懐かしい is nostalgic, something you miss.' },
+    steps: [
+      { title: 'Good times and bad times', sub: '…も…ば…も, こきょう', mins: 11, can: 'You can list two things of the same kind', story: '“たのしい ことも あれば、たいへんな ことも あります.” Aya, about Tokyo.', next: 'Next: can’t help feeling.',
+        kana: K119, items: ['w:kokyou', 'g:mobamo'], scene: 'hometown', tags: ['listen', 'speak'] },
+      { title: 'I miss it terribly', sub: '…てならない, なつかしい', mins: 11, can: 'You can say a feeling is too strong to help', story: '“こきょうが なつかしくて なりません.” Aya, looking at old photos.', next: 'Next: three kanji.',
+        kana: K119, items: ['w:natsukashii', 'g:tenaranai'], scene: 'album', tags: ['listen', 'speak'] },
+      { title: 'Old, village, fond memory', sub: '故 郷 懐', mins: 11, can: 'You can read and write 故, 郷 and 懐', story: 'On a station poster: 懐かしい故郷へ. Aya bought a ticket.', next: 'Next: Aya’s letter, then the chapter check.',
+        kana: K120, items: [...[...'故郷懐'].map((k) => `k:${k}`)], scene: 'kanji92', tags: ['read'] },
+      { title: 'Put it together', sub: 'Going home and the chapter check', mins: 9, can: '', next: '', story: 'Her mother was fine. The town was smaller than she remembered.',
+        kana: K120, items: [], scene: 'bullettrain', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'Review: rules, advice and home', can: 'follow にしたがって, をはじめ, も…ば…も, ことだ, ないことはない and てならない', cover: 'senior',
+    story: 'A review of following, starting with, both … and, the thing to do, not impossible and can’t help feeling. Nothing new.',
+    sign: { scene: 'kanji92', title: 'You can read this', text: 'Two hundred and eighty-two kanji. 規則, 技術, 故郷: work, skills and home.' },
+    steps: [
+      { title: 'Read it', sub: 'A new job, advice, home', mins: 9, can: 'You can read about work and feelings', story: 'Mika read Aya’s letter at lunch.', next: 'Next: the same by ear.',
+        kana: K120, items: [], scene: 'letter', tags: ['read'] },
+      { title: 'Listen', sub: 'Advice by ear', mins: 8, can: 'You can follow advice and how people feel', story: 'Then her senior called her over.', next: 'Next: your turn.',
+        kana: K120, items: [], scene: 'phone', tags: ['listen'] },
+      { title: 'Your turn', sub: 'Build it and say it', mins: 9, can: 'You can give advice and talk about home', story: 'Mika practised giving advice to the new intern.', next: 'Next: the check for chapters 137 to 139.',
+        kana: K120, items: [], scene: 'talk', tags: ['speak'] },
+      { title: 'The big check', sub: 'A test on chapters 137 to 139', mins: 12, can: '', next: '', story: 'Everyone settles in somewhere, in the end.',
+        kana: K120, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
 ];
 

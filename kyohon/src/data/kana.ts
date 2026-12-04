@@ -477,6 +477,15 @@ export const KANJI: Kana[] = [
   { k: '環', r: 'kan', mean: 'ring, surround', line: 'kankyou', hook: 'A jewel on the left, an eye and clothes on the right: a ring that goes all around.' },
   { k: '境', r: 'kyō', mean: 'border', line: 'kankyou', hook: 'Earth (土) on the left, a sound (音) above a person on the right: the edge of the land.' },
   { k: '窓', r: 'mado', mean: 'window', line: 'mado', hook: 'A hole on top, a heart (心) at the bottom: the opening you look out of.' },
+  { k: '規', r: 'ki', mean: 'standard, rule', line: 'kisoku', hook: 'A husband on the left and an eye that sees (見) on the right: a standard everyone can see.' },
+  { k: '則', r: 'soku', mean: 'rule, law', line: 'kisoku', hook: 'A shell of money on the left and a knife on the right: the rule, cut and fixed.' },
+  { k: '従', r: 'shitaga', mean: 'follow, obey', line: 'shitagaimasu', hook: 'The going-person radical on the left, a foot walking behind on the right: follow along.' },
+  { k: '技', r: 'gi', mean: 'skill, technique', line: 'gijutsu', hook: 'A hand (扌) beside a branch held in another hand: a skilled hand at work.' },
+  { k: '術', r: 'jutsu', mean: 'art, means', line: 'gijutsu', hook: 'A crossroads (行) with a plant in the middle: the way, the method.', like: '行' },
+  { k: '慣', r: 'na', mean: 'get used to', line: 'naremasu', hook: 'The heart radical (忄) beside a string of coins: the heart gets used to it, like coins worn smooth.' },
+  { k: '故', r: 'ko', mean: 'old; reason', line: 'kokyou', hook: 'Old (古) on the left and a hand with a stick on the right: things from long ago.' },
+  { k: '郷', r: 'kyō', mean: 'home village', line: 'kokyou', hook: 'Two people facing a bowl of rice, with a village sign on the right: the place you come from.' },
+  { k: '懐', r: 'natsu', mean: 'miss, fond memory', line: 'natsukashii', hook: 'The heart radical (忄) beside clothes with tears inside: holding old memories close.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
