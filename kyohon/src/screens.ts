@@ -19,12 +19,13 @@ import { saveProgress, openProgress } from './transfer';
 import { updateRows } from './update';
 import { shelf } from './shelf';
 import { LIGHT_PALS, DARK_PALS } from './themes';
+import { practiceHub } from './gym';
 
 const top = (title: string, back: () => void = home) => h('div', { class: 'top' }, h('button', { class: 'x', 'aria-label': 'Back', onclick: back }, ic('back', '')), h('h2', null, title), h('span', { class: 'sp' }));
 /** The bottom bar on the five main screens. */
 type TabName = 'today' | 'course' | 'kana' | 'words' | 'shelf' | 'me';
 export const tabs = (cur: TabName) => h('nav', { class: 'tabs', 'aria-label': 'Main' }, h('div', { class: 'brand', 'aria-hidden': 'true' }, logo(), 'Shirube', dev.on ? h('span', { class: 'devtag' }, 'DEV') : null), ...([
-  ['today', 'Today', ic('home'), home], ['course', 'Course', ic('book'), chapterCover], ['kana', 'Kana', h('span', { class: 'ka', 'aria-hidden': 'true' }, 'あ'), kanaChart],
+  ['today', 'Today', ic('home'), home], ['course', 'Course', ic('book'), chapterCover], ['kana', 'Practice', h('span', { class: 'ka', 'aria-hidden': 'true' }, 'あ'), practiceHub],
   ['words', 'Words', ic('cards'), wordList], ['shelf', 'Shelf', ic('search'), () => shelf()], ['me', 'Me', ic('user'), me],
 ] as [TabName, string, Node, () => void][]).map(([k, name, icon, go], i) => h('button', { 'aria-current': k === cur ? 'page' : null, onclick: () => { if (k !== cur) go(); } }, icon, h('span', null, name), h('kbd', null, String(i + 1)))));
 const SEAL = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];

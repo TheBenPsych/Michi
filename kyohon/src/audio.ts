@@ -8,6 +8,8 @@ import { hira, kata, isKanji, kanaOf } from './data/kana';
 const native = Capacitor.isNativePlatform();
 let clip: HTMLAudioElement | null = null;
 
+/** Stop any clip or speech that is playing. */
+export const stopAudio = () => stopAll();
 function stopAll() {
   clip?.pause(); clip = null;
   try { if (native) TextToSpeech.stop().catch(() => {}); else if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch { /* nothing playing */ }
@@ -28,6 +30,8 @@ export async function sayLine(id: string, kind: 'f' | 'm' = 'f', slow = false): 
   const voice = L[id].voices.includes(kind) ? kind : L[id].voices[0];
   await play(`voice/${id}-${voice}${slow ? '-s' : ''}.mp3`);
 }
+/** Play any recorded clip by line id and voice file suffix (f, m, fq, mq). */
+export const playClip = (id: string, voice: string, slow = false) => play(`voice/${id}-${voice}${slow ? '-s' : ''}.mp3`);
 /** Say one kana, from a recording by Nanami (normal or real slow). Recorded from katakana, so は is "ha" and へ is "he",
  * not the particles "wa" and "e". Katakana sound exactly like hiragana, so they share the recordings. */
 export async function sayKana(k: string, slow = false) {

@@ -28,10 +28,13 @@ function knownWords(): Set<string> {
   const s = new Set<string>();
   for (const w of WORDS) if (S.items[`w:${w.id}`]) s.add(L[w.id].ja.replace(/[。、]/g, ''));
   for (const p of PHRASES) if (S.items[`p:${p.id}`]) s.add(L[p.id].ja.replace(/[。、]/g, ''));
+  for (const g of GRAMMAR) if (S.items[`g:${g.id}`]) for (const m of g.pattern.match(/[ぁ-んァ-ヶー]{2,}/g) ?? []) s.add(m);
   for (const v of Object.values(S.saved)) { s.add(v.w); s.add(v.r); }
   return s;
 }
-const knownEntry = (e: Entry, ks = knownWords()) => e.k.some((k) => ks.has(k)) || e.r.some((r) => ks.has(r)) || e.s.some((x) => x.pos.some((p) => p === 'prt' || p === 'aux-v'));
+const knownEntry = (e: Entry, ks = knownWords()) => e.k.some((k) => ks.has(k)) || e.r.some((r) => ks.has(r)) || e.s.some((x) => x.pos.some((p) => p === 'prt' || p === 'aux-v' || p === 'cop'));
+/** A word in running text is known if its entry is, or the surface form (minus a trailing particle) is a word the course taught. */
+const knownTok = (x: Token, ks: Set<string>) => knownEntry(x.hit!.e, ks) || ks.has(x.t) || ks.has(x.t.replace(/[にでをはがもへとのや]$/, ''));
 const savedKey = (e: Entry) => `${word(e)}|${reading(e)}`;
 const isSaved = (e: Entry) => !!S.saved[savedKey(e)];
 function toggleSave(e: Entry) {
@@ -44,7 +47,7 @@ function toggleSave(e: Entry) {
 const chapterOf = (item: string) => { const n = STEP_ITEMS.findIndex((it) => it.includes(item)); return n < 0 ? -1 : where(n).ch + 1; };
 
 /** Waits for the dictionary on first use, with a plain progress line. */
-function withDict(box: HTMLElement, then: () => void) {
+export function withDict(box: HTMLElement, then: () => void) {
   if (ready()) return then();
   box.append(h('p', { class: 'hint c', style: { padding: '24px 0' } }, 'Opening the dictionary…'));
   load().then(then).catch(() => { clear(box).append(h('p', { class: 'hint c' }, 'The dictionary could not be opened. Try again after restarting Shirube.')); });
@@ -196,39 +199,45 @@ export function reader(id: number) {
   const body = h('div', { class: 'pg rdpg' }), v = show(top('Read', () => shelf('read')), body);
   withDict(body, () => {
     clear(body);
-    const toks = tokenize(t.text), ks = knownWords();
-    const words = toks.filter((x) => x.hit), known = words.filter((x) => knownEntry(x.hit!.e, ks));
-    const pctK = words.length ? Math.round((100 * known.length) / words.length) : 0;
-    const furi = (c: string) => S.settings.furi === 'all' || (S.settings.furi === 'new' && !knows(c));
-    const sheet = h('div', { class: 'rdsheet', hidden: true });
-    const tokEl = (x: Token) => {
-      if (!x.hit) return document.createTextNode(x.t);
-      const isNew = !knownEntry(x.hit.e, ks);
-      const el = h('span', { class: `tk${isNew ? ' new' : ''}`, onclick: () => { v.querySelectorAll('.tk.on').forEach((e) => e.classList.remove('on')); el.classList.add('on'); openSheet(x); } },
-        ...ruby(x.t, x.hit).map(([s, r]) => (r && [...s].some(furi) ? h('ruby', null, s, h('rt', null, r)) : s)));
-      return el;
-    };
-    function openSheet(x: Token) {
-      const e = x.hit!.e, w = word(e);
-      const sv = h('button', { class: 'btn ghost' }, isSaved(e) ? 'Saved' : 'Save word');
-      sv.onclick = () => { toggleSave(e); sv.textContent = isSaved(e) ? 'Saved' : 'Save word'; };
-      clear(sheet).append(
-        h('div', { class: 'row', style: { justifyContent: 'space-between' } }, h('span', null, ja(x.t, 'big'), x.t !== w ? h('span', { class: 'hint' }, ` ← ${w}`) : null), h('button', { class: 'x', 'aria-label': 'Close', onclick: () => { sheet.hidden = true; } }, ic('close', ''))),
-        h('span', { class: 'hint' }, [reading(e), x.hit!.why.join(' · ')].filter(Boolean).join(' · ')),
-        h('p', { class: 'p' }, e.s.slice(0, 2).map((s) => s.g).join(' / ')),
-        h('div', { class: 'row' }, h('button', { class: 'btn ghost', onclick: () => sayText(x.t) }, '▶ Hear'), sv, h('button', { class: 'btn ghost', onclick: () => entryPage(e, () => reader(id), x.hit) }, 'More')));
-      sheet.hidden = false;
-    }
-    const mode = (m: 'new' | 'all' | 'none', name: string) => h('button', { 'aria-pressed': String(S.settings.furi === m), onclick: () => { S.settings.furi = m; save(); reader(id); } }, name);
-    body.append(
-      h('div', { class: 'card' }, h('b', null, `You know ${pctK}% of the words here`), h('div', { class: 'prog' }, h('i', { style: { width: `${pctK}%` } })),
-        h('span', { class: 'hint' }, pctK >= 95 ? 'A comfortable read: guess the rest from context.' : pctK >= 80 ? 'A stretch. Tap the dotted words as you go.' : 'Hard going for now. Fine for looking things up; for easy reading, try something simpler.')),
-      h('div', { class: 'row', style: { justifyContent: 'space-between' } }, h('span', { class: 'hint' }, 'Furigana'), h('div', { class: 'seg' }, mode('new', 'New kanji'), mode('all', 'All'), mode('none', 'None'))),
-      h('div', { class: 'card rdtx', lang: 'ja' }, ...t.text.split('\n').map((para) => h('p', null, ...tokenize(para).map(tokEl)))),
-      h('p', { class: 'hint' }, 'Tap any word. Dotted words are new to you.'),
-      h('button', { class: 'link c', onclick: () => { S.texts = S.texts.filter((x) => x.id !== id); save(); shelf('read'); } }, 'Remove from my reading pile'));
-    v.append(sheet);
+    textView(v, body, t.text.split('\n'), () => reader(id));
+    body.append(h('button', { class: 'link c', onclick: () => { S.texts = S.texts.filter((x) => x.id !== id); save(); shelf('read'); } }, 'Remove from my reading pile'));
   });
+}
+/** Japanese text with the dictionary under the finger: known-word share, furigana switch, tap any word for a bottom sheet.
+ * Each paragraph can carry an extra control before it (a play button, for the library). Call inside withDict. */
+export function textView(v: HTMLElement, body: HTMLElement, paras: string[], redraw: () => void, before?: (i: number) => Node | null) {
+  const toks = tokenize(paras.join('\n')), ks = knownWords();
+  const words = toks.filter((x) => x.hit), known = words.filter((x) => knownTok(x, ks));
+  const pctK = words.length ? Math.round((100 * known.length) / words.length) : 0;
+  const furi = (c: string) => S.settings.furi === 'all' || (S.settings.furi === 'new' && !knows(c));
+  const sheet = h('div', { class: 'rdsheet', hidden: true });
+  const tokEl = (x: Token) => {
+    if (!x.hit) return document.createTextNode(x.t);
+    const isNew = !knownTok(x, ks);
+    const el = h('span', { class: `tk${isNew ? ' new' : ''}`, onclick: () => { v.querySelectorAll('.tk.on').forEach((e) => e.classList.remove('on')); el.classList.add('on'); openSheet(x); } },
+      ...ruby(x.t, x.hit).map(([s, r]) => (r && [...s].some(furi) ? h('ruby', null, s, h('rt', null, r)) : s)));
+    return el;
+  };
+  function openSheet(x: Token) {
+    const e = x.hit!.e, w = word(e);
+    const sv = h('button', { class: 'btn ghost' }, isSaved(e) ? 'Saved' : 'Save word');
+    sv.onclick = () => { toggleSave(e); sv.textContent = isSaved(e) ? 'Saved' : 'Save word'; };
+    clear(sheet).append(
+      h('div', { class: 'row', style: { justifyContent: 'space-between' } }, h('span', null, ja(x.t, 'big'), x.t !== w ? h('span', { class: 'hint' }, ` ← ${w}`) : null), h('button', { class: 'x', 'aria-label': 'Close', onclick: () => { sheet.hidden = true; } }, ic('close', ''))),
+      h('span', { class: 'hint' }, [reading(e), x.hit!.why.join(' · ')].filter(Boolean).join(' · ')),
+      h('p', { class: 'p' }, e.s.slice(0, 2).map((s) => s.g).join(' / ')),
+      h('div', { class: 'row' }, h('button', { class: 'btn ghost', onclick: () => sayText(x.t) }, '▶ Hear'), sv, h('button', { class: 'btn ghost', onclick: () => entryPage(e, redraw, x.hit) }, 'More')));
+    sheet.hidden = false;
+  }
+  const mode = (m: 'new' | 'all' | 'none', name: string) => h('button', { 'aria-pressed': String(S.settings.furi === m), onclick: () => { S.settings.furi = m; save(); redraw(); } }, name);
+  body.append(
+    h('div', { class: 'card' }, h('b', null, `You know ${pctK}% of the words here`), h('div', { class: 'prog' }, h('i', { style: { width: `${pctK}%` } })),
+      h('span', { class: 'hint' }, pctK >= 95 ? 'A comfortable read: guess the rest from context.' : pctK >= 80 ? 'A stretch. Tap the dotted words as you go.' : 'Hard going for now. Fine for looking things up; for easy reading, try something simpler.')),
+    h('div', { class: 'row', style: { justifyContent: 'space-between' } }, h('span', { class: 'hint' }, 'Furigana'), h('div', { class: 'seg' }, mode('new', 'New kanji'), mode('all', 'All'), mode('none', 'None'))),
+    h('div', { class: 'card rdtx', lang: 'ja' }, ...paras.map((para, i) => h('p', { class: before ? 'rdline' : '' }, before?.(i) ?? null, h('span', null, ...tokenize(para).map(tokEl))))),
+    h('p', { class: 'hint' }, 'Tap any word. Dotted words are new to you.'));
+  v.append(sheet);
+  return pctK;
 }
 
 /* ---------- saved words in review ---------- */

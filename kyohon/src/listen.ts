@@ -1,0 +1,170 @@
+/** Listening and reading tools on the Practice tab: the graded library, real-speed listening (textbook, natural, noisy),
+ * dictation of lines already met, and the sound lab (long vowels, small っ, ゅ/ゆ). All practice: nothing changes memory strength. */
+import { h, ic, clear } from './ui';
+import { show, runSession, Card } from './engine';
+import { S, slip } from './store';
+import { L, STEP_ITEMS, where, GRAMMAR } from './data/content';
+import { hira } from './data/kana';
+import { tokenize, ruby, toKana } from './dict';
+import { playClip, stopAudio } from './audio';
+import { shuffle, pick } from './cards';
+import { practiceHub } from './gym';
+import { withDict, textView } from './shelf';
+import LIB from './data/library.json';
+
+const ja = (t: string, cls = '') => h('span', { class: `jp ${cls}`, lang: 'ja' }, t);
+const top = (title: string, back: () => void) => h('div', { class: 'top' }, h('button', { class: 'x', 'aria-label': 'Back', onclick: back }, ic('back', '')), h('h2', null, title), h('span', { class: 'sp' }));
+const chOf = (step: number) => where(Math.min(step, STEP_ITEMS.length - 1)).ch + 1;
+const open = (step: number) => S.step >= step;
+const play = (id: string, voice: string) => h('button', { class: 'play', 'aria-label': 'Play', onclick: (e: Event) => { e.stopPropagation(); playClip(id, voice); } }, '▶');
+
+/* ---------- graded library ---------- */
+interface Txt { id: string; title: string; en: string; step: number; voice: string; s: [string, string][]; q: [string, string[], number][] }
+const TEXTS = LIB.texts as Txt[];
+export function library() {
+  show(top('Library', practiceHub), h('div', { class: 'pg' },
+    h('p', { class: 'p' }, 'Short stories written for each stage of the course, read aloud by Nanami and Keita. Read for the gist: tap any word you need, then two quick questions.'),
+    h('div', { class: 'list2 plist' }, ...TEXTS.map((t) => h('button', { class: 'li', disabled: !open(t.step), onclick: () => open(t.step) && readStory(t) },
+      h('span', { class: 'shw wide' }, ja(t.title), h('span', { class: 'hint' }, open(t.step) ? t.en : `Opens at chapter ${chOf(t.step)}`)), open(t.step) ? ic('chev', 'ico') : h('span', { class: 'hint' }, 'Later'))))));
+}
+function readStory(t: Txt) {
+  const body = h('div', { class: 'pg rdpg' }), v = show(top(t.title, library), body);
+  let stop = false;
+  const all = async () => { stop = false; for (let i = 0; i < t.s.length && !stop; i++) { await playClip(`lb_${t.id}_${i}`, t.voice); } };
+  withDict(body, () => {
+    clear(body);
+    body.append(h('div', { class: 'row' }, h('button', { class: 'btn ghost', onclick: all }, '▶ Listen to it all'), h('button', { class: 'btn ghost', onclick: () => { stop = true; stopAudio(); } }, 'Stop')));
+    textView(v, body, t.s.map((x) => x[0]), () => readStory(t), (i) => play(`lb_${t.id}_${i}`, t.voice));
+    const en = h('div', { class: 'note', hidden: true }, ...t.s.map((x) => h('p', null, x[1])));
+    body.append(h('button', { class: 'link c', onclick: () => { en.hidden = !en.hidden; } }, 'Show or hide the English'), en,
+      h('button', { class: 'btn', onclick: () => storyQs(t) }, 'Two quick questions'));
+  });
+}
+function storyQs(t: Txt) {
+  const cards: Card[] = t.q.map(([q, opts, ok]) => ({
+    tag: 'read', practice: true,
+    build(run, body) {
+      const grid = h('div', { class: 'opts one' });
+      body.append(h('p', { class: 'p' }, q), grid);
+      shuffle(opts.map((o, i) => [o, i] as [string, number])).forEach(([o, i]) => {
+        const b = h('button', { class: 'opt gopt', onclick: () => { grid.classList.add('done'); b.classList.add(i === ok ? 'ok' : 'no'); run.answer(i === ok, i === ok ? 'Correct.' : `It was: ${opts[ok]}.`, { undo: true }); } }, o);
+        grid.append(b);
+      });
+      run.footer('Next', run.next, false);
+    },
+  }));
+  runSession({ cards, onExit: () => readStory(t), onDone: () => library() });
+}
+
+/* ---------- real-speed listening ---------- */
+interface Talk { id: string; title: string; step: number; l: [string, string, string, string][] }
+const TALKS = LIB.listen as Talk[];
+type Mode = 't' | 'n' | 'noise';
+let noise: { ctx: AudioContext; src: AudioBufferSourceNode } | null = null;
+/** A café or street murmur under the voices: filtered noise with a slow swell, made on the phone. */
+function noiseOn(level: number) {
+  noiseOff();
+  try {
+    const ctx = new AudioContext(), len = ctx.sampleRate * 4, buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+    let b = 0; for (let i = 0; i < len; i++) { b = 0.985 * b + 0.15 * (Math.random() * 2 - 1); d[i] = b * (0.75 + 0.25 * Math.sin(i / ctx.sampleRate * 1.3)); }
+    const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    src.buffer = buf; src.loop = true; f.type = 'bandpass'; f.frequency.value = 650; f.Q.value = 0.6; g.gain.value = level;
+    src.connect(f).connect(g).connect(ctx.destination); src.start(); noise = { ctx, src };
+  } catch { /* no audio */ }
+}
+function noiseOff() { if (noise) { try { noise.src.stop(); noise.ctx.close(); } catch { /* closed */ } noise = null; } }
+export function realSpeed() {
+  show(top('Real-speed listening', practiceHub), h('div', { class: 'pg' },
+    h('p', { class: 'p' }, 'Textbook audio is slow and tidy. Real people run words together (わすれちゃった, まってる) and talk over noise. Hear each conversation three ways.'),
+    h('div', { class: 'list2 plist' }, ...TALKS.map((t) => h('button', { class: 'li', disabled: !open(t.step), onclick: () => open(t.step) && talk(t, 'n') },
+      h('span', { class: 'shw wide' }, h('span', null, t.title), h('span', { class: 'hint' }, open(t.step) ? `${t.l.length} lines` : `Opens at chapter ${chOf(t.step)}`)), open(t.step) ? ic('chev', 'ico') : h('span', { class: 'hint' }, 'Later'))))));
+}
+function talk(t: Talk, mode: Mode, shown = false) {
+  noiseOff();
+  const clip = (i: number) => (mode === 't' ? [`rs_${t.id}_${i}_t`, t.l[i][0]] : [`rs_${t.id}_${i}_n`, `${t.l[i][0]}q`]);
+  let stop = false;
+  const all = async () => { stop = false; if (mode === 'noise') noiseOn(0.35); for (let i = 0; i < t.l.length && !stop; i++) { const [id, v] = clip(i); await playClip(id, v); } noiseOff(); };
+  const m = (k: Mode, name: string) => h('button', { 'aria-pressed': String(mode === k), onclick: () => talk(t, k, shown) }, name);
+  show(top(t.title, () => { noiseOff(); realSpeed(); }), h('div', { class: 'pg' },
+    h('div', { class: 'seg', role: 'group' }, m('t', 'Textbook'), m('n', 'Natural'), m('noise', 'Noisy place')),
+    h('p', { class: 'hint' }, mode === 't' ? 'Clear, slow and complete: what the course plays.' : mode === 'n' ? 'Natural speed, with the short casual forms people really use.' : 'Natural speed, in a busy café. Can you still follow it?'),
+    h('div', { class: 'row' }, h('button', { class: 'btn', onclick: all }, '▶ Play the conversation'), h('button', { class: 'btn ghost', style: { flex: '0 0 30%' }, onclick: () => { stop = true; noiseOff(); stopAudio(); } }, 'Stop')),
+    shown ? h('div', { class: 'list2 plist' }, ...t.l.map((x, i) => h('div', { class: 'li', style: { alignItems: 'flex-start' } },
+      h('span', { class: 'shw wide' }, ja(mode === 't' ? x[1] : x[2]), mode !== 't' ? ja(x[1], 'hint') : null, h('span', { class: 'hint' }, x[3])), play(...(clip(i) as [string, string])))))
+      : h('button', { class: 'btn ghost', onclick: () => talk(t, mode, true) }, 'Show the words (try it by ear first)')));
+}
+
+/* ---------- dictation ---------- */
+/** Lines the learner has met: grammar examples and library sentences they have reached. */
+function metLines(): string[] {
+  const out = GRAMMAR.filter((g) => S.items[`g:${g.id}`]).flatMap((g) => g.examples).filter((id) => L[id] && L[id].ja.length >= 5);
+  for (const t of TEXTS) if (open(t.step)) t.s.forEach((_, i) => out.push(`lb_${t.id}_${i}`));
+  return [...new Set(out)];
+}
+/** The line as kana, read with the dictionary (駅の近く → えきのちかく). */
+const kanaOf = (ja: string) => tokenize(ja).map((t) => (t.hit ? ruby(t.t, t.hit).map(([s, r]) => r || s).join('') : t.t)).join('');
+const strip = (s: string) => hira(s).replace(/[\s。、！？!?.,「」]/g, '');
+/** Marks each letter of the right answer that the learner's answer misses (a simple alignment). */
+function diff(want: string, got: string): Node[] {
+  const n = want.length, m = got.length, dp = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) dp[i][j] = want[i] === got[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+  const out: Node[] = []; let i = 0, j = 0;
+  while (i < n) { if (j < m && want[i] === got[j]) { out.push(document.createTextNode(want[i])); i++; j++; } else if (j < m && dp[i][j + 1] >= dp[i + 1][j]) j++; else { out.push(h('mark', null, want[i])); i++; } }
+  return out;
+}
+const KINDS: [RegExp, string][] = [[/[っッ]/, 'small っ'], [/[ゃゅょャュョ]/, 'small ゃゅょ'], [/[ー]|([あいうえお])(?=\1)|おう|えい/, 'long vowels'], [/[はがをにでともへ]/, 'particles']];
+export function dictation() {
+  const pool = metLines();
+  if (pool.length < 4) { show(top('Dictation', practiceHub), h('div', { class: 'pg' }, h('p', { class: 'p' }, 'Dictation uses sentences you have met. Finish a few more chapters and it will open.'))); return; }
+  withDict(h('div'), () => {
+    const cards: Card[] = pick(pool, 8).map((id) => ({
+      tag: 'listen', practice: true,
+      build(run, body) {
+        const want = strip(kanaOf(L[id].ja)), voice = L[id].voices[0];
+        const input = h('input', { class: 'in jp', type: 'text', lang: 'ja', autocapitalize: 'none', autocomplete: 'off', spellcheck: 'false', placeholder: 'Type what you hear, in kana or romaji', 'aria-label': 'What you heard' }) as HTMLInputElement;
+        const go = () => playClip(id, voice), slow = () => playClip(id, voice, true);
+        const check = () => {
+          if (!input.value.trim()) return;
+          const got = strip(/[a-z]/i.test(input.value) ? toKana(input.value) : input.value), ok = got === want || strip(input.value) === strip(L[id].ja);
+          input.disabled = true;
+          if (!ok) for (const [rx, k] of KINDS) if (rx.test(want) && !rx.test(got)) slip(`hear:${k}`);
+          run.answer(ok, ok ? `Correct. ${L[id].ja}` : h('span', null, h('span', { class: 'jp dict' }, ...diff(want, got)), h('br'), h('span', { class: 'hint' }, `Highlighted: what you missed. ${L[id].ja} · ${L[id].en}`)), { undo: true });
+        };
+        input.addEventListener('input', () => run.enable(!!input.value.trim()));
+        input.addEventListener('keydown', (e) => { if ((e as KeyboardEvent).key === 'Enter' && !input.disabled) check(); });
+        body.append(h('p', { class: 'p' }, 'Listen, then type the whole sentence.'), h('div', { class: 'row c' }, h('button', { class: 'play', onclick: go }, '▶'), h('button', { class: 'play', onclick: slow }, '½')), h('div', { class: 'row' }, input));
+        go(); run.footer('Check', check, false);
+      },
+    }));
+    runSession({ cards, onExit: practiceHub, onDone: practiceHub });
+  });
+}
+
+/* ---------- sound lab ---------- */
+const PAIRS = LIB.pairs as [string, string, string, string][];
+export function soundLab() {
+  const pool = PAIRS.map((p, i) => ({ p, i })).filter(({ p }) => [...p[0] + p[1]].every((c) => S.kana.includes(c) || S.kana.includes(String.fromCharCode(c.charCodeAt(0) - 0x60)) || 'ー'.includes(c)));
+  if (pool.length < 3) { show(top('Sound lab', practiceHub), h('div', { class: 'pg' }, h('p', { class: 'p' }, 'The sound lab opens once you have learned hiragana and katakana.'))); return; }
+  const rounds = Array.from({ length: 16 }, () => pick(pool, 1)[0]);
+  const cards: Card[] = rounds.map(({ p, i }) => {
+    const which = Math.random() < 0.5 ? 'a' : 'b', voice = Math.random() < 0.5 ? 'f' : 'm', slow = Math.random() < 0.25;
+    return {
+      tag: 'listen', practice: true,
+      build(run, body) {
+        const say = () => playClip(`sl_${i}_${which}`, voice, slow), grid = h('div', { class: 'opts two' });
+        body.append(h('p', { class: 'p' }, 'Which did you hear?'), h('div', { class: 'row c' }, h('button', { class: 'play', onclick: say }, '▶')), grid);
+        (['a', 'b'] as const).forEach((k, n) => {
+          const b = h('button', { class: 'opt gopt jp', lang: 'ja', onclick: () => {
+            grid.classList.add('done'); const ok = k === which; b.classList.add(ok ? 'ok' : 'no');
+            if (!ok) { grid.children[n === 0 ? 1 : 0].classList.add('ok'); slip(`hear:${p[3]}`); }
+            run.answer(ok, `${ok ? 'Correct. ' : ''}${p[which === 'a' ? 0 : 1]} (${p[2].split(' / ')[which === 'a' ? 0 : 1]}). The difference: ${p[3]}.`, { undo: true,
+              extra: h('div', { class: 'row c' }, h('button', { class: 'btn ghost', onclick: () => playClip(`sl_${i}_a`, voice) }, `▶ ${p[0]}`), h('button', { class: 'btn ghost', onclick: () => playClip(`sl_${i}_b`, voice) }, `▶ ${p[1]}`)) });
+          } }, p[n]);
+          grid.append(b);
+        });
+        say(); run.footer('Next', run.next, false);
+      },
+    };
+  });
+  runSession({ cards, onExit: practiceHub, onDone: practiceHub });
+}
