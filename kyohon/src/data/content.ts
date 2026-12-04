@@ -33,6 +33,7 @@ export type Scene = 'morning' | 'day' | 'evening' | 'gift' | 'excuse' | 'house' 
   | 'tissue' | 'icedtea' | 'cd' | 'fork' | 'sofa' | 'film35' | 'chef' | 'waiter' | 'halloween' | 'coaster' | 'checkin' | 'walking' | 'cafemenu' | 'n5cert'
   | 'interview' | 'payslip' | 'driving' | 'cando' | 'food' | 'vegetables' | 'spicy' | 'bored' | 'sweet' | 'rice' | 'fish' | 'oneday' | 'tally' | 'sky' | 'airport' | 'kanji33' | 'kanji34' | 'kanji35'
   | 'present' | 'wishing' | 'birthday' | 'giving' | 'receiving' | 'letter' | 'kind' | 'givetome' | 'scarf' | 'happy' | 'advice' | 'kanji36' | 'kanji37' | 'kanji38'
+  | 'ryokan' | 'souvenir' | 'temple' | 'booking' | 'ticket' | 'packing' | 'lookup' | 'running' | 'place' | 'leg' | 'kanji39' | 'kanji40' | 'kanji41'
   | 'cafe' | 'cocoa' | 'kiwi' | 'icecream' | 'ski' | 'sauce' | 'yum' | 'cakesign' | 'menu' | 'pointing';
 
 export interface Phrase { id: string; scene: Scene; when: string; cue: string }
@@ -151,6 +152,7 @@ export const WORDS: Word[] = [
   { id: 'tisshu', scene: 'tissue', step: 261 }, { id: 'aisutii', scene: 'icedtea', step: 261 }, { id: 'shiidii', scene: 'cd', step: 261 }, { id: 'kafe', scene: 'cafe', step: 262 }, { id: 'fooku', scene: 'fork', step: 262 }, { id: 'sofa', scene: 'sofa', step: 262 }, { id: 'firumu', scene: 'film35', step: 262 }, { id: 'chekkuin', scene: 'checkin', step: 263 }, { id: 'shefu', scene: 'chef', step: 263 }, { id: 'ueitaa', scene: 'waiter', step: 263 }, { id: 'harowin', scene: 'halloween', step: 263 }, { id: 'jettokoosutaa', scene: 'coaster', step: 263 }, { id: 'uookingu', scene: 'walking', step: 263 },
   { id: 'mensetsu', scene: 'interview', step: 270 }, { id: 'eigo', scene: 'globe', step: 270 }, { id: 'kyuuryou', scene: 'payslip', step: 270 }, { id: 'unten', scene: 'driving', step: 271 }, { id: 'dekimasu', scene: 'cando', step: 271 }, { id: 'tabemono', scene: 'food', step: 272 }, { id: 'yasai', scene: 'vegetables', step: 274 }, { id: 'karai', scene: 'spicy', step: 274 }, { id: 'tsumaranai', scene: 'bored', step: 274 }, { id: 'amai', scene: 'sweet', step: 275 }, { id: 'gohan', scene: 'rice', step: 276 }, { id: 'sakana', scene: 'fish', step: 276 }, { id: 'ichinichi', scene: 'oneday', step: 279 }, { id: 'isshuukan', scene: 'weekcal', step: 279 }, { id: 'kai_times', scene: 'tally', step: 279 }, { id: 'sora', scene: 'sky', step: 280 }, { id: 'kuukou', scene: 'airport', step: 280 },
   { id: 'purezento', scene: 'present', step: 286 }, { id: 'hoshii', scene: 'wishing', step: 286 }, { id: 'tanjoubi', scene: 'birthday', step: 286 }, { id: 'agemasu', scene: 'giving', step: 287 }, { id: 'moraimasu', scene: 'receiving', step: 287 }, { id: 'tegami', scene: 'letter', step: 287 }, { id: 'shinsetsu', scene: 'kind', step: 288 }, { id: 'kuremasu', scene: 'givetome', step: 290 }, { id: 'mafuraa', scene: 'scarf', step: 290 }, { id: 'ureshii', scene: 'happy', step: 290 }, { id: 'uta', scene: 'sing', step: 292 }, { id: 'soudan', scene: 'advice', step: 294 }, { id: 'okane', scene: 'coins', step: 295 },
+  { id: 'ryokan', scene: 'ryokan', step: 302 }, { id: 'heya', scene: 'room', step: 302 }, { id: 'omiyage', scene: 'souvenir', step: 303 }, { id: 'otera', scene: 'temple', step: 304 }, { id: 'yoyaku', scene: 'booking', step: 306 }, { id: 'kippu', scene: 'ticket', step: 306 }, { id: 'junbi', scene: 'packing', step: 306 }, { id: 'shirabemasu', scene: 'lookup', step: 306 }, { id: 'hashirimasu', scene: 'running', step: 307 }, { id: 'basho', scene: 'place', step: 307 }, { id: 'ashi', scene: 'leg', step: 308 },
   { id: 'okaasan', scene: 'mother', step: 28 }, { id: 'otousan', scene: 'father', step: 28 }, { id: 'oniisan', scene: 'brother', step: 28 }, { id: 'oneesan', scene: 'sister', step: 28 },
 ];
 export const word = (id: string) => WORDS.find((w) => w.id === id)!;
@@ -604,6 +606,22 @@ GRAMMAR.push(
     note: 'しか means “only”, and the verb is always negative: せんえんしか ありません, “I only have a thousand yen” (literally, “apart from a thousand yen, I don’t have any”). It sounds like less than you hoped.',
     more: 'しか replaces が and を, but sits after other particles: いちどしか いったことが ありません.',
     examples: ['s_senen_shika', 's_hitori_shika', 's_okane_shika', 's_ichido_shika'] },
+  { id: 'ikou', title: 'Let’s … (casual) · いこう, たべよう', pattern: '[verb, volitional form]',
+    note: 'The volitional form is the casual “let’s”: いこう (let’s go), たべよう (let’s eat). う-verbs move to the o line and add う: いく → いこう, やすむ → やすもう. る-verbs swap る for よう: みる → みよう. する → しよう, くる → こよう.',
+    more: 'Add か to make it “shall we?” or “shall I?”: なにを たべようか, てつだおうか. It is the friends’ version of ましょう.',
+    examples: ['s_issho_ikou', 's_nani_tabeyou', 's_ryokan_shiyou', 's_chotto_yasumou', 's_heya_miyou', 's_tetsudaou'] },
+  { id: 'ikouto', title: 'I’m thinking of … · …ようと おもっています', pattern: '[volitional] と おもっています',
+    note: 'Volitional + と おもっています says what you have been planning: きょうとに いこうと おもっています, “I’m thinking of going to Kyoto”. It is softer and less fixed than つもり.',
+    more: 'おもっています (not おもいます) shows the idea has been on your mind for a while. For someone else, it works the same: ケンジさんは のぼろうと おもっています.',
+    examples: ['s_kyoto_ikou_omou', 's_benkyou_shiyou_omou', 's_omiyage_kaou', 's_kekkon_shiyou', 's_onsen_ikou_omou'] },
+  { id: 'teoku', title: 'Doing it in advance · …ておきます', pattern: '[て-form] おきます',
+    note: 'て-form + おく means doing something now, ready for later: きっぷを かって おきます, “I’ll buy the tickets in advance”. It is the おく of “put”: you put the job in place for the future.',
+    more: 'It can also mean leaving something as it is: まどを あけて おきます, “I’ll leave the window open”. In speech, ておく often shortens to とく.',
+    examples: ['s_yoyaku_shiteoku', 's_kippu_katteoku', 's_shirabeteoku', 's_junbi_shiteoku', 's_tabeteoite'] },
+  { id: 'meishi2', title: 'The cake my mother made · describing nouns', pattern: '[subject が] [short-form verb] [noun]',
+    note: 'A whole sentence can describe a noun: ははが つくった ケーキ, “the cake my mother made”. Inside the description, the subject takes が, never は.',
+    more: 'Any tense works: はしっている ひと (the person running), きのう いった ばしょ (the place I went yesterday), まいあさ はしる こうえん (the park I run in every morning).',
+    examples: ['s_haha_tsukutta', 's_hashitteiru_hito', 's_kinou_itta_basho', 's_nihon_katta', 's_hashiru_kouen'] },
 );
 export const grammar = (id: string) => GRAMMAR.find((g) => g.id === id)!;
 
@@ -618,7 +636,7 @@ export interface Step {
 export interface Chapter { title: string; can: string; story: string; cover: Scene; sign?: { scene: Scene; title: string; text: string }; steps: Step[] }
 
 const K1 = 'あいうえおかきくけこ', K2 = K1 + 'さしすせそ', K3 = K2 + 'たちつてと', K4 = K3 + 'なにぬねの', K5 = K4 + 'はひふへほ', K6 = K5 + 'まみむめも', K7 = K6 + 'やゆよらりるれろ', K8 = K7 + 'わをん', K9 = K8 + 'がぎぐげござじずぜぞ', K10 = K9 + 'だぢづでどばびぶべぼ', K11 = K10 + 'ぱぴぷぺぽ', K12 = K11 + 'ゃゅょ', K13 = K12 + 'っ';
-const K14 = K13 + 'アイウエオ', K15 = K14 + 'カキクケコー', K16 = K15 + 'サシスセソ', K17 = K16 + 'タチツテト', K18 = K17 + 'ナニヌネノ', K19 = K18 + 'ハヒフヘホ', K20 = K19 + 'マミムメモ', K21 = K20 + 'ヤユヨラリルレロ', K22 = K21 + 'ワヲン', K23 = K22 + 'ガギグゲゴザジズゼゾ', K24 = K23 + 'ダヂヅデドバビブベボ', K25 = K24 + 'パピプペポ', K26 = K25 + 'ャュョ', K27 = K26 + 'ッ', K28 = K27 + '一二三四五', K29 = K28 + '六七八九十', K30 = K29 + '百千万円時', K31 = K30 + '日本人', K32 = K31 + '上下中', K33 = K32 + '月火水', K34 = K33 + '木金土', K35 = K34 + '大小山', K36 = K35 + '川天口', K37 = K36 + '女男子', K38 = K37 + '今私何', K39 = K38 + '右左外', K40 = K39 + '東西南', K41 = K40 + '北学国', K42 = K41 + '父母友', K43 = K42 + '高安長', K44 = K43 + '新書毎', K45 = K44 + '行来見', K46 = K45 + '食飲読', K47 = K46 + '聞話生', K48 = K47 + '先名語', K49 = K48 + '午前後', K50 = K49 + '半分休', K51 = K50 + '年週曜', K52 = K51 + '電車駅', K53 = K52 + '道店気', K54 = K53 + '雨入出', K55 = K54 + '買立言', K56 = K55 + '間校古', K57 = K56 + '白社会', K58 = K57 + '体病院', K59 = K58 + '医心元', K60 = K59 + 'ァィゥェォ', K61 = K60 + '物料理', K62 = K61 + '肉鳥飯', K63 = K62 + '海空港', K64 = K63 + '親切英', K65 = K64 + '音楽歌', K66 = K65 + '家族犬';
+const K14 = K13 + 'アイウエオ', K15 = K14 + 'カキクケコー', K16 = K15 + 'サシスセソ', K17 = K16 + 'タチツテト', K18 = K17 + 'ナニヌネノ', K19 = K18 + 'ハヒフヘホ', K20 = K19 + 'マミムメモ', K21 = K20 + 'ヤユヨラリルレロ', K22 = K21 + 'ワヲン', K23 = K22 + 'ガギグゲゴザジズゼゾ', K24 = K23 + 'ダヂヅデドバビブベボ', K25 = K24 + 'パピプペポ', K26 = K25 + 'ャュョ', K27 = K26 + 'ッ', K28 = K27 + '一二三四五', K29 = K28 + '六七八九十', K30 = K29 + '百千万円時', K31 = K30 + '日本人', K32 = K31 + '上下中', K33 = K32 + '月火水', K34 = K33 + '木金土', K35 = K34 + '大小山', K36 = K35 + '川天口', K37 = K36 + '女男子', K38 = K37 + '今私何', K39 = K38 + '右左外', K40 = K39 + '東西南', K41 = K40 + '北学国', K42 = K41 + '父母友', K43 = K42 + '高安長', K44 = K43 + '新書毎', K45 = K44 + '行来見', K46 = K45 + '食飲読', K47 = K46 + '聞話生', K48 = K47 + '先名語', K49 = K48 + '午前後', K50 = K49 + '半分休', K51 = K50 + '年週曜', K52 = K51 + '電車駅', K53 = K52 + '道店気', K54 = K53 + '雨入出', K55 = K54 + '買立言', K56 = K55 + '間校古', K57 = K56 + '白社会', K58 = K57 + '体病院', K59 = K58 + '医心元', K60 = K59 + 'ァィゥェォ', K61 = K60 + '物料理', K62 = K61 + '肉鳥飯', K63 = K62 + '海空港', K64 = K63 + '親切英', K65 = K64 + '音楽歌', K66 = K65 + '家族犬', K67 = K66 + '夏魚寺', K68 = K67 + '足走場', K69 = K68 + '地旅館';
 const ks = (s: string) => [...s].map((k) => `k:${k}`);
 export const CHAPTERS: Chapter[] = [
   { title: 'First words', can: 'greet people, say thank you and excuse me, and read ten letters', cover: 'morning',
@@ -1557,6 +1575,54 @@ export const CHAPTERS: Chapter[] = [
         kana: K66, items: [], scene: 'givetome', tags: ['speak'] },
       { title: 'The big check', sub: 'A test on chapters 64 to 66', mins: 12, can: '', next: '', story: 'Mr Katō gave the class a present: no homework.',
         kana: K66, items: [], scene: 'test', tags: ['read', 'listen'] },
+    ] },
+  { title: 'Let’s go to Kyoto', can: 'say “let’s” casually, say what you’re planning, and read 夏, 魚 and 寺', cover: 'ryokan',
+    story: 'Aya and Mika decide on a summer trip. Kenji invites himself.',
+    sign: { scene: 'kanji39', title: 'You can read this', text: 'A temple sign: お寺. 夏 is summer, and 魚 is fish: Kyoto in summer, temples and fish.' },
+    steps: [
+      { title: 'Let’s go together', sub: 'いこう, たべよう, りょかん', mins: 10, can: 'You can say “let’s” to friends', story: '“いっしょに いこう!” Kenji, uninvited.', next: 'Next: what you’re planning.',
+        kana: K66, items: ['w:ryokan', 'w:heya', 'g:ikou'], scene: 'ryokan', tags: ['listen', 'speak'] },
+      { title: 'I’m thinking of going', sub: '…ようと おもっています', mins: 10, can: 'You can say what you’re planning', story: '“おみやげを かおうと おもっています.” Mika already had a list.', next: 'Next: three kanji.',
+        kana: K66, items: ['w:omiyage', 'g:ikouto'], scene: 'souvenir', tags: ['listen', 'speak'] },
+      { title: 'Summer, fish, temple', sub: '夏 魚 寺', mins: 11, can: 'You can read and write 夏, 魚 and 寺', story: 'The guidebook cover: 夏の お寺.', next: 'Next: the plans aloud, then the chapter check.',
+        kana: K67, items: [...'夏魚寺'].map((k) => `k:${k}`).concat(['w:otera']), scene: 'kanji39', tags: ['read'] },
+      { title: 'Put it together', sub: 'Planning the trip and the chapter check', mins: 9, can: '', next: '', story: 'Three people, one ryokan, one bathroom. Aya booked two rooms.',
+        kana: K67, items: [], scene: 'temple', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'Getting ready', can: 'say what you’ll do in advance, describe things with whole sentences, and read 足, 走 and 場', cover: 'packing',
+    story: 'The night before the trip. Mika has a checklist; Kenji has a pair of running shoes.',
+    sign: { scene: 'kanji40', title: 'You can read this', text: '場 is a place, the ば of ばしょ. 足 is a foot, and 走 is to run: a runner’s three kanji.' },
+    steps: [
+      { title: 'I’ll book it in advance', sub: '…ておきます', mins: 11, can: 'You can say what you’ll do ahead of time', story: '“きっぷを かって おきます.” Mika ticked the first box.', next: 'Next: the cake my mother made.',
+        kana: K67, items: ['w:yoyaku', 'w:kippu', 'w:junbi', 'w:shirabemasu', 'g:teoku'], scene: 'booking', tags: ['listen', 'speak'] },
+      { title: 'The person running', sub: 'はしっている ひと, ばしょ', mins: 10, can: 'You can describe a noun with a whole sentence', story: '“はしっている ひとは ケンジさんです.” Of course it was.', next: 'Next: three kanji.',
+        kana: K67, items: ['w:hashirimasu', 'w:basho', 'g:meishi2'], scene: 'running', tags: ['listen', 'speak'] },
+      { title: 'Foot, run, place', sub: '足 走 場', mins: 11, can: 'You can read and write 足, 走 and 場', story: 'Kenji’s shoes said 走. His legs said otherwise.', next: 'Next: the night before aloud, then the chapter check.',
+        kana: K68, items: [...'足走場'].map((k) => `k:${k}`).concat(['w:ashi']), scene: 'kanji40', tags: ['read'] },
+      { title: 'Put it together', sub: 'The night before and the chapter check', mins: 9, can: '', next: '', story: 'Mika packed. Kenji ran. Aya slept.',
+        kana: K68, items: [], scene: 'ticket', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'At the inn', can: 'read 地, 旅 and 館, and follow a trip from start to finish', cover: 'ryokan',
+    story: 'Kyoto at last. The ryokan has paper doors, a garden, and a map of every temple in the city.',
+    sign: { scene: 'kanji41', title: 'You can read this', text: '旅館 is a Japanese inn: 旅 (travel) and 館 (hall). 地 is the ground, the land under your feet.' },
+    steps: [
+      { title: 'Ground, travel, hall', sub: '地 旅 館', mins: 11, can: 'You can read and write 地, 旅 and 館', story: 'The wooden sign over the door: 旅館.', next: 'Next: the whole trip, then the chapter check.',
+        kana: K69, items: [...'地旅館'].map((k) => `k:${k}`), scene: 'kanji41', tags: ['read'] },
+      { title: 'Put it together', sub: 'The trip and the chapter check', mins: 10, can: '', next: '', story: 'They saw eleven temples. Kenji ran to four of them.',
+        kana: K69, items: [], scene: 'temple', tags: ['speak', 'read', 'listen'] },
+    ] },
+  { title: 'Review: plans and trips', can: 'read and follow travel plans and preparations, and talk about what you plan and prepare', cover: 'souvenir',
+    story: 'Back from Kyoto with too many souvenirs. A review of plans, preparations and places. Nothing new.',
+    sign: { scene: 'kanji41', title: 'You can read this', text: 'One hundred and twenty-nine kanji. 旅館, お寺, 夏, 魚: you could find your own way round Kyoto.' },
+    steps: [
+      { title: 'Read it', sub: 'A plan, a checklist, a runner', mins: 9, can: 'You can read about plans and preparations', story: 'Mika read back through her trip notes.', next: 'Next: the same by ear.',
+        kana: K69, items: [], scene: 'ryokan', tags: ['read'] },
+      { title: 'Listen', sub: 'Plans by ear', mins: 8, can: 'You can follow what people plan and prepare', story: 'Then Aya told the story, with more temples.', next: 'Next: your turn.',
+        kana: K69, items: [], scene: 'talk', tags: ['listen'] },
+      { title: 'Your turn', sub: 'Build it and say it', mins: 9, can: 'You can suggest, plan and prepare', story: 'Mika planned the next trip out loud.', next: 'Next: the check for chapters 68 to 70.',
+        kana: K69, items: [], scene: 'booking', tags: ['speak'] },
+      { title: 'The big check', sub: 'A test on chapters 68 to 70', mins: 12, can: '', next: '', story: 'Mr Katō asked for a souvenir. Kenji gave him a map.',
+        kana: K69, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
 ];
 
