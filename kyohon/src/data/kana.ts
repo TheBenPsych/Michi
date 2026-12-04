@@ -549,6 +549,15 @@ export const KANJI: Kana[] = [
   { k: '考', r: 'kanga', mean: 'think', line: 'kangaemasu', hook: 'An old man bent over his stick, deep in thought.' },
   { k: '好', r: 'su', mean: 'like', line: 'suki', hook: 'A woman (女) holding a child (子): what you love.' },
   { k: '頭', r: 'atama', mean: 'head', line: 'atama', hook: 'A bowl on a stand beside a face with a big head on top: the head.' },
+  { k: '勉', r: 'ben', mean: 'make an effort', line: 'benkyou', hook: 'Someone squeezing out strength (力) under a heavy load: hard effort, study.' },
+  { k: '文', r: 'bun', mean: 'writing, sentence', line: 'bunka', hook: 'A person with a pattern drawn on their chest: marks that carry meaning, writing.' },
+  { k: '工', r: 'kō', mean: 'craft, work', line: 'koujou', hook: 'A carpenter’s square, a tool for making things: craft.' },
+  { k: '動', r: 'ugo', mean: 'move', line: 'ugokimasu', hook: 'Something heavy (重) pushed with strength (力): it moves.', like: '働' },
+  { k: '働', r: 'hatara', mean: 'work', line: 'hatarakimasu', hook: 'A person (亻) who moves (動): someone at work.', like: '動' },
+  { k: '売', r: 'u', mean: 'sell', line: 'urimasu', hook: 'A small cross over a box with legs: goods carried out to sell.', like: '読' },
+  { k: '住', r: 'su', mean: 'live, dwell', line: 'sumimasu', hook: 'A person (亻) beside a lord (主) who stays put: living in one place.', like: '主' },
+  { k: '所', r: 'tokoro', mean: 'place', line: 'basho', hook: 'A door beside an axe: the place where the woodcutter lives.' },
+  { k: '乗', r: 'no', mean: 'ride', line: 'norimasu', hook: 'A person standing on top of a tree, riding it like a horse.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
