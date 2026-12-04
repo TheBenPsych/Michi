@@ -13,6 +13,10 @@ export interface Card {
   practice?: boolean;
   /** What kind of task this is: shown as a coloured tag above the card. */
   tag?: Tag;
+  /** A sentence-building card's line and pool, so the course can put a fill-the-gap card before it. */
+  gap?: { id: string; pool: string[] };
+  /** Set on fill-the-gap cards: their tier (1-4). */
+  fill?: number;
   build(run: Run, body: HTMLElement): void;
 }
 export type Tag = 'listen' | 'read' | 'speak';

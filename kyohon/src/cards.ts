@@ -405,6 +405,7 @@ export const grammarNote = (gid: string, examples?: string[]): Card => ({
 /** Build a sentence from tiles, from its English meaning. Distractor tiles come from the other examples. */
 export const buildLine = (id: string, pool: string[], item?: string): Card => ({
   item,
+  gap: { id, pool },
   tag: 'read',
   build(run, body) {
     const want = L[id].chunks, have = new Set(want.map((c) => c[0]));
@@ -466,5 +467,99 @@ export const hearNumber = (id: string, item?: string): Card => ({
     body.append(h('p', { class: 'p' }, (this as Card).practice ? 'Practice. Listen, then type the number.' : 'Listen, then type the number.'), h('div', { class: 'row c' }, playBtn(() => sayLine(id)), playBtn(() => sayLine(id, 'f', true), '½')), h('div', { class: 'row' }, input));
     sayLine(id);
     run.footer('Check', check, false);
+  },
+});
+
+/* ---------- Fill the gap: a ladder that grows through the course ----------
+ * Tier 1 (chapters 1-20): one blank, three choices.
+ * Tier 2 (rest of N5): two blanks in one sentence, from a small bank.
+ * Tier 3 (N4): type the missing word, in kana or romaji.
+ * Tier 4 (N3 on): a short passage of up to three lines, one blank each, one shared bank.
+ * Only lines and chunks from the step's own pool are used, so nothing untaught appears. */
+export type GapTier = 1 | 2 | 3 | 4;
+export const gapTier = (ch: number): GapTier => (ch < 20 ? 1 : ch < 60 ? 2 : ch < 105 ? 3 : 4);
+const CORE = new Set(['は', 'が', 'を', 'に', 'で', 'へ', 'と', 'も', 'の', 'か', 'や', 'から', 'まで', 'より', 'ね', 'よ']);
+const PARTICLES = new Set([...CORE, 'です', 'ですか', 'ます', 'でした', 'ました', 'じゃないです', 'ません']);
+/** Pairs that can both be right in many sentences, so one is never a wrong option for the other. */
+const CLASH: Record<string, string[]> = { は: ['が', 'も'], が: ['は', 'も'], も: ['は', 'が'], に: ['へ'], へ: ['に'], です: ['でした'], でした: ['です'], ます: ['ました'], ました: ['ます'] };
+const kanaOnly = (s: string) => [...s].every((c) => !isKanji(c));
+const usable = (id: string) => !!L[id] && L[id].chunks.length >= 2 && L[id].chunks.every((c) => c[1]);
+/** Which chunk of a line to blank: a particle or ending first (the grammar), else a word. */
+export function gapAt(id: string, n = 1, typed = false): number[] {
+  const ch = L[id].chunks, idx = ch.map((_, i) => i).filter((i) => !typed || kanaOnly(ch[i][0]));
+  const k = (i: number) => ch[i][0].replace(/[。、？]/g, '');
+  const core = idx.filter((i) => i > 0 && CORE.has(k(i))), end = idx.filter((i) => i > 0 && !core.includes(i) && PARTICLES.has(k(i))), rest = idx.filter((i) => !core.includes(i) && !end.includes(i));
+  return [...shuffle(core), ...shuffle(end), ...shuffle(rest)].slice(0, Math.min(n, Math.max(1, ch.length - 1))).sort((a, b) => a - b);
+}
+const clean = (s: string) => s.replace(/[。、？！]/g, '');
+const normRo = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̄]/g, '').replace(/[^a-z]/g, '');
+/** True when a typed answer matches a chunk: the kana itself, its romaji, or a common romaji spelling. */
+export const gapOk = (chunk: string[], typed: string) => {
+  const t = typed.trim().replace(/\s/g, '');
+  if (!t) return false;
+  if (clean(t) === clean(chunk[0])) return true;
+  const ro = normRo(chunk[1]), tn = normRo(t);
+  const longs = (s: string) => s.replace(/ou/g, 'o').replace(/uu/g, 'u').replace(/aa/g, 'a').replace(/ii/g, 'i').replace(/ee/g, 'e').replace(/oo/g, 'o');
+  return tn === ro || longs(tn) === longs(ro) || (kanaOnly(clean(chunk[0])) && romajiOk(clean(chunk[0]), t));
+};
+const chunkEl = (c: string[]) => h('span', { style: { display: 'inline-flex', flexDirection: 'column', alignItems: 'center' } }, c[0], [...c[0]].every((k) => knows(k) || /[。、？！]/.test(k)) ? null : h('small', { lang: 'en', style: { fontSize: '.6em', color: 'var(--muted)' } }, c[1]));
+/** Fill the gap(s). `item` is graded on the whole card (all blanks right). */
+export const fillGap = (id: string, pool: string[], item: string | undefined, tier: GapTier): Card => ({
+  item,
+  fill: tier,
+  tag: 'read',
+  build(run, body) {
+    const practice = (this as Card).practice;
+    const others = shuffle(pool.filter((x) => x !== id && usable(x) && L[x].en !== L[id].en));
+    const lines = tier === 4 ? [id, ...others.slice(0, 2)] : [id];
+    const gaps = lines.map((x) => ({ id: x, at: tier === 2 ? gapAt(x, 2) : gapAt(x, 1, tier === 3) }));
+    const want = gaps.flatMap((g) => g.at.map((i) => L[g.id].chunks[i]));
+    const slots: HTMLElement[] = [];
+    const lineEl = (g: { id: string; at: number[] }) => h('div', { class: 'gline' },
+      h('div', { class: 'jp', lang: 'ja' }, ...L[g.id].chunks.map((c, i) => {
+        if (!g.at.includes(i)) return chunkEl(c);
+        const s = h('span', { class: 'gap' }, '　'); slots.push(s); return s;
+      })),
+      h('div', { class: 'hint' }, L[g.id].en));
+    const say = async () => { for (const x of lines) await sayLine(x, voiceOf(x)); };
+    const intro = practice ? 'Practice. ' : '';
+    body.append(h('p', { class: 'p' }, intro + (tier === 3 ? 'Type the missing word, in kana or romaji.' : tier === 4 ? 'Fill each gap in the passage.' : want.length > 1 ? 'Fill both gaps.' : 'Fill the gap.')),
+      h('div', { class: `gbox t${tier}` }, ...gaps.map(lineEl)));
+    const finish = (ok: boolean) => {
+      say();
+      const full = lines.map((x) => `${L[x].ja} (${L[x].chunks.map((c) => c[1]).join(' ')})`).join(' ');
+      run.answer(ok, ok ? `Correct. ${lines.map((x) => L[x].ja).join(' ')}` : `It is ${want.map((c) => c[0]).join(', ')}. ${full}`, { undo: true });
+    };
+    if (tier === 3) {
+      const c = want[0];
+      const input = h('input', { class: 'in', type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', placeholder: 'kana or romaji', 'aria-label': 'The missing word' }) as HTMLInputElement;
+      const check = () => { if (!input.value.trim() || input.disabled) return; input.disabled = true; slots[0].textContent = c[0]; finish(gapOk(c, input.value)); };
+      input.addEventListener('input', () => run.enable(!!input.value.trim()));
+      input.addEventListener('keydown', (e) => { if ((e as KeyboardEvent).key === 'Enter') check(); });
+      body.append(h('div', { class: 'row' }, input), h('div', { class: 'row c' }, playBtn(() => say())));
+      run.footer('Check', check, false);
+      return;
+    }
+    // Wrong options: other chunks from the pool's lines, of the same kind (particle or word), never one that could also be right.
+    const used = new Set([...want, ...lines.flatMap((x) => L[x].chunks)].map((c) => clean(c[0])));
+    const kindOf = (s: string) => PARTICLES.has(clean(s));
+    const cand = pool.filter(usable).flatMap((x) => L[x].chunks).filter((c, i, a) => a.findIndex((d) => clean(d[0]) === clean(c[0])) === i)
+      .filter((c) => !used.has(clean(c[0])) && !want.some((w) => CLASH[clean(w[0])]?.includes(clean(c[0]))));
+    const same = shuffle(cand.filter((c) => want.some((w) => kindOf(w[0]) === kindOf(c[0])))), diff = shuffle(cand.filter((c) => !same.includes(c)));
+    const extra = [...same, ...diff].slice(0, 2);
+    const tiles = shuffle([...want, ...extra]);
+    let filled: string[][] = [], locked = false;
+    const draw = () => slots.forEach((s, i) => { s.replaceChildren(filled[i] ? chunkEl(filled[i]) : '　'); s.classList.toggle('on', !!filled[i]); });
+    const grid = h('div', { class: 'tiles' });
+    const btns = tiles.map((c) => {
+      const b = h('button', { class: 'tile', lang: 'ja', style: { width: 'auto', padding: '6px 12px' }, onclick: () => {
+        if (locked || b.disabled) return; sfx('tap'); b.disabled = true; filled.push(c); draw();
+        if (filled.length === want.length) { locked = true; finish(filled.every((x, i) => clean(x[0]) === clean(want[i][0]))); }
+      } }, chunkEl(c)) as HTMLButtonElement;
+      grid.append(b); return b;
+    });
+    const undo = h('button', { class: 'tile', 'aria-label': 'Take back the last tile', onclick: () => { if (locked || !filled.length) return; const c = filled.pop()!; btns[tiles.indexOf(c)].disabled = false; draw(); } }, '⌫');
+    body.append(grid, h('div', { class: 'row c' }, playBtn(() => say()), undo));
+    run.footer('Next', run.next, false);
   },
 });
