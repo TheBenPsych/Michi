@@ -315,6 +315,15 @@ export const KANJI: Kana[] = [
   { k: '海', r: 'umi', mean: 'sea', line: 'umi', hook: 'Water drops (氵) beside 毎, every: water everywhere, the sea.', like: '毎' },
   { k: '空', r: 'sora', mean: 'sky, empty', line: 'sora', hook: 'A roof with a hole, over work (工): look up through the hole at the empty sky.' },
   { k: '港', r: 'kō', mean: 'harbour, port', line: 'kuukou', hook: 'Water (氵) and a crowded street: a harbour where ships come in. 空港, a sky harbour, is an airport.' },
+  { k: '親', r: 'shin', mean: 'parent, close', line: 'shinsetsu', hook: 'Standing (立) on a tree (木) to look (見) out for the children: a parent. In 親切 it means warm, close.' },
+  { k: '切', r: 'setsu', mean: 'cut, important', line: 'shinsetsu', hook: 'Seven (七) and a sword (刀): cut. In 親切, kind, it is “cut close to the heart”.' },
+  { k: '英', r: 'ei', mean: 'England, brilliant', line: 'eigo', hook: 'Grass on top of a centre (央): a flower in its prime. 英語 is English.' },
+  { k: '音', r: 'on', mean: 'sound', line: 'ongaku', hook: 'Stand (立) over the sun (日): a voice rising at sunrise. Sound.', like: '立' },
+  { k: '楽', r: 'gaku', mean: 'music, fun', line: 'ongaku', hook: 'A drum on a wooden (木) stand, with bells either side: music, and fun.' },
+  { k: '歌', r: 'uta', mean: 'song', line: 'uta', hook: 'Two open mouths stacked on the left, and a person with a wide-open mouth (欠): singing.' },
+  { k: '家', r: 'ie', mean: 'house, family', line: 'ie', hook: 'A roof over a pig: in old farms the pig lived in the house.' },
+  { k: '族', r: 'zoku', mean: 'tribe, family', line: 'kazoku', hook: 'A flag with arrows under it: people who fight under one flag. 家族 is a family.' },
+  { k: '犬', r: 'inu', mean: 'dog', line: 'inu', hook: 'Big (大) with a dot for the ear: a big dog.', like: '大' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
