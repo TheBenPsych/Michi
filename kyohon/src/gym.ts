@@ -12,6 +12,7 @@ import { tabs, kanaChart } from './screens';
 import { VERBS, VFORMS, VForm, conj, vclassNote, ADJS, AFORMS, AForm, aconj, COUNTERS, Counter, numKana, DAYS, MONTHS, minKana, hourKana } from './conj';
 import CLINIC from './data/clinic.json';
 import { library, realSpeed, dictation, soundLab } from './listen';
+import { realDocs, seasons } from './realia';
 import { pitchMirror, situations, typing } from './speak';
 
 const ja = (t: string, cls = '') => h('span', { class: `jp ${cls}`, lang: 'ja' }, t);
@@ -37,6 +38,8 @@ export function practiceHub() {
     ['高', 'Pitch mirror', 'Say a phrase and see your voice’s rise and fall over the native line', () => pitchMirror()],
     ['話', 'Situations', 'Konbini, restaurant, station, clinic: answer out loud and the conversation follows you', situations],
     ['入', 'Typing trainer', 'Type Japanese the real way and pick the right kanji', typing],
+    ['票', 'Real documents', 'Menus, receipts, timetables, signs and forms as you will meet them in Japan', realDocs],
+    ['季', 'Seasons in Japan', 'What people are doing this month, and what they say', seasons],
     ...MORE_TOOLS,
   ];
   show(h('div', { class: 'pg' }, h('div', { class: 'hello' }, h('h1', null, 'Practice'), h('span', { class: 'hint' }, 'Extra practice, any time')),
@@ -214,4 +217,15 @@ function keigoDrill() {
     },
   }));
   runSession({ cards: shuffle(cards), onExit: () => keigo(), onDone: () => doneScreen('Keigo ladder', 0, () => keigo()) });
+}
+
+/** Open the practice for a kind of mistake logged with slip(): the right gym set or confusable pair. Returns its name, or null. */
+export function slipTarget(kind: string): [string, () => void] | null {
+  const [k, v] = [kind.slice(0, kind.indexOf(':')), kind.slice(kind.indexOf(':') + 1)];
+  const setId = k === 'form' ? (v.startsWith('adj-') ? `a:${v.slice(4)}` : `v:${v}`) : k === 'count' ? `c:${v}` : k === 'num' ? `n:${v}` : '';
+  const s = setId ? sets().find((x) => x.id === setId) : undefined;
+  if (s) return [s.id.startsWith('c:') ? `Counting with ${s.id.slice(2)}` : s.name, () => gymSet(s)];
+  if (k === 'pair' && v === 'keigo') return ['Keigo ladder', () => keigo()];
+  const p = k === 'pair' ? PAIRS.find((x) => x.id === v) : undefined;
+  return p ? [p.title, () => pairPage(p)] : null;
 }

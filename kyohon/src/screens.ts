@@ -20,6 +20,7 @@ import { updateRows } from './update';
 import { shelf } from './shelf';
 import { LIGHT_PALS, DARK_PALS } from './themes';
 import { practiceHub } from './gym';
+import { progressRows, testOut } from './progress';
 
 const top = (title: string, back: () => void = home) => h('div', { class: 'top' }, h('button', { class: 'x', 'aria-label': 'Back', onclick: back }, ic('back', '')), h('h2', null, title), h('span', { class: 'sp' }));
 /** The bottom bar on the five main screens. */
@@ -242,7 +243,8 @@ function chapterCover(ch = here().ch) {
         return h('button', { class: `li${state === 'Done' ? ' done' : ''}`, 'aria-current': i === ch ? 'page' : null, onclick: () => chapterCover(i) },
           h('span', { class: 'n' }, S.step >= end ? ic('check', '') : String(i + 1)), h('span', { class: 't' }, x.title), h('span', { class: 'hint' }, state));
       }), h('div', { class: 'li' }, h('span', { class: 'hint' }, `Chapter ${CHAPTERS.length + 1} onward is being written. Katakana comes next.`)))))),
-  inThis ? h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: startStep }, S.step === 0 && S.pos === 0 ? 'Start step 1' : `Continue step ${cur + 1}`))
+  inThis ? h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: startStep }, S.step === 0 && S.pos === 0 ? 'Start step 1' : `Continue step ${cur + 1}`),
+    ch > 0 ? h('button', { class: 'link c', onclick: () => testOut(ch, () => chapterCover(ch), home) }, 'Already know this chapter? Test out') : null)
     : dev.on ? h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: () => { devJump(first, STEP_KANA[first - 1] ?? ''); startStep(); } }, 'Dev: jump here')) : null,
   tabs('course'));
 }
@@ -538,7 +540,7 @@ function me() {
         h('div', null, h('b', null, String(wordsMet)), h('span', null, 'words and phrases')),
         h('div', null, h('b', null, allDone() ? `${CHAPTERS.length}` : `${here().ch + 1}.${here().i + 1}`), h('span', null, allDone() ? 'chapters done' : 'chapter and step'))),
       h('span', { class: 'hint' }, 'Missing a day costs nothing. After a break, a short catch-up picks up where you left off.')),
-    memoryMap()),
+    memoryMap(), progressRows(me)),
     h('div', { class: 'dcol c2' },
     grp('Study',
       h('div', { class: 'li', style: { flexDirection: 'column', alignItems: 'stretch', gap: '8px' } }, h('span', null, 'How often do you study?'),

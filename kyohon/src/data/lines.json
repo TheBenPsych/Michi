@@ -1427,5 +1427,17 @@
   "st_byouin_2_0_me": {"ja": "はい、これです。", "tts": "はい、これです。", "en": "Yes, here it is.", "chunks": [["はい、これです。", ""]], "heard": ["はい、これです。"], "voices": ["m"]},
   "st_byouin_2_0_re": {"ja": "ありがとうございます。", "tts": "ありがとうございます。", "en": "Thank you.", "chunks": [["ありがとうございます。", ""]], "heard": ["ありがとうございます。"], "voices": ["f"]},
   "st_byouin_2_1_me": {"ja": "すみません、わすれました。", "tts": "すみません、わすれました。", "en": "Sorry, I forgot it.", "chunks": [["すみません、わすれました。", ""]], "heard": ["すみません、わすれました。"], "voices": ["m"]},
-  "st_byouin_2_1_re": {"ja": "では、こんど もって きて ください。", "tts": "では、こんど もって きて ください。", "en": "Then please bring it next time.", "chunks": [["では、こんど もって きて ください。", ""]], "heard": ["では、こんど もって きて ください。"], "voices": ["f"]}
+  "st_byouin_2_1_re": {"ja": "では、こんど もって きて ください。", "tts": "では、こんど もって きて ください。", "en": "Then please bring it next time.", "chunks": [["では、こんど もって きて ください。", ""]], "heard": ["では、こんど もって きて ください。"], "voices": ["f"]},
+  "ss_shogatsu": {"ja": "あけまして おめでとう ございます。", "tts": "あけまして おめでとう ございます。", "en": "Happy New Year.", "chunks": [["あけまして おめでとう ございます。", ""]], "heard": ["あけまして おめでとう ございます。"], "voices": ["f"]},
+  "ss_setsubun": {"ja": "おには そと！ふくは うち！", "tts": "おには そと！ふくは うち！", "en": "Demons out! Luck in!", "chunks": [["おには そと！ふくは うち！", ""]], "heard": ["おには そと！ふくは うち！"], "voices": ["f"]},
+  "ss_hinamatsuri": {"ja": "ひなにんぎょうが きれいですね。", "tts": "ひなにんぎょうが きれいですね。", "en": "The dolls are beautiful, aren’t they?", "chunks": [["ひなにんぎょうが きれいですね。", ""]], "heard": ["ひなにんぎょうが きれいですね。"], "voices": ["f"]},
+  "ss_hanami": {"ja": "さくらが きれいですね。", "tts": "さくらが きれいですね。", "en": "The cherry blossoms are lovely.", "chunks": [["さくらが きれいですね。", ""]], "heard": ["さくらが きれいですね。"], "voices": ["f"]},
+  "ss_gw": {"ja": "ゴールデンウィークは どこかへ 行きますか。", "tts": "ゴールデンウィークは どこかへ 行きますか。", "en": "Are you going anywhere for Golden Week?", "chunks": [["ゴールデンウィークは どこかへ 行きますか。", ""]], "heard": ["ゴールデンウィークは どこかへ 行きますか。"], "voices": ["f"]},
+  "ss_tsuyu": {"ja": "毎日 雨ですね。", "tts": "毎日 雨ですね。", "en": "It rains every day, doesn’t it?", "chunks": [["毎日 雨ですね。", ""]], "heard": ["毎日 雨ですね。"], "voices": ["f"]},
+  "ss_tanabata": {"ja": "日本語が じょうずに なりますように。", "tts": "日本語が じょうずに なりますように。", "en": "May my Japanese get better.", "chunks": [["日本語が じょうずに なりますように。", ""]], "heard": ["日本語が じょうずに なりますように。"], "voices": ["f"]},
+  "ss_obon": {"ja": "なつやすみは いなかに かえります。", "tts": "なつやすみは いなかに かえります。", "en": "I’m going back to my home town for the summer holiday.", "chunks": [["なつやすみは いなかに かえります。", ""]], "heard": ["なつやすみは いなかに かえります。"], "voices": ["f"]},
+  "ss_tsukimi": {"ja": "つきが きれいですね。", "tts": "つきが きれいですね。", "en": "The moon is beautiful tonight.", "chunks": [["つきが きれいですね。", ""]], "heard": ["つきが きれいですね。"], "voices": ["f"]},
+  "ss_undokai": {"ja": "がんばって！", "tts": "がんばって！", "en": "Go for it!", "chunks": [["がんばって！", ""]], "heard": ["がんばって！"], "voices": ["f"]},
+  "ss_koyo": {"ja": "もみじが あかくて きれいです。", "tts": "もみじが あかくて きれいです。", "en": "The maple leaves are red and beautiful.", "chunks": [["もみじが あかくて きれいです。", ""]], "heard": ["もみじが あかくて きれいです。"], "voices": ["f"]},
+  "ss_omisoka": {"ja": "よい おとしを。", "tts": "よい おとしを。", "en": "Have a good New Year.", "chunks": [["よい おとしを。", ""]], "heard": ["よい おとしを。"], "voices": ["f"]}
 }

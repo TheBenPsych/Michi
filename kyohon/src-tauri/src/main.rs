@@ -17,6 +17,17 @@ async fn save_progress(app: tauri::AppHandle, json: String, name: String) -> Res
     Ok(true)
 }
 
+/// Save any text file the learner exports (word lists for Anki as .txt or .csv) through a Save dialog.
+#[tauri::command]
+async fn save_text(app: tauri::AppHandle, text: String, name: String, ext: String) -> Result<bool, String> {
+    let Some(path) = app.dialog().file().set_file_name(&name).add_filter("Word list", &[ext.as_str()]).blocking_save_file() else {
+        return Ok(false);
+    };
+    let path = path.into_path().map_err(|e| e.to_string())?;
+    std::fs::write(path, text).map_err(|e| e.to_string())?;
+    Ok(true)
+}
+
 /// Download the new Shirube-Setup.exe, start it in quiet mode and close this window.
 /// The installer (/P passive, /UPDATE) replaces the app in place, keeps the progress and reopens Shirube (/R).
 /// Sends "update-progress" events as [bytes done, bytes total].
@@ -145,7 +156,7 @@ mod speech {
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
-        .invoke_handler(tauri::generate_handler![save_progress, can_listen, listen_ja, install_update])
+        .invoke_handler(tauri::generate_handler![save_progress, save_text, can_listen, listen_ja, install_update])
         .run(tauri::generate_context!())
         .expect("error while running Kyohon");
 }

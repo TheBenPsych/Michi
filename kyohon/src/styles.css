@@ -496,3 +496,37 @@ kbd{font-family:var(--en);font-size:.72rem;font-weight:600;padding:1px 7px;borde
 .bub.l{background:var(--raise);box-shadow:var(--sh);align-self:flex-start}
 .bub.r{background:var(--listenbg);align-self:flex-end}
 .opt.gopt small{display:block;font-size:.75rem;color:var(--muted);font-family:var(--en)}
+/* Real documents: each kind looks like the thing itself */
+.doc{background:var(--raise);box-shadow:var(--sh);border-radius:14px;padding:18px 16px;display:flex;flex-direction:column;gap:10px;font-size:1.08rem;line-height:1.9}
+.dhead{font-weight:700;font-size:1.2rem;text-align:center}
+.drows{display:flex;flex-direction:column}
+.drow{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px dotted color-mix(in srgb,var(--ink) 22%,transparent)}
+.drow:last-child{border-bottom:0}
+.dval{text-align:right}
+.dfoot{font-size:.92rem;text-align:center;color:var(--muted)}
+.dlines{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+.dchat{display:flex;flex-direction:column;gap:8px}
+.doc-menu .dhead{font-size:1.5rem;letter-spacing:.2em;border-bottom:2px solid var(--accent);padding-bottom:6px}
+.doc-receipt{max-width:300px;align-self:center;width:100%;border-radius:4px;font-variant-numeric:tabular-nums}
+.doc-receipt .drow{border-bottom:0;padding:2px 0}
+.doc-receipt .drow:nth-child(5){border-top:1px dashed color-mix(in srgb,var(--ink) 40%,transparent);padding-top:8px;margin-top:4px}
+.doc-receipt .drow:nth-child(7){font-weight:700;font-size:1.15rem}
+.doc-board{background:#1E2630;color:#FFD36B;border-radius:8px}
+.doc-board .drow{border-bottom-color:rgba(255,211,107,.25)}
+.doc-board .dfoot,.doc-board .tk{color:#F4E9D2}
+.doc-board .dhead{color:#fff}
+.doc-sign,.doc-notice{border:3px solid var(--accent);box-shadow:none}
+.doc-sign .dhead,.doc-notice .dhead{background:var(--accent);color:var(--on-accent);margin:-18px -16px 4px;padding:8px;border-radius:10px 10px 0 0}
+.doc-poster .dhead{font-size:1.6rem;color:var(--accent-ink)}
+.doc-form .drow{flex-direction:column;gap:2px;border:1px solid color-mix(in srgb,var(--ink) 25%,transparent);border-radius:6px;padding:6px 10px;margin-bottom:6px}
+.doc-form .dval{text-align:left}
+.doc-chat{background:transparent;box-shadow:none;padding:0}
+.season.now{box-shadow:0 0 0 2px var(--accent),0 6px 16px var(--shadow)}
+.stitle{font-size:1.4rem;font-weight:700}
+.season .p{margin:6px 0}
+.rbar{display:flex;flex-direction:column;gap:4px}
+.cando{gap:10px}
+.cando .tx{display:flex;flex-direction:column;gap:2px;flex:1}
+.chip[aria-pressed]{cursor:pointer;white-space:nowrap}
+button.chip{border:0;cursor:pointer;font-family:inherit;min-height:36px;height:auto}
+.plist .li>.tx{display:flex;flex-direction:column;gap:2px;flex:1;text-align:left}
