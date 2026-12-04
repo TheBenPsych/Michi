@@ -34,7 +34,9 @@ describe('pacing: nothing is shown before it is taught', () => {
 });
 describe('content is complete', () => {
   it('every line has a normal and a real slow recording', () => {
-    for (const [id, l] of Object.entries(L)) for (const v of l.voices) for (const s of ['', '-s']) expect(Object.keys(CLIPS), `voice/${id}-${v}${s}.mp3${FIX}`).toContain(`../public/voice/${id}-${v}${s}.mp3`);
+    const have = new Set(Object.keys(CLIPS)), missing: string[] = [];
+    for (const [id, l] of Object.entries(L)) for (const v of l.voices) for (const s of ['', '-s']) if (!have.has(`../public/voice/${id}-${v}${s}.mp3`)) missing.push(`voice/${id}-${v}${s}.mp3`);
+    expect(missing, `missing recordings${FIX}`).toEqual([]);
   });
   it('every kana has a normal and a real slow recording, and every kanji a recorded line', () => {
     for (const { k, line } of EVERYKANA) {
