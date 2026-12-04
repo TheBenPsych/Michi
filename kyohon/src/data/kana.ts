@@ -459,6 +459,15 @@ export const KANJI: Kana[] = [
   { k: '程', r: 'tei', mean: 'extent, degree', line: 'teido', hook: 'A grain plant beside a mouth (口) and a king: measured out by degree.' },
   { k: '度', r: 'do', mean: 'degree; times', line: 'teido', hook: 'A roof over a hand measuring with twenty fingers: how many times, what degree.' },
   { k: '割', r: 'wari', mean: 'divide; ratio', line: 'waribiki', hook: 'A harm on the left and a knife on the right: cut it into parts.' },
+  { k: '驚', r: 'odoro', mean: 'surprise', line: 'odorokimasu', hook: 'A horse at the bottom, rearing up on its back legs: startled.' },
+  { k: '喜', r: 'yoroko', mean: 'joy, delight', line: 'yorokobimasu', hook: 'A drum on a stand above a mouth (口): drumming and cheering for joy.' },
+  { k: '怖', r: 'kowa', mean: 'fear', line: 'kowai', hook: 'The heart radical (忄) beside a cloth: hiding under a sheet, scared.' },
+  { k: '残', r: 'zan', mean: 'remain, leftover', line: 'zannen', hook: 'Bones on the left, two halberds on the right: what remains after the battle.' },
+  { k: '念', r: 'nen', mean: 'thought, wish', line: 'zannen', hook: 'Now (今) above a heart (心): what is on your mind right now.' },
+  { k: '疲', r: 'tsuka', mean: 'tired', line: 'tsukaremasu', hook: 'The sickness roof over skin: sick of it, worn out.' },
+  { k: '過', r: 'ka', mean: 'pass, too much', line: 'kako', hook: 'The road radical (⻌) under a twisted shape: going past, going too far.' },
+  { k: '去', r: 'ko', mean: 'leave, past', line: 'kako', hook: 'Earth (土) over a little closed shape: someone has left, it is gone.' },
+  { k: '未', r: 'mi', mean: 'not yet', line: 'mirai', hook: 'A tree (木) with a short extra branch on top: not grown yet.', like: '木' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
