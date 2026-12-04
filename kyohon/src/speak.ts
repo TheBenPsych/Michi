@@ -113,7 +113,7 @@ export function situations() {
     h('div', { class: 'list2 plist' }, ...SITS.map((s) => h('button', { class: 'li', disabled: S.step < s.step, onclick: () => S.step >= s.step && withDict(h('div'), () => runSit(s)) },
       h('span', { class: 'shw wide' }, h('span', null, s.title), h('span', { class: 'hint' }, S.step >= s.step ? s.scene : `Opens at chapter ${chOf(s.step)}`)), S.step >= s.step ? ic('chev', 'ico') : h('span', { class: 'hint' }, 'Later'))))));
 }
-function runSit(s: Sit) {
+export function runSit(s: Sit) {
   const me = s.voice === 'f' ? 'm' : 'f', log: [string, string, string][] = [];
   const bubble = (ja2: string, en: string, mine: boolean) => h('div', { class: `bub ${mine ? 'r' : 'l'}` }, ja(ja2), h('small', null, en));
   const cards: Card[] = s.turns.map((t, i) => ({

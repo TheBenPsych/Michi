@@ -2,18 +2,21 @@
  * All of it is practice: nothing here changes memory strength, but mistakes are noted for Mistake patterns. */
 import { h, ic } from './ui';
 import { show, runSession, Card, Run } from './engine';
-import { S, slip } from './store';
-import { STEP_ITEMS, where } from './data/content';
-import { hira } from './data/kana';
+import { S, slip, save, dev } from './store';
+import { STEP_ITEMS, STEP_KANA, STEPS, CHAPTERS, where } from './data/content';
+import { hira, isKanji } from './data/kana';
 import { toKana } from './dict';
 import { sayText, sayLine } from './audio';
 import { shuffle, pick } from './cards';
 import { tabs, kanaChart } from './screens';
 import { VERBS, VFORMS, VForm, conj, vclassNote, ADJS, AFORMS, AForm, aconj, COUNTERS, Counter, numKana, DAYS, MONTHS, minKana, hourKana } from './conj';
 import CLINIC from './data/clinic.json';
-import { library, realSpeed, dictation, soundLab } from './listen';
-import { realDocs, seasons } from './realia';
-import { pitchMirror, situations, typing } from './speak';
+import { library, realSpeed, dictation, soundLab, readStory, talk } from './listen';
+import LIB from './data/library.json';
+import REALIA from './data/realia.json';
+import SIT from './data/situations.json';
+import { realDocs, seasons, docPage } from './realia';
+import { pitchMirror, situations, typing, runSit } from './speak';
 
 const ja = (t: string, cls = '') => h('span', { class: `jp ${cls}`, lang: 'ja' }, t);
 const top = (title: string, back: () => void) => h('div', { class: 'top' }, h('button', { class: 'x', 'aria-label': 'Back', onclick: back }, ic('back', '')), h('h2', null, title), h('span', { class: 'sp' }));
@@ -22,29 +25,70 @@ const chapterOf = (g: string) => { const n = STEP_ITEMS.findIndex((it) => it.inc
 const status = (gs: string[]) => (gs.every(met) ? `Taught in chapter ${Math.max(...gs.map(chapterOf))}` : gs.some((g) => chapterOf(g)) ? `Comes in chapter ${Math.max(...gs.map(chapterOf))} · try it now if you like` : 'Not in the course yet · a preview');
 
 /* ---------- the Practice tab ---------- */
-type Tool = [string, string, string, () => void];
-/** Tools added by later parts register themselves here. */
-export const MORE_TOOLS: Tool[] = [];
-export function practiceHub() {
-  const tools: Tool[] = [
-    ['あ', 'Kana and kanji', 'Charts, letter pages, writing practice', () => kanaChart()],
-    ['活', 'Form gym', 'Typed drills: verb and adjective forms, counters, dates, times, prices', () => gym()],
-    ['違', 'Confusables clinic', 'は or が, に or で, もう or まだ… side by side, then a short drill', () => clinic()],
-    ['敬', 'Keigo ladder', 'One sentence from casual to respectful and humble', () => keigo()],
-    ['読', 'Library', 'Short stories for your level, read aloud, with the dictionary under your finger', library],
-    ['速', 'Real-speed listening', 'The same conversation: textbook, natural speed, then in a noisy café', realSpeed],
-    ['書', 'Dictation', 'Hear a sentence you have met and type it; see exactly what you missed', dictation],
-    ['音', 'Sound lab', 'おばさん or おばあさん? きて or きって? Train your ear for the small differences', soundLab],
-    ['高', 'Pitch mirror', 'Say a phrase and see your voice’s rise and fall over the native line', () => pitchMirror()],
-    ['話', 'Situations', 'Konbini, restaurant, station, clinic: answer out loud and the conversation follows you', situations],
-    ['入', 'Typing trainer', 'Type Japanese the real way and pick the right kanji', typing],
-    ['票', 'Real documents', 'Menus, receipts, timetables, signs and forms as you will meet them in Japan', realDocs],
-    ['季', 'Seasons in Japan', 'What people are doing this month, and what they say', seasons],
-    ...MORE_TOOLS,
+/** Where each tool and each piece of practice opens: the step that first teaches what it needs. Everything is tied to the course. */
+const gStep = (g: string) => { const n = STEP_ITEMS.findIndex((it) => it.includes(`g:${g}`)); return n < 0 ? Infinity : n; };
+const kanaStep = (k: string) => { const n = STEP_KANA.findIndex((x) => x.includes(k)); return n < 0 ? Infinity : n; };
+const kanjiStep = (count: number) => { const n = STEP_KANA.findIndex((x) => [...x].filter(isKanji).length >= count); return n < 0 ? Infinity : n; };
+/** A step is reached once the learner has finished it (dev tools open everything). */
+export const reached = (step: number) => dev.on || S.step > step;
+const chOfStep = (step: number) => (step === Infinity ? 0 : where(Math.min(step, STEP_ITEMS.length - 1)).ch + 1);
+const opensLine = (step: number) => (step === Infinity ? 'Comes in a later chapter' : `Opens at chapter ${chOfStep(step)}`);
+const setStep = (x: GymSet) => (x.g.length ? Math.max(...x.g.map(gStep)) : x.id.startsWith('c:') ? gStep('nin') : x.id === 'n:date' ? gStep('youbi') : 0);
+const pairStep = (p: Pair) => Math.max(...p.g.map(gStep));
+const minStep = (xs: { step: number }[]) => Math.min(...xs.map((x) => x.step));
+
+interface Tool { id: string; k: string; name: string; sub: string; at: number; go: () => void }
+function toolList(): Tool[] {
+  const all = sets();
+  return [
+    { id: 'kana', k: 'あ', name: 'Kana and kanji', sub: 'Charts, letter pages, writing practice', at: -1, go: () => kanaChart() },
+    { id: 'pitch', k: '高', name: 'Pitch mirror', sub: 'Say a phrase and see your voice’s rise and fall over the native line', at: 0, go: () => pitchMirror() },
+    { id: 'gym', k: '活', name: 'Form gym', sub: 'Typed drills: forms, counters, dates, times and prices, as the course teaches them', at: Math.min(...all.map(setStep)), go: () => gym() },
+    { id: 'clinic', k: '違', name: 'Confusables clinic', sub: 'は or が, に or で, もう or まだ… side by side, then a short drill', at: Math.min(...PAIRS.map(pairStep)), go: () => clinic() },
+    { id: 'docs', k: '票', name: 'Real documents', sub: 'Menus, receipts, timetables, signs and forms as you will meet them in Japan', at: minStep(REALIA.docs), go: realDocs },
+    { id: 'library', k: '読', name: 'Library', sub: 'Short stories about Mika’s street, read aloud, with the dictionary under your finger', at: minStep(LIB.texts), go: library },
+    { id: 'dictation', k: '書', name: 'Dictation', sub: 'Hear a sentence you have met and type it; see exactly what you missed', at: minStep(LIB.texts), go: dictation },
+    { id: 'sound', k: '音', name: 'Sound lab', sub: 'おばさん or おばあさん? きて or きって? Train your ear for the small differences', at: kanaStep('っ'), go: soundLab },
+    { id: 'seasons', k: '季', name: 'Seasons in Japan', sub: 'What people are doing this month, and what they say', at: kanaStep('っ'), go: seasons },
+    { id: 'situations', k: '話', name: 'Situations', sub: 'Konbini, restaurant, station, clinic: answer out loud and the conversation follows you', at: minStep(SIT as { step: number }[]), go: situations },
+    { id: 'speed', k: '速', name: 'Real-speed listening', sub: 'The same conversation: textbook, natural speed, then in a noisy café', at: minStep(LIB.listen), go: realSpeed },
+    { id: 'typing', k: '入', name: 'Typing trainer', sub: 'Type Japanese the real way and pick the right kanji', at: kanjiStep(15), go: typing },
+    { id: 'keigo', k: '敬', name: 'Keigo ladder', sub: 'One sentence from casual to respectful and humble', at: gStep('keigo'), go: () => keigo() },
   ];
-  show(h('div', { class: 'pg' }, h('div', { class: 'hello' }, h('h1', null, 'Practice'), h('span', { class: 'hint' }, 'Extra practice, any time')),
-    h('p', { class: 'hint' }, 'Nothing here is graded. It is practice beside the course: use what helps.'),
-    ...tools.map(([k, name, sub, go]) => h('button', { class: 'rowcard', onclick: go }, h('span', { class: 'ib read jp', style: { fontSize: '1.3rem' } }, k), h('span', { class: 'tx' }, h('b', null, name), h('span', { class: 'hint' }, sub)), ic('chev', 'ico')))),
+}
+/** Tools that are open but not yet looked at: shown as "New" in Practice and after a chapter. */
+export const newTools = () => toolList().filter((t) => t.at >= 0 && reached(t.at) && !S.tools.includes(t.id));
+const openTool = (t: Tool) => { if (!S.tools.includes(t.id)) { S.tools.push(t.id); save(); } t.go(); };
+
+/** Practice tied to one chapter: what it opened in each tool (a gym set, a clinic pair, a story, a document, a situation…). */
+export function chapterPractice(ch: number): { k: string; name: string; sub: string; go: () => void }[] {
+  const a = where(STEPS.indexOf(CHAPTERS[ch].steps[0])).first, b = a + CHAPTERS[ch].steps.length;
+  const inCh = (step: number) => step >= a && step < b && reached(step);
+  const inChOpen = (step: number) => step > a && step <= b && S.step >= step; // stories and documents open at a step start
+  const out: { k: string; name: string; sub: string; go: () => void }[] = [];
+  for (const x of sets()) if (x.g.length && inCh(setStep(x))) out.push({ k: '活', name: x.name, sub: 'Form gym · 12 typed questions', go: () => gymSet(x) });
+  for (const p of PAIRS) if (inCh(pairStep(p))) out.push({ k: '違', name: p.title, sub: 'Confusables clinic', go: () => pairPage(p) });
+  for (const t of LIB.texts) if (inChOpen(t.step)) out.push({ k: '読', name: t.title, sub: `Library · ${t.en}`, go: () => readStory(t as Parameters<typeof readStory>[0]) });
+  for (const t of LIB.listen) if (inChOpen(t.step)) out.push({ k: '速', name: t.title, sub: 'Real-speed listening', go: () => talk(t as Parameters<typeof talk>[0], 't') });
+  for (const d of REALIA.docs) if (inChOpen(d.step)) out.push({ k: '票', name: d.en, sub: 'Real documents', go: () => docPage(d as Parameters<typeof docPage>[0]) });
+  for (const x of SIT as { step: number; title: string }[]) if (inChOpen(x.step)) out.push({ k: '話', name: x.title, sub: 'Situations · answer out loud', go: () => runSit(x as Parameters<typeof runSit>[0]) });
+  return out;
+}
+const rowOf = (k: string, name: string, sub: string, go: () => void, isNew = false) => h('button', { class: 'rowcard', onclick: go },
+  h('span', { class: 'ib read jp', style: { fontSize: '1.3rem' } }, k), h('span', { class: 'tx' }, h('b', null, name, isNew ? h('span', { class: 'chip ok newchip' }, 'New') : null), h('span', { class: 'hint' }, sub)), ic('chev', 'ico'));
+
+export function practiceHub() {
+  const tools = toolList(), open = tools.filter((t) => t.at < 0 || reached(t.at)), later = tools.filter((t) => !open.includes(t)).sort((x, y) => x.at - y.at);
+  const ch = where(Math.min(Math.max(0, S.step - 1), STEP_ITEMS.length - 1)).ch;
+  const forCh = [...chapterPractice(ch), ...(ch > 0 ? chapterPractice(ch - 1) : [])].slice(0, 5);
+  show(h('div', { class: 'pg' }, h('div', { class: 'hello' }, h('h1', null, 'Practice'), h('span', { class: 'hint' }, 'Beside the course, any time')),
+    h('p', { class: 'hint' }, 'Nothing here is graded. Each tool opens when the course has taught what it needs, and fills up as you go.'),
+    forCh.length ? h('p', { class: 'ey' }, `For chapter ${ch + 1} · ${CHAPTERS[ch].title}`) : null,
+    ...forCh.map((x) => rowOf(x.k, x.name, x.sub, x.go)),
+    forCh.length ? h('p', { class: 'ey' }, 'All tools') : null,
+    ...open.map((t) => rowOf(t.k, t.name, t.sub, () => openTool(t), t.at >= 0 && !S.tools.includes(t.id))),
+    later.length ? h('p', { class: 'ey' }, 'Coming up in the course') : null,
+    later.length ? h('div', { class: 'list2 plist' }, ...later.map((t) => h('div', { class: 'li' }, h('span', { class: 'shw wide' }, h('span', null, t.name), h('span', { class: 'hint' }, opensLine(t.at))), h('span', { class: 'jp hint', lang: 'ja' }, t.k)))) : null),
   tabs('kana'));
 }
 
@@ -125,9 +169,9 @@ function sets(): GymSet[] {
   ];
 }
 export function gym() {
-  const all = sets(), ready = all.filter((s) => s.g.length && s.g.every(met));
-  const grp = (title: string, pre: string) => { const ss = all.filter((s) => s.id.startsWith(pre)); return [h('p', { class: 'ey' }, title), h('div', { class: 'list2 plist' }, ...ss.map((s) => h('button', { class: 'li', onclick: () => gymSet(s) },
-    h('span', { class: 'shw wide' }, h('span', { class: 'jp' }, s.name), h('span', { class: 'hint' }, s.g.length ? status(s.g) : 'Practise any time')), ic('chev', 'ico'))))]; };
+  const all = sets(), ready = all.filter((s) => s.g.length && reached(setStep(s)));
+  const grp = (title: string, pre: string) => { const every = all.filter((s) => s.id.startsWith(pre)), ss = every.filter((s) => reached(setStep(s))), more = every.length - ss.length; if (!ss.length) return []; return [h('p', { class: 'ey' }, title), h('div', { class: 'list2 plist' }, ...ss.map((s) => { const ok = reached(setStep(s)); return h('button', { class: 'li', disabled: !ok, onclick: () => ok && gymSet(s) },
+    h('span', { class: 'shw wide' }, h('span', { class: 'jp' }, s.name), h('span', { class: 'hint' }, !ok ? opensLine(setStep(s)) : s.g.length ? status(s.g) : 'Practise any time')), ok ? ic('chev', 'ico') : h('span', { class: 'hint' }, 'Later')); }), ...(more ? [h('div', { class: 'li' }, h('span', { class: 'hint' }, `${more} more open as the course goes on`))] : []))]; };
   show(top('Form gym', practiceHub), h('div', { class: 'pg' },
     h('p', { class: 'p' }, 'Type the answer in kana or romaji. Each set starts with a short table to study, then 12 questions.'),
     ready.length >= 2 ? h('button', { class: 'btn', onclick: () => drill(ready, gym) }, `Mixed drill · everything taught so far (${ready.length} sets)`) : null,
@@ -151,8 +195,8 @@ interface Pair { id: string; title: string; g: string[]; opts: string[]; rule: [
 const PAIRS = CLINIC.pairs as Pair[];
 export function clinic() {
   show(top('Confusables clinic', practiceHub), h('div', { class: 'pg' },
-    h('p', { class: 'p' }, 'The classic mix-ups, side by side. Read the two rules and the examples, then six “which one fits?” questions.'),
-    h('div', { class: 'list2 plist' }, ...PAIRS.map((p) => h('button', { class: 'li', onclick: () => pairPage(p) }, h('span', { class: 'shw wide' }, h('span', { class: 'jp' }, p.title), h('span', { class: 'hint' }, status(p.g))), ic('chev', 'ico'))))));
+    h('p', { class: 'p' }, 'The classic mix-ups, side by side. Read the two rules and the examples, then six “which one fits?” questions. New pairs appear as the course teaches both sides.'),
+    h('div', { class: 'list2 plist' }, ...PAIRS.filter((p) => reached(pairStep(p))).map((p) => { const ok = reached(pairStep(p)); return h('button', { class: 'li', disabled: !ok, onclick: () => ok && pairPage(p) }, h('span', { class: 'shw wide' }, h('span', { class: 'jp' }, p.title), h('span', { class: 'hint' }, ok ? status(p.g) : opensLine(pairStep(p)))), ok ? ic('chev', 'ico') : h('span', { class: 'hint' }, 'Later')); }))));
 }
 function pairPage(p: Pair) {
   show(top(p.title, clinic), h('div', { class: 'pg' },
