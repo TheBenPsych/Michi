@@ -1,0 +1,217 @@
+/** The Practice tab and its tools: Form gym (typed drills for forms, counters, dates, times, prices), the Confusables clinic and the Keigo ladder.
+ * All of it is practice: nothing here changes memory strength, but mistakes are noted for Mistake patterns. */
+import { h, ic } from './ui';
+import { show, runSession, Card, Run } from './engine';
+import { S, slip } from './store';
+import { STEP_ITEMS, where } from './data/content';
+import { hira } from './data/kana';
+import { toKana } from './dict';
+import { sayText, sayLine } from './audio';
+import { shuffle, pick } from './cards';
+import { tabs, kanaChart } from './screens';
+import { VERBS, VFORMS, VForm, conj, vclassNote, ADJS, AFORMS, AForm, aconj, COUNTERS, Counter, numKana, DAYS, MONTHS, minKana, hourKana } from './conj';
+import CLINIC from './data/clinic.json';
+import { library, realSpeed, dictation, soundLab } from './listen';
+import { pitchMirror, situations, typing } from './speak';
+
+const ja = (t: string, cls = '') => h('span', { class: `jp ${cls}`, lang: 'ja' }, t);
+const top = (title: string, back: () => void) => h('div', { class: 'top' }, h('button', { class: 'x', 'aria-label': 'Back', onclick: back }, ic('back', '')), h('h2', null, title), h('span', { class: 'sp' }));
+const met = (g: string) => !!S.items[`g:${g}`];
+const chapterOf = (g: string) => { const n = STEP_ITEMS.findIndex((it) => it.includes(`g:${g}`)); return n < 0 ? 0 : where(n).ch + 1; };
+const status = (gs: string[]) => (gs.every(met) ? `Taught in chapter ${Math.max(...gs.map(chapterOf))}` : gs.some((g) => chapterOf(g)) ? `Comes in chapter ${Math.max(...gs.map(chapterOf))} · try it now if you like` : 'Not in the course yet · a preview');
+
+/* ---------- the Practice tab ---------- */
+type Tool = [string, string, string, () => void];
+/** Tools added by later parts register themselves here. */
+export const MORE_TOOLS: Tool[] = [];
+export function practiceHub() {
+  const tools: Tool[] = [
+    ['あ', 'Kana and kanji', 'Charts, letter pages, writing practice', () => kanaChart()],
+    ['活', 'Form gym', 'Typed drills: verb and adjective forms, counters, dates, times, prices', () => gym()],
+    ['違', 'Confusables clinic', 'は or が, に or で, もう or まだ… side by side, then a short drill', () => clinic()],
+    ['敬', 'Keigo ladder', 'One sentence from casual to respectful and humble', () => keigo()],
+    ['読', 'Library', 'Short stories for your level, read aloud, with the dictionary under your finger', library],
+    ['速', 'Real-speed listening', 'The same conversation: textbook, natural speed, then in a noisy café', realSpeed],
+    ['書', 'Dictation', 'Hear a sentence you have met and type it; see exactly what you missed', dictation],
+    ['音', 'Sound lab', 'おばさん or おばあさん? きて or きって? Train your ear for the small differences', soundLab],
+    ['高', 'Pitch mirror', 'Say a phrase and see your voice’s rise and fall over the native line', () => pitchMirror()],
+    ['話', 'Situations', 'Konbini, restaurant, station, clinic: answer out loud and the conversation follows you', situations],
+    ['入', 'Typing trainer', 'Type Japanese the real way and pick the right kanji', typing],
+    ...MORE_TOOLS,
+  ];
+  show(h('div', { class: 'pg' }, h('div', { class: 'hello' }, h('h1', null, 'Practice'), h('span', { class: 'hint' }, 'Extra practice, any time')),
+    h('p', { class: 'hint' }, 'Nothing here is graded. It is practice beside the course: use what helps.'),
+    ...tools.map(([k, name, sub, go]) => h('button', { class: 'rowcard', onclick: go }, h('span', { class: 'ib read jp', style: { fontSize: '1.3rem' } }, k), h('span', { class: 'tx' }, h('b', null, name), h('span', { class: 'hint' }, sub)), ic('chev', 'ico')))),
+  tabs('kana'));
+}
+
+/* ---------- typed answers ---------- */
+/** Typed answer to kana: romaji is converted, katakana folded to hiragana, spaces and punctuation ignored. */
+const norm = (s: string) => { const t = s.trim().replace(/[\s。、.,!?！？]/g, ''); return hira(/[a-z]/i.test(t) ? toKana(t) : t); };
+interface Ask { prompt: Node[]; want: string[]; show: string; why: string; say: string; kind: string }
+/** One typed question. Right answers in kana, romaji or kanji all count. */
+const typed = (q: Ask): Card => ({
+  tag: 'read', practice: true,
+  build(run: Run, body: HTMLElement) {
+    const input = h('input', { class: 'in jp', type: 'text', lang: 'ja', autocapitalize: 'none', autocomplete: 'off', autocorrect: 'off', spellcheck: 'false', placeholder: 'Type in kana or romaji', 'aria-label': 'Your answer' }) as HTMLInputElement;
+    const preview = h('p', { class: 'hint c jp', 'aria-live': 'polite' });
+    const check = () => {
+      if (!input.value.trim()) return;
+      const got = norm(input.value), ok = q.want.some((w) => norm(w) === got || w === input.value.trim());
+      input.disabled = true;
+      if (!ok) slip(q.kind);
+      sayText(q.say);
+      run.answer(ok, ok ? `Correct. ${q.show}` : h('span', null, h('b', { class: 'jp' }, q.show), h('br'), q.why), { undo: true });
+    };
+    input.addEventListener('input', () => { run.enable(!!input.value.trim()); preview.textContent = /[a-z]/i.test(input.value) ? norm(input.value) : ''; });
+    input.addEventListener('keydown', (e) => { if ((e as KeyboardEvent).key === 'Enter' && !input.disabled) check(); });
+    body.append(...q.prompt, h('div', { class: 'row' }, input), preview);
+    run.footer('Check', check, false);
+    setTimeout(() => input.focus(), 50);
+  },
+});
+const big = (t: string) => h('div', { class: 'gbig jp', lang: 'ja' }, t);
+
+/* ---------- Form gym ---------- */
+type SetId = `v:${VForm}` | `a:${AForm}` | `c:${string}` | 'n:price' | 'n:time' | 'n:date';
+interface GymSet { id: SetId; name: string; g: string[]; study: () => Node[]; ask: () => Ask }
+const verbAsk = (f: VForm): Ask => {
+  const v = pick(VERBS, 1)[0], a = conj(v, f);
+  return { prompt: [h('p', { class: 'p' }, `Make it: ${VFORMS[f].name}`), big(v.k), h('p', { class: 'hint c' }, `${v.r} · ${v.en}`)], want: [a.r, a.k], show: a.k === a.r ? a.r : `${a.k} (${a.r})`,
+    why: `${vclassNote(v)} ${VFORMS[f].rule}`, say: a.r, kind: `form:${f}` };
+};
+const adjAsk = (f: AForm): Ask => {
+  const x = pick(ADJS, 1)[0], a = aconj(x, f);
+  return { prompt: [h('p', { class: 'p' }, `Make it: ${AFORMS[f].name}`), big(x.k), h('p', { class: 'hint c' }, `${x.r} · ${x.en} · ${x.c === 'na' ? 'な-adjective' : 'い-adjective'}`)], want: [a.r, a.k, a.r.replace(/です$/, ''), a.k.replace(/です$/, '')],
+    show: a.k === a.r ? a.r : `${a.k} (${a.r})`, why: AFORMS[f].rule, say: a.r, kind: `form:adj-${f}` };
+};
+const counterAsk = (c: Counter): Ask => {
+  const n = 1 + Math.floor(Math.random() * 10), r = c.n[n - 1].split('/'), thing = c.things.length ? pick(c.things, 1)[0] : '';
+  const odd = !r[0].startsWith(numKana(n));
+  return { prompt: [h('p', { class: 'p' }, thing ? `Count them: how do you say ${n} with ${c.c}?` : `Say it with ${c.c} (${c.what}).`), big(thing ? `${thing} × ${n}` : `${n}${c.c}`), h('p', { class: 'hint c' }, `${c.c}: ${c.what}`)],
+    want: r, show: r.join(' or '), why: odd ? `${n} with ${c.c} changes its sound. The pattern: ${c.n.slice(0, 10).map((x) => x.split('/')[0]).join('・')}` : `${c.c} counts ${c.what}. The pattern: ${c.n.slice(0, 10).map((x) => x.split('/')[0]).join('・')}`,
+    say: r[0], kind: `count:${c.c}` };
+};
+const priceAsk = (): Ask => {
+  const n = pick([120, 300, 350, 600, 800, 980, 1500, 3000, 3800, 8000, 6400, 12000, 25800], 1)[0] + (Math.random() < 0.3 ? Math.floor(Math.random() * 9) * 10 : 0);
+  const r = numKana(n) + 'えん';
+  return { prompt: [h('p', { class: 'p' }, 'Say the price.'), big(`${n.toLocaleString('en')}円`)], want: [r], show: r, why: 'Watch the sound changes: さんびゃく, ろっぴゃく, はっぴゃく, さんぜん, はっせん. 10,000 is いちまん.', say: r, kind: 'num:price' };
+};
+const timeAsk = (): Ask => {
+  const hr = 1 + Math.floor(Math.random() * 12), m = pick([0, 5, 10, 15, 20, 30, 40, 45, 50, 1, 3, 6, 8], 1)[0], ms = minKana(m);
+  const want = ms.map((x) => hourKana(hr) + x).concat(m === 30 ? [hourKana(hr) + 'はん'] : []);
+  return { prompt: [h('p', { class: 'p' }, 'Say the time.'), big(`${hr}:${String(m).padStart(2, '0')}`)], want, show: want.join(' or '), why: 'Hours: よじ, しちじ, くじ are the odd ones. Minutes: いっぷん, さんぷん, ろっぷん, はっぷん, じゅっぷん; :30 can be はん.', say: want[0], kind: 'num:time' };
+};
+const dateAsk = (): Ask => {
+  const mo = 1 + Math.floor(Math.random() * 12), d = pick([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 14, 20, 24, 11, 17, 19, 29], 1)[0], r = MONTHS[mo] + DAYS[d];
+  return { prompt: [h('p', { class: 'p' }, 'Say the date.'), big(`${mo}月${d}日`)], want: [r], show: r, why: 'Days 1 to 10, 14, 20 and 24 have their own words: ついたち, ふつか… とおか, じゅうよっか, はつか, にじゅうよっか. April, July and September are しがつ, しちがつ, くがつ.', say: r, kind: 'num:date' };
+};
+const table = (rows: [string, string][]) => h('div', { class: 'list2 plist' }, ...rows.map(([a, b]) => h('div', { class: 'li' }, ja(a), ja(b, 'hint'))));
+function sets(): GymSet[] {
+  const v = (f: VForm): GymSet => ({ id: `v:${f}`, name: VFORMS[f].name, g: [VFORMS[f].g], ask: () => verbAsk(f),
+    study: () => [h('p', { class: 'p' }, VFORMS[f].rule), table(['食べる', '飲む', '行く', '来る', 'する'].map((k) => { const x = VERBS.find((y) => y.k === k)!; return [x.k, conj(x, f).k] as [string, string]; }))] });
+  const a = (f: AForm): GymSet => ({ id: `a:${f}`, name: AFORMS[f].name, g: [AFORMS[f].g], ask: () => adjAsk(f),
+    study: () => [h('p', { class: 'p' }, AFORMS[f].rule), table(['高い', 'いい', '静か'].map((k) => { const x = ADJS.find((y) => y.k === k)!; return [x.k, aconj(x, f).k] as [string, string]; }))] });
+  const c = (x: Counter): GymSet => ({ id: `c:${x.c}`, name: `${x.c} · ${x.what}`, g: x.g ? [x.g] : [], ask: () => counterAsk(x),
+    study: () => [h('p', { class: 'p' }, `${x.c} counts ${x.what}. “How many?” is ${x.q}. Learn the odd ones: the sound changes after 1, 3, 6, 8 and 10 are the usual traps.`), table(x.n.map((r, i) => [`${i + 1}${x.c}`, r.replace('/', ' or ')] as [string, string]))] });
+  return [
+    ...(Object.keys(VFORMS) as VForm[]).map(v), ...(Object.keys(AFORMS) as AForm[]).map(a), ...COUNTERS.map(c),
+    { id: 'n:price', name: 'Prices', g: ['sen'], ask: priceAsk, study: () => [h('p', { class: 'p' }, 'Big numbers go in groups of 10,000 (まん), not 1,000.'), table([[ '300', 'さんびゃく'], ['600', 'ろっぴゃく'], ['800', 'はっぴゃく'], ['3,000', 'さんぜん'], ['8,000', 'はっせん'], ['10,000', 'いちまん']])] },
+    { id: 'n:time', name: 'Times', g: ['ji'], ask: timeAsk, study: () => [table([['4時', 'よじ'], ['7時', 'しちじ'], ['9時', 'くじ'], ['1分', 'いっぷん'], ['3分', 'さんぷん'], ['10分', 'じゅっぷん'], ['7:30', 'しちじはん']])] },
+    { id: 'n:date', name: 'Dates', g: [], ask: dateAsk, study: () => [table(DAYS.slice(1, 11).map((d, i) => [`${i + 1}日`, d] as [string, string]).concat([['14日', 'じゅうよっか'], ['20日', 'はつか'], ['24日', 'にじゅうよっか']]))] },
+  ];
+}
+export function gym() {
+  const all = sets(), ready = all.filter((s) => s.g.length && s.g.every(met));
+  const grp = (title: string, pre: string) => { const ss = all.filter((s) => s.id.startsWith(pre)); return [h('p', { class: 'ey' }, title), h('div', { class: 'list2 plist' }, ...ss.map((s) => h('button', { class: 'li', onclick: () => gymSet(s) },
+    h('span', { class: 'shw wide' }, h('span', { class: 'jp' }, s.name), h('span', { class: 'hint' }, s.g.length ? status(s.g) : 'Practise any time')), ic('chev', 'ico'))))]; };
+  show(top('Form gym', practiceHub), h('div', { class: 'pg' },
+    h('p', { class: 'p' }, 'Type the answer in kana or romaji. Each set starts with a short table to study, then 12 questions.'),
+    ready.length >= 2 ? h('button', { class: 'btn', onclick: () => drill(ready, gym) }, `Mixed drill · everything taught so far (${ready.length} sets)`) : null,
+    ...grp('Verbs', 'v:'), ...grp('Adjectives', 'a:'), ...grp('Counters', 'c:'), ...grp('Numbers, times and dates', 'n:')));
+}
+function gymSet(s: GymSet) {
+  show(top(s.id.startsWith('c:') ? `Counting with ${s.id.slice(2)}` : s.name, gym), h('div', { class: 'pg' }, h('span', { class: 'hint' }, s.g.length ? status(s.g) : ''), ...s.study(), h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: () => drill([s], () => gymSet(s)) }, 'Start · 12 questions'))));
+}
+function drill(ss: GymSet[], back: () => void) {
+  const cards = Array.from({ length: 12 }, (_, i) => typed(ss[i % ss.length].ask()));
+  runSession({ cards: shuffle(cards), onExit: back, onDone: (st) => doneScreen(`${cards.length} questions`, st.missed.length, back) });
+}
+function doneScreen(what: string, _missed: number, back: () => void) {
+  show(h('div', { class: 'pg' }, h('div', { class: 'mid' }, h('p', { class: 'ey' }, 'Practice finished'), h('h2', { class: 'lt' }, what),
+    h('p', { class: 'p muted' }, 'Anything you missed came back in the drill. Mistakes are noted for Mistake patterns on the Me page.'))),
+  h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: back }, 'Done')));
+}
+
+/* ---------- Confusables clinic ---------- */
+interface Pair { id: string; title: string; g: string[]; opts: string[]; rule: [string, string][]; ex: [string, string, string][]; drill: [string, string, string, string][] }
+const PAIRS = CLINIC.pairs as Pair[];
+export function clinic() {
+  show(top('Confusables clinic', practiceHub), h('div', { class: 'pg' },
+    h('p', { class: 'p' }, 'The classic mix-ups, side by side. Read the two rules and the examples, then six “which one fits?” questions.'),
+    h('div', { class: 'list2 plist' }, ...PAIRS.map((p) => h('button', { class: 'li', onclick: () => pairPage(p) }, h('span', { class: 'shw wide' }, h('span', { class: 'jp' }, p.title), h('span', { class: 'hint' }, status(p.g))), ic('chev', 'ico'))))));
+}
+function pairPage(p: Pair) {
+  show(top(p.title, clinic), h('div', { class: 'pg' },
+    h('div', { class: 'pairrule' }, ...p.rule.map(([k, t]) => h('div', { class: 'card' }, ja(k, 'shpat'), h('span', null, t)))),
+    h('p', { class: 'ey' }, 'Examples'),
+    ...p.ex.map(([s, en, k], i) => h('button', { class: 'rowcard', onclick: () => sayLine(`cf_${p.id}_e${i}`) }, h('span', { class: 'ib listen' }, ic('sound')), h('span', { class: 'tx' }, ja(s), h('span', { class: 'hint' }, `${en} · ${k}`)))),
+    h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: () => pairDrill(p) }, 'Which one fits? · 6 questions'))));
+}
+function pairDrill(p: Pair) {
+  const cards: Card[] = p.drill.map(([s, ans, en, why], i) => ({
+    tag: 'read', practice: true,
+    build(run, body) {
+      const grid = h('div', { class: 'opts two' });
+      body.append(h('p', { class: 'p' }, p.id === 'teiru' ? 'Is this happening now, or a state?' : 'Which one fits?'), h('div', { class: 'gsen jp', lang: 'ja' }, s.replace('＿', '＿＿')), h('p', { class: 'hint c' }, en), grid);
+      for (const o of p.opts) {
+        const b = h('button', { class: `opt gopt${p.id === 'teiru' ? '' : ' jp'}`, lang: p.id === 'teiru' ? null : 'ja', onclick: () => {
+          grid.classList.add('done'); const ok = o === ans; b.classList.add(ok ? 'ok' : 'no');
+          if (!ok) { [...grid.children].find((x) => x.textContent === ans)?.classList.add('ok'); slip(`pair:${p.id}`); }
+          sayLine(`cf_${p.id}_d${i}`);
+          run.answer(ok, `${ok ? 'Correct. ' : `It’s ${ans}. `}${why}`, { undo: true });
+        } }, o);
+        grid.append(b);
+      }
+      run.footer('Next', run.next, false);
+    },
+  }));
+  runSession({ cards: shuffle(cards), onExit: () => pairPage(p), onDone: () => doneScreen(p.title, 0, () => pairPage(p)) });
+}
+
+/* ---------- Keigo ladder ---------- */
+interface KVerb { id: string; en: string; f: string[]; s: string[]; e: string[] }
+const KG = CLINIC.keigo as { levels: [string, string][]; verbs: KVerb[]; drill: [string, string, number][] };
+export function keigo(sel = 0, lvl = 1) {
+  const v = KG.verbs[sel];
+  const body = h('div', { class: 'pg' },
+    h('p', { class: 'p' }, 'Japanese changes the verb itself to show respect. Slide one sentence up and down the ladder.'),
+    h('p', { class: 'hint' }, `${status(['keigo'])}. Genki teaches this in lessons 19 and 20.`),
+    h('div', { class: 'chips' }, ...KG.verbs.map((x, i) => h('button', { class: `chip kgchip${i === sel ? ' on' : ''}`, onclick: () => keigo(i, lvl) }, x.en))),
+    h('div', { class: 'kglad' }, ...KG.levels.map(([name, who], i) => h('button', { class: `kgstep${i === lvl ? ' on' : ''}`, onclick: () => { keigo(sel, i); sayLine(`kg_${v.id}_${i}`); } },
+      h('span', { class: 'kgl' }, h('b', null, name), h('span', { class: 'hint' }, who)), ja(v.f[i], 'kgf')))),
+    h('div', { class: 'card' }, h('span', { class: 'ey' }, KG.levels[lvl][0]), ja(v.s[lvl], 'kgs'), h('span', { class: 'hint' }, v.e[lvl]),
+      h('button', { class: 'play', 'aria-label': 'Play', onclick: () => sayLine(`kg_${v.id}_${lvl}`) }, '▶')),
+    h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: keigoDrill }, 'Pick the right level · 8 questions')));
+  show(top('Keigo ladder', practiceHub), body);
+}
+function keigoDrill() {
+  const cards: Card[] = KG.drill.map(([scene, vid, lvl]) => ({
+    tag: 'read', practice: true,
+    build(run, body) {
+      const v = KG.verbs.find((x) => x.id === vid)!, grid = h('div', { class: 'opts one' });
+      body.append(h('p', { class: 'p' }, 'Who are you talking to? Pick the sentence that fits.'), h('div', { class: 'note' }, h('p', null, scene)), grid);
+      for (const i of shuffle([0, 1, 2, 3])) {
+        const b = h('button', { class: 'opt gopt jp', lang: 'ja', onclick: () => {
+          grid.classList.add('done'); const ok = i === lvl; b.classList.add(ok ? 'ok' : 'no');
+          if (!ok) { [...grid.children].find((x) => x.textContent === v.s[lvl])?.classList.add('ok'); slip('pair:keigo'); }
+          sayLine(`kg_${v.id}_${lvl}`);
+          run.answer(ok, `${ok ? 'Correct. ' : ''}${KG.levels[lvl][0]}: ${v.s[lvl]} · ${KG.levels[lvl][1]}.`, { undo: true });
+        } }, v.s[i]);
+        grid.append(b);
+      }
+      run.footer('Next', run.next, false);
+    },
+  }));
+  runSession({ cards: shuffle(cards), onExit: () => keigo(), onDone: () => doneScreen('Keigo ladder', 0, () => keigo()) });
+}

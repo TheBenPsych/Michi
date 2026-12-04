@@ -27,7 +27,9 @@ if os.path.exists(ca): c._SSL_CTX = c.SSL_CTX = ssl.create_default_context(cafil
 PIPE = 3  # bump to re-record everything
 VOICES = {"m": "ja-JP-KeitaNeural", "f": "ja-JP-NanamiNeural"}
 #             normal rate, slow rate, pitch
-RATES = {"m": ("-5%", "-38%", "+4Hz"), "f": ("+0%", "-35%", "+0Hz"), "k": ("-15%", "-45%", "+0Hz")}
+RATES = {"m": ("-5%", "-38%", "+4Hz"), "f": ("+0%", "-35%", "+0Hz"), "k": ("-15%", "-45%", "+0Hz"),
+         # Real-speed listening: the same voices at natural conversation speed (voices "mq" and "fq" in lines.json).
+         "mq": ("+12%", "-25%", "+4Hz"), "fq": ("+15%", "-22%", "+0Hz")}
 LEAD, TAIL = 0.25, 0.45
 MANIFEST = "scripts/voice-manifest.json"
 TMP = tempfile.mkdtemp()
@@ -89,7 +91,7 @@ def hira(s): return "".join(chr(ord(ch) - 0x60) if "ァ" <= ch <= "ヶ" else ch 
 
 async def record(name, outdir, text, alt, kind, man, report):
     """Record one item (normal + slow). alt = the kana reading, used if the kanji text is read another way."""
-    rn, rs, pitch = RATES[kind]; voice = VOICES["m" if kind == "m" else "f"]
+    rn, rs, pitch = RATES[kind]; voice = VOICES["m" if kind in ("m", "mq") else "f"]
     sig = f"{PIPE}|{voice}|{rn}|{rs}|{pitch}|{text}|{alt}"
     out, slow = f"{outdir}/{name}.mp3", f"{outdir}/{name}-s.mp3"
     if man.get(name) == sig and os.path.exists(out) and os.path.exists(slow): return

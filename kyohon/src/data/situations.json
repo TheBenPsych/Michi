@@ -1,0 +1,32 @@
+[
+ {"id": "konbini", "title": "At the konbini", "scene": "You’re paying for a bento at a convenience store.", "step": 66, "who": "Clerk", "voice": "m",
+  "open": ["いらっしゃいませ。", "Welcome."], "close": ["ありがとうございました。", "Thank you very much."],
+  "turns": [
+   {"p": ["おべんとう、あたためますか。", "Shall I heat up your bento?"], "o": [["はい、おねがいします。", "Yes, please.", "かしこまりました。", "Certainly."], ["いいえ、だいじょうぶです。", "No, that’s fine.", "はい。", "OK."]]},
+   {"p": ["おはしは おつけしますか。", "Would you like chopsticks?"], "o": [["はい、ひとつ おねがいします。", "Yes, one pair please.", "はい、どうぞ。", "Here you are."], ["いいえ、けっこうです。", "No, thank you.", "かしこまりました。", "Certainly."]]},
+   {"p": ["ふくろは ごりようですか。", "Do you need a bag?"], "o": [["はい、おねがいします。", "Yes, please.", "さんえんに なります。", "That’s three yen extra."], ["いいえ、いりません。", "No, I don’t need one.", "はい、ありがとうございます。", "OK, thank you."]]},
+   {"p": ["ろっぴゃくごじゅうえんです。", "That’s 650 yen."], "o": [["カードで おねがいします。", "By card, please.", "はい、こちらに どうぞ。", "Here, please (tap the reader)."], ["げんきんで はらいます。", "I’ll pay in cash.", "はい、ちょうど いただきます。", "Thank you, that’s exactly right."]]}
+  ]},
+ {"id": "resutoran", "title": "At a restaurant", "scene": "You walk into a small restaurant for dinner.", "step": 120, "who": "Staff", "voice": "f",
+  "open": ["いらっしゃいませ。なんめいさまですか。", "Welcome. How many people?"], "close": ["ありがとうございました。また おこしください。", "Thank you. Please come again."],
+  "turns": [
+   {"p": ["こちらへ どうぞ。ごちゅうもんは おきまりですか。", "This way please. Are you ready to order?"], "o": [["ラーメンを ひとつ ください。", "One ramen, please.", "はい、ラーメン ひとつですね。", "Yes, one ramen."], ["すみません、もう すこし まって ください。", "Sorry, please wait a little longer.", "はい、きまったら よんで ください。", "Sure, call me when you’re ready."]]},
+   {"p": ["おのみものは いかがですか。", "Anything to drink?"], "o": [["おみずを ください。", "Water, please.", "はい、すぐ おもちします。", "Right away."], ["ビールを ひとつ おねがいします。", "One beer, please.", "かしこまりました。", "Certainly."]]},
+   {"p": ["おまたせしました。ごゆっくり どうぞ。", "Sorry to keep you waiting. Enjoy."], "o": [["ありがとうございます。いただきます。", "Thank you. (I’ll start eating.)", "どうぞ。", "Please."], ["すみません、おはしを ください。", "Excuse me, could I have chopsticks?", "あ、もうしわけありません。どうぞ。", "Oh, I’m sorry. Here you are."]]},
+   {"p": ["おかいけいは こちらです。", "You can pay here."], "o": [["ごちそうさまでした。とても おいしかったです。", "Thank you for the meal. It was delicious.", "ありがとうございます。", "Thank you."], ["カードは つかえますか。", "Can I use a card?", "はい、つかえますよ。", "Yes, you can."]]}
+  ]},
+ {"id": "eki", "title": "Lost at the station", "scene": "You’re at a big station and can’t find your train.", "step": 160, "who": "Station staff", "voice": "m",
+  "open": ["どう しましたか。", "Can I help you?"], "close": ["おきを つけて。", "Take care."],
+  "turns": [
+   {"p": ["どちらまで いきますか。", "Where are you going?"], "o": [["しんじゅくまで いきたいんですが。", "I’d like to go to Shinjuku.", "しんじゅくなら、さんばんせんですよ。", "For Shinjuku, it’s platform three."], ["きょうとまで いきたいんですが。", "I’d like to go to Kyoto.", "きょうとなら、しんかんせんの のりばですね。", "For Kyoto, you need the bullet train platforms."]]},
+   {"p": ["あそこの かいだんを おりて ください。", "Please go down those stairs."], "o": [["つぎの でんしゃは なんじですか。", "What time is the next train?", "じゅうじ ごふんです。", "Ten past ten."], ["エレベーターは ありますか。", "Is there a lift?", "はい、みぎに ありますよ。", "Yes, on the right."]]},
+   {"p": ["ほかに なにか ありますか。", "Anything else?"], "o": [["いいえ、ありがとうございました。", "No, thank you very much.", "いいえ。", "Not at all."], ["きっぷは どこで かいますか。", "Where do I buy a ticket?", "あちらの きっぷうりばで かえますよ。", "You can buy one at the ticket machines over there."]]}
+  ]},
+ {"id": "byouin", "title": "At the clinic", "scene": "You feel ill and visit a local clinic.", "step": 270, "who": "Receptionist", "voice": "f",
+  "open": ["こんにちは。きょうは どう しましたか。", "Hello. What seems to be the problem today?"], "close": ["では、おなまえを よびますので、すこし おまちください。", "We’ll call your name, so please wait a moment."],
+  "turns": [
+   {"p": ["どこが わるいんですか。", "What’s wrong?"], "o": [["あたまが いたいんです。", "I have a headache.", "そうですか。それは つらいですね。", "I see. That must be hard."], ["のどが いたくて、せきが でるんです。", "My throat hurts and I have a cough.", "そうですか。かぜかもしれませんね。", "I see. It might be a cold."]]},
+   {"p": ["いつからですか。", "Since when?"], "o": [["きのうからです。", "Since yesterday.", "わかりました。", "I see."], ["みっかまえからです。", "Since three days ago.", "そうですか。わかりました。", "I see."]]},
+   {"p": ["ほけんしょうは ありますか。", "Do you have your insurance card?"], "o": [["はい、これです。", "Yes, here it is.", "ありがとうございます。", "Thank you."], ["すみません、わすれました。", "Sorry, I forgot it.", "では、こんど もって きて ください。", "Then please bring it next time."]]}
+  ]}
+]
