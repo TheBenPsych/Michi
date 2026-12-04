@@ -10,14 +10,19 @@
   --fs:16px;
 }
 :root[data-theme="dark"]{
-  --bg:#12172A; --raise:#1B2238; --sunk:#161C30; --fg:#EEF0F7; --muted:#A3ABC4; --hair:#2B3452;
-  --accent:#EDB676; --accent-dk:#B98845; --on-accent:#1C1A14; --tint:#3A3326; --accent-ink:#F0C48E;
-  --good:#86D3A8; --goodbg:#1D3A33; --bad:#F0A08C; --badbg:#3E2A2C;
-  --listen:#9DB3E8; --listenbg:#26304F; --read:#E9C27A; --readbg:#3A3020; --speak:#D7A6D4; --speakbg:#35273A;
-  --shadow:rgba(0,0,0,.35);
-  --sh:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35); --key:0 3px 0 #0C1020,0 6px 14px rgba(0,0,0,.35);
+  /* "Night paper": warm ink-stone charcoal with paper-white ink, the dark twin of Warm paper. */
+  --bg:#1D1A16; --raise:#27231E; --sunk:#181512; --fg:#F0E7D8; --muted:#B3A690; --hair:#3A332B;
+  --accent:#E3876B; --accent-dk:#B65E45; --on-accent:#1D1A16; --tint:#3E2B23; --accent-ink:#EFA286;
+  --good:#9CCDA6; --goodbg:#233429; --bad:#EFA286; --badbg:#3E2823;
+  --listen:#A9BEE3; --listenbg:#262C39; --read:#E8C27E; --readbg:#3B311F; --speak:#DBAED3; --speakbg:#382A37;
+  --shadow:rgba(8,5,2,.4); --ink:#F0E7D8;
+  --sh:0 1px 2px rgba(8,5,2,.35),0 8px 24px rgba(8,5,2,.4); --key:0 3px 0 #12100D,0 6px 14px rgba(8,5,2,.4);
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .92 0 0 0 0 .8 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
   color-scheme:dark;
 }
+:root[data-theme="dark"] body{background-image:var(--grain)}
+/* Pictures keep their colours but step down a little so they do not glare on the dark page. */
+:root[data-theme="dark"] svg[viewBox="0 0 280 160"]{filter:brightness(.82) saturate(.92)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{font-size:var(--fs)}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:var(--en);line-height:1.55;overscroll-behavior:none}
