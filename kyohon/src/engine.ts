@@ -1,6 +1,6 @@
 /** Runs a list of cards one at a time: progress bar on top, one thing in the middle, one main button at the bottom. */
 import { h, clear, ic } from './ui';
-import { sfx } from './audio';
+import { sfx, stopAudio } from './audio';
 import { grade, ungrade, S, dev } from './store';
 import { resetKeys } from './desk';
 
@@ -36,6 +36,7 @@ export const nav = { home: false };
 export const help: { hint?: (item: string) => Node | null } = {};
 /** Swap the whole screen. */
 export function show(...kids: (Node | null | false)[]) {
+  stopAudio(); // a new screen never hears the last screen's voice
   const v = h('div', { class: 'view' }, ...kids);
   nav.home = false; resetKeys();
   clear(root); root.classList.toggle('motion', S.settings.motion); root.appendChild(v);
