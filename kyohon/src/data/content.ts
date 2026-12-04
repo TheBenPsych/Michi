@@ -29,6 +29,7 @@ export type Scene = 'morning' | 'day' | 'evening' | 'gift' | 'excuse' | 'house' 
   | 'dance' | 'sing' | 'tired' | 'memorize' | 'begin' | 'glasses' | 'hat' | 'notyet' | 'homework' | 'finish' | 'colours' | 'black' | 'white' | 'kanji21' | 'kanji22' | 'kanji23' | 'album'
   | 'fast' | 'slow' | 'summer' | 'autumn' | 'seasons' | 'trip' | 'grow' | 'warm' | 'bullettrain' | 'plane' | 'car' | 'road' | 'kyoto' | 'nobody' | 'kanji24' | 'kanji25' | 'kanji26'
   | 'dream' | 'cleaning' | 'laundry' | 'climb' | 'fuji' | 'hobby' | 'fishing' | 'globe' | 'exitdoor' | 'cakes' | 'kanji27' | 'kanji28' | 'kanji29'
+  | 'head' | 'stomach' | 'throat' | 'sickbed' | 'fever' | 'medicine' | 'exam' | 'body' | 'cloudy' | 'hospital' | 'tower' | 'handshake' | 'forecast' | 'kanji30' | 'kanji31' | 'kanji32'
   | 'cafe' | 'cocoa' | 'kiwi' | 'icecream' | 'ski' | 'sauce' | 'yum' | 'cakesign' | 'menu' | 'pointing';
 
 export interface Phrase { id: string; scene: Scene; when: string; cue: string }
@@ -140,6 +141,10 @@ export const WORDS: Word[] = [
   { id: 'souji', scene: 'cleaning', step: 228 }, { id: 'sentaku', scene: 'laundry', step: 228 }, { id: 'noborimasu', scene: 'climb', step: 230 }, { id: 'ichido', scene: 'fuji', step: 230 },
   { id: 'shumi', scene: 'hobby', step: 232 }, { id: 'tsuri', scene: 'fishing', step: 232 }, { id: 'kaishain', scene: 'office', step: 235 }, { id: 'gaikoku', scene: 'globe', step: 235 },
   { id: 'demasu', scene: 'exitdoor', step: 237 }, { id: 'kaimasu', scene: 'shopping', step: 237 },
+  { id: 'atama', scene: 'head', step: 244 }, { id: 'onaka', scene: 'stomach', step: 244 }, { id: 'nodo', scene: 'throat', step: 244 }, { id: 'itai', scene: 'head', step: 244 },
+  { id: 'kaze_cold', scene: 'sickbed', step: 245 }, { id: 'netsu', scene: 'fever', step: 245 }, { id: 'kusuri', scene: 'medicine', step: 247 }, { id: 'yasumimasu', scene: 'bed', step: 247 },
+  { id: 'shiken', scene: 'exam', step: 249 }, { id: 'karada', scene: 'body', step: 250 }, { id: 'kumori', scene: 'cloudy', step: 252 }, { id: 'byouin', scene: 'hospital', step: 252 },
+  { id: 'kaisha', scene: 'tower', step: 254 }, { id: 'aimasu', scene: 'handshake', step: 254 },
   { id: 'okaasan', scene: 'mother', step: 28 }, { id: 'otousan', scene: 'father', step: 28 }, { id: 'oniisan', scene: 'brother', step: 28 }, { id: 'oneesan', scene: 'sister', step: 28 },
 ];
 export const word = (id: string) => WORDS.find((w) => w.id === id)!;
@@ -509,6 +514,34 @@ GRAMMAR.push(
     note: 'いちども with ことが ありません means “never once”: いちども がいこくに いった ことが ありません.',
     more: 'まだ … ことが ありません means “not yet”, hinting you might one day: まだ みた ことが ありません.',
     examples: ['s_ichido_mo', 's_nihon_deta_koto', 's_mita_koto_aru', 's_iie_mada_mita', 's_kimono_kaitai'] },
+  { id: 'ndesu', title: 'Explaining · …んです', pattern: '[short form] んです',
+    note: 'んです after a short form explains or asks for an explanation: どうしたんですか, “What’s the matter?”; あたまが いたいんです, “(It’s that) I have a headache.”',
+    more: 'It sounds warmer and more involved than plain です. Nouns and な-adjectives add な: びょうきなんです.',
+    examples: ['s_doushita', 's_atama_itai', 's_onaka_itai', 's_nodo_itai', 's_genki_nai'] },
+  { id: 'sugiru', title: 'Too much · …すぎます', pattern: '[ます stem / adj stem] すぎます',
+    note: 'すぎます means “too much”. Verbs drop ます: たべすぎました, “I ate too much”. い-adjectives drop い: たかすぎます, “too expensive”.',
+    more: 'な-adjectives drop な: しずかすぎます. Illness words: かぜを ひきました (I caught a cold), ねつが あります (I have a fever).',
+    examples: ['s_tabesugi', 's_nomisugi', 's_takasugi', 's_samusugi', 's_netsu_aru', 's_kaze_hiita'] },
+  { id: 'hougaii', title: 'You should · …ほうが いいですよ', pattern: '[casual past] ほうが いいです · [ない] ほうが いいです',
+    note: 'To give advice, use the casual past with ほうが いいですよ: くすりを のんだ ほうが いいですよ, “you should take medicine”. For “better not”, use the ない form: いかない ほうが いいですよ.',
+    more: 'The past form is used even for the future here. よ softens it into friendly advice.',
+    examples: ['s_kusuri_hou', 's_yasunda_hou', 's_ikanai_hou', 's_neta_hou'] },
+  { id: 'node', title: 'Because · …ので', pattern: '[reason, short form] ので [result]',
+    note: 'ので gives a reason, more softly than から: しけんが あるので べんきょうします. Nouns and な-adjectives add な: あめなので.',
+    more: 'ので sounds more polite and objective, so it suits excuses: かぜを ひいたので やすみます.',
+    examples: ['s_shiken_node', 's_kaze_node', 's_isogashii_node', 's_ame_node'] },
+  { id: 'nakereba', title: 'Must · …なければ いけません', pattern: '[ない form without い] ければ いけません',
+    note: 'To say you must do something, take the ない form, change ない to なければ, and add いけません: べんきょうしなければ いけません, “I have to study”.',
+    more: 'In casual speech it shrinks to なきゃ: べんきょうしなきゃ. いけません here is not a ban; together they mean “must”.',
+    examples: ['s_benkyou_nakereba', 's_kusuri_nakereba', 's_okinakereba', 's_kaeranakereba', 's_hatarakanakereba'] },
+  { id: 'deshou', title: 'Probably · …でしょう', pattern: '[short form / noun] でしょう',
+    note: 'でしょう after a short form or noun means “probably”: あしたは あめでしょう. Weather forecasts use it all the time.',
+    more: 'With a rising tone it asks for agreement: つかれたでしょう?, “you must be tired, right?”. Casual: だろう.',
+    examples: ['s_ame_deshou', 's_kumori_deshou', 's_samui_deshou', 's_kenji_kuru_deshou', 's_tsukareta_deshou'] },
+  { id: 'ndesu2', title: 'Explaining the past · …たんです', pattern: '[casual past] んです',
+    note: 'With the casual past, んです explains what happened: かぜを ひいたんです, “(It’s that) I’d caught a cold”. どうして …んですか asks for the reason.',
+    more: 'あいます takes に for the person: あにに あいました, “I met my brother”.',
+    examples: ['s_doushite_yasunda', 's_kaze_hiitandesu', 's_kaisha_ikanakatta', 's_ani_atta', 's_tomodachi_au'] },
 );
 export const grammar = (id: string) => GRAMMAR.find((g) => g.id === id)!;
 
@@ -523,7 +556,7 @@ export interface Step {
 export interface Chapter { title: string; can: string; story: string; cover: Scene; sign?: { scene: Scene; title: string; text: string }; steps: Step[] }
 
 const K1 = 'あいうえおかきくけこ', K2 = K1 + 'さしすせそ', K3 = K2 + 'たちつてと', K4 = K3 + 'なにぬねの', K5 = K4 + 'はひふへほ', K6 = K5 + 'まみむめも', K7 = K6 + 'やゆよらりるれろ', K8 = K7 + 'わをん', K9 = K8 + 'がぎぐげござじずぜぞ', K10 = K9 + 'だぢづでどばびぶべぼ', K11 = K10 + 'ぱぴぷぺぽ', K12 = K11 + 'ゃゅょ', K13 = K12 + 'っ';
-const K14 = K13 + 'アイウエオ', K15 = K14 + 'カキクケコー', K16 = K15 + 'サシスセソ', K17 = K16 + 'タチツテト', K18 = K17 + 'ナニヌネノ', K19 = K18 + 'ハヒフヘホ', K20 = K19 + 'マミムメモ', K21 = K20 + 'ヤユヨラリルレロ', K22 = K21 + 'ワヲン', K23 = K22 + 'ガギグゲゴザジズゼゾ', K24 = K23 + 'ダヂヅデドバビブベボ', K25 = K24 + 'パピプペポ', K26 = K25 + 'ャュョ', K27 = K26 + 'ッ', K28 = K27 + '一二三四五', K29 = K28 + '六七八九十', K30 = K29 + '百千万円時', K31 = K30 + '日本人', K32 = K31 + '上下中', K33 = K32 + '月火水', K34 = K33 + '木金土', K35 = K34 + '大小山', K36 = K35 + '川天口', K37 = K36 + '女男子', K38 = K37 + '今私何', K39 = K38 + '右左外', K40 = K39 + '東西南', K41 = K40 + '北学国', K42 = K41 + '父母友', K43 = K42 + '高安長', K44 = K43 + '新書毎', K45 = K44 + '行来見', K46 = K45 + '食飲読', K47 = K46 + '聞話生', K48 = K47 + '先名語', K49 = K48 + '午前後', K50 = K49 + '半分休', K51 = K50 + '年週曜', K52 = K51 + '電車駅', K53 = K52 + '道店気', K54 = K53 + '雨入出', K55 = K54 + '買立言', K56 = K55 + '間校古';
+const K14 = K13 + 'アイウエオ', K15 = K14 + 'カキクケコー', K16 = K15 + 'サシスセソ', K17 = K16 + 'タチツテト', K18 = K17 + 'ナニヌネノ', K19 = K18 + 'ハヒフヘホ', K20 = K19 + 'マミムメモ', K21 = K20 + 'ヤユヨラリルレロ', K22 = K21 + 'ワヲン', K23 = K22 + 'ガギグゲゴザジズゼゾ', K24 = K23 + 'ダヂヅデドバビブベボ', K25 = K24 + 'パピプペポ', K26 = K25 + 'ャュョ', K27 = K26 + 'ッ', K28 = K27 + '一二三四五', K29 = K28 + '六七八九十', K30 = K29 + '百千万円時', K31 = K30 + '日本人', K32 = K31 + '上下中', K33 = K32 + '月火水', K34 = K33 + '木金土', K35 = K34 + '大小山', K36 = K35 + '川天口', K37 = K36 + '女男子', K38 = K37 + '今私何', K39 = K38 + '右左外', K40 = K39 + '東西南', K41 = K40 + '北学国', K42 = K41 + '父母友', K43 = K42 + '高安長', K44 = K43 + '新書毎', K45 = K44 + '行来見', K46 = K45 + '食飲読', K47 = K46 + '聞話生', K48 = K47 + '先名語', K49 = K48 + '午前後', K50 = K49 + '半分休', K51 = K50 + '年週曜', K52 = K51 + '電車駅', K53 = K52 + '道店気', K54 = K53 + '雨入出', K55 = K54 + '買立言', K56 = K55 + '間校古', K57 = K56 + '白社会', K58 = K57 + '体病院', K59 = K58 + '医心元';
 const ks = (s: string) => [...s].map((k) => `k:${k}`);
 export const CHAPTERS: Chapter[] = [
   { title: 'First words', can: 'greet people, say thank you and excuse me, and read ten letters', cover: 'morning',
@@ -1276,6 +1309,60 @@ export const CHAPTERS: Chapter[] = [
         kana: K56, items: [], scene: 'hobby', tags: ['speak'] },
       { title: 'The big check', sub: 'A test on chapters 50 to 52', mins: 12, can: '', next: '', story: 'Mr Katō handed back the test. Full marks for the essay.',
         kana: K56, items: [], scene: 'test', tags: ['read', 'listen'] },
+    ] },
+  { title: 'What’s the matter?', can: 'say what hurts, say something is too much, give advice, and read 白, 社 and 会', cover: 'sickbed',
+    story: 'Kenji comes to class looking terrible. Aya decides she is a doctor now.',
+    sign: { scene: 'kanji30', title: 'You can read this', text: '会社 is a company, 会う is to meet, and 白い is white: you can read the name on a company tower.' },
+    steps: [
+      { title: 'My head hurts', sub: '…んです, あたま, おなか, のど', mins: 11, can: 'You can say what hurts and ask what’s wrong', story: '“どうしたんですか?” “あたまが いたいんです.” Kenji groaned.', next: 'Next: too much.',
+        kana: K56, items: ['w:atama', 'w:onaka', 'w:nodo', 'w:itai', 'g:ndesu'], scene: 'head', tags: ['listen', 'speak'] },
+      { title: 'I ate too much', sub: '…すぎます, かぜ, ねつ', mins: 10, can: 'You can say something is too much, and that you have a cold', story: '“きのう たべすぎました.” Of course he did.', next: 'Next: three kanji.',
+        kana: K56, items: ['w:kaze_cold', 'w:netsu', 'g:sugiru'], scene: 'sickbed', tags: ['listen', 'speak'] },
+      { title: 'White, company, meet', sub: '白 社 会', mins: 11, can: 'You can read and write 白, 社 and 会', story: 'Kenji’s father works in a white tower. The sign says 会社.', next: 'Next: you should.',
+        kana: K57, items: [...'白社会'].map((k) => `k:${k}`), scene: 'kanji30', tags: ['read'] },
+      { title: 'You should rest', sub: '…ほうが いいですよ', mins: 10, can: 'You can give advice', story: '“うちで やすんだ ほうが いいですよ,” said Dr Aya.', next: 'Next: the clinic aloud, then the chapter check.',
+        kana: K57, items: ['w:kusuri', 'w:yasumimasu', 'g:hougaii'], scene: 'medicine', tags: ['listen', 'speak'] },
+      { title: 'Put it together', sub: 'Dr Aya and the chapter check', mins: 9, can: '', next: '', story: 'Kenji went home. Aya charged him nothing.',
+        kana: K57, items: [], scene: 'sickbed', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'I have to', can: 'give polite reasons, say what you must do, say what will probably happen, and read 体, 病 and 院', cover: 'exam',
+    story: 'Exam week. Everyone has excuses, obligations, and opinions about the weather.',
+    sign: { scene: 'kanji31', title: 'You can read this', text: '病院 is a hospital: you will see it on every big building with a red cross. 体 is the body.' },
+    steps: [
+      { title: 'Because there’s an exam', sub: '…ので', mins: 10, can: 'You can give a polite reason', story: '“しけんが あるので べんきょうします.” Mika turned down karaoke.', next: 'Next: I have to.',
+        kana: K57, items: ['w:shiken', 'g:node'], scene: 'exam', tags: ['listen', 'speak'] },
+      { title: 'I have to study', sub: '…なければ いけません', mins: 10, can: 'You can say what you must do', story: '“べんきょうしなければ いけません.” She said it five times that week.', next: 'Next: three kanji.',
+        kana: K57, items: ['w:karada', 'g:nakereba'], scene: 'body', tags: ['listen', 'speak'] },
+      { title: 'Body, illness, hospital', sub: '体 病 院', mins: 11, can: 'You can read and write 体, 病 and 院', story: 'The sign on the big building said 病院.', next: 'Next: probably.',
+        kana: K58, items: [...'体病院'].map((k) => `k:${k}`), scene: 'kanji31', tags: ['read'] },
+      { title: 'It will probably rain', sub: '…でしょう', mins: 10, can: 'You can say what will probably happen', story: 'The forecast: “ごごは くもりでしょう.” Mika took an umbrella anyway.', next: 'Next: exam week aloud, then the chapter check.',
+        kana: K58, items: ['w:kumori', 'w:byouin', 'g:deshou'], scene: 'forecast', tags: ['listen', 'speak'] },
+      { title: 'Put it together', sub: 'Exam week and the chapter check', mins: 9, can: '', next: '', story: 'It rained. Mika had the umbrella.',
+        kana: K58, items: [], scene: 'cloudy', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'Why were you off?', can: 'explain what happened, and read 医, 心 and 元', cover: 'hospital',
+    story: 'Kenji missed three days. Mr Katō wants to know why, and Kenji’s explanation keeps changing.',
+    sign: { scene: 'kanji32', title: 'You can read this', text: '元気 is everywhere now: お元気ですか. 心 is the heart, and 医 begins the word for doctor.' },
+    steps: [
+      { title: 'I’d caught a cold', sub: '…たんです, かいしゃ, あいます', mins: 10, can: 'You can explain what happened', story: '“どうして きのう やすんだんですか?” “かぜを ひいたんです.”', next: 'Next: three kanji.',
+        kana: K58, items: ['w:kaisha', 'w:aimasu', 'g:ndesu2'], scene: 'handshake', tags: ['listen', 'speak'] },
+      { title: 'Doctor, heart, origin', sub: '医 心 元', mins: 11, can: 'You can read and write 医, 心 and 元', story: 'Mr Katō wrote on the board: 元気ですか.', next: 'Next: the excuses aloud, then the chapter check.',
+        kana: K59, items: [...'医心元'].map((k) => `k:${k}`), scene: 'kanji32', tags: ['read'] },
+      { title: 'Put it together', sub: 'Kenji’s excuses and the chapter check', mins: 9, can: '', next: '', story: 'The truth: he met his brother at the onsen. Mr Katō laughed.',
+        kana: K59, items: [], scene: 'hospital', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'Review: health and reasons', can: 'read and follow a doctor’s visit, a forecast and an excuse, and talk about how you feel', cover: 'forecast',
+    story: 'The last review of the first year. Everything about feeling ill, giving reasons and making plans. Nothing new.',
+    sign: { scene: 'kanji32', title: 'You can read this', text: 'One hundred and two kanji: more than the N5 test asks for. You are ready for N4.' },
+    steps: [
+      { title: 'Read it', sub: 'A clinic, a forecast, an excuse', mins: 9, can: 'You can read about health, weather and reasons', story: 'Mika read the notes on the board.', next: 'Next: the same by ear.',
+        kana: K59, items: [], scene: 'sickbed', tags: ['read'] },
+      { title: 'Listen', sub: 'Health and weather by ear', mins: 8, can: 'You can follow a doctor and a forecast', story: 'Then Mr Katō read them aloud.', next: 'Next: your turn.',
+        kana: K59, items: [], scene: 'talk', tags: ['listen'] },
+      { title: 'Your turn', sub: 'Build it and say it', mins: 9, can: 'You can explain how you feel and give advice', story: 'Mika played the doctor this time.', next: 'Next: the check for chapters 54 to 56.',
+        kana: K59, items: [], scene: 'doctor', tags: ['speak'] },
+      { title: 'The big check', sub: 'A test on chapters 54 to 56', mins: 12, can: '', next: '', story: 'Mr Katō handed back the test. Underneath: N5, done.',
+        kana: K59, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
 ];
 
