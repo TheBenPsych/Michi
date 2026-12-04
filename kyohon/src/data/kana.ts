@@ -495,6 +495,15 @@ export const KANJI: Kana[] = [
   { k: '限', r: 'kagi', mean: 'limit', line: 'kagirimasu', hook: 'A hill on the left and an eye that has stopped on the right: you can only see so far, the limit.' },
   { k: '機', r: 'ki', mean: 'machine; chance', line: 'kikai', hook: 'A tree (木) beside threads and a weapon: a wooden loom, the first machine.' },
   { k: '械', r: 'kai', mean: 'device', line: 'kikai', hook: 'A tree (木) beside a weapon held in two hands: a wooden device or tool.' },
+  { k: '京', r: 'kyō', mean: 'capital', line: 'kyouto', hook: 'A tall building with a roof, a window and pillars: the grand buildings of the capital.' },
+  { k: '都', r: 'to', mean: 'city, capital', line: 'kyouto', hook: 'A person on the left and a village sign on the right: where many people gather, a city.' },
+  { k: '町', r: 'machi', mean: 'town', line: 'machi', hook: 'A rice field beside a street: the fields and streets of a town.' },
+  { k: '帰', r: 'kae', mean: 'return home', line: 'kaerimasu', hook: 'A blade on the left and a broom on the right: sweep up and go home.' },
+  { k: '引', r: 'hi', mean: 'pull', line: 'hikkoshimasu', hook: 'A bow on the left and a string on the right: pull back the bowstring.' },
+  { k: '光', r: 'hikari', mean: 'light', line: 'hikari', hook: 'Fire on top of a person’s legs: someone carrying a torch, shining light.' },
+  { k: '練', r: 'ren', mean: 'practise, refine', line: 'renshuu', hook: 'A thread on the left and a bundle being sorted on the right: working the thread over and over.' },
+  { k: '消', r: 'ke', mean: 'turn off, erase', line: 'keshimasu', hook: 'The water radical beside a small moon shape: water puts the light out.' },
+  { k: '加', r: 'kuwa', mean: 'add', line: 'kuwaemasu', hook: 'Power, a strong arm, beside a mouth (口): add your voice and strength.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
