@@ -178,6 +178,29 @@ export const KSMALL: Kana[] = SMALL.map((x) => ({ ...x, k: kata(x.k), say: x.say
 export const KCOMBOS: Kana[] = COMBOS.map((x) => ({ ...x, k: kata(x.k), hook: x.hook.replace(/[ぁ-ゖ]/g, (c) => kata(c)) }));
 /** The long mark ー: it stretches the vowel before it. */
 export const LONG: Kana = { k: 'ー', r: '(long)', say: 'the long mark ー', hook: 'A plain line that makes the sound before it twice as long: ケーキ = kēki. Written down the page, it turns to run downward.' };
+/** Small ァ ィ ゥ ェ ォ, katakana only: joined to the letter before, they make sounds older Japanese did not have (ティ, ファ). */
+export const KSMALLV: Kana[] = [
+  { k: 'ァ', r: 'a', say: 'small ァ', hook: 'A small ア. It changes the letter before it: フ + ァ = ファ, fa.' },
+  { k: 'ィ', r: 'i', say: 'small ィ', hook: 'A small イ. It changes the letter before it: テ + ィ = ティ, ti.' },
+  { k: 'ゥ', r: 'u', say: 'small ゥ', hook: 'A small ウ. Rare: you see it in a few loanwords. It changes the letter before it.' },
+  { k: 'ェ', r: 'e', say: 'small ェ', hook: 'A small エ. It changes the letter before it: シ + ェ = シェ, she.' },
+  { k: 'ォ', r: 'o', say: 'small ォ', hook: 'A small オ. It changes the letter before it: フ + ォ = フォ, fo.' },
+];
+/** Loanword sounds made with a small ァ ィ ゥ ェ ォ, read as one sound. */
+export const KEXTRA: Kana[] = [
+  { k: 'ティ', r: 'ti', hook: 'テ plus a small ィ: the English "tee", as in パーティー (party).' },
+  { k: 'ディ', r: 'di', hook: 'デ plus a small ィ: the English "dee", as in シーディー (CD).' },
+  { k: 'ファ', r: 'fa', hook: 'フ plus a small ァ: "fa", as in ソファ (sofa).' },
+  { k: 'フィ', r: 'fi', hook: 'フ plus a small ィ: "fi", as in フィルム (film).' },
+  { k: 'フェ', r: 'fe', hook: 'フ plus a small ェ: "fe", as in カフェ (café).' },
+  { k: 'フォ', r: 'fo', hook: 'フ plus a small ォ: "fo", as in フォーク (fork).' },
+  { k: 'ウィ', r: 'wi', hook: 'ウ plus a small ィ: "wi", as in ハロウィン (Halloween).' },
+  { k: 'ウェ', r: 'we', hook: 'ウ plus a small ェ: "we", as in ウェイター (waiter).' },
+  { k: 'ウォ', r: 'wo', hook: 'ウ plus a small ォ: "wo", as in ウォーキング (walking). Not the same as ヲ.' },
+  { k: 'チェ', r: 'che', hook: 'チ plus a small ェ: "che", as in チェックイン (check-in).' },
+  { k: 'シェ', r: 'she', hook: 'シ plus a small ェ: "she", as in シェフ (chef).' },
+  { k: 'ジェ', r: 'je', hook: 'ジ plus a small ェ: "je", as in ジェットコースター (roller coaster).' },
+];
 export const KALL: Kana[] = KROWS.flat();
 /** Kanji, in the order the course teaches them. r is the reading used in the words taught with it. */
 export const KANJI: Kana[] = [
@@ -285,7 +308,7 @@ export const KANJI: Kana[] = [
   { k: '元', r: 'gen', mean: 'origin, spirit', line: 'genki', hook: 'Two lines on top of a walking person: the start of everything.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
-export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KANJI];
+export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
 export const kanaOf = (k: string) => EVERYKANA.find((x) => x.k === k)!;
 export const ROW_NAMES = ['vowels', 'k row', 's row', 't row', 'n row', 'h row', 'm row', 'y row', 'r row', 'w row and n'];
 /** Is this letter katakana? (ー counts as katakana.) */

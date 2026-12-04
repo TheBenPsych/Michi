@@ -1,11 +1,11 @@
 /** The course chapters as short steps, plus the generic "learn a row of kana" lesson used by the trainer. */
 import { Card } from './engine';
 import { hearNumber, grammarNote, buildLine, meaningOf, dialogue, pickPic, hear, meetKana, writeKana, recallSound, recallLetter, meetWord, spell, typeSound, sayIt, whenPhrase, whichPhrase, choose, shuffle, pick, practise, rl, compareSounds } from './cards';
-import { soundAlike } from './data/kana';
+import { soundAlike, KANJI } from './data/kana';
 import { sayLine } from './audio';
 import { h } from './ui';
 import { S } from './store';
-import { phrase, L } from './data/content';
+import { phrase, L, GRAMMAR, WORDS } from './data/content';
 
 /** Teach a row: meet, trace and write each letter (practice, not graded), with an ungraded recall after three. Only then the graded mix. Known letters skip the teaching. */
 export function kanaLesson(row: string[], review: string[] = [], known: string[] = S.kana): Card[] {
@@ -33,6 +33,8 @@ export function wordSet(ids: string[], old: string[] = []): Card[] {
 
 const GREET = ['ohayo', 'konnichiwa', 'konbanwa'], ALLP = [...GREET, 'arigato', 'sumimasen'];
 export function stepCards(n: number, base: string[] = S.kana): Card[] {
+  if (n >= 264) return chapter59(n - 264);
+  if (n >= 260) return chapter58(n - 260, base);
   if (n >= 256) return chapter57(n - 256, base);
   if (n >= 253) return chapter56(n - 253, base);
   if (n >= 248) return chapter55(n - 248, base);
@@ -302,7 +304,7 @@ function chapter6(n: number, base: string[]): Card[] {
 }
 
 /** A question about a short text: shown to read, or played to hear. Only material from earlier chapters, so it may be graded. */
-const INTRO: Record<string, 'f' | 'm'> = { r_aya: 'f', r_kato: 'm', r_sato: 'm', r_mika: 'f', r_menu: 'f', r_store: 'm', r_cups: 'f', r_diary: 'f', r_kenji: 'm', r_invite: 'f', r_room: 'f', r_weekend: 'm', r_note: 'f', r_postcard: 'f', r_likes: 'm', r_town: 'f', r_sign: 'm', r_morning: 'f', r_way: 'f', r_family: 'f', r_now: 'm', r_aya2: 'f', r_message: 'f', r_chat: 'm', r_party: 'f', r_weekend2: 'f', r_photo: 'm', r_cinema: 'f', r_seasons: 'f', r_plan: 'm', r_nowhere: 'f', r_dream: 'f', r_holiday: 'm', r_never: 'f', r_doctor: 'm', r_forecast: 'f', r_excuse: 'f' };
+const INTRO: Record<string, 'f' | 'm'> = { r_aya: 'f', r_kato: 'm', r_sato: 'm', r_mika: 'f', r_menu: 'f', r_store: 'm', r_cups: 'f', r_diary: 'f', r_kenji: 'm', r_invite: 'f', r_room: 'f', r_weekend: 'm', r_note: 'f', r_postcard: 'f', r_likes: 'm', r_town: 'f', r_sign: 'm', r_morning: 'f', r_way: 'f', r_family: 'f', r_now: 'm', r_aya2: 'f', r_message: 'f', r_chat: 'm', r_party: 'f', r_weekend2: 'f', r_photo: 'm', r_cinema: 'f', r_seasons: 'f', r_plan: 'm', r_nowhere: 'f', r_dream: 'f', r_holiday: 'm', r_never: 'f', r_doctor: 'm', r_forecast: 'f', r_excuse: 'f', r_kafe: 'f', r_n5_mail: 'f', r_n5_diary: 'm', r_n5_notice: 'f' };
 function about(id: string, by: 'read' | 'hear', q: string, right: string, wrong: string[]): Card {
   return choose({ tag: by === 'read' ? 'read' : 'listen', cols: 1, prompt: by === 'read' ? `Read it. ${q}` : `Listen. ${q}`,
     pre: by === 'read' ? () => rl(id) : undefined, audio: by === 'hear' ? () => sayLine(id, INTRO[id]) : undefined,
@@ -1991,5 +1993,68 @@ function chapter57(n: number, base: string[]): Card[] {
       formQ('g:sugiru', 'too much form', 'のみます', 'のみすぎます', ['のむすぎます', 'のんですぎます']),
     ]),
     sayIt({ id: 's_doushita', cue: 'Last one: your friend looks unwell. Ask what the matter is.', scene: 'sickbed', text: true, item: 'g:ndesu' }),
+  ];
+}
+
+const XS1 = ['ティ', 'ディ'], XS2 = ['ファ', 'フィ', 'フェ', 'フォ'], XS3 = ['ウィ', 'ウェ', 'ウォ', 'チェ', 'シェ', 'ジェ'];
+const XW1 = ['tisshu', 'aisutii', 'shiidii'], XW2 = ['kafe', 'fooku', 'sofa', 'firumu'], XW3 = ['chekkuin', 'shefu', 'ueitaa', 'harowin', 'jettokoosutaa', 'uookingu'];
+const CAFE13 = ['s_aisutii_kudasai', 's_tisshu_arimasu', 's_fooku_kudasai', 's_kafe_aimashou', 's_sofa_suwatte', 's_shefu_ryouri', 's_harowin_paatii', 's_coaster_suki', 's_menyuu_onegai', 's_uookingu_mainichi', 's_chekkuin_nanji'];
+function chapter58(n: number, base: string[]): Card[] {
+  if (n === 0) return [grammarNote('newsounds', ['s_aisutii_kudasai']), ...[...'ァィゥェォ'].map((k) => meetKana(k, 'Next')), ...comboLesson(XS1), ...wordSet(XW1, ['paatii', 'koohii']),
+    practise(typeSound('ティッシュ')), typeSound('アイスティー'), ...shuffle(XW1.map((id, i) => spell(id, i % 2 ? 'audio' : 'pic'))),
+    practise(meaningOf('s_aisutii_kudasai', CAFE13.slice(0, 4))), meaningOf('s_tisshu_arimasu', CAFE13.slice(0, 4))];
+  if (n === 1) return [...comboLesson(XS2), ...wordSet(XW2, XW1),
+    practise(typeSound('カフェ')), typeSound('フォーク'), ...shuffle(XW2.map((id, i) => spell(id, i % 2 ? 'audio' : 'pic'))),
+    practise(buildLine('s_fooku_kudasai', CAFE13)), buildLine('s_kafe_aimashou', CAFE13), meaningOf('s_sofa_suwatte', CAFE13),
+    sayIt({ id: 's_aisutii_kudasai', cue: 'You are at the café counter. Order an iced tea.', scene: 'icedtea', text: true })];
+  if (n === 2) return [...comboLesson(XS3), ...wordSet(XW3, XW2),
+    practise(typeSound('シェフ')), typeSound('ウェイター'), ...shuffle(pick(XW3, 4).map((id, i) => spell(id, i % 2 ? 'audio' : 'pic'))),
+    practise(meaningOf('s_shefu_ryouri', CAFE13)), buildLine('s_harowin_paatii', CAFE13), meaningOf('s_chekkuin_nanji', CAFE13), buildLine('s_coaster_suki', CAFE13),
+    sayIt({ id: 's_menyuu_onegai', cue: 'Catch the waiter’s eye and ask for the menu.', scene: 'waiter', text: true })];
+  const q = about, X = [...XS1, ...XS2, ...XS3];
+  return [
+    practise(q('r_kafe', 'read', 'What was the café like?', 'Quiet, with sofas', ['Noisy and crowded', 'Small, with no seats'])), q('r_kafe', 'read', 'What did the writer drink?', 'Iced tea', ['Coffee', 'Juice']),
+    q('r_kafe', 'hear', 'Who made the cake?', 'The chef', ['The writer', 'A friend']),
+    dialogue('Mika and Kenji at the new café.', [['Mika', 'f', 's_menyuu_onegai'], ['Kenji', 'm', 's_fooku_kudasai'], ['Mika', 'f', 's_aisutii_kudasai'], ['Kenji', 'm', 's_shefu_ryouri']]),
+    ...shuffle<Card>([
+      ...pick(X, 4).map((k, i) => (i % 2 ? recallLetter(k) : recallSound(k))), ...pick([...XW1, ...XW2, ...XW3], 4).map((id, i) => spell(id, i % 2 ? 'audio' : 'pic')),
+      meaningOf(pick(CAFE13, 1)[0], CAFE13), buildLine(pick(CAFE13, 1)[0], CAFE13),
+    ]),
+    sayIt({ id: 's_kafe_aimashou', cue: 'Last one: suggest meeting a friend at the café.', scene: 'cafe', text: true }),
+  ];
+}
+
+/** The N5 practice test: nothing new, everything from the first year, studied once more before each graded part. */
+const N5G = GRAMMAR.filter((g) => g.examples.length >= 3 && g.examples.every((id) => L[id]));
+const N5W = WORDS.filter((w) => !w.mixed && !w.id.startsWith('k_') && w.step <= 260 && [...L[w.id].ja].length <= 6).map((w) => w.id);
+const N5K = KANJI.map((k) => k.k);
+const gq = (g: typeof N5G[number], i: number) => { const id = pick(g.examples, 1)[0]; return i % 2 ? buildLine(id, g.examples, `g:${g.id}`) : meaningOf(id, g.examples, `g:${g.id}`); };
+const N5R: [string, string, string, string[]][] = [
+  ['r_n5_mail', 'When is the party?', 'Saturday', ['Sunday', 'Friday']], ['r_n5_mail', 'What time does it start?', 'Six in the evening', ['Nine in the evening', 'Six in the morning']],
+  ['r_n5_mail', 'What should Mika bring?', 'Some drinks', ['A cake', 'Nothing']], ['r_n5_mail', 'Who will probably come?', 'Kenji', ['Mr Katō', 'Nobody else']],
+  ['r_n5_diary', 'What was the weather?', 'Rain', ['Sun', 'Snow']], ['r_n5_diary', 'What did the writer do at home?', 'Watched a film', ['Read a book', 'Cleaned']],
+  ['r_n5_diary', 'What did the writer eat too much of?', 'Cake', ['Sushi', 'Bread']], ['r_n5_diary', 'Who did the writer phone?', 'An older brother', ['A friend', 'A teacher']],
+  ['r_n5_notice', 'When does the library close?', 'At five', ['At nine', 'At six']], ['r_n5_notice', 'Which day is it closed?', 'Monday', ['Sunday', 'Saturday']],
+  ['r_n5_notice', 'What must you not do there?', 'Eat or drink', ['Read', 'Talk quietly']], ['r_n5_notice', 'Can you take photos?', 'No', ['Yes', 'Only on Mondays']],
+];
+function chapter59(n: number): Card[] {
+  const q = about;
+  if (n === 0) return [
+    practise(recallSound(pick(N5K, 1)[0])), practise(spell(pick(N5W, 1)[0], 'audio')),
+    ...shuffle<Card>([...pick(N5K, 8).map((k, i) => (i % 2 ? recallLetter(k) : recallSound(k))), ...pick(N5W, 6).map((id, i) => spell(id, i % 2 ? 'audio' : 'pic'))]),
+  ];
+  if (n === 1) { const gs = pick(N5G, 12); return [practise(gq(gs[0], 0)), practise(gq(gs[1], 1)), ...gs.slice(2).map(gq)]; }
+  if (n === 2) return ['r_n5_mail', 'r_n5_diary', 'r_n5_notice'].flatMap((id) => { const qs = shuffle(N5R.filter((r) => r[0] === id)); return [practise(q(id, 'read', qs[0][1], qs[0][2], qs[0][3])), ...qs.slice(1, 3).map((r) => q(id, 'read', r[1], r[2], r[3]))]; });
+  if (n === 3) return [
+    dialogue('Aya reads her message aloud.', [['Aya', 'f', 'r_n5_mail']]),
+    ...shuffle(N5R).slice(0, 7).map((r, i) => (i ? q(r[0], 'hear', r[1], r[2], r[3]) : practise(q(r[0], 'hear', r[1], r[2], r[3])))),
+    q('r_doctor', 'hear', 'What does the doctor say to do?', 'Take medicine and rest', ['Go to work', 'Eat a lot']), q('r_forecast', 'hear', 'What about tonight?', 'Rain', ['Sun', 'Clouds']),
+  ];
+  return [
+    ...shuffle<Card>([
+      ...pick(N5K, 4).map((k, i) => (i % 2 ? recallLetter(k) : recallSound(k))), ...pick(N5W, 4).map((id, i) => spell(id, i % 2 ? 'audio' : 'pic')),
+      ...pick(N5G, 6).map(gq), ...pick(N5R, 4).map((r, i) => q(r[0], i % 2 ? 'hear' : 'read', r[1], r[2], r[3])),
+    ]),
+    sayIt({ id: 's_kaze_hiitandesu', cue: 'Last one: your teacher asks why you missed the practice test. You’d caught a cold.', partner: { id: 's_doushite_yasunda', who: 'Mr Katō' } }),
   ];
 }

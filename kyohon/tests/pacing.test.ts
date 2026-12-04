@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { L, WORDS, PHRASES, STEP_KANA, STEPS, STEP_ITEMS, GRAMMAR, CHAPTERS, where } from '../src/data/content';
-import { ALL, ROWS, KALL, KMARKED, KSMALL, LONG, KANJI, SOUNDALIKE, soundAlike, kanaOf, kata, hira, isKanji, EVERYKANA } from '../src/data/kana';
+import { ALL, ROWS, KALL, KMARKED, KSMALL, KSMALLV, LONG, KANJI, SOUNDALIKE, soundAlike, kanaOf, kata, hira, isKanji, EVERYKANA } from '../src/data/kana';
 import strokes from '../src/data/strokes.json';
 import manifest from '../public/kana/manifest.json';
 import { romajiOk } from '../src/cards';
@@ -67,7 +67,7 @@ describe('content is complete', () => {
   });
   it('all 46 katakana, ー and the marked and small ones have strokes, a sound and a hook, with lookalikes in the same script', () => {
     expect(KALL).toHaveLength(46);
-    for (const k of [...KALL, ...KMARKED.flat(), ...KSMALL, LONG]) { expect((strokes as Record<string, string[]>)[k.k]?.length, k.k).toBeGreaterThan(0); expect(k.hook.length).toBeGreaterThan(8); expect(k.r).toBeTruthy(); }
+    for (const k of [...KALL, ...KMARKED.flat(), ...KSMALL, ...KSMALLV, LONG]) { expect((strokes as Record<string, string[]>)[k.k]?.length, k.k).toBeGreaterThan(0); expect(k.hook.length).toBeGreaterThan(8); expect(k.r).toBeTruthy(); }
     for (const k of KALL) if (k.like) expect(KALL.some((x) => x.k === k.like), k.k).toBe(true);
   });
 });
