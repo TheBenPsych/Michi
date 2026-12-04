@@ -27,6 +27,7 @@ export type Scene = 'morning' | 'day' | 'evening' | 'gift' | 'excuse' | 'house' 
   | 'swim' | 'sea' | 'busy' | 'think' | 'weather' | 'sunny' | 'say' | 'forget' | 'worry' | 'goodat' | 'badat' | 'cooking' | 'party' | 'karaoke' | 'mysterybox'
   | 'kanji18' | 'kanji19' | 'kanji20' | 'chat' | 'message'
   | 'dance' | 'sing' | 'tired' | 'memorize' | 'begin' | 'glasses' | 'hat' | 'notyet' | 'homework' | 'finish' | 'colours' | 'black' | 'white' | 'kanji21' | 'kanji22' | 'kanji23' | 'album'
+  | 'fast' | 'slow' | 'summer' | 'autumn' | 'seasons' | 'trip' | 'grow' | 'warm' | 'bullettrain' | 'plane' | 'car' | 'road' | 'kyoto' | 'nobody' | 'kanji24' | 'kanji25' | 'kanji26'
   | 'cafe' | 'cocoa' | 'kiwi' | 'icecream' | 'ski' | 'sauce' | 'yum' | 'cakesign' | 'menu' | 'pointing';
 
 export interface Phrase { id: string; scene: Scene; when: string; cue: string }
@@ -128,6 +129,12 @@ export const WORDS: Word[] = [
   { id: 'megane', scene: 'glasses', step: 199 }, { id: 'kakemasu', scene: 'glasses', step: 199 }, { id: 'boushi', scene: 'hat', step: 199 }, { id: 'kaburimasu', scene: 'hat', step: 199 },
   { id: 'mou', scene: 'finish', step: 201 }, { id: 'mada', scene: 'notyet', step: 201 }, { id: 'shukudai', scene: 'homework', step: 201 }, { id: 'owarimasu', scene: 'finish', step: 201 },
   { id: 'iro', scene: 'colours', step: 203 }, { id: 'akai', scene: 'red', step: 203 }, { id: 'aoi', scene: 'blue', step: 203 }, { id: 'shiroi', scene: 'white', step: 203 }, { id: 'kuroi', scene: 'black', step: 203 },
+  { id: 'hayai', scene: 'fast', step: 210 }, { id: 'osoi', scene: 'slow', step: 210 }, { id: 'dochira', scene: 'whichone', step: 210 },
+  { id: 'haru', scene: 'sakura', step: 211 }, { id: 'natsu', scene: 'summer', step: 211 }, { id: 'aki', scene: 'autumn', step: 211 }, { id: 'fuyu', scene: 'snow', step: 211 }, { id: 'kisetsu', scene: 'seasons', step: 211 }, { id: 'itsu', scene: 'calendar', step: 211 },
+  { id: 'kotoshi', scene: 'calendar', step: 213 },
+  { id: 'ryokou', scene: 'trip', step: 215 }, { id: 'fuyuyasumi', scene: 'snow', step: 215 }, { id: 'narimasu', scene: 'grow', step: 216 }, { id: 'atatakai', scene: 'warm', step: 216 },
+  { id: 'shinkansen', scene: 'bullettrain', step: 218 }, { id: 'hikouki', scene: 'plane', step: 218 }, { id: 'kakarimasu', scene: 'clock', step: 218 }, { id: 'kuruma', scene: 'car', step: 218 },
+  { id: 'michi', scene: 'road', step: 220 }, { id: 'mise', scene: 'shopwelcome', step: 220 },
   { id: 'okaasan', scene: 'mother', step: 28 }, { id: 'otousan', scene: 'father', step: 28 }, { id: 'oniisan', scene: 'brother', step: 28 }, { id: 'oneesan', scene: 'sister', step: 28 },
 ];
 export const word = (id: string) => WORDS.find((w) => w.id === id)!;
@@ -441,6 +448,34 @@ GRAMMAR.push(
     note: 'The basic colours have an い-adjective form for describing things (あかい セーター, しろい ねこ) and a noun form for talking about the colour itself (あおが すきです).',
     more: 'なにいろ asks “what colour?”. Colours behave like any い-adjective: あかくない, あおかった.',
     examples: ['s_akai_seetaa', 's_kuroi_boushi', 's_nani_iro', 's_ao_suki', 's_shiroi_neko', 's_aoi_megane'] },
+  { id: 'yori', title: 'Comparing two · より, ほうが, どちら', pattern: 'A の ほうが B より [adjective]',
+    note: 'To compare two things: しんかんせんの ほうが バスより はやいです, “the bullet train is faster than the bus”. To ask, use と…と どちらが: でんしゃと バスと どちらが はやいですか.',
+    more: 'より alone works too: バスは でんしゃより おそいです. The answer to どちら usually starts with … の ほうが.',
+    examples: ['s_shinkansen_hayai', 's_dochira_hayai', 's_densha_hayai', 's_kenji_yori', 's_basu_osoi'] },
+  { id: 'ichiban', title: 'The most · いちばん', pattern: '[group] の なかで [X] が いちばん …',
+    note: 'いちばん before an adjective means “the most”: ふゆが いちばん さむいです, “winter is the coldest”. To ask, name the group with の なかで and use a question word: きせつの なかで いつが いちばん すきですか.',
+    more: 'The question word fits the group: いつ for seasons, だれ for people, どれ or なに for things. A place takes で: クラスで だれが いちばん …',
+    examples: ['s_kisetsu_ichiban', 's_aki_ichiban', 's_fuyu_samui', 's_haru_atatakai', 's_kurasu_ichiban'] },
+  { id: 'no', title: 'The red one · adjective + の', pattern: 'あかいの · おおきいの',
+    note: 'の after an adjective stands in for a thing you both can see: あかいのを ください, “the red one, please”. It saves repeating the noun.',
+    more: 'With な-adjectives, keep な: きれいなの. With nouns, use の twice in meaning: わたしの (mine).',
+    examples: ['s_akai_no', 's_ookii_no', 's_yasui_no', 's_shiroi_no'] },
+  { id: 'tsumori', title: 'Plans · つもりです', pattern: '[short form] つもりです',
+    note: 'Put つもりです after the dictionary form to say what you intend to do: きょうとに いく つもりです, “I plan to go to Kyoto”. The ない form says what you don’t intend: かえらない つもりです.',
+    more: 'つもり is for your own plans. For other people, add ようです later on; for now, ask them: なにを する つもりですか.',
+    examples: ['s_fuyuyasumi_nani', 's_kyoto_tsumori', 's_ryokou_tsumori', 's_kaeranai_tsumori', 's_benkyou_tsumori'] },
+  { id: 'naru', title: 'Becoming · …く なります, …に なります', pattern: '[い-adj]く なります · [な-adj / noun]に なります',
+    note: 'なります means “become”. い-adjectives swap い for く: さむく なりました, “it’s got cold”. な-adjectives and nouns add に: げんきに なりました, せんせいに なりました.',
+    more: 'じょうずに なりましたね is a common compliment for a learner. いい becomes よく なります.',
+    examples: ['s_samuku_natta', 's_atatakaku_natta', 's_genki_ni_natta', 's_sensei_ni_natta', 's_jouzu_ni_natta'] },
+  { id: 'kakaru', title: 'By train, two hours · で and かかります', pattern: '[vehicle] で いきます · [time] かかります',
+    note: 'で marks how you travel: しんかんせんで いきます. かかります says how long it takes: にじかん かかります. Ask with なんで (by what?) and どのぐらい (how long?).',
+    more: 'Walking uses あるいて, not で: あるいて いきます. かかります also works for money: いくら かかりますか.',
+    examples: ['s_shinkansen_de', 's_dono_gurai', 's_nijikan', 's_hikouki_de', 's_nan_de'] },
+  { id: 'dokoka', title: 'Somewhere, nowhere · か and も', pattern: 'どこか · だれか · どこにも …ません · だれも …ません',
+    note: 'A question word plus か means “some-”: どこかに いきましたか, “did you go somewhere?”. Plus も with a negative means “no-”: どこにも いきませんでした, “I went nowhere”.',
+    more: 'Particles stay before も: どこにも, だれにも. But が and を drop: だれも いません, なにも かいませんでした.',
+    examples: ['s_dokoka_itta', 's_dokonimo', 's_daremo', 's_nanimo_kawanakatta', 's_dareka'] },
 );
 export const grammar = (id: string) => GRAMMAR.find((g) => g.id === id)!;
 
@@ -455,7 +490,7 @@ export interface Step {
 export interface Chapter { title: string; can: string; story: string; cover: Scene; sign?: { scene: Scene; title: string; text: string }; steps: Step[] }
 
 const K1 = 'あいうえおかきくけこ', K2 = K1 + 'さしすせそ', K3 = K2 + 'たちつてと', K4 = K3 + 'なにぬねの', K5 = K4 + 'はひふへほ', K6 = K5 + 'まみむめも', K7 = K6 + 'やゆよらりるれろ', K8 = K7 + 'わをん', K9 = K8 + 'がぎぐげござじずぜぞ', K10 = K9 + 'だぢづでどばびぶべぼ', K11 = K10 + 'ぱぴぷぺぽ', K12 = K11 + 'ゃゅょ', K13 = K12 + 'っ';
-const K14 = K13 + 'アイウエオ', K15 = K14 + 'カキクケコー', K16 = K15 + 'サシスセソ', K17 = K16 + 'タチツテト', K18 = K17 + 'ナニヌネノ', K19 = K18 + 'ハヒフヘホ', K20 = K19 + 'マミムメモ', K21 = K20 + 'ヤユヨラリルレロ', K22 = K21 + 'ワヲン', K23 = K22 + 'ガギグゲゴザジズゼゾ', K24 = K23 + 'ダヂヅデドバビブベボ', K25 = K24 + 'パピプペポ', K26 = K25 + 'ャュョ', K27 = K26 + 'ッ', K28 = K27 + '一二三四五', K29 = K28 + '六七八九十', K30 = K29 + '百千万円時', K31 = K30 + '日本人', K32 = K31 + '上下中', K33 = K32 + '月火水', K34 = K33 + '木金土', K35 = K34 + '大小山', K36 = K35 + '川天口', K37 = K36 + '女男子', K38 = K37 + '今私何', K39 = K38 + '右左外', K40 = K39 + '東西南', K41 = K40 + '北学国', K42 = K41 + '父母友', K43 = K42 + '高安長', K44 = K43 + '新書毎', K45 = K44 + '行来見', K46 = K45 + '食飲読', K47 = K46 + '聞話生', K48 = K47 + '先名語', K49 = K48 + '午前後', K50 = K49 + '半分休';
+const K14 = K13 + 'アイウエオ', K15 = K14 + 'カキクケコー', K16 = K15 + 'サシスセソ', K17 = K16 + 'タチツテト', K18 = K17 + 'ナニヌネノ', K19 = K18 + 'ハヒフヘホ', K20 = K19 + 'マミムメモ', K21 = K20 + 'ヤユヨラリルレロ', K22 = K21 + 'ワヲン', K23 = K22 + 'ガギグゲゴザジズゼゾ', K24 = K23 + 'ダヂヅデドバビブベボ', K25 = K24 + 'パピプペポ', K26 = K25 + 'ャュョ', K27 = K26 + 'ッ', K28 = K27 + '一二三四五', K29 = K28 + '六七八九十', K30 = K29 + '百千万円時', K31 = K30 + '日本人', K32 = K31 + '上下中', K33 = K32 + '月火水', K34 = K33 + '木金土', K35 = K34 + '大小山', K36 = K35 + '川天口', K37 = K36 + '女男子', K38 = K37 + '今私何', K39 = K38 + '右左外', K40 = K39 + '東西南', K41 = K40 + '北学国', K42 = K41 + '父母友', K43 = K42 + '高安長', K44 = K43 + '新書毎', K45 = K44 + '行来見', K46 = K45 + '食飲読', K47 = K46 + '聞話生', K48 = K47 + '先名語', K49 = K48 + '午前後', K50 = K49 + '半分休', K51 = K50 + '年週曜', K52 = K51 + '電車駅', K53 = K52 + '道店気';
 const ks = (s: string) => [...s].map((k) => `k:${k}`);
 export const CHAPTERS: Chapter[] = [
   { title: 'First words', can: 'greet people, say thank you and excuse me, and read ten letters', cover: 'morning',
@@ -1100,6 +1135,60 @@ export const CHAPTERS: Chapter[] = [
         kana: K50, items: [], scene: 'sing', tags: ['speak'] },
       { title: 'The big check', sub: 'A test on chapters 42 to 44', mins: 12, can: '', next: '', story: 'Mr Katō handed back the test. On top: たいへん よく できました.',
         kana: K50, items: [], scene: 'test', tags: ['read', 'listen'] },
+    ] },
+  { title: 'Which is better?', can: 'compare two things, say what is the most, point to “the red one”, and read 年, 週 and 曜', cover: 'seasons',
+    story: 'Kenji and Aya argue about everything: trains or buses, summer or winter. Mika is asked to be the judge.',
+    sign: { scene: 'kanji24', title: 'You can read this', text: '年, 週 and 曜 are on every calendar: 今年 (this year), 毎週 (every week) and 日曜日 (Sunday).' },
+    steps: [
+      { title: 'Faster than the bus', sub: 'より, ほうが, どちら', mins: 11, can: 'You can compare two things', story: '“でんしゃと バスと どちらが はやいですか?” Kenji already knew the answer.', next: 'Next: the best season.',
+        kana: K50, items: ['w:hayai', 'w:osoi', 'w:dochira', 'g:yori'], scene: 'fast', tags: ['listen', 'speak'] },
+      { title: 'The best season', sub: 'はる, なつ, あき, ふゆ, いちばん', mins: 11, can: 'You can say which is the most and the best', story: '“きせつの なかで いつが いちばん すきですか?” Aya said summer. Kenji said winter.', next: 'Next: three kanji.',
+        kana: K50, items: ['w:haru', 'w:natsu', 'w:aki', 'w:fuyu', 'w:kisetsu', 'w:itsu', 'g:ichiban'], scene: 'seasons', tags: ['listen', 'speak'] },
+      { title: 'Year, week, weekday', sub: '年 週 曜', mins: 11, can: 'You can read and write 年, 週 and 曜', story: 'Mika wrote the date in kanji: 今年, 日曜日.', next: 'Next: the red one.',
+        kana: K51, items: [...'年週曜'].map((k) => `k:${k}`), scene: 'kanji24', tags: ['read'] },
+      { title: 'The red one, please', sub: 'あかいの, おおきいの', mins: 9, can: 'You can point to things without naming them', story: 'At the shop, Aya pointed. “あかいのを ください.”', next: 'Next: the argument aloud, then the chapter check.',
+        kana: K51, items: ['w:kotoshi', 'g:no'], scene: 'colours', tags: ['listen', 'speak'] },
+      { title: 'Put it together', sub: 'The great debate and the chapter check', mins: 9, can: '', next: '', story: 'Mika’s verdict: autumn, and the train. Nobody was happy.',
+        kana: K51, items: [], scene: 'seasons', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'Winter break', can: 'talk about plans, say how things changed, say how you travel and how long it takes, and read 電, 車 and 駅', cover: 'kyoto',
+    story: 'Winter break is coming. Mika plans a trip to Kyoto. How will she get there, and how long will it take?',
+    sign: { scene: 'kanji25', title: 'You can read this', text: '電車 is the train, and 駅 is on every station sign. 車 alone is a car.' },
+    steps: [
+      { title: 'I plan to go', sub: '…つもりです', mins: 10, can: 'You can talk about your plans', story: '“ふゆやすみに なにを する つもりですか?” Mr Katō asked the class.', next: 'Next: it’s got cold.',
+        kana: K51, items: ['w:ryokou', 'w:fuyuyasumi', 'g:tsumori'], scene: 'trip', tags: ['listen', 'speak'] },
+      { title: 'It’s got cold', sub: '…く なります, …に なります', mins: 10, can: 'You can say how things have changed', story: '“さむく なりましたね.” Mr Sato was wearing three sweaters.', next: 'Next: three kanji.',
+        kana: K51, items: ['w:narimasu', 'w:atatakai', 'g:naru'], scene: 'grow', tags: ['listen', 'speak'] },
+      { title: 'Electric, car, station', sub: '電 車 駅', mins: 11, can: 'You can read and write 電, 車 and 駅', story: 'At the 駅, Mika found the 電車 to the airport by herself.', next: 'Next: by bullet train.',
+        kana: K52, items: [...'電車駅'].map((k) => `k:${k}`), scene: 'kanji25', tags: ['read'] },
+      { title: 'Two hours by bullet train', sub: 'で, かかります', mins: 10, can: 'You can say how you travel and how long it takes', story: '“どのぐらい かかりますか?” “しんかんせんで にじかんです.”', next: 'Next: the plans aloud, then the chapter check.',
+        kana: K52, items: ['w:shinkansen', 'w:hikouki', 'w:kakarimasu', 'w:kuruma', 'g:kakaru'], scene: 'bullettrain', tags: ['listen', 'speak'] },
+      { title: 'Put it together', sub: 'The trip plan and the chapter check', mins: 9, can: '', next: '', story: 'Mika bought her ticket. Kenji asked if he could come.',
+        kana: K52, items: [], scene: 'kyoto', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'Nowhere at all', can: 'say you went nowhere, met nobody and bought nothing, and read 道, 店 and 気', cover: 'nobody',
+    story: 'Kenji’s winter break was a disaster. He went nowhere, saw nobody, and bought nothing. Or so he says.',
+    sign: { scene: 'kanji26', title: 'You can read this', text: '店 is on every shop sign, 道 on every road map, and 気 is in 天気, the weather.' },
+    steps: [
+      { title: 'Nowhere, nobody', sub: 'どこか, どこにも, だれも', mins: 10, can: 'You can say somewhere, someone, nowhere and nobody', story: '“どこかに いきましたか?” “いいえ, どこにも.”', next: 'Next: three kanji.',
+        kana: K52, items: ['w:michi', 'w:mise', 'g:dokoka'], scene: 'nobody', tags: ['listen', 'speak'] },
+      { title: 'Road, shop, spirit', sub: '道 店 気', mins: 11, can: 'You can read and write 道, 店 and 気', story: 'Kenji’s photos showed a 道, an 店 and a lot of snow.', next: 'Next: the story aloud, then the chapter check.',
+        kana: K53, items: [...'道店気'].map((k) => `k:${k}`), scene: 'kanji26', tags: ['read'] },
+      { title: 'Put it together', sub: 'Kenji’s winter and the chapter check', mins: 9, can: '', next: '', story: 'In the last photo, someone was with him. It was Aya.',
+        kana: K53, items: [], scene: 'road', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'Review: comparing and planning', can: 'read and follow comparisons, plans and travel details, and talk about your own plans', cover: 'kyoto',
+    story: 'The new term starts. Mr Katō asks about winter break, favourite seasons and plans. Nothing new: just practice.',
+    sign: { scene: 'kanji25', title: 'You can read this', text: 'Eighty-four kanji now: you can read most of a train station, a calendar and a shop front.' },
+    steps: [
+      { title: 'Read it', sub: 'Seasons, a plan, a quiet break', mins: 9, can: 'You can read short texts with comparisons and plans', story: 'Mika read the class essays on the board.', next: 'Next: the same by ear.',
+        kana: K53, items: [], scene: 'seasons', tags: ['read'] },
+      { title: 'Listen', sub: 'Plans and travel by ear', mins: 8, can: 'You can follow talk about plans and travel', story: 'Then Mr Katō read them aloud.', next: 'Next: your plans.',
+        kana: K53, items: [], scene: 'talk', tags: ['listen'] },
+      { title: 'Your plans', sub: 'Build it and say it', mins: 9, can: 'You can talk about your plans and compare things', story: 'Mika told the class about Kyoto.', next: 'Next: the check for chapters 46 to 48.',
+        kana: K53, items: [], scene: 'trip', tags: ['speak'] },
+      { title: 'The big check', sub: 'A test on chapters 46 to 48', mins: 12, can: '', next: '', story: 'Mr Katō handed back the test with a smile.',
+        kana: K53, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
 ];
 
