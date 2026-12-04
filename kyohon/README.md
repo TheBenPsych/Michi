@@ -35,7 +35,7 @@ npm run typecheck
 
 ## Credits
 
-Stroke order data from [KanjiVG](https://kanjivg.tagaini.net) by Ulrich Apel, CC BY-SA 3.0. Fonts: Lexend and Zen Maru Gothic (SIL Open Font License). All lesson content and drawings are original.
+Stroke order data from [KanjiVG](https://kanjivg.tagaini.net) by Ulrich Apel, CC BY-SA 3.0. Fonts: Lexend and Klee One (SIL Open Font License). All lesson content and drawings are original.
 
 ## Windows app
 
