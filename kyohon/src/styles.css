@@ -409,3 +409,21 @@ kbd{font-family:var(--en);font-size:.72rem;font-weight:600;padding:1px 7px;borde
 @media (min-width:640px){.upd{align-items:center;padding:24px}.upd-card{border-radius:28px}}
 .upd-bar{height:8px;border-radius:4px;background:var(--sunk);overflow:hidden}
 .upd-bar>div{height:100%;background:var(--accent);transition:width .2s}
+
+/* Extra paper themes (Me > Look and sound). Light ones apply in light mode, night ones in dark mode. */
+:root[data-palette="sakura"]{--bg:#F7ECEA;--raise:#FFFAF8;--sunk:#F0DFDC;--fg:#2E2326;--muted:#6E5A5E;--hair:#E8D3D0;--accent:#B23A55;--accent-dk:#8A2A40;--on-accent:#FFFAF8;--tint:#F6D9DF;--accent-ink:#9A2F48;--bad:#9A2F48;--badbg:#F6D9DF;--shadow:rgba(80,30,40,.08);--sh:0 1px 2px rgba(80,30,40,.06),0 8px 24px rgba(80,30,40,.08);--key:0 3px 0 #E8D3D0,0 6px 14px rgba(80,30,40,.08);}
+:root[data-palette="matcha"]{--bg:#EEF0E3;--raise:#FBFCF5;--sunk:#E3E7D4;--fg:#232A22;--muted:#5D6656;--hair:#D7DDC6;--accent:#3E6B3F;--accent-dk:#2C4F2D;--on-accent:#FBFCF5;--tint:#DCE8D6;--accent-ink:#335A34;--shadow:rgba(30,50,20,.08);--sh:0 1px 2px rgba(30,50,20,.06),0 8px 24px rgba(30,50,20,.08);--key:0 3px 0 #D7DDC6,0 6px 14px rgba(30,50,20,.08);}
+:root[data-palette="aizome"]{--bg:#EAEEF3;--raise:#FAFBFD;--sunk:#DEE4EC;--fg:#1F2633;--muted:#566072;--hair:#D3DAE5;--accent:#2F4D86;--accent-dk:#213862;--on-accent:#FAFBFD;--tint:#DCE3F1;--accent-ink:#2A4475;--shadow:rgba(20,30,60,.08);--sh:0 1px 2px rgba(20,30,60,.06),0 8px 24px rgba(20,30,60,.08);--key:0 3px 0 #D3DAE5,0 6px 14px rgba(20,30,60,.08);}
+:root[data-palette="hinoki"]{--bg:#F2E8D5;--raise:#FCF7EC;--sunk:#EADCC2;--fg:#2D241B;--muted:#6B5A47;--hair:#E2D1B3;--accent:#9A5A2C;--accent-dk:#74421F;--on-accent:#FCF7EC;--tint:#F0DDC6;--accent-ink:#84491F;--shadow:rgba(70,45,10,.09);--sh:0 1px 2px rgba(70,45,10,.07),0 8px 24px rgba(70,45,10,.09);--key:0 3px 0 #E2D1B3,0 6px 14px rgba(70,45,10,.09);}
+:root[data-theme="dark"][data-palette="n-lamplight"]{--bg:#1C1D1A;--raise:#262722;--sunk:#171815;--fg:#F3E6C8;--muted:#B5AA8E;--hair:#373830;--accent:#D9705A;--accent-dk:#A84F3C;--on-accent:#1C1D1A;--tint:#3D2A24;--accent-ink:#EB9580;--key:0 3px 0 #10110E,0 6px 14px rgba(0,0,0,.4);}
+:root[data-theme="dark"][data-palette="n-aizome"]{--bg:#18202E;--raise:#212B3C;--sunk:#141B27;--fg:#F3EBDB;--muted:#AFB3B8;--hair:#2F3A4D;--accent:#E8836A;--accent-dk:#B55A43;--on-accent:#18202E;--tint:#3A2A2C;--accent-ink:#F09C85;--listenbg:#2A3754;--readbg:#3A3424;--speakbg:#3A2C40;--goodbg:#1F3530;--badbg:#3E2A2C;--key:0 3px 0 #0E131C,0 6px 14px rgba(0,0,0,.4);}
+:root[data-theme="dark"][data-palette="n-urushi"]{--bg:#1C1214;--raise:#2A1B1D;--sunk:#160E10;--fg:#F4E8D6;--muted:#BBA393;--hair:#3D2A2B;--accent:#D8A64E;--accent-dk:#A07A33;--on-accent:#1C1214;--tint:#3E2F1C;--accent-ink:#E6BE6E;--listenbg:#2A2533;--readbg:#3E3020;--speakbg:#3B2433;--goodbg:#233026;--badbg:#45211F;--bad:#F09A84;--key:0 3px 0 #0D0809,0 6px 14px rgba(0,0,0,.45);}
+:root[data-theme="dark"][data-palette="n-matcha"]{--bg:#161D18;--raise:#1F2921;--sunk:#121813;--fg:#F1EAD7;--muted:#A9B09C;--hair:#2D3A30;--accent:#EE9A5E;--accent-dk:#B86E39;--on-accent:#161D18;--tint:#3B2E20;--accent-ink:#F4AE7A;--listenbg:#232E38;--readbg:#36331F;--speakbg:#33293A;--goodbg:#25392B;--badbg:#3C2A22;--key:0 3px 0 #0B100C,0 6px 14px rgba(0,0,0,.4);}
+:root[data-theme="dark"][data-palette="n-persimmon"]{--bg:#211A20;--raise:#2C232B;--sunk:#1A1419;--fg:#F5E9DC;--muted:#B9A8A6;--hair:#3D323B;--accent:#F0915E;--accent-dk:#BC6838;--on-accent:#211A20;--tint:#432C27;--accent-ink:#F5A97E;--listenbg:#2A2C3C;--readbg:#3D3123;--speakbg:#3D2840;--goodbg:#253429;--badbg:#45282A;--key:0 3px 0 #110D10,0 6px 14px rgba(0,0,0,.4);}
+.pals{display:flex;flex-wrap:wrap;gap:10px}
+.pals button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.78rem;font-weight:700;color:var(--muted);width:64px}
+.pals .sw{width:44px;height:44px;border-radius:50%;box-shadow:var(--sh);border:3px solid transparent;display:grid;place-items:center}
+.pals .sw i{width:16px;height:16px;border-radius:50%}
+.pals button[aria-pressed="true"]{color:var(--fg)}
+.pals button[aria-pressed="true"] .sw{border-color:var(--accent)}
+.pals button:focus-visible .sw{outline:2px solid var(--accent);outline-offset:2px}
