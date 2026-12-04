@@ -360,6 +360,15 @@ export const KANJI: Kana[] = [
   { k: '洋', r: 'yō', mean: 'ocean; Western', line: 'youfuku', hook: 'Water (氵) beside a sheep with horns: from across the ocean, the West.' },
   { k: '服', r: 'fuku', mean: 'clothes', line: 'youfuku', hook: 'The moon (月) beside a kneeling person: clothes made to fit the body.' },
   { k: '貸', r: 'ka', mean: 'lend', line: 'kashimasu', hook: 'A person above a pile of money, handing it over: lend.', like: '借' },
+  { k: '春', r: 'haru', mean: 'spring', line: 'haru', hook: 'Three lines of new growth over the sun (日): spring sunshine.', like: '夏' },
+  { k: '秋', r: 'aki', mean: 'autumn', line: 'aki', hook: 'A rice plant beside fire (火): harvest time and burning leaves.', like: '火' },
+  { k: '冬', r: 'fuyu', mean: 'winter', line: 'fuyu', hook: 'A figure walking, with two drops of ice below: winter.' },
+  { k: '兄', r: 'ani', mean: 'older brother', line: 'ani', hook: 'A big mouth (口) on legs: the older brother who does the talking.', like: '口' },
+  { k: '姉', r: 'ane', mean: 'older sister', line: 'ane', hook: 'A woman (女) beside a market stall: big sister, who runs things.', like: '女' },
+  { k: '様', r: 'sama', mean: 'Mr / Ms (very polite)', line: 'okyakusama', hook: 'A tree (木) beside a sheep and water: a grand estate, with honoured guests.', like: '洋' },
+  { k: '質', r: 'shitsu', mean: 'quality; ask', line: 'shitsumon', hook: 'Two axes over a pile of money: weigh up its quality.' },
+  { k: '問', r: 'mon', mean: 'question', line: 'shitsumon', hook: 'A mouth (口) inside a gate: someone at the door with a question.' },
+  { k: '多', r: 'ō', mean: 'many', line: 'ooi', hook: 'Two crescent evenings, one stacked on the other: many nights.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
