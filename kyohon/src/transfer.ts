@@ -39,3 +39,21 @@ export function openProgress(): Promise<boolean | null> {
     input.click();
   });
 }
+
+/** Save a text file (an Anki word list): the share sheet on the phone, a Save dialog on the computer, a download in a browser. */
+export async function saveText(text: string, name: string, ext: string): Promise<'saved' | 'cancelled' | 'failed'> {
+  try {
+    if (desktop) return (await invoke<boolean>('save_text', { text, name, ext })) ? 'saved' : 'cancelled';
+    if (Capacitor.isNativePlatform()) {
+      const f = await Filesystem.writeFile({ path: name, data: text, directory: Directory.Cache, encoding: Encoding.UTF8 });
+      await Share.share({ title: name, files: [f.uri] });
+      return 'saved';
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' })); a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    return 'saved';
+  } catch (e) {
+    return String(e).toLowerCase().includes('cancel') ? 'cancelled' : 'failed';
+  }
+}

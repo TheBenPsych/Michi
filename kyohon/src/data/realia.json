@@ -1,0 +1,95 @@
+{
+  "docs": [
+    {
+      "id": "menu", "step": 36, "kind": "menu", "title": "カフェ・ミドリ", "en": "A café menu",
+      "head": "メニュー",
+      "rows": [["コーヒー", "380円"], ["こうちゃ", "350円"], ["カフェラテ", "450円"], ["オレンジジュース", "400円"], ["ケーキセット", "750円"], ["サンドイッチ", "600円"]],
+      "foot": "ケーキセットは コーヒーか こうちゃ つき",
+      "note": "Prices on Japanese menus are usually shown with 円 (yen) after the number. セット means a set: here cake plus a drink.",
+      "q": [["How much is a café latte?", ["450 yen", "380 yen", "350 yen"], 0], ["What is the cheapest drink?", ["Tea", "Coffee", "Orange juice"], 0], ["What comes with the cake set?", ["Coffee or tea", "A sandwich", "Orange juice"], 0]]
+    },
+    {
+      "id": "receipt", "step": 57, "kind": "receipt", "title": "レシート", "en": "A konbini receipt",
+      "head": "ハッピーマート 駅前店",
+      "rows": [["おにぎり", "¥150"], ["おにぎり", "¥150"], ["お茶", "¥140"], ["チョコレート", "¥198"], ["小計", "¥638"], ["消費税", "¥51"], ["合計", "¥689"], ["お預り", "¥1,000"], ["お釣り", "¥311"]],
+      "foot": "ありがとうございました",
+      "note": "合計 (ごうけい) is the total, お預り (おあずかり) is the money you handed over, and お釣り (おつり) is your change. Prices before tax are 小計, the subtotal.",
+      "q": [["What was the total?", ["689 yen", "638 yen", "1,000 yen"], 0], ["How much change did the customer get?", ["311 yen", "51 yen", "689 yen"], 0], ["How many rice balls did they buy?", ["Two", "One", "Three"], 0]]
+    },
+    {
+      "id": "hours", "step": 110, "kind": "sign", "title": "営業時間", "en": "Shop opening hours",
+      "head": "パン工房 こむぎ",
+      "rows": [["月〜金", "7:00〜19:00"], ["土・日", "8:00〜17:00"], ["定休日", "水曜日"]],
+      "foot": "パンが なくなりしだい 終了",
+      "note": "営業時間 (えいぎょうじかん) means opening hours and 定休日 (ていきゅうび) is the regular closing day. 〜 between two times means from … to.",
+      "q": [["Which day is the bakery closed?", ["Wednesday", "Sunday", "Monday"], 0], ["When does it close on Saturday?", ["5 pm", "7 pm", "8 am"], 0], ["When does it open on weekdays?", ["7 am", "8 am", "5 pm"], 0]]
+    },
+    {
+      "id": "timetable", "step": 112, "kind": "board", "title": "時刻表", "en": "A station departure board",
+      "head": "みどり線　上り",
+      "rows": [["10:05　各駅停車", "中野　2番線"], ["10:12　快速", "三鷹　1番線"], ["10:20　各駅停車", "中野　2番線"], ["10:31　快速", "三鷹　1番線"]],
+      "foot": "快速は 次の 駅に とまりません：早稲田・神楽坂",
+      "note": "各駅停車 (かくえきていしゃ) stops at every station; 快速 (かいそく) is a rapid train that skips some. 番線 (ばんせん) is the platform number.",
+      "q": [["Which platform does the 10:12 rapid train leave from?", ["Platform 1", "Platform 2", "Platform 3"], 0], ["You want to get off at 早稲田. Which train should you take?", ["A local train (各駅停車)", "A rapid train (快速)", "Either one"], 0], ["Where does the 10:20 train go?", ["Nakano", "Mitaka", "Waseda"], 0]]
+    },
+    {
+      "id": "weather", "step": 125, "kind": "board", "title": "天気予報", "en": "A weather forecast",
+      "head": "東京の 天気",
+      "rows": [["今日", "晴れ　26℃ / 18℃"], ["明日", "くもり のち 雨　22℃ / 17℃"], ["あさって", "雨　19℃ / 15℃"]],
+      "foot": "明日の 午後は かさを わすれずに",
+      "note": "晴れ (はれ) is sunny, くもり is cloudy and 雨 (あめ) is rain. のち means later, so くもり のち 雨 is cloudy, then rain. The first number is the high, the second the low.",
+      "q": [["What is the weather today?", ["Sunny", "Rain", "Cloudy"], 0], ["What happens tomorrow?", ["Cloudy, then rain", "Sunny all day", "Snow"], 0], ["What is the forecast telling you to do?", ["Take an umbrella tomorrow afternoon", "Wear a coat today", "Stay home the day after"], 0]]
+    },
+    {
+      "id": "signs", "step": 145, "kind": "notice", "title": "お知らせ", "en": "Signs and notices",
+      "head": "公園の ルール",
+      "lines": ["ここで たばこを すわないで ください。", "ボール あそびは しないで ください。", "ごみは もちかえって ください。", "犬は リードを つけて ください。"],
+      "foot": "みどり公園　管理事務所",
+      "note": "〜ないでください is please do not; 〜てください is please do. Park and station signs use these two forms all the time.",
+      "q": [["What does the park ask about rubbish?", ["Take it home", "Use the bins", "Sort it by type"], 0], ["Which of these is not allowed?", ["Playing ball games", "Walking dogs", "Sitting on benches"], 0], ["What must dogs have?", ["A lead", "A muzzle", "A ticket"], 0]]
+    },
+    {
+      "id": "line", "step": 180, "kind": "chat", "title": "メッセージ", "en": "A message from a friend",
+      "lines": ["ケンジ：おつかれ！あした ひま？", "ケンジ：駅前に あたらしい ラーメンやが できたんだって", "ケンジ：12時ごろ いっしょに 行かない？", "わたし：いいね！行く行く", "ケンジ：じゃ、12時に 駅の 北口で"],
+      "note": "Friends write in casual style: ひま？ (free?) and 行かない？ (won’t you go?) instead of ひまですか and 行きませんか. んだって means I heard that.",
+      "q": [["What does Kenji want to do?", ["Go for ramen", "Go shopping", "Study together"], 0], ["Where will they meet?", ["The north exit of the station", "The ramen shop", "Kenji’s house"], 0], ["What did Kenji hear?", ["A new ramen shop opened near the station", "The station is closing", "The ramen shop is closed tomorrow"], 0]]
+    },
+    {
+      "id": "poster", "step": 214, "kind": "poster", "title": "夏まつり", "en": "A summer festival poster",
+      "head": "みどり町 夏まつり",
+      "rows": [["日にち", "8月10日（土）・11日（日）"], ["時間", "午後4時〜午後9時"], ["場所", "みどり公園"], ["花火", "11日 午後8時から"]],
+      "foot": "雨の 場合は 中止します",
+      "note": "Posters use short headings: 日にち (date), 時間 (time), 場所 (place). 中止 (ちゅうし) means cancelled; 雨の場合 is in case of rain.",
+      "q": [["When are the fireworks?", ["Sunday at 8 pm", "Saturday at 4 pm", "Both nights at 9 pm"], 0], ["Where is the festival?", ["Midori Park", "The station", "The school"], 0], ["What happens if it rains?", ["It is cancelled", "It moves indoors", "It moves to the next week"], 0]]
+    },
+    {
+      "id": "clinic", "step": 256, "kind": "form", "title": "問診票", "en": "A clinic questionnaire",
+      "head": "みどりクリニック　問診票",
+      "rows": [["お名前", "＿＿＿＿＿＿"], ["今日は どう しましたか", "□ ねつ　□ のどが いたい　□ せき　□ あたまが いたい"], ["いつからですか", "□ 今日　□ きのう　□ 二、三日前"], ["アレルギーは ありますか", "□ はい　□ いいえ"], ["今 のんでいる くすり", "＿＿＿＿＿＿"]],
+      "note": "At a Japanese clinic you fill in a 問診票 (もんしんひょう) before you see the doctor. どうしましたか is what is wrong? and アレルギー is allergy.",
+      "q": [["Which box do you tick for a sore throat?", ["のどが いたい", "せき", "ねつ"], 0], ["What does the form ask under いつからですか?", ["Since when you have felt ill", "Your date of birth", "Your appointment time"], 0], ["What should you write under 今 のんでいる くすり?", ["Medicine you take now", "What you ate today", "Your allergies"], 0]]
+    },
+    {
+      "id": "ryokan", "step": 309, "kind": "notice", "title": "ご案内", "en": "A guide in your inn room",
+      "head": "旅館 さくら　ご案内",
+      "rows": [["夕食", "18:00〜20:00　１階 食堂"], ["朝食", "7:00〜9:00　１階 食堂"], ["大浴場", "15:00〜24:00 / 6:00〜9:00"], ["チェックアウト", "10:00"]],
+      "foot": "ゆかたで 食堂に 来ても いいです",
+      "note": "旅館 (りょかん) are traditional inns. 大浴場 (だいよくじょう) is the large shared bath. It is fine to wear the inn’s yukata to dinner.",
+      "q": [["When can you use the big bath in the morning?", ["6:00 to 9:00", "7:00 to 9:00", "15:00 to 24:00"], 0], ["Where is breakfast?", ["The dining room on the 1st floor", "In your room", "Next to the bath"], 0], ["Can you go to dinner in a yukata?", ["Yes", "No", "Only at breakfast"], 0]]
+    }
+  ],
+  "seasons": [
+    {"m": 1, "id": "shogatsu", "jp": "お正月", "r": "おしょうがつ", "en": "New Year", "when": "1 to 3 January", "what": "The biggest holiday of the year. Families visit a shrine (初詣, はつもうで), eat special food and children get money in small envelopes.", "say": "あけまして おめでとう ございます。", "sayEn": "Happy New Year."},
+    {"m": 2, "id": "setsubun", "jp": "節分", "r": "せつぶん", "en": "Bean-throwing day", "when": "3 February", "what": "People throw roasted beans to chase out bad luck, shouting 鬼は外, 福は内 (demons out, luck in).", "say": "おには そと！ふくは うち！", "sayEn": "Demons out! Luck in!"},
+    {"m": 3, "id": "hinamatsuri", "jp": "ひなまつり", "r": "ひなまつり", "en": "Girls’ Day", "when": "3 March", "what": "Families with daughters set out dolls in court costume and eat sweet rice crackers and pink, white and green rice cakes.", "say": "ひなにんぎょうが きれいですね。", "sayEn": "The dolls are beautiful, aren’t they?"},
+    {"m": 4, "id": "hanami", "jp": "お花見", "r": "おはなみ", "en": "Cherry-blossom viewing", "when": "late March to early April", "what": "Friends and coworkers picnic under the cherry trees. The new school and work year also starts in April.", "say": "さくらが きれいですね。", "sayEn": "The cherry blossoms are lovely."},
+    {"m": 5, "id": "gw", "jp": "ゴールデンウィーク", "r": "ゴールデンウィーク", "en": "Golden Week", "when": "29 April to 5 May", "what": "A run of public holidays, so trains and sights are packed. 5 May is Children’s Day, with carp streamers flying.", "say": "ゴールデンウィークは どこかへ 行きますか。", "sayEn": "Are you going anywhere for Golden Week?"},
+    {"m": 6, "id": "tsuyu", "jp": "梅雨", "r": "つゆ", "en": "Rainy season", "when": "June to mid July", "what": "Weeks of warm, steady rain. Hydrangeas bloom and umbrellas are everywhere.", "say": "毎日 雨ですね。", "sayEn": "It rains every day, doesn’t it?"},
+    {"m": 7, "id": "tanabata", "jp": "七夕", "r": "たなばた", "en": "Star Festival", "when": "7 July", "what": "People write wishes on strips of coloured paper and tie them to bamboo branches.", "say": "日本語が じょうずに なりますように。", "sayEn": "May my Japanese get better."},
+    {"m": 8, "id": "obon", "jp": "お盆", "r": "おぼん", "en": "Obon", "when": "mid August", "what": "Families return to their home towns to honour their ancestors. Towns hold summer festivals with dancing and fireworks.", "say": "なつやすみは いなかに かえります。", "sayEn": "I’m going back to my home town for the summer holiday."},
+    {"m": 9, "id": "tsukimi", "jp": "お月見", "r": "おつきみ", "en": "Moon viewing", "when": "mid September", "what": "People admire the full autumn moon and eat round white rice dumplings.", "say": "つきが きれいですね。", "sayEn": "The moon is beautiful tonight."},
+    {"m": 10, "id": "undokai", "jp": "運動会", "r": "うんどうかい", "en": "Sports day", "when": "October", "what": "Schools and towns hold sports days with relay races and tug of war, and families bring big packed lunches.", "say": "がんばって！", "sayEn": "Go for it!"},
+    {"m": 11, "id": "koyo", "jp": "紅葉", "r": "こうよう", "en": "Autumn leaves", "when": "November", "what": "Maple trees turn red and gold, and people travel to temples and mountains just to see them.", "say": "もみじが あかくて きれいです。", "sayEn": "The maple leaves are red and beautiful."},
+    {"m": 12, "id": "omisoka", "jp": "大みそか", "r": "おおみそか", "en": "New Year’s Eve", "when": "31 December", "what": "Families clean the house, eat long soba noodles for a long life, and temples ring their bells 108 times at midnight.", "say": "よい おとしを。", "sayEn": "Have a good New Year."}
+  ]
+}

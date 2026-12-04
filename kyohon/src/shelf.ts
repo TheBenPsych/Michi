@@ -9,6 +9,7 @@ import { sayLine, sayText } from './audio';
 import { strokeAnim } from './strokes';
 import { quizFor, rl, choose, shuffle, pick } from './cards';
 import { tabs } from './screens';
+import { cameraButtons, canCamera } from './realia';
 
 type Tab = 'dict' | 'grammar' | 'kanji' | 'read';
 let TAB: Tab = 'dict', Q = '';
@@ -181,8 +182,9 @@ export function grammarPage(id: string, back: () => void) {
 function readList(box: HTMLElement) {
   const ta = h('textarea', { class: 'shta', lang: 'ja', placeholder: 'Paste any Japanese here: a message, a news story, song lyrics…', rows: '5' }) as HTMLTextAreaElement;
   const pasteBtn = navigator.clipboard?.readText ? h('button', { class: 'btn ghost', onclick: async () => { try { ta.value = await navigator.clipboard.readText(); } catch { ta.focus(); } } }, 'Paste from clipboard') : null;
-  box.append(h('p', { class: 'hint' }, 'Read anything with the dictionary under your finger. On Android you can also use Share › Shirube from any app.'), ta,
-    h('div', { class: 'row' }, pasteBtn, h('button', { class: 'btn', onclick: () => { if (ta.value.trim()) openText(ta.value); } }, 'Read it')));
+  const status = h('p', { class: 'hint', 'aria-live': 'polite' });
+  box.append(h('p', { class: 'hint' }, canCamera() ? 'Read anything with the dictionary under your finger: paste it, use Share › Shirube from any app, or photograph a sign, menu or page.' : 'Read anything with the dictionary under your finger.'), ta,
+    h('div', { class: 'row' }, pasteBtn, h('button', { class: 'btn', onclick: () => { if (ta.value.trim()) openText(ta.value); } }, 'Read it')), cameraButtons(status) ?? '', status);
   if (S.texts.length) box.append(h('p', { class: 'ey' }, 'Your reading pile'), h('div', { class: 'list2' }, ...S.texts.map((t) => h('button', { class: 'li', onclick: () => reader(t.id) },
     h('span', { class: 'shw wide' }, ja(t.title), h('span', { class: 'hint' }, `${t.text.length} characters`)), ic('chev', 'ico')))));
 }
@@ -203,12 +205,8 @@ export function reader(id: number) {
     body.append(h('button', { class: 'link c', onclick: () => { S.texts = S.texts.filter((x) => x.id !== id); save(); shelf('read'); } }, 'Remove from my reading pile'));
   });
 }
-/** Japanese text with the dictionary under the finger: known-word share, furigana switch, tap any word for a bottom sheet.
- * Each paragraph can carry an extra control before it (a play button, for the library). Call inside withDict. */
-export function textView(v: HTMLElement, body: HTMLElement, paras: string[], redraw: () => void, before?: (i: number) => Node | null) {
-  const toks = tokenize(paras.join('\n')), ks = knownWords();
-  const words = toks.filter((x) => x.hit), known = words.filter((x) => knownTok(x, ks));
-  const pctK = words.length ? Math.round((100 * known.length) / words.length) : 0;
+/** Tappable Japanese: line(text) gives word spans (furigana by setting, dotted if new); tapping one opens the dictionary sheet. Append sheet to v. Call inside withDict. */
+export function tapper(v: HTMLElement, redraw: () => void, ks = knownWords()) {
   const furi = (c: string) => S.settings.furi === 'all' || (S.settings.furi === 'new' && !knows(c));
   const sheet = h('div', { class: 'rdsheet', hidden: true });
   const tokEl = (x: Token) => {
@@ -229,12 +227,22 @@ export function textView(v: HTMLElement, body: HTMLElement, paras: string[], red
       h('div', { class: 'row' }, h('button', { class: 'btn ghost', onclick: () => sayText(x.t) }, '▶ Hear'), sv, h('button', { class: 'btn ghost', onclick: () => entryPage(e, redraw, x.hit) }, 'More')));
     sheet.hidden = false;
   }
+  const line = (text: string) => tokenize(text).map(tokEl);
+  return { sheet, line };
+}
+/** Japanese text with the dictionary under the finger: known-word share, furigana switch, tap any word for a bottom sheet.
+ * Each paragraph can carry an extra control before it (a play button, for the library). Call inside withDict. */
+export function textView(v: HTMLElement, body: HTMLElement, paras: string[], redraw: () => void, before?: (i: number) => Node | null) {
+  const toks = tokenize(paras.join('\n')), ks = knownWords();
+  const words = toks.filter((x) => x.hit), known = words.filter((x) => knownTok(x, ks));
+  const pctK = words.length ? Math.round((100 * known.length) / words.length) : 0;
+  const { sheet, line } = tapper(v, redraw, ks);
   const mode = (m: 'new' | 'all' | 'none', name: string) => h('button', { 'aria-pressed': String(S.settings.furi === m), onclick: () => { S.settings.furi = m; save(); redraw(); } }, name);
   body.append(
     h('div', { class: 'card' }, h('b', null, `You know ${pctK}% of the words here`), h('div', { class: 'prog' }, h('i', { style: { width: `${pctK}%` } })),
       h('span', { class: 'hint' }, pctK >= 95 ? 'A comfortable read: guess the rest from context.' : pctK >= 80 ? 'A stretch. Tap the dotted words as you go.' : 'Hard going for now. Fine for looking things up; for easy reading, try something simpler.')),
     h('div', { class: 'row', style: { justifyContent: 'space-between' } }, h('span', { class: 'hint' }, 'Furigana'), h('div', { class: 'seg' }, mode('new', 'New kanji'), mode('all', 'All'), mode('none', 'None'))),
-    h('div', { class: 'card rdtx', lang: 'ja' }, ...paras.map((para, i) => h('p', { class: before ? 'rdline' : '' }, before?.(i) ?? null, h('span', null, ...tokenize(para).map(tokEl))))),
+    h('div', { class: 'card rdtx', lang: 'ja' }, ...paras.map((para, i) => h('p', { class: before ? 'rdline' : '' }, before?.(i) ?? null, h('span', null, ...line(para))))),
     h('p', { class: 'hint' }, 'Tap any word. Dotted words are new to you.'));
   v.append(sheet);
   return pctK;
