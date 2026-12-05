@@ -1152,6 +1152,15 @@ export const KANJI: Kana[] = [
   { k: '績', r: 'seki', mean: 'results, achievement', line: 'seiseki_k', hook: 'Thread (糸) beside responsibility (責): work piled up thread by thread, results.', like: '責' },
   { k: '均', r: 'kin', mean: 'level, even', line: 'heikin_k', hook: 'Earth (土) beside an even scoop: ground made level, average.' },
   { k: '総', r: 'sou', mean: 'all, overall', line: 'sougou_k', hook: 'Thread (糸) beside a heart (心) under a gathering mark: every thread tied together, overall.' },
+  { k: '耕', r: 'tagaya', mean: 'to plough', line: 'tagayasu_k', hook: 'A plough shape beside a well (井): working the fields by the well, to plough.', like: '井' },
+  { k: '穀', r: 'koku', mean: 'grain, cereals', line: 'kokumotsu_k', hook: 'A grain stalk tucked inside, a hand beating it on the right: threshed grain, cereals.' },
+  { k: '細', r: 'hoso', mean: 'thin, fine', line: 'hosoi_k', hook: 'Thread (糸) beside a rice field (田): fine thread like the lines between fields, thin.' },
+  { k: '誌', r: 'shi', mean: 'record, magazine', line: 'zasshi_k', hook: 'Words (言) beside a samurai (士) over a heart (心): words written from the heart, a record, a magazine.' },
+  { k: '較', r: 'kaku', mean: 'to compare', line: 'hikaku_k', hook: 'A car (車) beside crossing (交): cars side by side at a crossing, to compare.', like: '交' },
+  { k: '述', r: 'no', mean: 'to state', line: 'noberu_k', hook: 'A road shape carrying a sprouting grain: carrying your thoughts out, to state.', like: '術' },
+  { k: '範', r: 'han', mean: 'model, pattern', line: 'hani_k', hook: 'Bamboo over a car (車) and a kneeling figure: a pattern to follow, a range.', like: '節' },
+  { k: '囲', r: 'kako', mean: 'to surround', line: 'kakomu_k', hook: 'A well (井) inside a box: something closed in all round, to surround.', like: '井' },
+  { k: '略', r: 'ryaku', mean: 'to shorten, leave out', line: 'shouryaku_k', hook: 'A field (田) beside each (各): marking off fields one by one, to shorten.', like: '路' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
