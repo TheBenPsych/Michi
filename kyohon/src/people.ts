@@ -90,13 +90,14 @@ const SKINS = ['#F6CDA8', '#E9B98E', '#F3D0AE', '#E4B48A', '#DFA97C', '#F2C7A0']
 const HAIRS = ['#2B2520', '#3A2A22', '#1F1B18', '#4A3328', '#6A3E28', '#26201C'];
 const BOTS = ['#2F3E66', '#3C3F4C', '#4A4A55', '#6B5F52', '#34405A', '#7A5638'];
 const hash = (s: string) => { let n = 7; for (const ch of s) n = (n * 31 + ch.charCodeAt(0)) >>> 0; return n; };
-/** An unnamed person, for the older scenes: same top colour as before, hair kind from the old drawing, the rest varied but stable. */
+/** A person in an older scene. Pass a cast key (such as 'mika') as top to draw that cast member; otherwise an unnamed person: same top colour as before, hair kind from the old drawing, the rest varied but stable. */
 export function figure(top: string, hairPath: string, x: number, y: number, s: number, arms: Arms = {}): string {
+  const named = top in CAST ? (top as keyof typeof CAST) : '';
   const n = hash(top + hairPath), long = /c-4 20|c-2 10/.test(hairPath), pony = hairPath.includes('M12 6c10'), back = hairPath.startsWith('M-13 18a13');
   const hs: Hair = pony ? 'pony' : long ? 'long' : back ? (n % 2 ? 'bob' : 'bun') : n % 3 === 0 ? 'spike' : 'part';
   const look: Look = { skin: SKINS[n % SKINS.length], hair: HAIRS[(n >> 3) % HAIRS.length], top: /^#[0-9A-F]{6}$/i.test(top) ? top : '#5E6B7A', bot: BOTS[(n >> 5) % BOTS.length], shoe: '#3A2A22', hs, acc: '' };
   // The old figure stood from y to y + 62s, centred on x. The new one is a little taller so its round head matches the old head.
   const h = 74 * s, k = h / 200, tx = x - 60 * k, ty = y + 62 * s - 194 * k;
   const box = (p?: [number, number]): [number, number] | undefined => (p ? [(p[0] - tx) / k, (p[1] - ty) / k] : undefined);
-  return `<g transform="translate(${tx.toFixed(1)} ${ty.toFixed(1)}) scale(${k.toFixed(4)})">${draw(look, '', 'smile', false, { l: box(arms.l), r: box(arms.r), wave: arms.wave })}</g>`;
+  return `<g transform="translate(${tx.toFixed(1)} ${ty.toFixed(1)}) scale(${k.toFixed(4)})">${draw(named ? CAST[named] : look, named, 'smile', false, { l: box(arms.l), r: box(arms.r), wave: arms.wave })}</g>`;
 }
