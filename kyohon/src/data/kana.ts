@@ -1143,6 +1143,15 @@ export const KANJI: Kana[] = [
   { k: '営', r: 'ei', mean: 'to run a business', line: 'eigyou_k', hook: 'Lights over a roof above linked rooms: a building lit day and night, a business that is running.', like: '宮' },
   { k: '官', r: 'kan', mean: 'official', line: 'keikan_k', hook: 'A roof over a stack of offices: a government official.', like: '館' },
   { k: '延', r: 'en', mean: 'to extend, put off', line: 'enki_k', hook: 'A long stroke stretching along a path: to stretch out, to put off.', like: '誕' },
+  { k: '紹', r: 'shou', mean: 'to introduce', line: 'shoukai_k', hook: 'Thread (糸) beside a knife (刀) over a mouth (口): tying people together with words, to introduce.', like: '招' },
+  { k: '介', r: 'kai', mean: 'to come between, help', line: 'kaigo_k', hook: 'A person (人) with two strokes hanging below: someone standing in between to help.' },
+  { k: '詳', r: 'kuwa', mean: 'detailed', line: 'kuwashii_k', hook: 'Words (言) beside a sheep (羊): words that go into every curl of the wool, detailed.', like: '洋' },
+  { k: '漁', r: 'ryou', mean: 'fishing', line: 'ryoushi_k', hook: 'Water beside a fish (魚): catching fish, fishing.', like: '魚' },
+  { k: '域', r: 'iki', mean: 'area, region', line: 'chiiki_k', hook: 'Earth (土) beside a guarded border: a marked-off area, a region.', like: '城' },
+  { k: '郊', r: 'kou', mean: 'suburbs', line: 'kougai_k', hook: 'Crossing (交) beside a town marker: where town meets country, the suburbs.', like: '交' },
+  { k: '績', r: 'seki', mean: 'results, achievement', line: 'seiseki_k', hook: 'Thread (糸) beside responsibility (責): work piled up thread by thread, results.', like: '責' },
+  { k: '均', r: 'kin', mean: 'level, even', line: 'heikin_k', hook: 'Earth (土) beside an even scoop: ground made level, average.' },
+  { k: '総', r: 'sou', mean: 'all, overall', line: 'sougou_k', hook: 'Thread (糸) beside a heart (心) under a gathering mark: every thread tied together, overall.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
