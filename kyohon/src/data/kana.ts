@@ -1242,6 +1242,15 @@ export const KANJI: Kana[] = [
   { k: '旧', r: 'kyuu', mean: 'old, former', line: 'kyuuyuu_k', hook: 'A single stick beside the sun (日): days long gone by, old, former.' },
   { k: '級', r: 'kyuu', mean: 'grade, class', line: 'doukyuusei_k', hook: 'Thread (糸) beside a reaching hand: threads sorted by how far they reach, grade, class.' },
   { k: '卒', r: 'sotsu', mean: 'to finish, graduate', line: 'sotsugyou_k', hook: 'A hat over two people over ten (十): soldiers lined up at the end of their service, to finish, to graduate.' },
+  { k: '超', r: 'chou', mean: 'to exceed, super', line: 'koeru_k', hook: 'Running (走) with a sword over a mouth, leaping past every line: to go beyond, to exceed.', like: '走' },
+  { k: '破', r: 'yabu', mean: 'to tear, break', line: 'yabureru_k', hook: 'A stone (石) beside skin (皮): skin torn open on a rock, to tear, to break.', like: '波' },
+  { k: '離', r: 'hana', mean: 'to move away, separate', line: 'hanareru_k', hook: 'A creature caught in a net beside a bird: the bird slips free and flies off, to move away.' },
+  { k: '基', r: 'ki', mean: 'base, basis', line: 'kihon_k', hook: 'A tall stand set firmly on earth (土): the base everything rests on.' },
+  { k: '単', r: 'tan', mean: 'single, simple', line: 'tango_k', hook: 'Two small marks over a field (田) on one stick (十): one plain thing, single, simple.' },
+  { k: '論', r: 'ron', mean: 'argument, theory', line: 'ronbun_k', hook: 'Words (言) beside bamboo strips tied neatly in order: thoughts set out in order, an argument, an essay.' },
+  { k: '企', r: 'ki', mean: 'to plan, undertake', line: 'kigyou_k', hook: 'A person (人) over stop (止): a person standing on tiptoe to look ahead, to plan.', like: '止' },
+  { k: '担', r: 'tan', mean: 'to carry, be in charge', line: 'tantou_k', hook: 'A hand beside the sun (日) rising over a line: carrying the day’s load on your shoulder, to be in charge.' },
+  { k: '件', r: 'ken', mean: 'matter, case', line: 'youken_k', hook: 'A person (人) beside a cow (牛): someone with a cow to sell has business to discuss, a matter.', like: '牛' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
