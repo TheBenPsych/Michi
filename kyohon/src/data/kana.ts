@@ -999,6 +999,15 @@ export const KANJI: Kana[] = [
   { k: '老', r: 'rou', mean: 'old, elderly', line: 'roujin_k', hook: 'An old person bent over a walking stick: old, elderly.', like: '考' },
   { k: '毛', r: 'ke', mean: 'hair, fur, wool', line: 'keito_kj', hook: 'A tuft of fur with its hairs curling up: hair, fur, wool.', like: '手' },
   { k: '編', r: 'a', mean: 'to knit, to edit', line: 'amu_k', hook: 'Thread (糸) beside a door over a stack of pages: threads put together row by row, to knit.' },
+  { k: '鐘', r: 'kane', mean: 'temple bell', line: 'kane_k', hook: 'Metal (金) beside a child standing up: the big metal bell a person strikes, a temple bell.', like: '鈴' },
+  { k: '鈴', r: 'suzu', mean: 'small bell', line: 'suzu_k', hook: 'Metal (金) beside a little roof with a clapper under it: a small ringing bell.', like: '鐘' },
+  { k: '凍', r: 'koo', mean: 'to freeze', line: 'kooru_k', hook: 'Two drops of ice beside east (東): the cold east wind that turns water to ice, to freeze.', like: '東' },
+  { k: '帽', r: 'bou', mean: 'hat, cap', line: 'boushi_k', hook: 'A strip of hanging cloth beside a sun under a covering over an eye: cloth you wear to shade your eyes, a hat.' },
+  { k: '袖', r: 'sode', mean: 'sleeve', line: 'sode_k', hook: 'The clothing sign beside reason (由): the part of clothing your arm comes out of, a sleeve.', like: '由' },
+  { k: '縫', r: 'nu', mean: 'to sew', line: 'nuu_k', hook: 'Thread (糸) beside meeting on the road: thread that brings two pieces together, to sew.' },
+  { k: '貝', r: 'kai', mean: 'shell, shellfish', line: 'kai_k', hook: 'A shell open at the bottom with two little feet: a shellfish. Old money was made of shells.', like: '見' },
+  { k: '鯨', r: 'kujira', mean: 'whale', line: 'kujira_k', hook: 'Fish (魚) beside capital (京): the fish as big as a capital city, a whale.', like: '京' },
+  { k: '吹', r: 'fu', mean: 'to blow', line: 'fuku_kj', hook: 'A mouth (口) beside a person yawning wide: breath coming out, to blow.', like: '口' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
