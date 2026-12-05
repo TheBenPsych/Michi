@@ -900,6 +900,15 @@ export const KANJI: Kana[] = [
   { k: '陶', r: 'tou', mean: 'pottery', line: 'tougei', hook: 'A hill beside a wrapped jar: jars wrapped and baked on a hillside, pottery.' },
   { k: '器', r: 'utsuwa', mean: 'dish, vessel', line: 'utsuwa', hook: 'Four mouths (口) round a dog (犬): many dishes set out, guarded by a dog.' },
   { k: '窯', r: 'kama', mean: 'kiln', line: 'kama', hook: 'A cave roof over a sheep and fire: a hot cave for baking pots, a kiln.' },
+  { k: '鍵', r: 'kagi', mean: 'key', line: 'aikagi', hook: 'Metal (金) beside a building shape: the metal piece that opens a building, a key.' },
+  { k: '錠', r: 'jou', mean: 'lock', line: 'joumae', hook: 'Metal (金) beside “settled” (定): metal that keeps a door settled shut, a lock.', like: '定' },
+  { k: '扉', r: 'tobira', mean: 'door', line: 'tobira', hook: 'A door shape over two wings opening: a door that swings wide.' },
+  { k: '咳', r: 'seki', mean: 'cough', line: 'sekidome', hook: 'A mouth (口) beside a curled-up shape: a mouth bent over, coughing.' },
+  { k: '喉', r: 'nodo', mean: 'throat', line: 'nodo_k', hook: 'A mouth (口) beside a narrow arrow path: the narrow way down from the mouth, the throat.' },
+  { k: '吐', r: 'ha', mean: 'to throw up; to breathe out', line: 'haku', hook: 'A mouth (口) beside earth (土): things coming out of the mouth onto the ground.' },
+  { k: '帆', r: 'ho', mean: 'sail', line: 'hansen', hook: 'A cloth shape beside a wind-filled curve: cloth catching the wind, a sail.' },
+  { k: '潮', r: 'shio', mean: 'tide', line: 'shiokaze', hook: 'Water beside morning (朝): the sea coming in each morning, the tide.', like: '朝' },
+  { k: '磯', r: 'iso', mean: 'rocky shore', line: 'iso', hook: 'A stone (石) beside a few threads and a spear: rocks where the sea comes in, a rocky shore.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
