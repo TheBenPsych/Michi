@@ -972,6 +972,15 @@ export const KANJI: Kana[] = [
   { k: '河', r: 'kawa', mean: 'river', line: 'kawara', hook: 'Water beside a hooked mouth shape (as in 何): a wide river that boats can travel.', like: '何' },
   { k: '流', r: 'naga', mean: 'to flow', line: 'nagareru', hook: 'Water beside a baby with its hair streaming: water streaming along, to flow.' },
   { k: '飛', r: 'to', mean: 'to fly', line: 'tobu_k', hook: 'Two wings and feathers rising up: to fly.' },
+  { k: '餅', r: 'mochi', mean: 'rice cake, mochi', line: 'mochi_k', hook: 'Food (the side of 飯) beside two things pressed together: rice pounded until it all sticks, mochi.', like: '飯' },
+  { k: '杯', r: 'hai', mean: 'cup, cupful', line: 'ippai_k', hook: 'A tree (木) beside not (不): a wooden cup you drink until it is not full any more, a cupful.', like: '不' },
+  { k: '舌', r: 'shita', mean: 'tongue', line: 'shita_k', hook: 'A thousand (千) over a mouth (口): what moves a thousand times in your mouth, the tongue.', like: '話' },
+  { k: '羽', r: 'hane', mean: 'feather, wing', line: 'hane_k', hook: 'Two wings side by side, each with feathers: a feather, a wing.', like: '習' },
+  { k: '虹', r: 'niji', mean: 'rainbow', line: 'niji_k', hook: 'A creature (虫) beside work (工): old stories said a rainbow was a sky dragon at work, a rainbow.', like: '紅' },
+  { k: '刺', r: 'sa', mean: 'to sting, to stab', line: 'sasu_k', hook: 'A thorny tree beside a knife on the right: two sharp things that pierce, to sting.', like: '刻' },
+  { k: '苗', r: 'nae', mean: 'seedling', line: 'nae_k', hook: 'Grass on top over a field (田): young plants ready to go into the field, seedlings.', like: '田' },
+  { k: '膝', r: 'hiza', mean: 'knee', line: 'hiza_k', hook: 'Flesh (月) beside a tree with drops falling: the joint that bends like a branch, the knee.' },
+  { k: '爪', r: 'tsume', mean: 'nail, claw', line: 'tsume_k', hook: 'A hand reaching down with its fingertips out: nails, claws.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
