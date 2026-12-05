@@ -594,6 +594,15 @@ export const KANJI: Kana[] = [
   { k: '顔', r: 'kao', mean: 'face', line: 'kao', hook: 'Fine features on the left and a big head on the right: a face.' },
   { k: '首', r: 'kubi', mean: 'neck, head', line: 'kubi', hook: 'Two tufts of hair on top of a head with one eye showing: the head on its neck.', like: '自' },
   { k: '悪', r: 'aku', mean: 'bad', line: 'waruguchi', hook: 'A heart (心) at the bottom pressed under a crooked frame: a bad feeling.' },
+  { k: '建', r: 'ken', mean: 'build', line: 'tatemono', hook: 'A brush held upright over a long stride: putting up a building.' },
+  { k: '広', r: 'hiro', mean: 'wide', line: 'hiroi', hook: 'A roof with a wide open space under it: wide.' },
+  { k: '室', r: 'shitsu', mean: 'room', line: 'kyoushitsu', hook: 'A roof over someone who has just arrived: a room to stay in.', like: '屋' },
+  { k: '紙', r: 'kami', mean: 'paper', line: 'kami_paper', hook: 'Twisted thread on the left: fibres pressed flat into paper.' },
+  { k: '池', r: 'ike', mean: 'pond', line: 'ike', hook: 'Water (氵) beside a curling snake: a small pond.', like: '地' },
+  { k: '門', r: 'mon', mean: 'gate', line: 'mon', hook: 'Two doors facing each other: a gate.' },
+  { k: '進', r: 'shin', mean: 'go forward', line: 'susumu', hook: 'A bird walking along a road (⻌): moving forward.' },
+  { k: '以', r: 'i', mean: 'by means of; from … on', line: 'ijou', hook: 'A person holding a tool: by means of it, and from here on.' },
+  { k: '堂', r: 'dō', mean: 'hall', line: 'shokudou', hook: 'A big roof over earth (土): a hall where people gather.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
