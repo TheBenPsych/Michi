@@ -1305,6 +1305,15 @@ export const KANJI: Kana[] = [
   { k: '絡', r: 'raku', mean: 'to tie, connect', line: 'renraku_k', hook: 'Thread (糸) beside each (各): a thread tied to each person, to connect.', like: '格' },
   { k: '将', r: 'shou', mean: 'commander; future', line: 'shourai_k', hook: 'Half a tree beside a hand measuring carefully: one who plans ahead and leads.' },
   { k: '締', r: 'shi', mean: 'to tie tight, close', line: 'shimekiri_k', hook: 'Thread (糸) beside a ruler’s crown: pulling the knot tight, to close.', like: '絡' },
+  { k: '否', r: 'hi', mean: 'no, to deny', line: 'hitei_k', hook: 'Not (不) over a mouth (口): a mouth that says not, to deny.', like: '不' },
+  { k: '厳', r: 'gen', mean: 'strict, severe', line: 'kibishii_k', hook: 'Two small sparks over a cliff with a bold figure beneath it: a stern face that never smiles, strict.' },
+  { k: '幅', r: 'haba', mean: 'width', line: 'haba_k', hook: 'A hanging cloth beside a lid, a mouth and a field: a roll of cloth measured across, its width.', like: '福' },
+  { k: '航', r: 'kou', mean: 'to sail, fly', line: 'koukuu_k', hook: 'A boat (舟) beside a tall lid on legs: a vessel heading out on a long route, to sail or fly.', like: '船' },
+  { k: '央', r: 'ou', mean: 'centre', line: 'chuuou_k', hook: 'A person standing with arms out in the middle of a frame: right in the centre.', like: '英' },
+  { k: '戸', r: 'to', mean: 'door', line: 'tojimari_k', hook: 'A single panel with a lid on top: one wooden door.', like: '所' },
+  { k: '講', r: 'kou', mean: 'lecture', line: 'kouen_k', hook: 'Words (言) beside a carefully built frame: words built up in order, a lecture.', like: '構' },
+  { k: '弁', r: 'ben', mean: 'speech; packed lunch', line: 'bentou_k', hook: 'A small tent over two hands held together: hands that wrap up a lunch, or shape a speech.' },
+  { k: '般', r: 'han', mean: 'general, sort', line: 'ippan_k', hook: 'A boat (舟) beside a hand holding a pole: one boat that carries everyone, general.', like: '船' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
