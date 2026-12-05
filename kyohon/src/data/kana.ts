@@ -639,6 +639,15 @@ export const KANJI: Kana[] = [
   { k: '受', r: 'ju', mean: 'receive, take', line: 'ukeru', hook: 'A hand reaching down from the top and a hand at the bottom: something passed and received.' },
   { k: '格', r: 'kaku', mean: 'status, rank', line: 'goukaku', hook: 'A tree (木) beside each one (各): reaching the right level.' },
   { k: '内', r: 'nai', mean: 'inside', line: 'shanai', hook: 'Someone going in (入) under a frame: inside.', like: '肉' },
+  { k: '記', r: 'ki', mean: 'write down, record', line: 'nikki', hook: 'Words (言) beside oneself (己): writing down what happened to you.' },
+  { k: '筆', r: 'hitsu', mean: 'brush, writing', line: 'fude', hook: 'Bamboo on top of a hand holding a stick: a bamboo brush for writing.' },
+  { k: '版', r: 'han', mean: 'printing block, edition', line: 'shuppan', hook: 'A slab of wood on the left, an against (反) on the right: a block pressed against paper to print.' },
+  { k: '役', r: 'yaku', mean: 'role, use', line: 'yakunitatsu', hook: 'Going (彳) beside a hand with a stick: someone given a job to do.' },
+  { k: '任', r: 'nin', mean: 'duty, entrust', line: 'makaseru', hook: 'A person (亻) carrying a heavy load: the job you are trusted with.' },
+  { k: '責', r: 'seki', mean: 'blame, responsibility', line: 'sekinin', hook: 'Thorns on top of money (貝): a debt you must answer for.' },
+  { k: '判', r: 'han', mean: 'judge; stamp', line: 'hanko', hook: 'Half (半) beside a knife (刂): cutting cleanly to decide.', like: '半' },
+  { k: '断', r: 'dan', mean: 'cut off; refuse', line: 'kotowaru', hook: 'Rice in a box beside an axe (斤): cutting something off, saying no.' },
+  { k: '認', r: 'nin', mean: 'recognise, accept', line: 'mitomeru', hook: 'Words (言) beside a blade over a heart (忍): admitting something hard.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
