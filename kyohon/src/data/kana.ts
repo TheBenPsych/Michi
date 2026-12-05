@@ -567,6 +567,15 @@ export const KANJI: Kana[] = [
   { k: '死', r: 'shi', mean: 'death', line: 'shinimasu', hook: 'Bones on the left and a person kneeling on the right: death.' },
   { k: '止', r: 'to', mean: 'stop', line: 'tomarimasu', hook: 'A footprint planted on the ground: stop here.', like: '正' },
   { k: '有', r: 'yū', mean: 'have, exist', line: 'yuumei', hook: 'A hand holding meat (月): to have something.' },
+  { k: '通', r: 'tō', mean: 'pass through; commute', line: 'toorimasu', hook: 'A road (⻌) with a pipe running along it: things pass through.' },
+  { k: '回', r: 'kai', mean: 'times; turn', line: 'kai_times', hook: 'A small box turning inside a big box: round and round, one more time.', like: '口' },
+  { k: '合', r: 'a', mean: 'fit, match', line: 'shiai', hook: 'A lid (人 on top) fitting exactly onto a box (口): it fits.', like: '会' },
+  { k: '映', r: 'ei', mean: 'reflect, project', line: 'eiga', hook: 'The sun (日) beside a person in the middle of a frame: light thrown onto a screen.', like: '英' },
+  { k: '画', r: 'ga', mean: 'picture', line: 'eiga', hook: 'A field drawn inside a frame: a picture.' },
+  { k: '世', r: 'se', mean: 'world, generation', line: 'sekai', hook: 'Three tens (十) joined together: thirty years, a generation, the world.' },
+  { k: '界', r: 'kai', mean: 'world, boundary', line: 'sekai', hook: 'A field on top, a person standing between two lines below: the edge of the land.' },
+  { k: '銀', r: 'gin', mean: 'silver', line: 'ginkou', hook: 'Metal (金) on the left: silver, the metal of banks.', like: '金' },
+  { k: '化', r: 'ka', mean: 'change', line: 'bunka', hook: 'A person (亻) standing and a person upside down: changing form.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
