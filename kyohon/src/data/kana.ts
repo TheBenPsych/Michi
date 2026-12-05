@@ -630,6 +630,15 @@ export const KANJI: Kana[] = [
   { k: '泊', r: 'haku', mean: 'stay the night', line: 'tomaru', hook: 'Water (氵) beside white (白): a boat tied up for the night.', like: '白' },
   { k: '荷', r: 'ni', mean: 'load, luggage', line: 'nimotsu', hook: 'Grass on top of what (何): whatever you carry on your back.', like: '何' },
   { k: '置', r: 'chi', mean: 'put, place', line: 'oku', hook: 'A net on top over something standing upright: putting it down in its place.' },
+  { k: '再', r: 'sai', mean: 'again, once more', line: 'saikai', hook: 'One line on top of a frame drawn twice: doing it a second time.' },
+  { k: '久', r: 'kyū', mean: 'a long time', line: 'hisashiburi', hook: 'A figure walking slowly with a long trailing stroke: a long, long time.' },
+  { k: '恋', r: 'koi', mean: 'romantic love', line: 'koibito', hook: 'Something tangled on top of a heart (心): the heart in a knot over someone.' },
+  { k: '告', r: 'koku', mean: 'tell, announce', line: 'kokuhaku', hook: 'A cow (牛) above a mouth (口): saying something out loud, plain and strong.', like: '牛' },
+  { k: '相', r: 'sō', mean: 'each other; partner', line: 'aite', hook: 'A tree (木) beside an eye (目): two people looking at each other.' },
+  { k: '談', r: 'dan', mean: 'talk, discuss', line: 'soudan', hook: 'Words (言) beside two fires (炎): a warm, lively talk.' },
+  { k: '受', r: 'ju', mean: 'receive, take', line: 'ukeru', hook: 'A hand reaching down from the top and a hand at the bottom: something passed and received.' },
+  { k: '格', r: 'kaku', mean: 'status, rank', line: 'goukaku', hook: 'A tree (木) beside each one (各): reaching the right level.' },
+  { k: '内', r: 'nai', mean: 'inside', line: 'shanai', hook: 'Someone going in (入) under a frame: inside.', like: '肉' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
