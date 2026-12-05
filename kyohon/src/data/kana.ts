@@ -1089,6 +1089,15 @@ export const KANJI: Kana[] = [
   { k: '濃', r: 'ko', mean: 'thick, strong, dark', line: 'koi_k', hook: 'Water beside farming (農): thick muddy water from the fields, strong and dark.', like: '農' },
   { k: '薄', r: 'usu', mean: 'thin, weak, pale', line: 'usui_k', hook: 'Grass over water and a spread-out sheet: a thin film of water on the leaves, thin.' },
   { k: '形', r: 'katachi', mean: 'shape, form', line: 'katachi_k', hook: 'A frame on the left with three brush strokes on the right: drawing the outline, a shape.', like: '型' },
+  { k: '案', r: 'an', mean: 'plan; to guide', line: 'annai_k', hook: 'Peace (安) over a tree (木): a calm wooden desk where you draw up a plan, then guide people by it.', like: '安' },
+  { k: '協', r: 'kyou', mean: 'to cooperate', line: 'kyouryoku_k', hook: 'Ten (十) beside three strengths (力): many people pulling together, to cooperate.', like: '力' },
+  { k: '示', r: 'shime', mean: 'to show, indicate', line: 'shimesu_k', hook: 'Two lines over a small (小) spread shape: an altar where signs are shown, to show.', like: '小' },
+  { k: '防', r: 'fuse', mean: 'to prevent, defend', line: 'fusegu_k', hook: 'A hill shape beside direction (方): a bank built in the water’s direction, to prevent a flood.', like: '方' },
+  { k: '差', r: 'sa', mean: 'difference; to hold up', line: 'kasasasu_k', hook: 'A sheep-like top over work (工) with a long slanting stroke: an umbrella held up at a slant; also the gap, a difference.', like: '着' },
+  { k: '座', r: 'suwa', mean: 'to sit; seat', line: 'suwaru_k', hook: 'Two people (人) on the ground (土) under a roof: people sitting together, to sit.' },
+  { k: '販', r: 'han', mean: 'to sell', line: 'hanbai_k', hook: 'A shell (貝), old money, beside reverse (反): money passing back and forth, to sell.', like: '飯' },
+  { k: '省', r: 'sei', mean: 'to reflect; to omit', line: 'hansei_k', hook: 'Few (少) over an eye (目): looking closely at the small things you did, to reflect.', like: '目' },
+  { k: '疑', r: 'utaga', mean: 'to doubt', line: 'utagau_k', hook: 'An arrow (矢) and a wavering spoon shape beside a foot that has stopped: someone halted mid-step, unsure, to doubt.', like: '矢' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
