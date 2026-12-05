@@ -1693,7 +1693,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'Your introduction and the chapter check', mins: 8, can: '', next: '', story: 'At the station, Mr Sato from next door asked how class went. She told him, in Japanese.',
         kana: K3, items: [], scene: 'teacher', tags: ['speak', 'read'] },
     ] },
-  { title: 'Questions', can: 'ask and answer simple questions, ask someone’s name, and read thirty-five letters', cover: 'cat',
+  { title: 'Questions', can: 'ask and answer simple questions, ask someone’s name, and read thirty-five letters', cover: 'question',
     story: 'In the second week of class, Mr Katō stops explaining and starts asking. Every answer has to be in Japanese.',
     sign: { scene: 'catcafe', title: 'You can read this sign', text: 'Cat cafés are popular in Japanese cities: you have a drink while the cats wander about. Many simply hang a sign that says ねこ.' },
     steps: [
@@ -1708,7 +1708,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'A conversation and the chapter check', mins: 8, can: '', next: '', story: 'After class a new student asked Mika her name. This time she asked him back.',
         kana: K6, items: [], scene: 'person', tags: ['speak', 'read'] },
     ] },
-  { title: 'Numbers', can: 'count to 99, ask and give an age, and read every basic hiragana letter', cover: 'mountain',
+  { title: 'Numbers', can: 'count to 99, ask and give an age, and read every basic hiragana letter', cover: 'sakura',
     story: 'Spring comes to Tokyo. The class plans a trip to see the cherry blossom, and Mr Katō needs everyone’s age for the train tickets.',
     sign: { scene: 'yu', title: 'You can read this curtain', text: 'A curtain with the single letter ゆ hangs over the door of a public bath or hot spring. ゆ means hot water.' },
     steps: [
@@ -2455,7 +2455,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'Kenji’s excuses and the chapter check', mins: 9, can: '', next: '', story: 'The truth: he met his brother at the onsen. Mr Katō laughed.',
         kana: K59, items: [], scene: 'hospital', tags: ['speak', 'listen'] },
     ] },
-  { title: 'Review: health and reasons', can: 'read and follow a doctor’s visit, a forecast and an excuse, and talk about how you feel', cover: 'forecast',
+  { title: 'Review: health and reasons', can: 'read and follow a doctor’s visit, a forecast and an excuse, and talk about how you feel', cover: 'medicine',
     story: 'The last review of the first year. Everything about feeling ill, giving reasons and making plans. Nothing new.',
     sign: { scene: 'kanji32', title: 'You can read this', text: 'One hundred and two kanji: more than the N5 test asks for. You are ready for N4.' },
     steps: [
@@ -2878,7 +2878,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'The client visit and the chapter check', mins: 9, can: '', next: '', story: 'The client signed. Kenji bowed so low he nearly hit the table.',
         kana: K82, items: [], scene: 'visiting', tags: ['speak', 'listen'] },
     ] },
-  { title: 'Without a thought', can: 'say what you did without doing, ask whether and what, and read 払, 笑 and 痛', cover: 'dictionary',
+  { title: 'Without a thought', can: 'say what you did without doing, ask whether and what, and read 払, 笑 and 痛', cover: 'lostitem',
     story: 'Mika rushes out of the house without breakfast, without an umbrella, and soon without her wallet.',
     sign: { scene: 'kanji55', title: 'You can read this', text: '払います is pay, 笑います is laugh, and 痛い is painful. One bad day in three kanji.' },
     steps: [
@@ -3203,7 +3203,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'The presentation and the chapter check', mins: 9, can: '', next: '', story: 'Her classmates asked so many questions she ran out of time.',
         kana: K101, items: [], scene: 'opinion', tags: ['speak', 'listen'] },
     ] },
-  { title: 'Too busy', can: 'give a point of view, say without in a formal way, and read 増, 減 and 比', cover: 'clock',
+  { title: 'Too busy', can: 'give a point of view, say without in a formal way, and read 増, 減 and 比', cover: 'deadlinecal',
     story: 'Aya’s work keeps growing. Her free time keeps shrinking.',
     sign: { scene: 'kanji74', title: 'You can read this', text: '増えます is increase, 減ります is decrease, and 比べます is compare.' },
     steps: [
@@ -3944,7 +3944,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'Resolutions and the chapter check', mins: 9, can: '', next: '', story: 'By February, Mika had kept one resolution. It was a good one.',
         kana: K144, items: [], scene: 'wishing', tags: ['speak', 'listen'] },
     ] },
-  { title: 'Review: surprises, service, resolutions', can: 'follow に反して, にこたえて, をとおして, において, こそ and としたら', cover: 'magic',
+  { title: 'Review: surprises, service, resolutions', can: 'follow に反して, にこたえて, をとおして, において, こそ and としたら', cover: 'hopeful',
     story: 'A review of contrary to, in response to, through, formal in, precisely and supposing. Nothing new.',
     sign: { scene: 'kanji116', title: 'You can read this', text: 'Three hundred and fifty-four kanji. 勉強, 働く, 住む: study, work and life.' },
     steps: [
@@ -4490,7 +4490,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'New habits and the chapter check', mins: 9, can: '', next: '', story: 'Kenji now walks to the next station every morning. Mika says he complains the whole way.',
         kana: K175, items: [], scene: 'park', tags: ['speak', 'listen'] },
     ] },
-  { title: 'A town by the sea', can: 'say while I was at it and even if (no use), and read 危, 険 and 保', cover: 'foodstall',
+  { title: 'A town by the sea', can: 'say while I was at it and even if (no use), and read 危, 険 and 保', cover: 'bigwaves',
     story: 'Aya’s work trip takes her to a small fishing town. She plans to swim. The sea has other ideas.',
     sign: { scene: 'kanji148', title: 'You can read this', text: '危ない is dangerous, 危険 is danger, and 保険 is insurance.' },
     steps: [
