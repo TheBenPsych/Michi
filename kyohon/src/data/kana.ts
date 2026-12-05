@@ -774,6 +774,15 @@ export const KANJI: Kana[] = [
   { k: '混', r: 'kon', mean: 'to mix; crowded', line: 'konzatsu', hook: 'Water beside the sun over a pair: everything mixing together.' },
   { k: '雑', r: 'zatsu', mean: 'mixed; rough', line: 'konzatsu', hook: 'Nine (九) and a tree beside a bird: all sorts of birds in one tree, a jumble.', like: '集' },
   { k: '券', r: 'ken', mean: 'ticket', line: 'shokken', hook: 'Two hands over a blade: a slip cut off for you, a ticket.' },
+  { k: '浴', r: 'yoku', mean: 'to bathe', line: 'nyuuyoku', hook: 'Water beside a valley opening: bathing in a mountain stream.' },
+  { k: '石', r: 'ishi', mean: 'stone', line: 'ishi', hook: 'A cliff with a square rock (口) fallen beneath it: a stone.', like: '右' },
+  { k: '星', r: 'hoshi', mean: 'star', line: 'hoshi', hook: 'The sun (日) over life (生): small suns being born, stars.', like: '生' },
+  { k: '掃', r: 'sou', mean: 'to sweep', line: 'souji', hook: 'A hand beside a broom: sweeping the floor.', like: '帰' },
+  { k: '除', r: 'jo', mean: 'to remove', line: 'souji', hook: 'A hill beside a roof over a tree shape: clearing things away from the house.', like: '険' },
+  { k: '磨', r: 'miga', mean: 'to polish', line: 'migaku', hook: 'Hemp fibres under a roof over stone (石): rubbing stone until it shines.' },
+  { k: '響', r: 'hibi', mean: 'to echo', line: 'hibiku', hook: 'A village over a sound (音): a sound carrying across the whole village.', like: '音' },
+  { k: '騒', r: 'sawa', mean: 'noisy; to fuss', line: 'sawagu', hook: 'A horse beside a hand and an insect: a horse kicking up a fuss.', like: '験' },
+  { k: '呼', r: 'yo', mean: 'to call', line: 'yobu', hook: 'A mouth (口) beside a breath going out: calling someone.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
