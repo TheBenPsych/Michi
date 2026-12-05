@@ -1053,6 +1053,15 @@ export const KANJI: Kana[] = [
   { k: '許', r: 'yuru', mean: 'to allow, to forgive', line: 'yurusu_k', hook: 'Words (言) beside noon (午): words that say yes at the right time, to allow or forgive.', like: '計' },
   { k: '粧', r: 'shou', mean: 'make-up', line: 'keshou_k', hook: 'Rice (米) beside a house shape: fine rice powder for the face, make-up.' },
   { k: '兼', r: 'ka', mean: 'to combine', line: 'kaneru_k', hook: 'A hand holding two stalks of grain at once: doing two things at once, to double as.' },
+  { k: '震', r: 'shin', mean: 'to shake, quake', line: 'jishin_k', hook: 'Rain (雨) over a soft shell shape, as in 唇: the ground shaking like a storm, a quake.', like: '唇' },
+  { k: '救', r: 'kyuu', mean: 'to rescue', line: 'kyuukyuusha_k', hook: 'A fur coat shape beside a hand holding a stick: reaching out to someone in need, to rescue.' },
+  { k: '難', r: 'muzuka', mean: 'difficult', line: 'muzukashii_k', hook: 'Grass over a clay shape, beside a small bird: a bird stuck in the mud, difficult.', like: '漢' },
+  { k: '申', r: 'mou', mean: 'to say, to apply', line: 'moushikomu_k', hook: 'A field (田) with a line straight through it: lightning striking, a message sent up, to say or apply.', like: '田' },
+  { k: '請', r: 'sei', mean: 'to request', line: 'shinsei_k', hook: 'Words (言) beside blue (青): clear words asking for something, to request.', like: '晴' },
+  { k: '証', r: 'shou', mean: 'proof', line: 'shoumeisho_k', hook: 'Words (言) beside correct (正): words that show what is right, proof.', like: '正' },
+  { k: '挙', r: 'kyo', mean: 'to raise, to hold', line: 'senkyo_k', hook: 'Raised hands over a hand (手): hands going up to choose, to raise or to hold a vote.', like: '手' },
+  { k: '票', r: 'hyou', mean: 'ballot, slip', line: 'touhyou_k', hook: 'West (西) over an altar shape: a small slip you hold up and show, a ballot.', like: '要' },
+  { k: '候', r: 'kou', mean: 'season, weather', line: 'kikou_k', hook: 'A person beside a target with an arrow: waiting for the right moment, season and weather.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
