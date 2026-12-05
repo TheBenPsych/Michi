@@ -1215,6 +1215,15 @@ export const KANJI: Kana[] = [
   { k: '共', r: 'tomo', mean: 'together, both', line: 'kyoutsuu_k', hook: 'Two hands lifting something up together: together, both.' },
   { k: '丸', r: 'maru', mean: 'round, circle', line: 'marui_k', hook: 'Nine (九) curled up with a dot: rolled up into a ball, round.', like: '九' },
   { k: '深', r: 'fuka', mean: 'deep', line: 'fukai_k', hook: 'Water beside a hand reaching into a hole over a tree (木): water too deep to touch the bottom.' },
+  { k: '参', r: 'san', mean: 'to take part, visit', line: 'sanka_k', hook: 'A person in a big hat over three strands of hair: dressed up to go and join in, to take part.' },
+  { k: '他', r: 'hoka', mean: 'other', line: 'hoka_k', hook: 'A person beside a curled snake: someone else, other.', like: '地' },
+  { k: '鮮', r: 'sen', mean: 'fresh, vivid', line: 'shinsen_k', hook: 'Fish (魚) beside a sheep (羊): fish and meat at their best, fresh.', like: '魚' },
+  { k: '費', r: 'hi', mean: 'cost, expense', line: 'hiyou_k', hook: 'Money (貝) under a bundle tied with string: money untied and spent, cost.', like: '貸' },
+  { k: '算', r: 'san', mean: 'to calculate', line: 'keisan_k', hook: 'Bamboo (竹) over an abacus held in two hands: counting with bamboo, to calculate.' },
+  { k: '課', r: 'ka', mean: 'section, lesson', line: 'kachou_k', hook: 'Words (言) beside fruit (果): the words that bring results, a lesson, a section.', like: '果' },
+  { k: '張', r: 'chou', mean: 'to stretch', line: 'shucchou_k', hook: 'A bow (弓) beside long (長): drawing the bow long, to stretch.', like: '長' },
+  { k: '移', r: 'i', mean: 'to move, shift', line: 'idou_k', hook: 'Grain beside many (多): moving the harvest to many places, to move.', like: '多' },
+  { k: '横', r: 'yoko', mean: 'side, sideways', line: 'yoko_k', hook: 'A tree (木) beside a wide field: a beam lying sideways, the side.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
