@@ -612,6 +612,15 @@ export const KANJI: Kana[] = [
   { k: '葉', r: 'ha', mean: 'leaf', line: 'kotoba', hook: 'Grass on top and a tree (木) below, with the leaves in between.' },
   { k: '果', r: 'ka', mean: 'fruit; result', line: 'kekka', hook: 'A field (田) on top of a tree (木): fruit at the top, the result of growing.', like: '東' },
   { k: '選', r: 'sen', mean: 'choose', line: 'erabu', hook: 'Two people kneeling on a stand, moving along a road (⻌): picking who goes.' },
+  { k: '彼', r: 'kare', mean: 'he; that', line: 'kare', hook: 'A person walking (彳) beside skin stretched over a frame: that person over there.' },
+  { k: '遊', r: 'yū', mean: 'play', line: 'asobu', hook: 'A child under a flag, running along a road (⻌): out to play.' },
+  { k: '泳', r: 'ei', mean: 'swim', line: 'oyogu', hook: 'Water (氵) beside a long flowing line: swimming through water.' },
+  { k: '席', r: 'seki', mean: 'seat', line: 'seki', hook: 'A roof over a cloth spread on a stand: a seat.' },
+  { k: '階', r: 'kai', mean: 'floor, storey', line: 'nikai', hook: 'A hill on the left and people side by side on the right: one level after another.' },
+  { k: '段', r: 'dan', mean: 'step', line: 'kaidan', hook: 'A stack on the left and a hand with a tool on the right: cutting steps.' },
+  { k: '晴', r: 'ha', mean: 'clear up', line: 'hare', hook: 'The sun (日) beside blue (青): a clear sky.', like: '青' },
+  { k: '雪', r: 'yuki', mean: 'snow', line: 'yuki', hook: 'Rain (雨) above a hand sweeping: snow you have to clear.', like: '雨' },
+  { k: '降', r: 'kō', mean: 'fall; get off', line: 'furu', hook: 'A hill on the left and feet stepping down on the right: coming down.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
