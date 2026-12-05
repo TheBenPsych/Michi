@@ -86,6 +86,16 @@ export const PHRASES: Phrase[] = [
   { id: 'irasshaimase', scene: 'shopwelcome', when: 'Shop staff greeting you as you come in', cue: 'You work in a shop. A customer walks in. Greet them.' },
   { id: 's_douzo', scene: 'handover', when: 'Handing something to someone', cue: 'You hand a customer their change. What do you say?' },
   { id: 'yoroshiku', scene: 'meet', when: 'After you introduce yourself', cue: 'You have just said your name to someone new. How do you finish?' },
+  // Talk phrases (rescue phrases and aizuchi): taught at the end of chapters 8 to 12, see TALK_TEACH below.
+  { id: 'mouichido', scene: 'ear', when: 'You didn’t catch what was said', cue: 'Someone speaks and you miss it. Ask them to say it again.' },
+  { id: 'wakarimasen', scene: 'face', when: 'You don’t understand', cue: 'Someone asks you something you don’t understand. Say so politely.' },
+  { id: 'yukkuri', scene: 'walk', when: 'Someone is speaking too fast', cue: 'The clerk talks very fast. Ask them to slow down.' },
+  { id: 'eeto', scene: 'me', when: 'You need a moment to think', cue: 'Someone asks you a question and you need a second. What do you say while you think?' },
+  { id: 'hee', scene: 'star', when: 'You hear something interesting', cue: 'Your friend says they used to live in Japan. Show you’re interested.' },
+  { id: 'soudesuka', scene: 'friends', when: 'You take in new information', cue: 'Someone tells you the shop is closed today. React: “I see.”' },
+  { id: 'naruhodo', scene: 'teacher', when: 'An explanation makes sense', cue: 'Your teacher explains a rule and it finally clicks. React.' },
+  { id: 'soudesune', scene: 'sakura', when: 'You agree with what someone said', cue: 'Your friend says the cherry blossoms are pretty. Agree with them.' },
+  { id: 'hontou_ka', scene: 'yes', when: 'You hear something surprising', cue: 'Your friend says they won a trip to Japan. Ask “Really?”' },
 ];
 export const phrase = (id: string) => PHRASES.find((p) => p.id === id)!;
 
@@ -4676,6 +4686,14 @@ export const CHAPTERS: Chapter[] = [
         kana: K186, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
 ];
+
+/** Talk phrases taught at the end of a chapter's last step, before its conversation: 0-based chapter -> phrase ids.
+ * Rescue phrases first (chapters 8-9), then aizuchi, the small reactions that keep a talk going (chapters 10-12). */
+export const TALK_TEACH: Record<number, string[]> = { 7: ['mouichido', 'wakarimasen'], 8: ['yukkuri', 'eeto'], 9: ['hee', 'soudesuka'], 10: ['naruhodo', 'soudesune'], 11: ['hontou_ka'] };
+export const RESCUE = ['mouichido', 'wakarimasen', 'yukkuri', 'eeto'], AIZUCHI = ['hee', 'soudesuka', 'naruhodo', 'soudesune', 'hontou_ka'];
+/** Talk phrases known by the end of a chapter (0-based). */
+export const talkKnown = (ch: number) => Object.entries(TALK_TEACH).filter(([c]) => +c <= ch).flatMap(([, ids]) => ids);
+for (const [ch, ids] of Object.entries(TALK_TEACH)) CHAPTERS[+ch].steps.at(-1)!.items.push(...ids.map((id) => `p:${id}`));
 
 /** All steps of the course in order. S.step counts finished steps across chapters. */
 export const STEPS: Step[] = CHAPTERS.flatMap((c) => c.steps);

@@ -41,14 +41,14 @@ export const hear = (id: string): Card => ({
 });
 
 export interface Opt { conf?: string; label?: string; jp?: string; scene?: Scene; small?: string; ok?: boolean; play?: () => void }
-export interface PickSpec { tag?: Tag; item?: string; prompt: string; audio?: () => void; big?: string; opts: Opt[]; ok: string; no: string; delay?: boolean; note?: { title: string; text: string }; cols?: 1 | 2 | 3; pre?: () => Node }
+export interface PickSpec { tag?: Tag; item?: string; prompt: string; audio?: () => void; big?: string; opts: Opt[]; ok: string; no: string; delay?: boolean; note?: { title: string; text: string }; cols?: 1 | 2 | 3; pre?: () => Node; /** Whole sentences as choices: smaller type. */ lines?: boolean }
 /** Choose one of two or three answers. With delay, the choices appear a moment later so the learner recalls first. */
 export const choose = (s: PickSpec): Card => ({
   item: s.item,
   tag: s.tag ?? (s.big ? 'read' : 'listen'),
   build(run, body) {
     const opts = shuffle(s.opts), cols = s.cols ?? (opts.length === 2 ? 2 : 3);
-    const grid = h('div', { class: `opts ${cols === 1 ? 'one' : cols === 2 ? 'two' : ''} ${s.delay ? 'wait' : ''}` });
+    const grid = h('div', { class: `opts ${cols === 1 ? 'one' : cols === 2 ? 'two' : ''} ${s.delay ? 'wait' : ''} ${s.lines ? 'lines' : ''}` });
     if (s.note) body.append(h('div', { class: 'note' }, h('h4', null, s.note.title), h('p', null, s.note.text)));
     body.append(h('p', { class: 'p' }, (this as Card).practice && !s.prompt.startsWith('Practice') ? `Practice. ${s.prompt}` : s.prompt));
     if (s.pre) body.append(s.pre());
