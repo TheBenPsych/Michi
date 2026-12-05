@@ -729,6 +729,15 @@ export const KANJI: Kana[] = [
   { k: '招', r: 'shou', mean: 'to invite; to beckon', line: 'shoutai', hook: 'A hand beside a mouth (口) under a blade: a hand waving, calling someone over.' },
   { k: '祝', r: 'shuku', mean: 'to celebrate', line: 'iwau', hook: 'The altar sign beside big brother (兄) shouting: giving thanks out loud.', like: '兄' },
   { k: '式', r: 'shiki', mean: 'ceremony; style', line: 'shiki', hook: 'Work (工) with a stake and a mark: a set way of doing things, a ceremony.', like: '試' },
+  { k: '郵', r: 'yuu', mean: 'post, mail', line: 'yuubin', hook: 'A heavy hanging load beside the village sign: the village post going out.' },
+  { k: '封', r: 'fuu', mean: 'to seal', line: 'kaifuu', hook: 'Two piles of earth (土) beside a small hand: pressing a letter shut.', like: '土' },
+  { k: '配', r: 'hai', mean: 'to hand out; to deliver', line: 'haitatsu', hook: 'A jar beside a kneeling person: handing round, delivering.' },
+  { k: '鉄', r: 'tetsu', mean: 'iron', line: 'tetsudou', hook: 'Metal (金) beside lose (失): the metal that rusts away, iron.', like: '失' },
+  { k: '橋', r: 'hashi', mean: 'bridge', line: 'hashi', hook: 'A tree (木) beside a tall arched shape: a wooden bridge arching high.', like: '木' },
+  { k: '線', r: 'sen', mean: 'line', line: 'sen', hook: 'Thread on the left beside a spring (泉): a long thin line running on.', like: '泉' },
+  { k: '祭', r: 'sai', mean: 'festival', line: 'matsuri', hook: 'Meat and a hand over the altar sign: an offering at a festival.' },
+  { k: '季', r: 'ki', mean: 'season', line: 'kisetsu', hook: 'Grain on top of a child (子): the season when the crops grow up.', like: '子' },
+  { k: '節', r: 'setsu', mean: 'joint; season; to save', line: 'setsubun', hook: 'Bamboo on top, with knees below: the joints of bamboo, the turning points of the year.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
