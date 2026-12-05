@@ -882,6 +882,15 @@ export const KANJI: Kana[] = [
   { k: '胃', r: 'i', mean: 'stomach', line: 'igusuri', hook: 'A field (田) over flesh (月): the stomach, where food is stored like a field.', like: '田' },
   { k: '腸', r: 'chou', mean: 'intestines', line: 'daichou', hook: 'Flesh (月) beside the sun rising over a slope: long, winding intestines.' },
   { k: '脳', r: 'nou', mean: 'brain', line: 'nou', hook: 'Flesh (月) beside hair over a box: the brain, under the hair inside the skull.' },
+  { k: '滝', r: 'taki', mean: 'waterfall', line: 'taki', hook: 'Water beside a standing dragon shape: water crashing down like a dragon, a waterfall.' },
+  { k: '谷', r: 'tani', mean: 'valley', line: 'tani', hook: 'Two slopes opening over a mouth (口): a valley between hills.' },
+  { k: '峰', r: 'mine', mean: 'peak, ridge', line: 'mine', hook: 'A mountain (山) beside a tall, pointed shape: a mountain peak.' },
+  { k: '株', r: 'kabu', mean: 'stump; shares', line: 'kabu', hook: 'A tree (木) beside a cut mark: the stump left when a tree is cut, and later a share in a company.' },
+  { k: '貨', r: 'ka', mean: 'goods, money', line: 'gaika', hook: 'Change (化) over shell money: what money changes into, goods.', like: '貸' },
+  { k: '銭', r: 'zeni', mean: 'coin', line: 'kozeni', hook: 'Metal (金) beside two spear shapes: small metal coins.' },
+  { k: '裁', r: 'sai', mean: 'to judge; to cut cloth', line: 'saiban', hook: 'Clothes under a blade: cutting cloth carefully, as a judge weighs a case.' },
+  { k: '審', r: 'shin', mean: 'to examine', line: 'shinpan', hook: 'A roof over a field and rice grains: examining everything under one roof.' },
+  { k: '訴', r: 'utta', mean: 'to sue, to appeal', line: 'uttaeru', hook: 'Words (言) beside a sharp shape: sharp words, taking someone to court.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
