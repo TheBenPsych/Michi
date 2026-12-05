@@ -927,6 +927,15 @@ export const KANJI: Kana[] = [
   { k: '霧', r: 'kiri', mean: 'fog, mist', line: 'kiri_k', hook: 'Rain (雨) over a figure pushing forward: wet air you have to push through, fog.', like: '雪' },
   { k: '霜', r: 'shimo', mean: 'frost', line: 'shimo_k', hook: 'Rain (雨) over 相 (together): cold dew that settles on everything together, frost.', like: '雪' },
   { k: '涼', r: 'suzu', mean: 'cool, refreshing', line: 'suzushii', hook: 'Water beside the capital (京): cool water in a hot city.', like: '京' },
+  { k: '侍', r: 'samurai', mean: 'samurai', line: 'samurai_k', hook: 'A person beside a temple (寺): a person who waits and serves at a lord’s side, a samurai.', like: '待' },
+  { k: '刀', r: 'katana', mean: 'sword, blade', line: 'katana_k', hook: 'A curved blade with a short handle: a sword.', like: '力' },
+  { k: '剣', r: 'ken', mean: 'double-edged sword', line: 'ken_k', hook: 'The left part of 険 beside a standing blade: a straight sword with two edges.', like: '険' },
+  { k: '鬼', r: 'oni', mean: 'ogre, demon', line: 'oni_k', hook: 'A huge scary head on a body with legs and a little hooked tail: an ogre.' },
+  { k: '叫', r: 'sake', mean: 'to shout, to scream', line: 'sakebu', hook: 'A mouth (口) beside twisting lines: a mouth wrenched open in a scream.' },
+  { k: '逃', r: 'ni', mean: 'to run away', line: 'nigeru', hook: 'The moving road beside a split, cracked shape: something breaks and you run off down the road.' },
+  { k: '枕', r: 'makura', mean: 'pillow', line: 'makura_k', hook: 'A tree (木) beside a person lying down: a block of wood to rest your head on, a pillow.' },
+  { k: '濡', r: 'nu', mean: 'to get wet', line: 'nureru', hook: 'Water beside rain (雨) over a long beard: dripping wet from the rain.' },
+  { k: '拭', r: 'fu', mean: 'to wipe', line: 'fuku_k', hook: 'A hand beside a ceremony (式): wiping everything clean before the ceremony.', like: '式' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
