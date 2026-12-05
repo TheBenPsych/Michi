@@ -47,7 +47,8 @@ const PATHS: Record<string, string> = {
   course: '<path d="M4 5 H10 Q12 5 12 7 V20 Q12 18 10 18 H4Z"/><path d="M20 5 H14 Q12 5 12 7 V20 Q12 18 14 18 H20Z"/>',
   practice: '<path d="M5 17 L15 7 L18 10 L8 20 H5Z"/><path d="M14 6 L17 3 L21 7 L18 10"/>',
   shelf: '<circle cx="11" cy="11" r="6"/><path d="M16 16 L20 20"/>',
-  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>',
+  // A gear: eight square teeth round a solid ring, with a hole in the middle (not rays, which read as a sun).
+  gear: '<path d="M19.0 12.6 L21.7 13.7 L20.0 17.6 L17.4 16.5 L16.5 17.4 L17.6 20.0 L13.7 21.7 L12.6 19.0 L11.4 19.0 L10.3 21.7 L6.4 20.0 L7.5 17.4 L6.6 16.5 L4.0 17.6 L2.3 13.7 L5.0 12.6 L5.0 11.4 L2.3 10.3 L4.0 6.4 L6.6 7.5 L7.5 6.6 L6.4 4.0 L10.3 2.3 L11.4 5.0 L12.6 5.0 L13.7 2.3 L17.6 4.0 L16.5 6.6 L17.4 7.5 L20.0 6.4 L21.7 10.3 L19.0 11.4Z" stroke-linejoin="miter" stroke-width="1.8"/><circle cx="12" cy="12" r="2.8" stroke-width="1.8"/>',
   me: '<circle cx="12" cy="8" r="4"/><path d="M4 21 Q4 14 12 14 Q20 14 20 21"/>',
 };
 export function ic(name: keyof typeof PATHS | string, cls = 'ico'): HTMLElement {
