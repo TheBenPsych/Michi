@@ -336,11 +336,11 @@ kbd{font-family:var(--en);font-size:.72rem;font-weight:600;padding:1px 7px;borde
     .pg.today .side{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.25rem;align-items:start}
   }
   /* Course: the chapter on the left, every chapter on the right. */
-  .pg.course{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(18rem,1fr);gap:1.5rem 2rem;align-content:start;max-width:96rem;margin-inline:auto;width:100%}
+  .pg.course{display:grid;grid-template-columns:minmax(20rem,1fr) minmax(0,1.5fr);gap:1.5rem 2rem;align-content:start;max-width:96rem;margin-inline:auto;width:100%}
   .pg.course>*{max-width:none;margin:0}
   .pg.course .cover{margin:0;border-radius:1.5rem;overflow:hidden;box-shadow:var(--sh)}
   .pg.course .cover .ill{max-height:15rem;display:flex;align-items:center}
-  .pg.course .c2{position:sticky;top:0;align-self:start}
+  .pg.course .c2{position:sticky;top:0;align-self:start;max-height:calc(100vh - 3rem);overflow:auto;padding:2px 4px 8px}
   /* Me: progress on the left, settings on the right. */
   .pg.mepg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:1.25rem 2rem;align-content:start;max-width:96rem;margin-inline:auto;width:100%}
   .pg.mepg>*{max-width:none;margin:0}
@@ -559,3 +559,19 @@ small.who{color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-sp
 .opts.lines .opt.jp{font-size:1.1rem;line-height:1.5;min-height:56px;padding:10px 14px}
 .fixf{display:flex;flex-direction:column;gap:8px}
 .fixf .in{font-size:1rem;min-height:48px;height:auto;padding:10px 12px;text-align:left}
+/* Tonight's plan (Today) */
+.tplan .steps li{padding:9px 10px}
+.tplan .steps .done{opacity:.62}
+.lastl{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--hair);padding-top:10px;font-size:.86rem}
+.lastl .link{display:inline-flex;align-items:center;gap:4px;color:var(--listen)}
+/* Course contents */
+.csearch{all:unset;box-sizing:border-box;width:100%;height:44px;padding:0 14px;border-radius:14px;background:var(--sunk);font-size:.92rem;color:var(--fg)}
+.csearch::placeholder{color:var(--muted)}
+.radio.lv button{height:36px}
+.chopen{display:flex;flex-direction:column;background:color-mix(in srgb,var(--tint) 40%,var(--raise))}
+.chopen .steps{padding:2px 12px 4px 52px}
+.chopen .steps li{padding:6px 8px}
+.chopen .steps .n{width:24px;height:24px;font-size:.72rem}
+.chopen>.link{padding:2px 0 12px 60px;text-align:left}
+.chl{display:flex;flex-direction:column;gap:10px}
+.cover .back svg{width:22px;height:22px;color:var(--fg)}
