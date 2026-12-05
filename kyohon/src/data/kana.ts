@@ -846,6 +846,15 @@ export const KANJI: Kana[] = [
   { k: '折', r: 'o', mean: 'to fold, to break', line: 'oru', hook: 'A hand beside an axe: snapping a branch, to break or fold.' },
   { k: '伸', r: 'no', mean: 'to stretch', line: 'nobiru', hook: 'A person beside a bolt reaching up and down: stretching out tall.' },
   { k: '縮', r: 'chiji', mean: 'to shrink', line: 'chijimu', hook: 'Thread (糸) beside an inn (宿): thread pulled in tight, shrinking.', like: '宿' },
+  { k: '柔', r: 'yawara', mean: 'soft, gentle', line: 'yawarakai', hook: 'A spear over a tree (木): young wood that bends without breaking, soft.' },
+  { k: '軟', r: 'nan', mean: 'soft, flexible', line: 'juunan', hook: 'A car (車) beside a big yawn: a soft, relaxed ride.' },
+  { k: '硬', r: 'kata', mean: 'hard, stiff', line: 'katai', hook: 'A stone (石) beside a stiff frame: hard as stone.', like: '便' },
+  { k: '財', r: 'zai', mean: 'wealth, money', line: 'saifu', hook: 'A shell, the oldest money, beside a talent: wealth.' },
+  { k: '札', r: 'satsu', mean: 'tag, banknote', line: 'osatsu', hook: 'A tree (木) beside a hook: a wooden tag, now a paper note.' },
+  { k: '符', r: 'fu', mean: 'token, ticket', line: 'kippu', hook: 'Bamboo over attach (付): a token you attach to show you paid, a ticket.', like: '付' },
+  { k: '寿', r: 'ju', mean: 'long life', line: 'beiju', hook: 'Many lines stacked high over a small hand: years piled up, a long life.' },
+  { k: '歳', r: 'sai', mean: 'years of age', line: 'hachijuuhassai', hook: 'Stop (止) over a halberd: a marker cut for every year that passes.', like: '止' },
+  { k: '皆', r: 'mina', mean: 'everyone', line: 'minasan', hook: 'Two people side by side, as in 比, over white (白): everyone together.', like: '比' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
