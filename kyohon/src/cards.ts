@@ -300,7 +300,7 @@ export const sayIt = (s: SaySpec): Card => ({
         if (mic.classList.contains('live')) return;
         mic.classList.add('live'); mic.lastChild!.textContent = 'Listening…'; slot.replaceChildren();
         let heard: string[] = [];
-        try { heard = await Promise.race([listenJa(L[s.id].heard), new Promise<string[]>((r) => setTimeout(() => r([]), 9000))]); } catch { mic.classList.remove('live'); mic.parentElement?.remove(); slot.replaceChildren(h('p', { class: 'hint c' }, 'The microphone is not available, so this one is on your honour.')); return selfReport(); }
+        try { heard = await listenJa(L[s.id].heard); } catch { mic.classList.remove('live'); mic.parentElement?.remove(); slot.replaceChildren(h('p', { class: 'hint c' }, `Shirube is not allowed to use the microphone, so this one is on your honour. ${desktop ? 'Allow it in Windows Settings > Privacy > Microphone.' : 'Allow it in your phone’s Settings > Apps > Shirube > Permissions.'}`)); return selfReport(); }
         mic.classList.remove('live'); mic.lastChild!.textContent = 'Tap and speak'; tries++;
         const ok = heardWord(heard, L[s.id].heard);
         slot.replaceChildren(h('div', { class: 'res' }, h('span', { class: 'ey' }, `The ${DEVICE} heard`), h('span', { class: 'big', lang: 'ja' }, heard[0] || '(nothing clear)')));
