@@ -1251,6 +1251,15 @@ export const KANJI: Kana[] = [
   { k: '企', r: 'ki', mean: 'to plan, undertake', line: 'kigyou_k', hook: 'A person (人) over stop (止): a person standing on tiptoe to look ahead, to plan.', like: '止' },
   { k: '担', r: 'tan', mean: 'to carry, be in charge', line: 'tantou_k', hook: 'A hand beside the sun (日) rising over a line: carrying the day’s load on your shoulder, to be in charge.' },
   { k: '件', r: 'ken', mean: 'matter, case', line: 'youken_k', hook: 'A person (人) beside a cow (牛): someone with a cow to sell has business to discuss, a matter.', like: '牛' },
+  { k: '組', r: 'kumi', mean: 'to put together, group', line: 'kumu_k', hook: 'Thread (糸) beside a stacked frame: threads braided together, to put together, a team.' },
+  { k: '在', r: 'zai', mean: 'to exist, be there', line: 'genzai_k', hook: 'A slanting person over earth (土): someone standing right there on the ground, to be there.', like: '存' },
+  { k: '勢', r: 'sei', mean: 'force, energy', line: 'oozei_k', hook: 'A kneeling planter on top, strength (力) below: planting with all your strength, force.', like: '熱' },
+  { k: '設', r: 'setsu', mean: 'to set up', line: 'settei_k', hook: 'Words (言) beside a hand holding a tool: giving orders and setting it all up, to establish.' },
+  { k: '制', r: 'sei', mean: 'control, system', line: 'seigen_k', hook: 'A tree with its branches cut back beside a sword: trimming to shape, to control, a system.' },
+  { k: '支', r: 'shi', mean: 'to support, branch', line: 'shiharai_k', hook: 'Ten (十) over a hand holding it up: a branch propped up, to support, to pay out.' },
+  { k: '供', r: 'kyou', mean: 'to offer, attend', line: 'kodomo_k', hook: 'A person (人) beside two hands holding up a gift together (共): to offer.', like: '共' },
+  { k: '施', r: 'shi', mean: 'to carry out, give', line: 'shisetsu_k', hook: 'A waving flag over a person bending low to hand something out: to carry out, to give.', like: '旅' },
+  { k: '導', r: 'dou', mean: 'to guide, lead', line: 'shidou_k', hook: 'The way (道) over a careful hand: someone leading you along the way, to guide.', like: '道' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
