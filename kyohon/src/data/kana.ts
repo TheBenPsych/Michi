@@ -981,6 +981,15 @@ export const KANJI: Kana[] = [
   { k: '苗', r: 'nae', mean: 'seedling', line: 'nae_k', hook: 'Grass on top over a field (田): young plants ready to go into the field, seedlings.', like: '田' },
   { k: '膝', r: 'hiza', mean: 'knee', line: 'hiza_k', hook: 'Flesh (月) beside a tree with drops falling: the joint that bends like a branch, the knee.' },
   { k: '爪', r: 'tsume', mean: 'nail, claw', line: 'tsume_k', hook: 'A hand reaching down with its fingertips out: nails, claws.' },
+  { k: '怪', r: 'aya', mean: 'strange, suspicious', line: 'ayashii_k', hook: 'A heart on the left beside a hand over earth: a feeling that something here is not right, strange, suspicious.', like: '経' },
+  { k: '匹', r: 'hiki', mean: 'counter for small animals', line: 'ippiki_k', hook: 'A box open on one side with two little legs inside: one small animal, counted.', like: '四' },
+  { k: '散', r: 'san', mean: 'to scatter, a stroll', line: 'sanpo_k', hook: 'Leaves on the left knocked about by a hitting hand on the right: to scatter, to wander about.', like: '教' },
+  { k: '面', r: 'men', mean: 'face, surface, side', line: 'gamen_k', hook: 'A face seen straight on, with the nose down the middle: a face, a surface.', like: '画' },
+  { k: '接', r: 'setsu', mean: 'to meet, to touch', line: 'mensetsu_kj', hook: 'A hand on the left beside a standing woman: reaching out to meet someone face to face.', like: '持' },
+  { k: '固', r: 'kata', mean: 'hard, solid', line: 'katai_k', hook: 'Old (古) shut inside a box: something old and set hard, solid.', like: '古' },
+  { k: '甲', r: 'kou', mean: 'shell, armour, back of the hand', line: 'koushien_k', hook: 'A field (田) with a line poking out the bottom: a turtle’s shell, armour.', like: '由' },
+  { k: '球', r: 'kyuu', mean: 'ball, sphere', line: 'yakyuu_k', hook: 'A jewel on the left beside a hand reaching for drops: a round jewel, a ball.' },
+  { k: '粘', r: 'neba', mean: 'sticky, to stick at it', line: 'nebaru_k', hook: 'Rice (米) beside a mark over a mouth: rice that sticks, sticky, to hang on.', like: '料' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
