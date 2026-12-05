@@ -1134,6 +1134,15 @@ export const KANJI: Kana[] = [
   { k: '誕', r: 'tan', mean: 'birth', line: 'tanjoubi_k', hook: 'Words (言) beside a long stretching stroke: the words spoken as a new life stretches out, birth.' },
   { k: '宴', r: 'en', mean: 'banquet, party', line: 'enkai_k', hook: 'A roof over a sun and a woman (女): everyone at home under one roof for a party.', like: '安' },
   { k: '典', r: 'ten', mean: 'rule book; ceremony', line: 'shikiten_k', hook: 'A bundle of written strips laid on a stand: a book of rules, a formal ceremony.', like: '曲' },
+  { k: '豊', r: 'yuta', mean: 'plentiful, rich', line: 'yutaka_k', hook: 'A tall serving vessel with grain heaped high on top: plenty, rich.', like: '曲' },
+  { k: '貧', r: 'mazu', mean: 'poor', line: 'mazushii_k', hook: 'Money (貝) divided (分) again and again until little is left: poor.', like: '分' },
+  { k: '乏', r: 'bou', mean: 'scarce, lacking', line: 'binbou_k', hook: 'A few thin strokes with almost nothing between them: scarce, lacking.' },
+  { k: '娘', r: 'musume', mean: 'daughter', line: 'musume_k', hook: 'A woman (女) beside good (良): the good girl of the family, a daughter.', like: '良' },
+  { k: '嫁', r: 'yome', mean: 'bride', line: 'hanayome_k', hook: 'A woman (女) going to a new house (家): a bride.', like: '家' },
+  { k: '婿', r: 'muko', mean: 'groom, son-in-law', line: 'hanamuko_k', hook: 'A woman (女) beside a young man standing ready: the groom.' },
+  { k: '営', r: 'ei', mean: 'to run a business', line: 'eigyou_k', hook: 'Lights over a roof above linked rooms: a building lit day and night, a business that is running.', like: '宮' },
+  { k: '官', r: 'kan', mean: 'official', line: 'keikan_k', hook: 'A roof over a stack of offices: a government official.', like: '館' },
+  { k: '延', r: 'en', mean: 'to extend, put off', line: 'enki_k', hook: 'A long stroke stretching along a path: to stretch out, to put off.', like: '誕' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
