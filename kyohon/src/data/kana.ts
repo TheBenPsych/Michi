@@ -1062,6 +1062,15 @@ export const KANJI: Kana[] = [
   { k: '挙', r: 'kyo', mean: 'to raise, to hold', line: 'senkyo_k', hook: 'Raised hands over a hand (手): hands going up to choose, to raise or to hold a vote.', like: '手' },
   { k: '票', r: 'hyou', mean: 'ballot, slip', line: 'touhyou_k', hook: 'West (西) over an altar shape: a small slip you hold up and show, a ballot.', like: '要' },
   { k: '候', r: 'kou', mean: 'season, weather', line: 'kikou_k', hook: 'A person beside a target with an arrow: waiting for the right moment, season and weather.' },
+  { k: '貿', r: 'bou', mean: 'trade', line: 'boueki_k', hook: 'A knife-cut shape over a shell (貝): shells swapped and cut into deals, trade.', like: '貸' },
+  { k: '易', r: 'yasa', mean: 'easy; to exchange', line: 'yasashii_kj', hook: 'The sun (日) over a sweeping tail: a lizard that changes colour easily, easy, or exchange.', like: '場' },
+  { k: '輸', r: 'yu', mean: 'to transport', line: 'yunyuu_k', hook: 'A car (車) beside a boat under a roof: goods loaded up and carried away, to transport.', like: '輪' },
+  { k: '仲', r: 'naka', mean: 'relationship, friend', line: 'nakama_k', hook: 'A person beside middle (中): the one in the middle of the group, a friend.', like: '中' },
+  { k: '辺', r: 'hen', mean: 'area, edge', line: 'konohen_k', hook: 'A knife (刀) riding along a road shape: the cut edge of a place, the area around.', like: '刀' },
+  { k: '位', r: 'i', mean: 'rank, place', line: 'ichii_k', hook: 'A person beside stand (立): where each person stands, rank or place.', like: '立' },
+  { k: '弓', r: 'yumi', mean: 'bow', line: 'yumi_k', hook: 'A bent, twisting line: the shape of a bow.', like: '引' },
+  { k: '矢', r: 'ya', mean: 'arrow', line: 'ya_k', hook: 'An arrowhead over a big (大) shape with feathers: an arrow.', like: '失' },
+  { k: '的', r: 'mato', mean: 'target', line: 'mato_k', hook: 'White (白) beside a ladle with a dot: the white bullseye in the middle, a target.', like: '約' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
