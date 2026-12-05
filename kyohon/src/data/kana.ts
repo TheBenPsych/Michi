@@ -675,6 +675,15 @@ export const KANJI: Kana[] = [
   { k: '甘', r: 'kan', mean: 'sweet', line: 'amai', hook: 'A mouth with something held inside it: sweet, you want to keep it there.' },
   { k: '辛', r: 'shin', mean: 'spicy; painful', line: 'karai', hook: 'A standing needle: sharp, stinging, spicy.' },
   { k: '苦', r: 'ku', mean: 'bitter; hard', line: 'nigai', hook: 'Grass on top of old (古): old herbs taste bitter.' },
+  { k: '肩', r: 'ken', mean: 'shoulder', line: 'kata_shoulder', hook: 'A door shape over flesh (月): the shoulder, where the arm swings open.' },
+  { k: '腰', r: 'you', mean: 'lower back; hips', line: 'koshi', hook: 'Flesh (月) beside important (要): the lower back, the body’s key joint.', like: '要' },
+  { k: '骨', r: 'kotsu', mean: 'bone', line: 'hone', hook: 'A joint on top of flesh (月): the bone inside.' },
+  { k: '箱', r: 'sou', mean: 'box', line: 'hako', hook: 'Bamboo on top of mutual (相): a box woven from bamboo strips.', like: '相' },
+  { k: '棚', r: 'hou', mean: 'shelf', line: 'tana', hook: 'Wood (木) beside two moons (月月): wooden shelves side by side.' },
+  { k: '壁', r: 'heki', mean: 'wall', line: 'kabe', hook: 'Earth (土) at the bottom of a tall structure: a wall.' },
+  { k: '床', r: 'shou', mean: 'floor; bed', line: 'yuka', hook: 'A tree (木) under a roof: the wooden floor of a house.' },
+  { k: '鏡', r: 'kyou', mean: 'mirror', line: 'kagami', hook: 'Metal (金) beside a person standing and looking: a mirror.' },
+  { k: '鳴', r: 'mei', mean: 'to ring; to cry (animal)', line: 'naru_ring', hook: 'A mouth (口) beside a bird (鳥): a bird singing, a bell ringing.', like: '鳥' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
