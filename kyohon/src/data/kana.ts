@@ -1296,6 +1296,15 @@ export const KANJI: Kana[] = [
   { k: '阪', r: 'saka', mean: 'slope (Osaka)', line: 'oosaka_k', hook: 'A hillside beside against (反): ground pushing back against you, a slope, as in 大阪.', like: '反' },
   { k: '創', r: 'sou', mean: 'to create, found', line: 'sougyou_k', hook: 'A storehouse (倉) beside a sword: cutting out something new, to create, to found.', like: '倉' },
   { k: '厚', r: 'atsu', mean: 'thick, warm-hearted', line: 'atsugi_k', hook: 'A cliff over the sun (日) over a child (子): a child wrapped up thick and warm under the cliff.', like: '原' },
+  { k: '途', r: 'to', mean: 'way, route', line: 'tochuu_k', hook: 'A road you walk along beside extra (余): the extra stretch you still have to go, on the way.', like: '余' },
+  { k: '踏', r: 'fu', mean: 'to step on', line: 'fumu_k', hook: 'A foot (足) beside water over the sun (日): splashing through puddles, to step on.', like: '路' },
+  { k: '抜', r: 'nu', mean: 'to pull out, overtake', line: 'oinuku_k', hook: 'A hand beside a dog breaking free: pulling out, slipping past, to overtake.', like: '技' },
+  { k: '適', r: 'teki', mean: 'suitable', line: 'tekitou_k', hook: 'Walking along a road beside an old ruler’s seal: going the proper way, suitable.' },
+  { k: '削', r: 'kezu', mean: 'to shave, cut down', line: 'kezuru_k', hook: 'A little moon beside a sword: shaving off thin slivers with a blade, to cut down.', like: '消' },
+  { k: '層', r: 'sou', mean: 'layer, storey', line: 'kousou_k', hook: 'A roof over increase (増) without its earth: floor upon floor added, layers.', like: '増' },
+  { k: '絡', r: 'raku', mean: 'to tie, connect', line: 'renraku_k', hook: 'Thread (糸) beside each (各): a thread tied to each person, to connect.', like: '格' },
+  { k: '将', r: 'shou', mean: 'commander; future', line: 'shourai_k', hook: 'Half a tree beside a hand measuring carefully: one who plans ahead and leads.' },
+  { k: '締', r: 'shi', mean: 'to tie tight, close', line: 'shimekiri_k', hook: 'Thread (糸) beside a ruler’s crown: pulling the knot tight, to close.', like: '絡' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
