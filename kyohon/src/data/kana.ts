@@ -954,6 +954,15 @@ export const KANJI: Kana[] = [
   { k: '漢', r: 'kan', mean: 'China; Chinese (as in 漢字)', line: 'kanji_k', hook: 'Water beside a figure in a grass hat over a big body: the Han river of China, and so Chinese characters.' },
   { k: '匠', r: 'takumi', mean: 'master craftsman', line: 'takumi', hook: 'A box holding an axe: a craftsman with a toolbox, a master of the trade.' },
   { k: '掛', r: 'ka', mean: 'to hang', line: 'kakeru_k', hook: 'A hand beside earth (土) piled twice and a little peg: hanging something up on a peg.' },
+  { k: '誰', r: 'dare', mean: 'who', line: 'dare_k', hook: 'Words (言) beside a little bird: words chirped out to ask “who?”' },
+  { k: '個', r: 'ko', mean: 'single item; counter for small things', line: 'ikko', hook: 'A person beside a firmly boxed-in shape: one solid thing on its own, a single item.' },
+  { k: '冊', r: 'satsu', mean: 'counter for books', line: 'issatsu', hook: 'Strips of bamboo tied together with a cord: a bound book.' },
+  { k: '打', r: 'u', mean: 'to hit, to strike', line: 'utsu', hook: 'A hand beside a nail shaped like a T: hammering with your hand, to hit.' },
+  { k: '投', r: 'na', mean: 'to throw', line: 'nageru', hook: 'A hand beside the right side of 役 (a hand gripping a weapon): flinging it hard, to throw.', like: '役' },
+  { k: '押', r: 'o', mean: 'to push, to press', line: 'osu_k', hook: 'A hand beside a shell shape with a tail: pressing down on it hard, to push.' },
+  { k: '曇', r: 'kumo', mean: 'cloudy', line: 'kumori', hook: 'The sun (日) over clouds (雲): the sun hidden by cloud, cloudy.', like: '雲' },
+  { k: '宇', r: 'u', mean: 'eaves; the universe', line: 'uchuujin', hook: 'A roof over a shape reaching high: the vast roof over everything, the universe.', like: '字' },
+  { k: '宙', r: 'chuu', mean: 'mid-air, space', line: 'uchuu', hook: 'A roof over reason (由): the empty air under the sky’s roof, space.', like: '由' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
