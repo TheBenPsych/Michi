@@ -1269,6 +1269,15 @@ export const KANJI: Kana[] = [
   { k: '授', r: 'ju', mean: 'to give, teach', line: 'kyouju_k', hook: 'A hand beside receive (受): handing over so someone can receive it, to give, to teach.', like: '受' },
   { k: '識', r: 'shiki', mean: 'to know, recognise', line: 'chishiki_k', hook: 'Words (言) beside a sound (音) and a spear: words and sounds you can tell apart, to know.', like: '職' },
   { k: '専', r: 'sen', mean: 'exclusive, specialty', line: 'senmon_k', hook: 'A spindle wound tight over a careful hand: all your attention on one thing, a specialty.' },
+  { k: '州', r: 'shuu', mean: 'state, province', line: 'kyuushuu_k', hook: 'A river (川) with three dots of land in it: land among rivers, a province.', like: '川' },
+  { k: '独', r: 'doku', mean: 'alone, unique', line: 'dokutoku_k', hook: 'An animal beside an insect (虫): a creature going its own way, alone, one of a kind.' },
+  { k: '評', r: 'hyou', mean: 'to judge, review', line: 'hyouban_k', hook: 'Words (言) beside a flat, level scale (平): weighing words evenly, to judge, a review.', like: '平' },
+  { k: '管', r: 'kan', mean: 'pipe, to manage', line: 'hokan_k', hook: 'Bamboo over an official (官): the official’s bamboo pipes, to manage, to look after.', like: '官' },
+  { k: '処', r: 'sho', mean: 'to deal with, place', line: 'taisho_k', hook: 'Walking legs beside a small table: stopping at a spot to deal with things, to deal with.' },
+  { k: '撃', r: 'geki', mean: 'to strike, attack', line: 'mokugeki_k', hook: 'A cart (車) and a striking arm over a hand (手): hitting hard, to strike.' },
+  { k: '幹', r: 'kan', mean: 'trunk, main part', line: 'kanjiyaku_k', hook: 'Sunrise through the grass, like morning (朝), beside a tall pole: the main trunk.', like: '朝' },
+  { k: '催', r: 'sai', mean: 'to hold, host', line: 'kaisai_k', hook: 'A person (人) beside a mountain (山) over a bird: calling everyone up the hill for an event, to hold.', like: '推' },
+  { k: '推', r: 'o', mean: 'to push, put forward', line: 'osu_suisen_k', hook: 'A hand beside a short-tailed bird: pushing the bird forward, to put forward.', like: '進' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
