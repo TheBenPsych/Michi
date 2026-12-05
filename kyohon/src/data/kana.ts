@@ -738,6 +738,15 @@ export const KANJI: Kana[] = [
   { k: '祭', r: 'sai', mean: 'festival', line: 'matsuri', hook: 'Meat and a hand over the altar sign: an offering at a festival.' },
   { k: '季', r: 'ki', mean: 'season', line: 'kisetsu', hook: 'Grain on top of a child (子): the season when the crops grow up.', like: '子' },
   { k: '節', r: 'setsu', mean: 'joint; season; to save', line: 'setsubun', hook: 'Bamboo on top, with knees below: the joints of bamboo, the turning points of the year.' },
+  { k: '預', r: 'yo', mean: 'to deposit; to leave in care', line: 'yokin', hook: 'Beforehand (予) beside a head: handing something over to be looked after.', like: '予' },
+  { k: '額', r: 'gaku', mean: 'amount; forehead; frame', line: 'kingaku', hook: 'A roof over a walking guest, beside a head: the forehead, and the sum written on a frame.' },
+  { k: '損', r: 'son', mean: 'loss; damage', line: 'son', hook: 'A hand beside a member (員): money slipping out of a hand, a loss.', like: '員' },
+  { k: '診', r: 'shin', mean: 'to examine (a patient)', line: 'shinsatsu', hook: 'Words (言) beside a person with long hair: a doctor talking and looking, examining.' },
+  { k: '検', r: 'ken', mean: 'to inspect', line: 'kensa', hook: 'A tree (木) beside a roof over people: checking timber closely, an inspection.', like: '険' },
+  { k: '療', r: 'ryou', mean: 'to heal; treatment', line: 'chiryou', hook: 'The sickness roof over a small bright fire: warm healing treatment.' },
+  { k: '災', r: 'sai', mean: 'disaster', line: 'saigai', hook: 'Flood waves on top of fire (火): water and fire, a disaster.', like: '火' },
+  { k: '害', r: 'gai', mean: 'harm; damage', line: 'saigai', hook: 'A roof over a mouth (口) with lines cut through it: harm done to a house.' },
+  { k: '避', r: 'hi', mean: 'to avoid', line: 'sakeru', hook: 'The moving-road sign beside a bent figure: stepping aside to avoid something.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
