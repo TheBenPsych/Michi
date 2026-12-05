@@ -990,6 +990,15 @@ export const KANJI: Kana[] = [
   { k: '甲', r: 'kou', mean: 'shell, armour, back of the hand', line: 'koushien_k', hook: 'A field (田) with a line poking out the bottom: a turtle’s shell, armour.', like: '由' },
   { k: '球', r: 'kyuu', mean: 'ball, sphere', line: 'yakyuu_k', hook: 'A jewel on the left beside a hand reaching for drops: a round jewel, a ball.' },
   { k: '粘', r: 'neba', mean: 'sticky, to stick at it', line: 'nebaru_k', hook: 'Rice (米) beside a mark over a mouth: rice that sticks, sticky, to hang on.', like: '料' },
+  { k: '愛', r: 'ai', mean: 'love', line: 'ai_k', hook: 'A hand reaching down over a heart (心), and feet walking slowly: someone you carry in your heart, love.', like: '受' },
+  { k: '幸', r: 'shiawa', mean: 'happiness, luck', line: 'shiawase_k', hook: 'Earth (土) on top of a ladder of crossed lines: a lucky charm that brings happiness.' },
+  { k: '福', r: 'fuku', mean: 'good fortune', line: 'koufuku_k', hook: 'The altar sign on the left beside a full storehouse (one, mouth, field): blessings, good fortune.' },
+  { k: '栗', r: 'kuri', mean: 'chestnut', line: 'kuri_k', hook: 'A spiky cap over a tree (木): the tree with spiky nuts, the chestnut.', like: '果' },
+  { k: '柿', r: 'kaki', mean: 'persimmon', line: 'kaki_k', hook: 'A tree (木) beside a market (市): the fruit at every autumn market, the persimmon.', like: '市' },
+  { k: '梨', r: 'nashi', mean: 'Japanese pear', line: 'nashi_k', hook: 'Profit (利) over a tree (木): a tree whose fruit sells well, the pear.', like: '利' },
+  { k: '老', r: 'rou', mean: 'old, elderly', line: 'roujin_k', hook: 'An old person bent over a walking stick: old, elderly.', like: '考' },
+  { k: '毛', r: 'ke', mean: 'hair, fur, wool', line: 'keito_kj', hook: 'A tuft of fur with its hairs curling up: hair, fur, wool.', like: '手' },
+  { k: '編', r: 'a', mean: 'to knit, to edit', line: 'amu_k', hook: 'Thread (糸) beside a door over a stack of pages: threads put together row by row, to knit.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
