@@ -756,6 +756,15 @@ export const KANJI: Kana[] = [
   { k: '燃', r: 'nen', mean: 'to burn', line: 'moeru', hook: 'Fire (火) beside naturally (然): it just burns and burns.', like: '然' },
   { k: '源', r: 'gen', mean: 'source; origin', line: 'shigen', hook: 'Water beside a field (原): where the water starts, the source.', like: '原' },
   { k: '染', r: 'sen', mean: 'to dye', line: 'someru', hook: 'Water and nine (九) over a tree (木): dipping cloth nine times to dye it.', like: '九' },
+  { k: '契', r: 'kei', mean: 'pledge; contract', line: 'keiyaku', hook: 'A notched tally and a blade over big (大): a deal carved into wood, a contract.', like: '大' },
+  { k: '約', r: 'yaku', mean: 'promise; about', line: 'keiyaku', hook: 'Thread beside a ladle holding one drop: tying things together, a promise.' },
+  { k: '賃', r: 'chin', mean: 'fee; rent; wages', line: 'yachin', hook: 'Duty (任) over money: what you must pay each month, rent.', like: '任' },
+  { k: '雲', r: 'kumo', mean: 'cloud', line: 'kumo', hook: 'Rain (雨) over a swirl of vapour: a cloud full of rain.', like: '雨' },
+  { k: '雷', r: 'kaminari', mean: 'thunder', line: 'kaminari', hook: 'Rain (雨) over a field (田): thunder rolling over the fields.', like: '雪' },
+  { k: '嵐', r: 'arashi', mean: 'storm', line: 'arashi', hook: 'Wind (風) under a mountain (山): a storm sweeping down the slope.', like: '風' },
+  { k: '利', r: 'ri', mean: 'profit; useful', line: 'benri', hook: 'Grain beside a blade: cutting the harvest, the gain and the use of it.' },
+  { k: '得', r: 'toku', mean: 'to gain', line: 'toku', hook: 'The going-person sign beside the sun over a hand: reaching out and gaining.' },
+  { k: '捨', r: 'sha', mean: 'to throw away', line: 'suteru', hook: 'A hand beside a roof over earth (土): throwing things out of the house.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
