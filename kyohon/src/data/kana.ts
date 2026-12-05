@@ -1323,6 +1323,15 @@ export const KANJI: Kana[] = [
   { k: '策', r: 'saku', mean: 'plan, measure', line: 'taisaku_k', hook: 'Bamboo over a thorny branch: a sharp stick you plan to use, a measure.', like: '第' },
   { k: '条', r: 'jou', mean: 'item, clause', line: 'jouken_k', hook: 'A walking foot over a tree (木): branches set out one by one, an item in a list.', like: '各' },
   { k: '維', r: 'i', mean: 'to hold, fibre', line: 'iji_k', hook: 'Thread (糸) beside a short-tailed bird: a cord that keeps holding on, to maintain.', like: '進' },
+  { k: '亡', r: 'bou', mean: 'to die, be lost', line: 'nakunaru_k', hook: 'A lid over a bent line: someone gone from under the roof, lost, to pass away.', like: '忘' },
+  { k: '統', r: 'tou', mean: 'to unite, lineage', line: 'dentou_k', hook: 'Thread (糸) beside a child growing up tall: many threads gathered into one line, to unite.', like: '流' },
+  { k: '武', r: 'bu', mean: 'warrior, military', line: 'bushi_k', hook: 'A spear over stop (止): one who stops trouble with a spear, a warrior.', like: '式' },
+  { k: '渉', r: 'shou', mean: 'to cross, deal with', line: 'koushou_k', hook: 'Water beside walk (歩): wading across a river, crossing over to deal with someone.', like: '歩' },
+  { k: '権', r: 'ken', mean: 'right, power', line: 'kenri_k', hook: 'Wood (木) beside a bird under grass: the high perch that gives a bird its power, a right.', like: '観' },
+  { k: '討', r: 'tou', mean: 'to examine, attack', line: 'kentou_k', hook: 'Words (言) beside a measuring hand: words weighed carefully, to examine.', like: '計' },
+  { k: '局', r: 'kyoku', mean: 'office, bureau', line: 'yuubinkyoku_k', hook: 'A clerk bent over a little window with a mouth (口) inside: a counter where you are served, an office.' },
+  { k: '副', r: 'fuku', mean: 'deputy, second', line: 'fukugyou_k', hook: 'A full jar beside a sword: a second blade kept close at hand, deputy, extra.', like: '福' },
+  { k: '氏', r: 'shi', mean: 'family name, Mr or Ms', line: 'shimei_k', hook: 'A root with a hook and a line through it: a family line, a surname.', like: '民' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
