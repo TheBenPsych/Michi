@@ -4,7 +4,7 @@ import { show, runSession, Stats, Card, nav, tagEl, Tag, help } from './engine';
 import { S, save, reset, learnKana, knows, dueItems, today, weak, grade, away, fadeSample, applyFadeCheck, fadingFirst, fadingCount, strength, needsRescue, markRescued, Size, Strength } from './store';
 import { planReminders, allowReminders, REMIND_TIMES } from './remind';
 import { STEPS, STEP_KANA, WORDS, L, PHRASES, storySoFar, STEP_ITEMS, phrase, CHAPTERS, where, grammar } from './data/content';
-import { markSvg } from './logo';
+import { shiruSvg } from './logo';
 import { dev, devOn, devOff, devJump, DEV_CODE } from './store';
 import { ROWS, ALL, kanaOf, ROW_NAMES, MARKED, KROWS, KALL, KMARKED, KANJI, kata, isKata, isKanji, SOUNDALIKE, soundAlike } from './data/kana';
 import { stepCards, kanaLesson } from './lessons';
@@ -24,15 +24,15 @@ import { progressRows, testOut } from './progress';
 import { corrections } from './extras';
 
 const top = (title: string, back: () => void = home) => h('div', { class: 'top' }, h('button', { class: 'x', 'aria-label': 'Back', onclick: back }, ic('back', '')), h('h2', null, title), h('span', { class: 'sp' }));
-/** The bottom bar on the five main screens. */
-type TabName = 'today' | 'course' | 'kana' | 'words' | 'shelf' | 'me';
-export const tabs = (cur: TabName) => h('nav', { class: 'tabs', 'aria-label': 'Main' }, h('div', { class: 'brand', 'aria-hidden': 'true' }, logo(), 'Shirube', dev.on ? h('span', { class: 'devtag' }, 'DEV') : null), ...([
-  ['today', 'Today', ic('home'), home], ['course', 'Course', ic('book'), chapterCover], ['kana', 'Practice', h('span', { class: 'ka', 'aria-hidden': 'true' }, 'あ'), practiceHub],
-  ['words', 'Words', ic('cards'), wordList], ['shelf', 'Shelf', ic('search'), () => shelf()], ['me', 'Me', ic('user'), me],
-] as [TabName, string, Node, () => void][]).map(([k, name, icon, go], i) => h('button', { 'aria-current': k === cur ? 'page' : null, onclick: () => { if (k !== cur) go(); } }, icon, h('span', null, name), k === 'kana' && newTools().length ? h('i', { class: 'tabdot', 'aria-label': 'New practice' }) : null, h('kbd', null, String(i + 1)))));
+/** The bottom bar (side menu on wide screens) on the five main screens. My words lives in the Shelf. */
+type TabName = 'today' | 'course' | 'kana' | 'shelf' | 'me';
+export const tabs = (cur: TabName | 'words') => { if (cur === 'words') cur = 'shelf'; return h('nav', { class: 'tabs', 'aria-label': 'Main' }, h('div', { class: 'brand', 'aria-hidden': 'true' }, logo(), 'Shirube', dev.on ? h('span', { class: 'devtag' }, 'DEV') : null), ...([
+  ['today', 'Today', ic('today'), home], ['course', 'Course', ic('course'), chapterCover], ['kana', 'Practice', ic('practice'), practiceHub],
+  ['shelf', 'Shelf', ic('shelf'), () => shelf()], ['me', 'Me', ic('me'), me],
+] as [TabName, string, Node, () => void][]).map(([k, name, icon, go], i) => h('button', { 'aria-current': k === cur ? 'page' : null, onclick: () => { if (k !== cur) go(); } }, icon, h('span', null, name), k === 'kana' && newTools().length ? h('i', { class: 'tabdot', 'aria-label': 'New practice' }) : null, h('kbd', null, String(i + 1))))); };
 const SEAL = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
-/** The way-marker logo, drawn in the current theme's colours. */
-const logo = () => { const s = h('span', { class: 'logo' }); s.innerHTML = markSvg('var(--accent)', 'var(--raise)'); return s; };
+/** Shiru, the Shirube dragon, in his simple icon form. */
+const logo = () => { const s = h('span', { class: 'logo' }); s.innerHTML = shiruSvg(); return s; };
 /** The chapter the learner is in (or the last one, once everything is finished). */
 const here = () => where(Math.min(S.step, STEPS.length - 1));
 const allDone = () => S.step >= STEPS.length;
@@ -461,10 +461,11 @@ function learnRow(i: number) {
 
 
 /* ---------- words ---------- */
-function wordList() {
+export function wordList() {
   const ws = WORDS.filter((w) => S.items[`w:${w.id}`]), ps = PHRASES.filter((p) => S.items[`p:${p.id}`]);
   show(h('div', { class: 'pg wpg' },
-    h('div', { class: 'hello' }, h('h1', null, 'Words'), h('span', { class: 'hint' }, `${ws.length} words · ${ps.length} phrases`)),
+    h('div', { class: 'hello' }, h('h1', null, 'My words'), h('button', { class: 'link', onclick: () => shelf() }, 'Shelf')),
+    h('p', { class: 'hint' }, `${ws.length} words · ${ps.length} phrases`),
     !ws.length && !ps.length ? h('p', { class: 'p muted' }, 'Words and phrases appear here as you meet them in the chapters.') : null,
     ws.length ? h('div', { class: 'wg' }, ...ws.map((w) => h('button', { class: 'wc', onclick: () => sayLine(w.id) }, ill(w.scene), [...L[w.id].ja].every(knows) ? h('b', { lang: 'ja' }, L[w.id].ja) : rl(w.id), h('small', null, L[w.id].en), h('span', { class: 'pb' }, ic('sound', ''))))) : null,
     ps.length ? h('p', { class: 'ey', style: { marginTop: '6px' } }, 'Phrases') : null,

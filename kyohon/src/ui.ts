@@ -43,6 +43,11 @@ const PATHS: Record<string, string> = {
   cards: '<rect x="3" y="7" width="13" height="14" rx="3"/><path d="M8 3h10a3 3 0 0 1 3 3v11"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+  today: '<path d="M4 11 L12 4 L20 11 V20 H4Z"/><path d="M10 20 V14 H14 V20"/>',
+  course: '<path d="M4 5 H10 Q12 5 12 7 V20 Q12 18 10 18 H4Z"/><path d="M20 5 H14 Q12 5 12 7 V20 Q12 18 14 18 H20Z"/>',
+  practice: '<path d="M5 17 L15 7 L18 10 L8 20 H5Z"/><path d="M14 6 L17 3 L21 7 L18 10"/>',
+  shelf: '<circle cx="11" cy="11" r="6"/><path d="M16 16 L20 20"/>',
+  me: '<circle cx="12" cy="8" r="4"/><path d="M4 21 Q4 14 12 14 Q20 14 20 21"/>',
 };
 export function ic(name: keyof typeof PATHS | string, cls = 'ico'): HTMLElement {
   const s = document.createElement('span');

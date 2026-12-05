@@ -8,7 +8,7 @@ import { load, ready, search, Entry, Hit, kanjiInfo, wordsWith, tokenize, ruby, 
 import { sayLine, sayText } from './audio';
 import { strokeAnim } from './strokes';
 import { quizFor, rl, choose, shuffle, pick } from './cards';
-import { tabs } from './screens';
+import { tabs, wordList } from './screens';
 import { cameraButtons, canCamera } from './realia';
 
 type Tab = 'dict' | 'grammar' | 'kanji' | 'read';
@@ -71,7 +71,7 @@ export function shelf(tab: Tab = TAB) {
   }
   show(h('div', { class: 'pg shelf' },
     h('div', { class: 'hello' }, h('h1', null, 'Shelf'), h('span', { class: 'hint' }, 'Look up anything')),
-    h('div', { class: 'seg shseg', role: 'group' }, segBtn('dict', 'Dictionary'), segBtn('grammar', 'Grammar'), segBtn('kanji', 'Kanji'), segBtn('read', 'Read')),
+    h('div', { class: 'seg shseg', role: 'group' }, segBtn('dict', 'Dictionary'), segBtn('grammar', 'Grammar'), segBtn('kanji', 'Kanji'), segBtn('read', 'Read'), h('button', { 'aria-pressed': 'false', onclick: () => wordList() }, 'My words')),
     tab === 'read' ? null : input, box), tabs('shelf'));
   fill();
 }

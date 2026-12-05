@@ -1,23 +1,25 @@
-// Renders the Shirube name seal (標 stamp) as the Android launcher icons and the Windows icon source.
+// Renders Shiru, the Shirube dragon (simple form, on cream), as the Android launcher icons and the Windows icon source.
 // Run: node scripts/make-icons.cjs   then for Windows: npx tauri icon scripts/icon-1024.png
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 const RES = path.resolve(__dirname, '../android/app/src/main/res');
 const D = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 };
-const BG = '#F6F0E4', SEAL = '#B5432B';
+const BG = '#F6F0E4';
 // Same drawing as src/logo.ts (read from it so the two never drift).
 const src = fs.readFileSync(path.resolve(__dirname, '../src/logo.ts'), 'utf8');
-const HYO = src.match(/HYO = '([^']+)'/)[1];
-const art = (seal, cut) => `<rect x="30" y="30" width="48" height="48" rx="8" fill="${seal}"/><rect x="33.5" y="33.5" width="41" height="41" rx="5" fill="none" stroke="${cut}" stroke-width="1.3"/><g transform="translate(36 35.5) scale(.036)"><path d="${HYO}" fill="${cut}"/></g>`;
+const SHIRU = src.match(/SHIRU = '([^']+)'/)[1];
+const art = () => SHIRU;
+// Android 13 themed icon: one-colour silhouette with the eyes, nostrils and smile cut out.
+const monoMask = SHIRU.replace(/#(2B2520|185E52|FFF)\b/gi, '#000').replace(/#[0-9A-F]{6}\b/gi, (c) => (c === '#000000' ? c : '#fff'));
 // kind: sq / round = legacy icon with paper background; fg = adaptive foreground (transparent);
 // mono = Android 13 themed icon (seal with the kanji cut out); win = seal alone, edge to edge (Windows).
 const svg = (kind) => {
-  if (kind === 'win') return `<svg viewBox="29.5 29.5 49 49" xmlns="http://www.w3.org/2000/svg">${art(SEAL, BG)}</svg>`;
-  if (kind === 'mono') return `<svg viewBox="0 0 108 108" xmlns="http://www.w3.org/2000/svg"><defs><mask id="m"><rect width="108" height="108" fill="#fff"/><rect x="33.5" y="33.5" width="41" height="41" rx="5" fill="none" stroke="#000" stroke-width="1.3"/><g transform="translate(36 35.5) scale(.036)"><path d="${HYO}" fill="#000"/></g></mask></defs><rect x="30" y="30" width="48" height="48" rx="8" fill="#000" mask="url(#m)"/></svg>`;
+  if (kind === 'win') return `<svg viewBox="18 18 72 72" xmlns="http://www.w3.org/2000/svg"><rect x="18" y="18" width="72" height="72" rx="16" fill="${BG}"/>${art()}</svg>`;
+  if (kind === 'mono') return `<svg viewBox="0 0 108 108" xmlns="http://www.w3.org/2000/svg"><defs><mask id="m">${monoMask}</mask></defs><rect width="108" height="108" fill="#000" mask="url(#m)"/></svg>`;
   // Legacy icons show the 72-unit visible area of the 108 canvas, so crop to 18..90.
   const vb = kind === 'fg' ? '0 0 108 108' : '18 18 72 72';
-  return `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${kind === 'fg' ? '' : `<rect width="108" height="108" fill="${BG}"/>`}${art(SEAL, BG)}</svg>`;
+  return `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${kind === 'fg' ? '' : `<rect width="108" height="108" fill="${BG}"/>`}${art()}</svg>`;
 };
 const page = (size, kind) => `<!doctype html><style>html,body{margin:0;width:${size}px;height:${size}px;background:transparent}
 .b{width:100%;height:100%;overflow:hidden;border-radius:${kind === 'round' ? '50%' : kind === 'sq' ? '22%' : '0'}}
