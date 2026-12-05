@@ -765,6 +765,15 @@ export const KANJI: Kana[] = [
   { k: '利', r: 'ri', mean: 'profit; useful', line: 'benri', hook: 'Grain beside a blade: cutting the harvest, the gain and the use of it.' },
   { k: '得', r: 'toku', mean: 'to gain', line: 'toku', hook: 'The going-person sign beside the sun over a hand: reaching out and gaining.' },
   { k: '捨', r: 'sha', mean: 'to throw away', line: 'suteru', hook: 'A hand beside a roof over earth (土): throwing things out of the house.' },
+  { k: '鍋', r: 'nabe', mean: 'pot', line: 'nabe', hook: 'Metal (金) beside a mouth over an inside: a metal pot with food in it.', like: '銀' },
+  { k: '焼', r: 'yaku', mean: 'to grill; to bake', line: 'yaku', hook: 'Fire (火) beside a tall stack: fire under food, grilling it.' },
+  { k: '卵', r: 'tamago', mean: 'egg', line: 'tamago', hook: 'Two halves of a shell with a yolk dot in each: an egg.' },
+  { k: '登', r: 'nobo', mean: 'to climb', line: 'noboru', hook: 'Two feet walking at the top over a raised stand: climbing up step by step.', like: '発' },
+  { k: '森', r: 'mori', mean: 'forest', line: 'mori', hook: 'Three trees (木): a forest. Two trees are a wood (林).', like: '林' },
+  { k: '湖', r: 'mizuumi', mean: 'lake', line: 'mizuumi', hook: 'Water beside an old (古) face and the moon (月): old still water under the moon, a lake.', like: '海' },
+  { k: '混', r: 'kon', mean: 'to mix; crowded', line: 'konzatsu', hook: 'Water beside the sun over a pair: everything mixing together.' },
+  { k: '雑', r: 'zatsu', mean: 'mixed; rough', line: 'konzatsu', hook: 'Nine (九) and a tree beside a bird: all sorts of birds in one tree, a jumble.', like: '集' },
+  { k: '券', r: 'ken', mean: 'ticket', line: 'shokken', hook: 'Two hands over a blade: a slip cut off for you, a ticket.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
