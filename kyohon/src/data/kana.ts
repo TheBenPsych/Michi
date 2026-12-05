@@ -792,6 +792,15 @@ export const KANJI: Kana[] = [
   { k: '猫', r: 'neko', mean: 'cat', line: 'neko', hook: 'The animal sign beside sprouts over a field (田): a cat hunting in the field.', like: '犬' },
   { k: '迷', r: 'mayo', mean: 'to get lost', line: 'mayou', hook: 'Rice (米) on the moving road: grains scattered in all directions, losing your way.', like: '米' },
   { k: '困', r: 'koma', mean: 'to be in trouble', line: 'komaru', hook: 'A tree (木) boxed in (口): a tree with no room to grow, in trouble.', like: '国' },
+  { k: '粉', r: 'kona', mean: 'powder; flour', line: 'kona', hook: 'Rice (米) beside a split (分): grain split into powder, flour.', like: '米' },
+  { k: '糖', r: 'tou', mean: 'sugar', line: 'toubun', hook: 'Rice (米) beside a big house: the sweet stuff kept in a rich house, sugar.', like: '粉' },
+  { k: '塩', r: 'shio', mean: 'salt', line: 'shio', hook: 'Earth (土) beside a person over a dish: salt scraped from the earth into a dish.' },
+  { k: '定', r: 'tei', mean: 'fixed; to decide', line: 'yotei', hook: 'A roof over a foot standing firm: something settled under a roof, decided.', like: '正' },
+  { k: '期', r: 'ki', mean: 'period; term', line: 'kikan', hook: 'A basket beside the moon (月): time counted in moons, a period.' },
+  { k: '満', r: 'man', mean: 'full', line: 'manzoku', hook: 'Water beside a vessel covered with grass: filled to the brim.', like: '両' },
+  { k: '船', r: 'fune', mean: 'ship', line: 'fune', hook: 'A boat beside eight (八) over a mouth (口): a ship carrying many people.' },
+  { k: '湾', r: 'wan', mean: 'bay', line: 'toukyouwan', hook: 'Water beside a bow under a cover: water curving like a bow, a bay.', like: '湖' },
+  { k: '陽', r: 'you', mean: 'sun; sunshine', line: 'taiyou', hook: 'A hill beside the sun (日) over rays: sunshine on a hillside.', like: '場' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
