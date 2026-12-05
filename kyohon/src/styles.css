@@ -606,3 +606,23 @@ small.who{color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-sp
 .mepg .hello .cog svg{width:24px;height:24px}
 .opt.again{align-self:center;min-width:12rem;text-align:center}
 .recback{display:flex;flex-direction:column;gap:8px}
+/* Paper-cut pictures and the cast */
+.ill .pc>*:not(text){filter:url(#pcut)}
+.ill .grain{mix-blend-mode:multiply;pointer-events:none}
+:root.simplepics .ill .pc>*{filter:none}:root.simplepics .ill .grain{display:none}
+[data-theme="dark"] .ill .grain{opacity:.22}
+.motion .ill .pbob{animation:pbob 2.8s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes pbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px) scaleY(1.01)}}
+.motion .ill .pblink{animation:pblink 4.2s infinite;transform-box:fill-box;transform-origin:50% 50%}
+@keyframes pblink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.motion .ill .pwave{animation:pwave 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:0% 100%}
+@keyframes pwave{0%,100%{transform:rotate(0)}50%{transform:rotate(-14deg)}}
+.motion .ill .ptalk{animation:ptalk .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 0%}
+@keyframes ptalk{from{transform:scaleY(.4)}to{transform:scaleY(1)}}
+@media (prefers-reduced-motion:reduce){.ill .pbob,.ill .pblink,.ill .pwave,.ill .ptalk{animation:none!important}}
+/* Shiru */
+.shiru{display:block;height:auto;max-width:100%;align-self:center}
+[data-theme="dark"] .shiru{filter:brightness(.88) saturate(.9)}
+.shiru-row{display:flex;align-items:center;gap:14px}
+.shiru-row .shiru{flex:none}
+.welshiru{margin:8px auto 0}

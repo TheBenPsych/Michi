@@ -13,7 +13,7 @@ export interface Item {
 }
 export type Rhythm = 'daily' | 'often' | 'sometimes';
 export type Size = 2 | 6 | 15;
-export interface Settings { theme: 'auto' | 'light' | 'dark'; lightPal: string; darkPal: string; sfx: boolean; motion: boolean; speech: boolean; strict: boolean; paper: boolean; warm: 3 | 5 | 10; text: 0 | 1 | 2; rhythm: Rhythm; size: Size; remind: number; /** Reader furigana: only over kanji not yet learned, over all, or none. */ furi: 'new' | 'all' | 'none' }
+export interface Settings { theme: 'auto' | 'light' | 'dark'; lightPal: string; darkPal: string; sfx: boolean; motion: boolean; speech: boolean; strict: boolean; paper: boolean; warm: 3 | 5 | 10; text: 0 | 1 | 2; rhythm: Rhythm; size: Size; remind: number; /** Reader furigana: only over kanji not yet learned, over all, or none. */ furi: 'new' | 'all' | 'none'; /** Flat pictures without the paper-cut shadows and grain. */ simple: boolean }
 /** A word saved from the dictionary (reviewed as item d:word|reading). */
 export interface Saved { w: string; r: string; en: string; day: number }
 /** A text pasted or shared into the reader. */
@@ -69,7 +69,7 @@ export const dev = { on: flag() };
 /** The secret code that unlocks dev tools (typed on the Me page). */
 export const DEV_CODE = 'shirube-dev';
 const fresh = (): State => ({ started: false, step: 0, pos: 0, kana: [], base: [], items: {}, warmDay: 0, lastDay: 0, backDay: 0, hooks: {}, log: {}, saved: {}, texts: [], slips: {}, cando: {}, plan: null, tools: [], me: {}, journal: {}, gaps: [], fixes: [], out: { read: 0, listen: 0, talk: 0, write: 0 }, outDay: { day: 0, done: [] },
-  settings: { theme: 'auto', lightPal: 'paper', darkPal: 'night', sfx: true, motion: true, speech: true, strict: false, paper: false, warm: 3, text: 0, rhythm: 'daily', size: 6, remind: -1, furi: 'new' } });
+  settings: { theme: 'auto', lightPal: 'paper', darkPal: 'night', sfx: true, motion: true, speech: true, strict: false, paper: false, warm: 3, text: 0, rhythm: 'daily', size: 6, remind: -1, furi: 'new', simple: false } });
 export const DAY = 86400000;
 export const today = (now = Date.now()) => Math.floor((now - new Date(now).getTimezoneOffset() * 60000) / DAY);
 const GAPS = [1, 2, 4, 7, 14, 30];

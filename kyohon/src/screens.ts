@@ -1,4 +1,5 @@
 /** The screens around the lessons: welcome, today, chapter cover, step results, warm-up, kana trainer, words, level check and Me. */
+import { shiru } from './shiru';
 import { h, jp, ic } from './ui';
 import { show, runSession, Stats, Card, nav, tagEl, Tag, help } from './engine';
 import { S, save, reset, learnKana, knows, dueItems, today, weak, grade, away, fadeSample, applyFadeCheck, fadingFirst, fadingCount, strength, needsRescue, markRescued, Size, Strength } from './store';
@@ -41,6 +42,7 @@ export function applySettings() {
   const dark = S.settings.theme === 'dark' || (S.settings.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   document.documentElement.dataset.palette = dark ? S.settings.darkPal : S.settings.lightPal;
+  document.documentElement.classList.toggle('simplepics', S.settings.simple);
   document.documentElement.style.setProperty('--fs', ['16px', '18px', '20px'][S.settings.text]);
 }
 
@@ -52,10 +54,11 @@ export function onResize() { if (document.querySelector('#app .view .kc')) kanaC
 export function welcome() {
   const feat = (cls: string, icon: string, text: string) => h('div', { class: 'row', style: { gap: '12px' } }, h('span', { class: `ib ${cls}`, style: { width: '36px', height: '36px', borderRadius: '12px', display: 'grid', placeItems: 'center' } }, ic(icon)), h('span', null, text));
   show(h('div', { class: 'pg' },
-    h('div', { style: { position: 'relative' } }, ill('morning'), h('span', { class: 'jp', 'aria-hidden': 'true', style: { position: 'absolute', left: '14px', top: '14px', width: '54px', height: '54px', borderRadius: '18px', background: 'var(--raise)', color: 'var(--on-accent)', display: 'grid', placeItems: 'center', fontSize: '30px', fontWeight: '700', boxShadow: '0 6px 16px rgba(0,0,0,.18)' } }, logo())),
+    ill('morning'),
     h('p', { class: 'ey', style: { marginTop: '8px' } }, 'Shirube 標'),
     h('h1', { class: 'lt', style: { fontSize: '1.85rem', lineHeight: '1.15', letterSpacing: '-.015em' } }, 'Learn Japanese properly, a few minutes at a time.'),
-    feat('listen', 'ear', 'Hear real Japanese voices'), feat('speak', 'mic', 'Speak, and see what was understood'), feat('read', 'pen', 'Write every letter with your finger')),
+    feat('listen', 'ear', 'Hear real Japanese voices'), feat('speak', 'mic', 'Speak, and see what was understood'), feat('read', 'pen', 'Write every letter with your finger'),
+    shiru('hello', 150, 'welshiru')),
   h('div', { class: 'ft' },
     h('button', { class: 'btn', onclick: () => { S.started = true; save(); startStep(); } }, 'Start with your first word'),
     h('button', { class: 'link c', onclick: levelCheck }, 'I already know some Japanese'),
@@ -140,7 +143,7 @@ export function home() {
             return h('li', { class: state }, h('span', { class: 'n' }, p.done ? ic('check', '') : String(i + 1)), h('span', { class: 't' }, h('b', null, p.t), h('small', null, p.sub)), h('span', { class: 'hint' }, p.done ? 'Done' : `${p.mins} min`));
           })) : null,
           plan.some((p) => !p.done) ? h('button', { class: 'btn', onclick: () => startToday(size) }, firstOpen > 0 ? `Continue: ${plan[firstOpen].t.toLowerCase().replace(/^chapter \d+ · /, '')}` : 'Start')
-            : h('p', { class: 'hint' }, 'Nothing is due. Learn a new row of letters in the kana trainer, or come back tomorrow.'),
+            : h('div', { class: 'shiru-row' }, shiru('sleep', 84), h('p', { class: 'hint' }, 'Nothing is due. Learn a new row of letters in the kana trainer, or come back tomorrow.')),
           h('p', { class: 'hint c' }, ...sizeLinks),
           !done && holdNew() ? h('p', { class: 'hint' }, 'Quite a lot has faded, so today is review first. You can still open the next step from Course.') : null,
           prev ? h('div', { class: 'lastl' }, h('span', null, h('span', { class: 'muted' }, 'Last time'), ` · ${prev.title}`), h('button', { class: 'link', onclick: replayLast }, ic('play', 'ico sm'), 'Replay')) : null),
@@ -173,7 +176,7 @@ export function home() {
 function welcomeBack() {
   const done = allDone(), story = storySoFar(Math.min(S.step, STEPS.length)), w = here();
   show(h('div', { class: 'pg' },
-    h('p', { class: 'ey', style: { color: 'var(--muted)' } }, 'Today'), h('h1', { class: 'lt', style: { fontSize: '1.75rem' } }, 'Good to see you'),
+    h('div', { class: 'shiru-row' }, shiru('hello', 92), h('div', null, h('p', { class: 'ey', style: { color: 'var(--muted)' } }, 'Today'), h('h1', { class: 'lt', style: { fontSize: '1.75rem' } }, 'Good to see you'))),
     h('div', { class: 'card', style: { gap: '6px' } }, h('span', { class: 'hint' }, 'Where you were'),
       h('b', null, done ? `Chapter ${CHAPTERS.length} · complete` : `Chapter ${w.ch + 1} · Step ${w.i + 1} of ${w.count}: ${STEPS[S.step].title}`),
       story.length ? h('div', { class: 'sofar' }, ...story.map((t) => h('p', null, t))) : null),
@@ -355,6 +358,7 @@ function chapterResult(stats: Stats, ch: number) {
   const missed = Object.keys(S.items).filter(weak).slice(0, 4);
   const date = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
   show(h('div', { class: 'pg' },
+    shiru('seal', 150),
     h('div', { class: 'cert' },
       h('p', { class: 'ey', style: { color: 'var(--muted)' } }, `Chapter ${ch + 1} · complete`), h('h2', { class: 'lt' }, c.title),
       h('p', { class: 'p muted' }, `You can now ${c.can}.`),
@@ -518,7 +522,7 @@ export function wordList() {
   show(h('div', { class: 'pg wpg' },
     h('div', { class: 'hello' }, h('h1', null, 'My words'), h('button', { class: 'link', onclick: () => shelf() }, 'Shelf')),
     h('p', { class: 'hint' }, `${ws.length} words · ${ps.length} phrases`),
-    !ws.length && !ps.length ? h('p', { class: 'p muted' }, 'Words and phrases appear here as you meet them in the chapters.') : null,
+    !ws.length && !ps.length ? h('div', { class: 'shiru-row' }, shiru('think', 84), h('p', { class: 'p muted' }, 'Words and phrases appear here as you meet them in the chapters.')) : null,
     ws.length ? h('div', { class: 'wg' }, ...ws.map((w) => h('button', { class: 'wc', onclick: () => sayLine(w.id) }, ill(w.scene), [...L[w.id].ja].every(knows) ? h('b', { lang: 'ja' }, L[w.id].ja) : rl(w.id), h('small', null, L[w.id].en), h('span', { class: 'pb' }, ic('sound', ''))))) : null,
     ps.length ? h('p', { class: 'ey', style: { marginTop: '6px' } }, 'Phrases') : null,
     ps.length ? h('div', { class: 'list2' }, ...ps.map((p) => h('button', { class: 'rowcard', style: { boxShadow: 'none', borderRadius: '0' }, onclick: () => sayLine(p.id) },
@@ -544,12 +548,14 @@ function levelCheck() {
 
 /* ---------- settings controls ---------- */
 function seg<T extends string | number | boolean>(cur: T, choices: [T, string][], set: (v: T) => void) {
-  return h('div', { class: 'seg', role: 'group' }, ...choices.map(([v, name]) => h('button', { 'aria-pressed': String(v === cur), onclick: () => { set(v); save(); applySettings(); me(); } }, name)));
+  return h('div', { class: 'seg', role: 'group' }, ...choices.map(([v, name]) => h('button', { 'aria-pressed': String(v === cur), onclick: () => { set(v); save(); applySettings(); meAgain(); } }, name)));
 }
 
+/** Redraws whichever Me page is showing (Me itself, or Settings on a phone), so a toggle keeps you where you are. */
+let meAgain: () => void = () => me();
 /** A row of round swatches for picking a paper theme. */
 function pals(cur: string, list: [string, string, string, string][], set: (v: string) => void) {
-  return h('div', { class: 'pals', role: 'group' }, ...list.map(([id, name, bg, ac]) => h('button', { 'aria-pressed': String(id === cur), 'aria-label': name, onclick: () => { set(id); save(); applySettings(); me(); } },
+  return h('div', { class: 'pals', role: 'group' }, ...list.map(([id, name, bg, ac]) => h('button', { 'aria-pressed': String(id === cur), 'aria-label': name, onclick: () => { set(id); save(); applySettings(); meAgain(); } },
     h('span', { class: 'sw', style: { background: bg } }, h('i', { style: { background: ac } })), name)));
 }
 
@@ -591,6 +597,7 @@ function transferRow() {
 
 /* ---------- me (progress and settings) ---------- */
 function me() {
+  meAgain = me;
   const s = S.settings, onOff: [boolean, string][] = [[true, 'On'], [false, 'Off']];
   const wordsMet = WORDS.filter((w) => S.items[`w:${w.id}`]).length + PHRASES.filter((p) => S.items[`p:${p.id}`]).length;
   let armed = false;
@@ -628,7 +635,9 @@ function me() {
       h('div', { class: 'li', style: { flexDirection: 'column', alignItems: 'stretch', gap: '8px' } }, h('span', null, 'Dark paper'), pals(s.darkPal, DARK_PALS, (v) => { s.darkPal = v; })),
       li('Text size', seg(s.text, [[0, 'A'], [1, 'A+'], [2, 'A++']], (v) => { s.text = v; })),
       li('Sound effects', seg(s.sfx, onOff, (v) => { s.sfx = v; })),
-      li('Movement', seg(s.motion, onOff, (v) => { s.motion = v; }))),
+      li('Movement', seg(s.motion, onOff, (v) => { s.motion = v; })),
+      h('div', { class: 'li', style: { flexDirection: 'column', alignItems: 'stretch', gap: '8px' } }, h('span', null, 'Pictures'), seg(s.simple, [[false, 'Paper-cut'], [true, 'Simple']], (v) => { s.simple = v; }),
+        h('span', { class: 'hint' }, 'Simple drops the paper shadows and grain: flatter, and a little lighter on older phones.'))),
     grp('Phone and computer', transferRow()),
     h('div', { class: 'grp' }, h('span', null, 'Updates'), updateRows()),
     wide() ? grp('Keyboard',
@@ -644,7 +653,7 @@ function me() {
       'The dictionary uses JMdict and KANJIDIC2, the property of the Electronic Dictionary Research and Development Group, used under their licence (Creative Commons Attribution-ShareAlike 4.0): edrdg.org. Stroke order from KanjiVG by Ulrich Apel (CC BY-SA 3.0). Voices recorded with Microsoft Edge neural voices Nanami and Keita.'))),
     versionLine());
   const cog = h('button', { class: 'x cog', 'aria-label': 'Settings', onclick: () => meSettings() }, ic('gear', ''));
-  const meSettings = () => { show(h('div', { class: 'pg mepg' }, h('div', { class: 'top' }, h('button', { class: 'x', 'aria-label': 'Back', onclick: me }, ic('back', '')), h('h2', null, 'Settings'), h('span', { class: 'sp' })), settingsCol()), tabs('me')); };
+  const meSettings = () => { meAgain = meSettings; const sc = [...document.querySelectorAll<HTMLElement>('#app .view, #app .view .pg')].map((e) => e.scrollTop), wy = window.scrollY; show(h('div', { class: 'pg mepg' }, h('div', { class: 'top' }, h('button', { class: 'x', 'aria-label': 'Back', onclick: me }, ic('back', '')), h('h2', null, 'Settings'), h('span', { class: 'sp' })), settingsCol()), tabs('me')); document.querySelectorAll<HTMLElement>('#app .view, #app .view .pg').forEach((e, i) => { e.scrollTop = sc[i] ?? 0; }); window.scrollTo(0, wy); };
   show(h('div', { class: 'pg mepg' },
     h('div', { class: 'hello' }, h('h1', null, 'Me'), wide() ? null : cog),
     h('div', { class: 'dcol c1' }, cando, h('span', { class: 'hint' }, 'Missing a day costs nothing. After a break, a short catch-up picks up where you left off.'), memoryMap(), progressRows(me)),
