@@ -1197,6 +1197,15 @@ export const KANJI: Kana[] = [
   { k: '漂', r: 'tadayo', mean: 'to drift', line: 'tadayou_k', hook: 'Water beside a ticket (票): a slip of paper drifting on the water.', like: '票' },
   { k: '泡', r: 'awa', mean: 'bubble, foam', line: 'awa_k', hook: 'Water beside wrap (包): water wrapped round air, a bubble.', like: '包' },
   { k: '溺', r: 'obo', mean: 'to drown', line: 'oboreru_k', hook: 'Water beside weak (弱): too weak in the water, to drown.', like: '弱' },
+  { k: '全', r: 'zen', mean: 'whole, all', line: 'zenbu_k', hook: 'A roof over a jewel: everything kept safe under one roof, whole, all.', like: '金' },
+  { k: '数', r: 'kazu', mean: 'number, count', line: 'kazu_k', hook: 'Rice (米) over a woman (女), beside a tapping hand: counting grains one by one, number.' },
+  { k: '無', r: 'mu', mean: 'nothing, without', line: 'muri_k', hook: 'A dancer with long sleeves over fire dots: everything burned away, nothing.' },
+  { k: '育', r: 'iku', mean: 'to raise, grow up', line: 'taiiku_k', hook: 'A baby upside down over flesh (月): a newborn being fed and raised, to grow up.', like: '有' },
+  { k: '助', r: 'tasu', mean: 'to help', line: 'tasukeru_k', hook: 'A stack beside strength (力): adding your strength to the pile, to help.', like: '加' },
+  { k: '追', r: 'o', mean: 'to chase', line: 'ou_k', hook: 'A road shape carrying a stack of things: following along the road, to chase.', like: '迫' },
+  { k: '現', r: 'gen', mean: 'present, appear', line: 'genkin_k', hook: 'A jewel beside see (見): what you can see right in front of you, the present.', like: '見' },
+  { k: '情', r: 'jou', mean: 'feeling, emotion', line: 'kanjou_k', hook: 'A heart beside blue (青): the colours of the heart, feelings.', like: '晴' },
+  { k: '活', r: 'katsu', mean: 'lively, active', line: 'seikatsu_k', hook: 'Water beside a tongue (舌): fresh and wet, lively, alive.', like: '話' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
