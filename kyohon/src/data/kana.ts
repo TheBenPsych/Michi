@@ -1287,6 +1287,15 @@ export const KANJI: Kana[] = [
   { k: '修', r: 'shuu', mean: 'to study, repair', line: 'shuusei_k', hook: 'A person (人) beside a stick, a hand and three strands of hair: grooming and polishing, to study, to fix.' },
   { k: '拡', r: 'kaku', mean: 'to expand', line: 'kakudai_k', hook: 'A hand beside wide (広): spreading it out wide, to expand.', like: '広' },
   { k: '承', r: 'shou', mean: 'to receive, agree', line: 'shouchi_k', hook: 'Hands lifting something up from below: to receive it, to agree.' },
+  { k: '署', r: 'sho', mean: 'office, station', line: 'busho_k', hook: 'A net over a person (者): officials gathered under one net, an office, a station.', like: '暑' },
+  { k: '順', r: 'jun', mean: 'order, turn', line: 'junban_k', hook: 'A river (川) beside a bowed head: water flowing along in order, a turn.', like: '川' },
+  { k: '素', r: 'su', mean: 'plain, element', line: 'sunao_k', hook: 'Thread (糸) hanging under a growing plant: raw, undyed thread, plain and honest.' },
+  { k: '禁', r: 'kin', mean: 'to forbid', line: 'kinshi_k', hook: 'Woods (林) over an altar (示): a sacred grove you must not enter, forbidden.', like: '林' },
+  { k: '普', r: 'fu', mean: 'common, widely', line: 'futsuu_k', hook: 'People lined up side by side (並) over the sun (日): the sun shines on everyone alike, ordinary.', like: '並' },
+  { k: '模', r: 'mo', mean: 'model, pattern', line: 'mohan_k', hook: 'A tree (木) beside the sun sinking into the grass: a wooden mould to copy, a model.', like: '募' },
+  { k: '阪', r: 'saka', mean: 'slope (Osaka)', line: 'oosaka_k', hook: 'A hillside beside against (反): ground pushing back against you, a slope, as in 大阪.', like: '反' },
+  { k: '創', r: 'sou', mean: 'to create, found', line: 'sougyou_k', hook: 'A storehouse (倉) beside a sword: cutting out something new, to create, to found.', like: '倉' },
+  { k: '厚', r: 'atsu', mean: 'thick, warm-hearted', line: 'atsugi_k', hook: 'A cliff over the sun (日) over a child (子): a child wrapped up thick and warm under the cliff.', like: '原' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
