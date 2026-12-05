@@ -78,21 +78,31 @@ export function chapterPractice(ch: number): { k: string; name: string; sub: str
   for (const x of SIT as { step: number; title: string }[]) if (inChOpen(x.step)) out.push({ k: '話', name: x.title, sub: 'Situations · answer out loud', go: () => runSit(x as Parameters<typeof runSit>[0]) });
   return out;
 }
-const rowOf = (k: string, name: string, sub: string, go: () => void, isNew = false) => h('button', { class: 'rowcard', onclick: go },
-  h('span', { class: 'ib read jp', style: { fontSize: '1.3rem' } }, k), h('span', { class: 'tx' }, h('b', null, name, isNew ? h('span', { class: 'chip ok newchip' }, 'New') : null), h('span', { class: 'hint' }, sub)), ic('chev', 'ico'));
+const rowOf = (k: string, name: string, sub: string, go: () => void, isNew = false, tone = 'read') => h('button', { class: 'rowcard', onclick: go },
+  h('span', { class: `ib ${tone} jp`, style: { fontSize: '1.3rem' } }, k), h('span', { class: 'tx' }, h('b', null, name, isNew ? h('span', { class: 'chip ok newchip' }, 'New') : null), h('span', { class: 'hint' }, sub)), ic('chev', 'ico'));
 
+/** Practice tools grouped by skill, in the order a learner usually reaches for them. */
+const GROUPS: [string, string, string[]][] = [
+  ['Letters and writing', 'read', ['kana', 'typing']],
+  ['Grammar and forms', 'read', ['gym', 'clinic', 'keigo']],
+  ['Listening', 'listen', ['sound', 'dictation', 'speed']],
+  ['Speaking', 'speak', ['situations', 'pitch', 'walk', 'realtalk']],
+  ['Reading', 'good', ['library', 'docs', 'seasons']],
+];
 export function practiceHub() {
-  const tools = toolList(), open = tools.filter((t) => t.at < 0 || reached(t.at)), later = tools.filter((t) => !open.includes(t)).sort((x, y) => x.at - y.at);
+  const tools = toolList(), isOpen = (t: Tool) => t.at < 0 || reached(t.at);
   const ch = where(Math.min(Math.max(0, S.step - 1), STEP_ITEMS.length - 1)).ch;
-  const forCh = [...chapterPractice(ch), ...(ch > 0 ? chapterPractice(ch - 1) : [])].slice(0, 5);
-  show(h('div', { class: 'pg' }, h('div', { class: 'hello' }, h('h1', null, 'Practice'), h('span', { class: 'hint' }, 'Beside the course, any time')),
-    h('p', { class: 'hint' }, 'Nothing here is graded. Each tool opens when the course has taught what it needs, and fills up as you go.'),
-    forCh.length ? h('p', { class: 'ey' }, `For chapter ${ch + 1} · ${CHAPTERS[ch].title}`) : null,
-    ...forCh.map((x) => rowOf(x.k, x.name, x.sub, x.go)),
-    forCh.length ? h('p', { class: 'ey' }, 'All tools') : null,
-    ...open.map((t) => rowOf(t.k, t.name, t.sub, () => openTool(t), t.at >= 0 && !S.tools.includes(t.id))),
-    later.length ? h('p', { class: 'ey' }, 'Coming up in the course') : null,
-    later.length ? h('div', { class: 'list2 plist' }, ...later.map((t) => h('div', { class: 'li' }, h('span', { class: 'shw wide' }, h('span', null, t.name), h('span', { class: 'hint' }, opensLine(t.at))), h('span', { class: 'jp hint', lang: 'ja' }, t.k)))) : null),
+  const forCh = [...chapterPractice(ch), ...(ch > 0 ? chapterPractice(ch - 1) : [])].slice(0, 6);
+  const grouped = GROUPS.map(([name, tone, ids]) => [name, tone, ids.map((id) => tools.find((t) => t.id === id)).filter((t): t is Tool => !!t)] as const);
+  const loose = tools.filter((t) => !GROUPS.some((g) => g[2].includes(t.id)));
+  if (loose.length) grouped[grouped.length - 1][2].push(...loose);
+  show(h('div', { class: 'pg phub' }, h('div', { class: 'hello' }, h('h1', null, 'Practice'), h('span', { class: 'hint' }, 'Beside the course, any time')),
+    forCh.length ? h('div', { class: 'forch' }, h('p', { class: 'ey' }, `For chapter ${ch + 1} · ${CHAPTERS[ch].title}`),
+      h('div', { class: 'strip' }, ...forCh.map((x) => h('button', { class: 'fchip', onclick: x.go }, h('span', { class: 'jp', lang: 'ja' }, x.k), h('span', { class: 'tx' }, h('b', null, x.name), h('small', null, x.sub)))))) : null,
+    h('div', { class: 'pgroups' }, ...grouped.map(([name, tone, list]) => h('section', { class: 'pgroup' }, h('p', { class: 'ey' }, name),
+      ...list.map((t) => isOpen(t) ? rowOf(t.k, t.name, t.sub, () => openTool(t), t.at >= 0 && !S.tools.includes(t.id), tone)
+        : h('div', { class: 'rowcard locked', 'aria-disabled': 'true' }, h('span', { class: 'ib jp', lang: 'ja', style: { fontSize: '1.3rem' } }, t.k), h('span', { class: 'tx' }, h('b', null, t.name), h('span', { class: 'hint' }, opensLine(t.at)))))))),
+    h('p', { class: 'hint' }, 'Nothing here is graded. Each tool opens when the course has taught what it needs, and fills up as you go.')),
   tabs('kana'));
 }
 

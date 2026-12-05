@@ -128,7 +128,7 @@ export const findMistake = (ids: string[], tier: Tier, item?: string): Card => (
       const row = h('div', { class: 'jp', lang: 'ja' });
       L[x].chunks.forEach((c, i) => {
         const hit = li === bad && i === spot.i;
-        const b = h('button', { class: 'chip', onclick: () => {
+        const b = h('button', { class: 'chip dchip', onclick: () => {
           if (tapped) return; tapped = true; sfx('tap'); b.classList.add('no');
           if (hit) fixStep(b); else finish(false, `The mistake was ${wrongChunk[0]}.`);
         } }, chunkEl(hit ? wrongChunk : c));

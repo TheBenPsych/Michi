@@ -8,7 +8,7 @@ import { shiruSvg } from './logo';
 import { dev, devOn, devOff, devJump, DEV_CODE } from './store';
 import { ROWS, ALL, kanaOf, ROW_NAMES, MARKED, KROWS, KALL, KMARKED, KANJI, kata, isKata, isKanji, SOUNDALIKE, soundAlike } from './data/kana';
 import { stepCards, kanaLesson } from './lessons';
-import { rl, quizFor, recallSound, recallLetter, writeKana, spell, typeSound, shuffle, pick, sayIt, compareSounds, pairHear } from './cards';
+import { rl, quizFor, recallCard, recallSound, recallLetter, writeKana, spell, typeSound, shuffle, pick, sayIt, compareSounds, pairHear } from './cards';
 import { ill } from './art';
 import { sayLine, sayKana, sfx } from './audio';
 import { strokeAnim } from './strokes';
@@ -216,7 +216,10 @@ function rescueCards(): Card[] {
   return [compare, writeKana(a, 'trace'), writeKana(b, 'trace'), ...shuffle([recallLetter(a), recallLetter(b), recallSound(a), recallSound(b)])];
 }
 function review(ids: string[], title: string, back: () => void = quit) {
-  const cards = [...rescueCards(), ...ids.map(quizFor).filter((c): c is Card => !!c)];
+  // Warm-ups are mostly recall-then-show (say it to yourself, tap Show, mark yourself); every third item stays a real quiz to keep the marks honest.
+  const warm = title === 'Warm-up' || title === 'Two-minute review';
+  const cardOf = (id: string, i: number) => (warm && i % 3 !== 2 ? recallCard(id) ?? quizFor(id) : quizFor(id));
+  const cards = [...rescueCards(), ...ids.map(cardOf).filter((c): c is Card => !!c)];
   if (!cards.length) { if (title === 'Warm-up') { S.warmDay = today(); save(); } return parts.length ? nextPart() : back(); }
   runSession({ cards, onExit: back, onDone: (stats) => {
     if (title === 'Warm-up' || title === 'Two-minute review') { S.warmDay = today(); save(); }
@@ -594,17 +597,19 @@ function me() {
   const wipe = h('button', { class: 'link c', onclick: () => { if (!armed) { armed = true; wipe.textContent = 'Tap again to erase all progress'; return; } reset(); applySettings(); welcome(); } }, 'Start over from the beginning');
   const li = (name: string, ctl: Node) => h('div', { class: 'li' }, name, ctl);
   const grp = (name: string, ...rows: Node[]) => h('div', { class: 'grp' }, h('span', null, name), h('div', { class: 'list2' }, ...rows));
-  show(h('div', { class: 'pg mepg' },
-    h('div', { class: 'hello' }, h('h1', null, 'Me')),
-    h('div', { class: 'dcol c1' },
-    h('div', { class: 'card', style: { gap: '10px' } },
-      h('div', { class: 'stats', style: { padding: '4px 0' } },
-        h('div', null, h('b', null, String(S.kana.length)), h('span', null, 'letters')),
-        h('div', null, h('b', null, String(wordsMet)), h('span', null, 'words and phrases')),
-        h('div', null, h('b', null, allDone() ? `${CHAPTERS.length}` : `${here().ch + 1}.${here().i + 1}`), h('span', null, allDone() ? 'chapters done' : 'chapter and step'))),
-      h('span', { class: 'hint' }, 'Missing a day costs nothing. After a break, a short catch-up picks up where you left off.')),
-    memoryMap(), progressRows(me)),
-    h('div', { class: 'dcol c2' },
+  const doneCh = CHAPTERS.map((c, i) => [c, i] as const).filter(([, i]) => chState(i).done);
+  const lvl = levelOf(here().ch), inLvl = CHAPTERS.map((_, i) => i).filter((i) => levelOf(i) === lvl), lvlDone = inLvl.filter((i) => chState(i).done).length;
+  const cando = h('div', { class: 'card cando', style: { gap: '10px' } },
+    h('span', { class: 'hh' }, h('b', null, 'You can now'), h('span', { class: 'hint' }, `${doneCh.length} ${doneCh.length === 1 ? 'chapter' : 'chapters'} done`)),
+    doneCh.length ? h('ul', { class: 'ticks' }, ...doneCh.slice(-4).reverse().map(([c]) => h('li', null, ic('check', ''), c.can.replace(/^./, (x) => x.toUpperCase()))))
+      : h('p', { class: 'hint' }, 'Finish your first chapter and what you can do in Japanese starts to collect here.'),
+    h('div', { class: 'lvbar' }, h('span', { class: 'hh' }, h('b', null, lvl), h('span', { class: 'hint' }, `${lvlDone} of ${inLvl.length} chapters`)),
+      h('div', { class: 'prog' }, h('i', { style: { width: `${(100 * lvlDone) / Math.max(1, inLvl.length)}%` } }))),
+    h('div', { class: 'stats', style: { padding: '4px 0' } },
+      h('div', null, h('b', null, String(S.kana.length)), h('span', null, 'letters')),
+      h('div', null, h('b', null, String(wordsMet)), h('span', null, 'words and phrases')),
+      h('div', null, h('b', null, allDone() ? `${CHAPTERS.length}` : `${here().ch + 1}.${here().i + 1}`), h('span', null, allDone() ? 'chapters done' : 'chapter and step'))));
+  const settingsCol = (): Node => h('div', { class: 'dcol c2' },
     grp('Study',
       h('div', { class: 'li', style: { flexDirection: 'column', alignItems: 'stretch', gap: '8px' } }, h('span', null, 'How often do you study?'),
         seg(s.rhythm, [['daily', 'Most days'], ['often', 'Weekly'], ['sometimes', 'When I can']], (v) => { s.rhythm = v; }),
@@ -637,7 +642,13 @@ function me() {
     dev.on ? devTools() : null,
     h('div', { class: 'grp' }, h('span', null, 'Sources'), h('div', { class: 'list2' }, h('p', { class: 'hint', style: { padding: '12px 16px' } },
       'The dictionary uses JMdict and KANJIDIC2, the property of the Electronic Dictionary Research and Development Group, used under their licence (Creative Commons Attribution-ShareAlike 4.0): edrdg.org. Stroke order from KanjiVG by Ulrich Apel (CC BY-SA 3.0). Voices recorded with Microsoft Edge neural voices Nanami and Keita.'))),
-    versionLine())),
+    versionLine());
+  const cog = h('button', { class: 'x cog', 'aria-label': 'Settings', onclick: () => meSettings() }, ic('gear', ''));
+  const meSettings = () => { show(h('div', { class: 'pg mepg' }, h('div', { class: 'top' }, h('button', { class: 'x', 'aria-label': 'Back', onclick: me }, ic('back', '')), h('h2', null, 'Settings'), h('span', { class: 'sp' })), settingsCol()), tabs('me')); };
+  show(h('div', { class: 'pg mepg' },
+    h('div', { class: 'hello' }, h('h1', null, 'Me'), wide() ? null : cog),
+    h('div', { class: 'dcol c1' }, cando, h('span', { class: 'hint' }, 'Missing a day costs nothing. After a break, a short catch-up picks up where you left off.'), memoryMap(), progressRows(me)),
+    wide() ? settingsCol() : null),
   tabs('me'));
 }
 
