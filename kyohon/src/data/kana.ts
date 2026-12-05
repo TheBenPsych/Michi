@@ -621,6 +621,15 @@ export const KANJI: Kana[] = [
   { k: '晴', r: 'ha', mean: 'clear up', line: 'hare', hook: 'The sun (日) beside blue (青): a clear sky.', like: '青' },
   { k: '雪', r: 'yuki', mean: 'snow', line: 'yuki', hook: 'Rain (雨) above a hand sweeping: snow you have to clear.', like: '雨' },
   { k: '降', r: 'kō', mean: 'fall; get off', line: 'furu', hook: 'A hill on the left and feet stepping down on the right: coming down.' },
+  { k: '込', r: 'ko', mean: 'go in; crowded', line: 'komu', hook: 'Something going in (入) along a road (⻌): squeezing in, getting crowded.', like: '入' },
+  { k: '寄', r: 'yo', mean: 'drop by, come near', line: 'yoru_stop', hook: 'A roof over something strange: stopping in somewhere on the way.' },
+  { k: '越', r: 'etsu', mean: 'cross over', line: 'hikkosu', hook: 'Running (走) on the left, a weapon on the right: crossing over to the other side.' },
+  { k: '優', r: 'yū', mean: 'gentle; excellent', line: 'yasashii_kind', hook: 'A person (亻) beside a heavy heart: someone gentle with other people’s worries.' },
+  { k: '美', r: 'bi', mean: 'beauty', line: 'utsukushii', hook: 'A sheep on top of something big (大): a fine, beautiful animal.' },
+  { k: '恥', r: 'haji', mean: 'shame', line: 'hazukashii', hook: 'An ear (耳) beside a heart (心): your ears go red and your heart feels it.' },
+  { k: '泊', r: 'haku', mean: 'stay the night', line: 'tomaru', hook: 'Water (氵) beside white (白): a boat tied up for the night.', like: '白' },
+  { k: '荷', r: 'ni', mean: 'load, luggage', line: 'nimotsu', hook: 'Grass on top of what (何): whatever you carry on your back.', like: '何' },
+  { k: '置', r: 'chi', mean: 'put, place', line: 'oku', hook: 'A net on top over something standing upright: putting it down in its place.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
