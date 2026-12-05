@@ -1332,6 +1332,15 @@ export const KANJI: Kana[] = [
   { k: '局', r: 'kyoku', mean: 'office, bureau', line: 'yuubinkyoku_k', hook: 'A clerk bent over a little window with a mouth (口) inside: a counter where you are served, an office.' },
   { k: '副', r: 'fuku', mean: 'deputy, second', line: 'fukugyou_k', hook: 'A full jar beside a sword: a second blade kept close at hand, deputy, extra.', like: '福' },
   { k: '氏', r: 'shi', mean: 'family name, Mr or Ms', line: 'shimei_k', hook: 'A root with a hook and a line through it: a family line, a surname.', like: '民' },
+  { k: '委', r: 'i', mean: 'to entrust, committee', line: 'iinkai_k', hook: 'A rice plant over a woman (女): leaving the harvest in her hands, to entrust.', like: '季' },
+  { k: '義', r: 'gi', mean: 'duty, right conduct', line: 'giri_k', hook: 'A sheep (羊) over a hand holding a spear: doing the right thing yourself, duty.', like: '議' },
+  { k: '郎', r: 'rou', mean: 'young man, son', line: 'shinrou_k', hook: 'Good (良) beside a village flag: a fine young man from the village.', like: '良' },
+  { k: '攻', r: 'kou', mean: 'to attack', line: 'kougeki_k', hook: 'Craft (工) beside a hand with a stick: striking at the wall, to attack.', like: '改' },
+  { k: '兵', r: 'hei', mean: 'soldier', line: 'heishi_k', hook: 'A hill (丘) over two legs: a soldier standing guard on the hill.', like: '丘' },
+  { k: '隊', r: 'tai', mean: 'squad, troop', line: 'taichou_k', hook: 'A hill sign beside a heavy animal under a lid: a group pushing up the hill together, a squad.' },
+  { k: '況', r: 'kyou', mean: 'situation', line: 'joukyou_k', hook: 'Water beside an elder brother (兄): big brother checking the water level, how things stand.', like: '兄' },
+  { k: '及', r: 'kyuu', mean: 'to reach, extend', line: 'fukyuu_k', hook: 'A hand reaching out from behind to catch a person: to reach, to spread to.' },
+  { k: '抗', r: 'kou', mean: 'to resist', line: 'kougi_k', hook: 'A hand beside a lid on a stand: pushing back hard, to resist.', like: '航' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
