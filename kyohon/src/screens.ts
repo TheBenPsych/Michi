@@ -27,7 +27,7 @@ const top = (title: string, back: () => void = home) => h('div', { class: 'top' 
 /** The bottom bar (side menu on wide screens) on the five main screens. My words lives in the Shelf. */
 type TabName = 'today' | 'course' | 'kana' | 'shelf' | 'me';
 export const tabs = (cur: TabName | 'words') => { if (cur === 'words') cur = 'shelf'; return h('nav', { class: 'tabs', 'aria-label': 'Main' }, h('div', { class: 'brand', 'aria-hidden': 'true' }, logo(), 'Shirube', dev.on ? h('span', { class: 'devtag' }, 'DEV') : null), ...([
-  ['today', 'Today', ic('today'), home], ['course', 'Course', ic('course'), chapterCover], ['kana', 'Practice', ic('practice'), practiceHub],
+  ['today', 'Today', ic('today'), home], ['course', 'Course', ic('course'), course], ['kana', 'Practice', ic('practice'), practiceHub],
   ['shelf', 'Shelf', ic('shelf'), () => shelf()], ['me', 'Me', ic('me'), me],
 ] as [TabName, string, Node, () => void][]).map(([k, name, icon, go], i) => h('button', { 'aria-current': k === cur ? 'page' : null, onclick: () => { if (k !== cur) go(); } }, icon, h('span', null, name), k === 'kana' && newTools().length ? h('i', { class: 'tabdot', 'aria-label': 'New practice' }) : null, h('kbd', null, String(i + 1))))); };
 const SEAL = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
@@ -75,18 +75,20 @@ const knownPhrases = () => PHRASES.filter((p) => S.items[`p:${p.id}`]).map((p) =
 let parts: (() => void)[] = [];
 function nextPart() { const f = parts.shift(); if (f) f(); else home(); }
 const quit = () => { parts = []; home(); };
-function planOf(size: Size) {
+type PlanRow = { icon: string; t: string; sub: string; mins: number; go: () => void; done?: boolean };
+function planOf(size: Size): PlanRow[] {
   const done = allDone(), due = S.warmDay === today() ? [] : dueItems(reviewCap(size));
-  const out: [string, string, () => void][] = [];
-  if (size === 2) { const ids = due.length ? due : fadingFirst(6); if (ids.length) out.push(['redo', `Review · ${ids.length} items most likely to fade`, () => review(ids, 'Two-minute review')]); return out; }
-  if (due.length) out.push(['redo', `Warm-up · ${due.length} items, the most faded first`, () => review(due, 'Warm-up')]);
-  if (!done && holdNew()) out.push(['redo', 'Extra review · new material waits until these settle', () => review(fadingFirst(8), 'Extra review')]);
-  else if (!done) out.push(['book', `Chapter ${here().ch + 1}, step ${here().i + 1} · ${STEPS[S.step].title}`, startStep]);
-  else out.push(['pen', 'Kana practice', practice]);
-  if (size === 15 && knownPhrases().length) out.push(['mic', 'Speaking · say three phrases aloud', speakPractice]);
+  const out: PlanRow[] = [], warmMins = (n: number) => Math.max(1, Math.min(size, Math.round(n / 3)));
+  if (size === 2) { const ids = due.length ? due : fadingFirst(6); if (ids.length) out.push({ icon: 'redo', t: 'Two-minute review', sub: `${ids.length} items most likely to fade`, mins: 2, go: () => review(ids, 'Two-minute review') }); return out; }
+  if (S.warmDay === today() && Object.keys(S.items).length) out.push({ icon: 'redo', t: 'Warm-up', sub: 'Done for today', mins: 0, go: () => undefined, done: true });
+  else if (due.length) out.push({ icon: 'redo', t: 'Warm-up', sub: `${due.length} items, the most faded first`, mins: warmMins(due.length), go: () => review(due, 'Warm-up') });
+  if (!done && holdNew()) out.push({ icon: 'redo', t: 'Extra review', sub: 'New material waits until these settle', mins: 3, go: () => review(fadingFirst(8), 'Extra review') });
+  else if (!done) out.push({ icon: 'book', t: `Chapter ${here().ch + 1} · step ${here().i + 1}`, sub: STEPS[S.step].title, mins: STEPS[S.step].mins, go: startStep });
+  else out.push({ icon: 'pen', t: 'Kana practice', sub: 'Keep every letter fresh', mins: 4, go: practice });
+  if (size === 15 && knownPhrases().length) out.push({ icon: 'mic', t: 'Speaking', sub: 'Say three phrases aloud', mins: 2, go: speakPractice });
   return out;
 }
-function startToday(size: Size) { parts = planOf(size).map((p) => p[2]); nextPart(); }
+function startToday(size: Size) { parts = planOf(size).filter((p) => !p.done).map((p) => p.go); nextPart(); }
 
 export function home() {
   if (!S.started) return welcome();
@@ -94,6 +96,10 @@ export function home() {
   if (away() >= 3 && S.backDay !== today() && Object.values(S.items).filter((i) => i.seen).length >= 4) return welcomeBack();
   const done = allDone(), n = Math.min(S.step, STEPS.length - 1), st = STEPS[n], w = here(), size = S.settings.size, plan = planOf(size);
   const setSize = (v: Size) => { S.settings.size = v; save(); home(); };
+  const sl = (v: Size, t: string) => h('button', { class: 'link', onclick: () => setSize(v) }, t);
+  const sizeLinks: (Node | string)[] = size === 2 ? ['More time? ', sl(6, '6 min'), ' or ', sl(15, '15 min')] : size === 6 ? ['Short on time? ', sl(2, '2 min'), ' · Longer? ', sl(15, '15 min')] : ['Less time? ', sl(6, '6 min'), ' or ', sl(2, '2 min')];
+  const firstOpen = Math.max(0, plan.findIndex((p) => !p.done)), prev = S.step > 0 ? STEPS[Math.min(S.step, STEPS.length) - 1] : null;
+  const replayLast = () => { const ids = STEP_ITEMS[Math.min(S.step, STEPS.length) - 1].filter((id) => S.items[id] && quizFor(id)); review(ids.slice(0, 8), 'Last time', home); };
   const hero = done
     ? h('div', { class: 'hero' }, ill('sign'), h('div', { class: 'in2' }, h('p', { class: 'ey' }, `Chapter ${CHAPTERS.length} · complete`), h('h2', null, `Chapter ${CHAPTERS.length + 1} is being written`),
         h('p', { class: 'hint' }, 'Until then, your daily session and the kana trainer keep everything fresh, and you can learn more rows of letters ahead.')))
@@ -127,12 +133,17 @@ export function home() {
       story.length ? h('div', { class: 'card dsk', style: { gap: '8px' } }, h('span', { class: 'ey' }, 'Story so far'), ...story.map((t) => h('p', { class: 'muted' }, t))) : null),
     h('div', { class: 'dcol side' },
       h('div', { class: 'dcol c2' },
-        h('div', { class: 'card', style: { gap: '12px' } },
-          h('b', null, 'How long have you got?'),
-          h('div', { class: 'radio', role: 'group', 'aria-label': 'Session length' }, ...([2, 6, 15] as const).map((m) => h('button', { 'aria-pressed': String(size === m), onclick: () => setSize(m) }, `${m} min`))),
-          plan.length ? h('div', { class: 'plan' }, ...plan.map(([icon, t]) => h('span', null, ic(icon), t))) : h('p', { class: 'hint' }, 'Nothing is due. Learn a new row of letters in the kana trainer, or come back tomorrow.'),
-          plan.length ? h('button', { class: 'btn', onclick: () => startToday(size) }, 'Start') : null,
-          !done && holdNew() ? h('p', { class: 'hint' }, 'Quite a lot has faded, so today is review first. You can still open the next step from Course.') : null),
+        h('div', { class: 'card tplan', style: { gap: '10px' } },
+          h('span', { class: 'hh' }, h('b', null, "Tonight's plan"), plan.some((p) => !p.done) ? h('span', { class: 'hint' }, `about ${plan.reduce((n, p) => n + p.mins, 0)} min`) : null),
+          plan.length ? h('ol', { class: 'steps' }, ...plan.map((p, i) => {
+            const state = p.done ? 'done' : i === firstOpen ? 'now' : 'next';
+            return h('li', { class: state }, h('span', { class: 'n' }, p.done ? ic('check', '') : String(i + 1)), h('span', { class: 't' }, h('b', null, p.t), h('small', null, p.sub)), h('span', { class: 'hint' }, p.done ? 'Done' : `${p.mins} min`));
+          })) : null,
+          plan.some((p) => !p.done) ? h('button', { class: 'btn', onclick: () => startToday(size) }, firstOpen > 0 ? `Continue: ${plan[firstOpen].t.toLowerCase().replace(/^chapter \d+ · /, '')}` : 'Start')
+            : h('p', { class: 'hint' }, 'Nothing is due. Learn a new row of letters in the kana trainer, or come back tomorrow.'),
+          h('p', { class: 'hint c' }, ...sizeLinks),
+          !done && holdNew() ? h('p', { class: 'hint' }, 'Quite a lot has faded, so today is review first. You can still open the next step from Course.') : null,
+          prev ? h('div', { class: 'lastl' }, h('span', null, h('span', { class: 'muted' }, 'Last time'), ` · ${prev.title}`), h('button', { class: 'link', onclick: replayLast }, ic('play', 'ico sm'), 'Replay')) : null),
         memTotal ? h('div', { class: 'card dsk', style: { gap: '10px' } },
           h('span', { class: 'hh' }, h('b', null, 'Your memory'), h('span', { class: 'hint' }, due.length ? `${due.length} due for review` : 'Nothing due today')),
           h('div', { class: 'mbar', 'aria-hidden': 'true' }, h('i', { class: 'g', style: { width: `${(100 * mem.solid) / memTotal}%` } }), h('i', { class: 'a', style: { width: `${(100 * mem.fading) / memTotal}%` } })),
@@ -222,28 +233,66 @@ function speakPractice() {
   runSession({ cards: ids.map((id) => sayIt({ id, cue: phrase(id).cue, scene: phrase(id).scene, item: `p:${id}` })), onExit: quit, onDone: nextPart });
 }
 
-/* ---------- chapter cover (Course) ---------- */
+/* ---------- Course: the contents page, and a chapter's cover ---------- */
+/** Which JLPT level a chapter belongs to (by its 0-based index). N2 and N1 are still being written. */
+const LEVELS = ['N5', 'N4', 'N3', 'N2', 'N1'] as const;
+type Level = (typeof LEVELS)[number];
+const levelOf = (i: number): Level => (i <= 58 ? 'N5' : i <= 103 ? 'N4' : 'N3');
+let courseLvl: Level | null = null, courseQ = '';
+const chState = (i: number) => {
+  const x = CHAPTERS[i], f = where(STEPS.indexOf(x.steps[0])).first, end = f + x.steps.length;
+  return { f, end, done: S.step >= end, now: S.step >= f && S.step < end };
+};
+/** The table of contents: a level switch, a search box and the chapters, with the current one opened up. */
+function contents(open: number, onPick: (i: number) => void): Node {
+  const lvl = courseLvl ?? levelOf(here().ch);
+  const list = h('div', { class: 'list2' });
+  const fill = () => {
+    const qq = courseQ.trim().toLowerCase();
+    const rows = CHAPTERS.map((x, i) => [x, i] as const).filter(([x, i]) => (qq ? `${i + 1} ${x.title} ${x.can}`.toLowerCase().includes(qq) : levelOf(i) === lvl));
+    list.replaceChildren(...rows.map(([x, i]) => {
+      const st = chState(i), cur = here().ch === i && !allDone();
+      const hint = st.done ? 'Done' : st.now ? `Step ${S.step - st.f + 1} of ${x.steps.length}` : dev.on ? 'Open (dev)' : i === here().ch + 1 ? 'Up next' : `${x.steps.length} steps`;
+      const row = h('button', { class: `li${st.done ? ' done' : ''}`, 'aria-current': i === open ? 'page' : null, onclick: () => onPick(i) },
+        h('span', { class: 'n' }, st.done ? ic('check', '') : String(i + 1)), h('span', { class: 't' }, x.title), h('span', { class: 'hint' }, hint));
+      if (!cur || qq) return row;
+      const from = Math.max(0, S.step - st.f - 1), ahead = x.steps.map((y, k) => [y, k] as const).slice(from, from + 4);
+      const more = x.steps.length - from - ahead.length;
+      return h('div', { class: 'chopen' }, row, h('ol', { class: 'steps' }, ...ahead.map(([y, k]) => {
+        const state = st.f + k < S.step ? 'done' : st.f + k === S.step ? 'now' : 'next';
+        return h('li', { class: state }, h('span', { class: 'n' }, state === 'done' ? ic('check', '') : String(k + 1)), h('span', { class: 't' }, h('b', null, y.title), h('small', null, y.sub)), h('span', { class: 'hint' }, state === 'done' ? 'Done' : `${y.mins} min`));
+      })), more > 0 ? h('button', { class: 'link', onclick: () => onPick(i) }, `${more} more ${more === 1 ? 'step' : 'steps'} · open chapter`) : null);
+    }), ...(qq && !rows.length ? [h('div', { class: 'li' }, h('span', { class: 'hint' }, 'No chapter matches that.'))] : []),
+      ...(!qq && !rows.length ? [h('div', { class: 'li' }, h('span', { class: 'hint' }, `${lvl} chapters are being written. They open here as soon as they are ready.`))] : []));
+  };
+  fill();
+  const search = h('input', { class: 'csearch', type: 'search', placeholder: 'Find a chapter', 'aria-label': 'Find a chapter', value: courseQ, oninput: (e: Event) => { courseQ = (e.target as HTMLInputElement).value; fill(); } });
+  return h('div', { class: 'grp chl' },
+    h('div', { class: 'radio lv', role: 'group', 'aria-label': 'Level' }, ...LEVELS.map((l) => h('button', { 'aria-pressed': String(l === lvl), onclick: () => { courseLvl = l; courseQ = ''; onPick(-1); } }, l))),
+    search, list);
+}
+/** The Course tab: the contents page on a phone, contents beside the open chapter on a wide screen. */
+function course() { if (wide()) return chapterCover(here().ch); courseList(); }
+function courseList() {
+  show(h('div', { class: 'pg clist' }, h('div', { class: 'hello' }, h('div', null, h('p', { class: 'ey', style: { color: 'var(--muted)' } }, `${Math.min(S.step, STEPS.length)} of ${STEPS.length} steps`), h('h1', null, 'Course'))),
+    contents(here().ch, (i) => (i < 0 ? courseList() : chapterCover(i)))), tabs('course'));
+  const cur = document.querySelector('.clist .chopen'); cur?.scrollIntoView({ block: 'center' });
+}
 function chapterCover(ch = here().ch) {
   const c = CHAPTERS[ch], first = where(STEPS.indexOf(c.steps[0])).first, cur = S.step - first, inThis = cur >= 0 && cur < c.steps.length;
   show(h('div', { class: 'pg course' },
+    h('div', { class: 'dcol c2 dsk' }, contents(ch, (i) => chapterCover(i < 0 ? ch : i))),
     h('div', { class: 'dcol c1' },
-      h('div', { class: 'cover' }, ill(c.cover)),
-      h('p', { class: 'ey' }, `Chapter ${ch + 1}`), h('h1', { class: 'lt', style: { fontSize: '1.75rem' } }, c.title),
+      h('div', { class: 'cover' }, ill(c.cover), wide() ? null : h('button', { class: 'back', 'aria-label': 'Contents', onclick: courseList }, ic('back', ''))),
+      h('p', { class: 'ey' }, `Chapter ${ch + 1} · ${levelOf(ch)}`), h('h1', { class: 'lt', style: { fontSize: '1.75rem' } }, c.title),
       h('p', { class: 'story' }, c.story),
       inThis && S.step ? h('div', { class: 'sofar' }, h('span', { class: 'ey' }, 'Story so far'), ...storySoFar(S.step).map((t) => h('p', null, t))) : null,
       h('p', { class: 'p' }, h('b', null, 'By the end '), `you can ${c.can}.`),
       h('ol', { class: 'steps' }, ...c.steps.map((st, i) => {
         const state = i < cur ? 'done' : i === cur ? 'now' : 'next';
         return h('li', { class: state }, h('span', { class: 'n' }, state === 'done' ? ic('check', '') : String(i + 1)),
-          h('span', { class: 't' }, h('b', null, st.title), h('small', null, st.sub)), h('span', { class: 'hint' }, state === 'now' ? `${st.mins} min` : state === 'done' ? 'Done' : ''));
-      }))),
-    h('div', { class: 'dcol c2' },
-      h('div', { class: 'grp chl' }, h('span', null, 'All chapters'), h('div', { class: 'list2' }, ...CHAPTERS.map((x, i) => {
-        const f = where(STEPS.indexOf(x.steps[0])).first, end = f + x.steps.length;
-        const state = S.step >= end ? 'Done' : S.step >= f ? 'In progress' : dev.on ? 'Open (dev)' : i === here().ch + 1 ? 'Up next' : `${x.steps.length} steps`;
-        return h('button', { class: `li${state === 'Done' ? ' done' : ''}`, 'aria-current': i === ch ? 'page' : null, onclick: () => chapterCover(i) },
-          h('span', { class: 'n' }, S.step >= end ? ic('check', '') : String(i + 1)), h('span', { class: 't' }, x.title), h('span', { class: 'hint' }, state));
-      }), h('div', { class: 'li' }, h('span', { class: 'hint' }, `Chapter ${CHAPTERS.length + 1} onward is being written. Katakana comes next.`)))))),
+          h('span', { class: 't' }, h('b', null, st.title), h('small', null, st.sub)), h('span', { class: 'hint' }, state === 'done' ? 'Done' : `${st.mins} min`));
+      })))),
   inThis ? h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: startStep }, S.step === 0 && S.pos === 0 ? 'Start step 1' : `Continue step ${cur + 1}`),
     ch > 0 ? h('button', { class: 'link c', onclick: () => testOut(ch, () => chapterCover(ch), home) }, 'Already know this chapter? Test out') : null)
     : dev.on ? h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: () => { devJump(first, STEP_KANA[first - 1] ?? ''); startStep(); } }, 'Dev: jump here')) : null,
