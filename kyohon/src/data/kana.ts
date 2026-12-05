@@ -891,6 +891,15 @@ export const KANJI: Kana[] = [
   { k: '裁', r: 'sai', mean: 'to judge; to cut cloth', line: 'saiban', hook: 'Clothes under a blade: cutting cloth carefully, as a judge weighs a case.' },
   { k: '審', r: 'shin', mean: 'to examine', line: 'shinpan', hook: 'A roof over a field and rice grains: examining everything under one roof.' },
   { k: '訴', r: 'utta', mean: 'to sue, to appeal', line: 'uttaeru', hook: 'Words (言) beside a sharp shape: sharp words, taking someone to court.' },
+  { k: '浜', r: 'hama', mean: 'beach', line: 'hama', hook: 'Water beside a soldier shape: soldiers landing where the water meets the sand, a beach.' },
+  { k: '岬', r: 'misaki', mean: 'cape', line: 'misaki', hook: 'A mountain (山) beside a pointed shape: a mountain pushing out into the sea, a cape.' },
+  { k: '灯', r: 'tou', mean: 'lamp, light', line: 'toudai', hook: 'Fire (火) beside a nail-like post: a flame on a post, a lamp.', like: '火' },
+  { k: '欺', r: 'azamu', mean: 'to deceive', line: 'azamuku', hook: 'A basket shape beside a yawning mouth: talking big to fool someone.' },
+  { k: '詐', r: 'sa', mean: 'to lie, fraud', line: 'sagi', hook: 'Words (言) beside a quick, made-up shape: words made up to cheat, fraud.', like: '作' },
+  { k: '誘', r: 'saso', mean: 'to invite, to tempt', line: 'sasou', hook: 'Words (言) beside ripe grain: sweet words to lead someone along.' },
+  { k: '陶', r: 'tou', mean: 'pottery', line: 'tougei', hook: 'A hill beside a wrapped jar: jars wrapped and baked on a hillside, pottery.' },
+  { k: '器', r: 'utsuwa', mean: 'dish, vessel', line: 'utsuwa', hook: 'Four mouths (口) round a dog (犬): many dishes set out, guarded by a dog.' },
+  { k: '窯', r: 'kama', mean: 'kiln', line: 'kama', hook: 'A cave roof over a sheep and fire: a hot cave for baking pots, a kiln.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
