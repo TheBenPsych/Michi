@@ -585,6 +585,15 @@ export const KANJI: Kana[] = [
   { k: '計', r: 'kei', mean: 'measure, plan', line: 'tokei', hook: 'Words (言) and ten (十): counting out loud, measuring.', like: '話' },
   { k: '研', r: 'ken', mean: 'polish, study', line: 'kenkyuu', hook: 'A stone on the left polishing a frame on the right: study until it shines.' },
   { k: '究', r: 'kyū', mean: 'research, get to the bottom', line: 'kenkyuu', hook: 'A hole on top and nine (九) below: dig nine times deeper to get to the bottom.' },
+  { k: '田', r: 'ta', mean: 'rice field', line: 'tanbo', hook: 'A field divided into four plots by paths.', like: '口' },
+  { k: '村', r: 'mura', mean: 'village', line: 'mura', hook: 'A tree (木) beside a hand measuring out land: a village in the woods.', like: '林' },
+  { k: '林', r: 'hayashi', mean: 'wood, grove', line: 'hayashi', hook: 'Two trees (木) side by side: a small wood.', like: '木' },
+  { k: '不', r: 'fu', mean: 'not, un-', line: 'fuben', hook: 'A bird flying up that cannot get past the line of the sky: not.' },
+  { k: '便', r: 'ben', mean: 'convenience; mail', line: 'fuben', hook: 'A person (亻) beside a handy tool: something that makes life easier.' },
+  { k: '用', r: 'yō', mean: 'use, business', line: 'youji', hook: 'A frame of posts tied together: something built to be put to use.' },
+  { k: '顔', r: 'kao', mean: 'face', line: 'kao', hook: 'Fine features on the left and a big head on the right: a face.' },
+  { k: '首', r: 'kubi', mean: 'neck, head', line: 'kubi', hook: 'Two tufts of hair on top of a head with one eye showing: the head on its neck.', like: '自' },
+  { k: '悪', r: 'aku', mean: 'bad', line: 'waruguchi', hook: 'A heart (心) at the bottom pressed under a crooked frame: a bad feeling.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
