@@ -1026,6 +1026,15 @@ export const KANJI: Kana[] = [
   { k: '頂', r: 'chou', mean: 'summit, top', line: 'choujou_k', hook: 'A nail shape beside a head: the very top of the head, the summit.' },
   { k: '炊', r: 'ta', mean: 'to cook rice', line: 'taku_k', hook: 'Fire (火) beside a person with an open mouth, as in 吹: fire under the pot, to cook rice.', like: '吹' },
   { k: '揚', r: 'a', mean: 'to raise, to deep-fry', line: 'ageru_k', hook: 'A hand beside the sun over rays, as in 場: lifting up, and food rising in hot oil, to deep-fry.', like: '場' },
+  { k: '速', r: 'haya', mean: 'fast', line: 'hayai_k', hook: 'A bundle tied up tight, riding along a road shape: travelling light, fast.' },
+  { k: '富', r: 'fu', mean: 'wealth, rich', line: 'fujisan_k', hook: 'A roof over one mouth and a rice field (田): a house with its own field, wealth.', like: '福' },
+  { k: '士', r: 'shi', mean: 'warrior, expert', line: 'rikishi_k', hook: 'Ten (十) over one (一), with the top line longer: a man who stands firm, a warrior or expert.', like: '土' },
+  { k: '飼', r: 'ka', mean: 'to keep (an animal)', line: 'kau_k', hook: 'Food (食) beside a hand at an opening: feeding an animal every day, to keep one.', like: '飯' },
+  { k: '革', r: 'kawa', mean: 'leather', line: 'kawa_k', hook: 'An animal skin stretched out and pegged flat to dry: leather.', like: '草' },
+  { k: '欠', r: 'ketsu', mean: 'to lack, absent', line: 'kesseki_k', hook: 'A person with a wide-open mouth, yawning: something missing, to lack.' },
+  { k: '路', r: 'ro', mean: 'road, path', line: 'roji_k', hook: 'A foot (足) beside a walking figure over a mouth: the way your feet travel, a road.', like: '足' },
+  { k: '丁', r: 'chou', mean: 'block; counter for knives', line: 'houchou_k', hook: 'A nail seen from the side: a solid block, and the counter for knives and blocks of tofu.', like: '町' },
+  { k: '邪', r: 'ja', mean: 'harmful, in the way', line: 'kaze_kj', hook: 'A fang beside a town shape: something harmful that gets in, like a cold.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
