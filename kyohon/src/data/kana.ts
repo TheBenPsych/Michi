@@ -747,6 +747,15 @@ export const KANJI: Kana[] = [
   { k: '災', r: 'sai', mean: 'disaster', line: 'saigai', hook: 'Flood waves on top of fire (火): water and fire, a disaster.', like: '火' },
   { k: '害', r: 'gai', mean: 'harm; damage', line: 'saigai', hook: 'A roof over a mouth (口) with lines cut through it: harm done to a house.' },
   { k: '避', r: 'hi', mean: 'to avoid', line: 'sakeru', hook: 'The moving-road sign beside a bent figure: stepping aside to avoid something.' },
+  { k: '競', r: 'kyou', mean: 'to compete', line: 'kyousou', hook: 'Two big brothers (兄) standing side by side, each shouting “me first”: competing.', like: '兄' },
+  { k: '賞', r: 'shou', mean: 'prize; to praise', line: 'shou', hook: 'Sparks over a roof over a mouth, above money: a shining prize.' },
+  { k: '退', r: 'tai', mean: 'to retreat; to retire', line: 'intai', hook: 'The moving-road sign beside a stubborn eye: stepping back, retiring.' },
+  { k: '監', r: 'kan', mean: 'to watch over', line: 'kantoku', hook: 'A minister bending over a dish of water: watching closely over it.', like: '覧' },
+  { k: '督', r: 'toku', mean: 'to direct; to lead', line: 'kantoku', hook: 'An elder over an eye (目): someone keeping an eye on everything, directing.', like: '目' },
+  { k: '撮', r: 'satsu', mean: 'to take (a photo or film)', line: 'toru_satsu', hook: 'A hand beside a hand holding an ear, under the sun (日): snapping a picture in the light.' },
+  { k: '燃', r: 'nen', mean: 'to burn', line: 'moeru', hook: 'Fire (火) beside naturally (然): it just burns and burns.', like: '然' },
+  { k: '源', r: 'gen', mean: 'source; origin', line: 'shigen', hook: 'Water beside a field (原): where the water starts, the source.', like: '原' },
+  { k: '染', r: 'sen', mean: 'to dye', line: 'someru', hook: 'Water and nine (九) over a tree (木): dipping cloth nine times to dye it.', like: '九' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
