@@ -1170,6 +1170,15 @@ export const KANJI: Kana[] = [
   { k: '膚', r: 'fu', mean: 'skin', line: 'hifu_k', hook: 'A tiger’s head over a stomach (胃): the hide over the body, skin.', like: '胃' },
   { k: '臓', r: 'zou', mean: 'internal organ', line: 'shinzou_k', hook: 'Flesh (月) beside a storehouse full of treasure: where the body keeps its life, an organ.' },
   { k: '肺', r: 'hai', mean: 'lungs', line: 'hai_k', hook: 'Flesh (月) beside a market (市): the busy organ that trades air, the lungs.', like: '市' },
+  { k: '永', r: 'ei', mean: 'forever, long', line: 'eien_k', hook: 'A drop over a river with branches flowing on and on: forever.', like: '水' },
+  { k: '誉', r: 'yo', mean: 'honour, praise', line: 'meiyo_k', hook: 'Hands raising something high over words (言): words lifted up, honour.' },
+  { k: '迫', r: 'sema', mean: 'to draw near, press', line: 'semaru_k', hook: 'A road shape carrying white (白): the road closing in, to draw near.', like: '泊' },
+  { k: '銅', r: 'dou', mean: 'copper, bronze', line: 'dou_k', hook: 'Metal (金) beside the same (同): the metal that almost looks the same as gold, copper.', like: '同' },
+  { k: '鋼', r: 'kou', mean: 'steel', line: 'koutetsu_k', hook: 'Metal (金) beside a frame holding a mountain: hard, strong metal, steel.' },
+  { k: '鋭', r: 'surudo', mean: 'sharp', line: 'surudoi_k', hook: 'Metal (金) beside a big brother with two horns: metal ground to a point, sharp.', like: '説' },
+  { k: '益', r: 'eki', mean: 'profit, benefit', line: 'rieki_k', hook: 'Water spilling over a full dish (皿): more than enough, profit.', like: '皿' },
+  { k: '幣', r: 'hei', mean: 'money, offering', line: 'shihei_k', hook: 'Torn strips over a hanging cloth: cloth offerings, which later became money.' },
+  { k: '華', r: 'hana', mean: 'flower, splendid', line: 'hanayaka_k', hook: 'Grass over a tall stem crowded with blossoms: flowers, splendid.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
