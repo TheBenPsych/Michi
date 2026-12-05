@@ -576,6 +576,15 @@ export const KANJI: Kana[] = [
   { k: '界', r: 'kai', mean: 'world, boundary', line: 'sekai', hook: 'A field on top, a person standing between two lines below: the edge of the land.' },
   { k: '銀', r: 'gin', mean: 'silver', line: 'ginkou', hook: 'Metal (金) on the left: silver, the metal of banks.', like: '金' },
   { k: '化', r: 'ka', mean: 'change', line: 'bunka', hook: 'A person (亻) standing and a person upside down: changing form.' },
+  { k: '市', r: 'shi', mean: 'city, market', line: 'toshi', hook: 'A cloth hanging under a lid: the awning of a market stall, where a city grows.' },
+  { k: '区', r: 'ku', mean: 'ward, district', line: 'chiku', hook: 'A box open on one side with an X inside: land marked off into wards.' },
+  { k: '県', r: 'ken', mean: 'prefecture', line: 'kenritsu', hook: 'An eye (目) on a stand above little hanging lines: the governor watching over the prefecture.', like: '目' },
+  { k: '員', r: 'in', mean: 'member, staff', line: 'kaishain', hook: 'A mouth (口) over a money box: one paid member of the team.' },
+  { k: '者', r: 'sha', mean: 'person (who does)', line: 'isha', hook: 'Earth (土) with a slanting stroke over the sun (日): someone working the land, a person who does.' },
+  { k: '業', r: 'gyō', mean: 'work, business', line: 'sagyou', hook: 'A busy rack of tools on top of a tree (木): the tools of a trade.' },
+  { k: '計', r: 'kei', mean: 'measure, plan', line: 'tokei', hook: 'Words (言) and ten (十): counting out loud, measuring.', like: '話' },
+  { k: '研', r: 'ken', mean: 'polish, study', line: 'kenkyuu', hook: 'A stone on the left polishing a frame on the right: study until it shines.' },
+  { k: '究', r: 'kyū', mean: 'research, get to the bottom', line: 'kenkyuu', hook: 'A hole on top and nine (九) below: dig nine times deeper to get to the bottom.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
