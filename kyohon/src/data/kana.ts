@@ -873,6 +873,15 @@ export const KANJI: Kana[] = [
   { k: '盗', r: 'nusu', mean: 'to steal', line: 'nusumu', hook: 'Water and an open mouth over a dish: drooling over food, then stealing it.' },
   { k: '罪', r: 'tsumi', mean: 'crime, sin', line: 'tsumi', hook: 'A net over something wrong: caught for a crime.' },
   { k: '捕', r: 'tsuka', mean: 'to catch', line: 'tsukamaeru', hook: 'A hand beside a net-like shape: grabbing someone, to catch.' },
+  { k: '釣', r: 'tsu', mean: 'to fish', line: 'tsuru', hook: 'Metal (金) beside a ladle shape: a metal hook dipped in the water to fish.' },
+  { k: '舟', r: 'fune', mean: 'small boat', line: 'kobune', hook: 'A little boat seen from above, with two people sitting inside.', like: '船' },
+  { k: '網', r: 'ami', mean: 'net', line: 'ami', hook: 'Thread (糸) beside a frame with crossing lines: a net made of thread.' },
+  { k: '稲', r: 'ine', mean: 'rice plant', line: 'ine', hook: 'A grain plant beside a hand over a mortar: rice plants, cut and pounded.' },
+  { k: '麦', r: 'mugi', mean: 'wheat, barley', line: 'mugicha', hook: 'A tall plant over walking feet: wheat that farmers tread down in winter.' },
+  { k: '芋', r: 'imo', mean: 'potato', line: 'imo', hook: 'Grass on top, a root growing down below: a potato under the leaves.' },
+  { k: '胃', r: 'i', mean: 'stomach', line: 'igusuri', hook: 'A field (田) over flesh (月): the stomach, where food is stored like a field.', like: '田' },
+  { k: '腸', r: 'chou', mean: 'intestines', line: 'daichou', hook: 'Flesh (月) beside the sun rising over a slope: long, winding intestines.' },
+  { k: '脳', r: 'nou', mean: 'brain', line: 'nou', hook: 'Flesh (月) beside hair over a box: the brain, under the hair inside the skull.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
