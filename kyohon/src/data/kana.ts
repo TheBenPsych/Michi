@@ -666,6 +666,15 @@ export const KANJI: Kana[] = [
   { k: '戦', r: 'sen', mean: 'war, battle', line: 'tatakau', hook: 'A single unit on the left, a spear (戈) on the right: going into battle.' },
   { k: '労', r: 'rō', mean: 'labour, toil', line: 'roudou', hook: 'Sparks on a roof over strength (力): working hard under the lights.' },
   { k: '給', r: 'kyū', mean: 'pay, supply', line: 'kyuuryou', hook: 'Thread (糸) beside fit together (合): what you are given each month.', like: '合' },
+  { k: '歯', r: 'shi', mean: 'tooth', line: 'ha', hook: 'Stop (止) on top of a mouth full of rice grains: teeth biting down.' },
+  { k: '指', r: 'shi', mean: 'finger; point', line: 'yubi', hook: 'A hand (扌) beside a spoon over the sun: a finger pointing.' },
+  { k: '鼻', r: 'bi', mean: 'nose', line: 'hana_nose', hook: 'Self (自) on top: in Japan you point to your nose to mean me.', like: '自' },
+  { k: '髪', r: 'hatsu', mean: 'hair', line: 'kami', hook: 'Long (長) flowing hair with three strokes of shine: hair on your head.' },
+  { k: '腕', r: 'wan', mean: 'arm; skill', line: 'ude', hook: 'Flesh (月) beside a bent body under a roof: an arm bending at the elbow.' },
+  { k: '背', r: 'hai', mean: 'back; height', line: 'se', hook: 'North (北), two people back to back, over flesh (月): your back.', like: '北' },
+  { k: '甘', r: 'kan', mean: 'sweet', line: 'amai', hook: 'A mouth with something held inside it: sweet, you want to keep it there.' },
+  { k: '辛', r: 'shin', mean: 'spicy; painful', line: 'karai', hook: 'A standing needle: sharp, stinging, spicy.' },
+  { k: '苦', r: 'ku', mean: 'bitter; hard', line: 'nigai', hook: 'Grass on top of old (古): old herbs taste bitter.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
