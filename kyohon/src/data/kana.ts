@@ -828,6 +828,15 @@ export const KANJI: Kana[] = [
   { k: '畳', r: 'tatami', mean: 'tatami mat', line: 'tatami', hook: 'A field (田) over layers stacked up: mats laid side by side.' },
   { k: '訪', r: 'hou', mean: 'to visit', line: 'houmon', hook: 'Words (言) beside a direction (方): going somewhere to talk with someone, a visit.', like: '方' },
   { k: '宅', r: 'taku', mean: 'home, house', line: 'jitaku', hook: 'A roof over a plant putting down roots: where a family settles, a home.' },
+  { k: '板', r: 'ita', mean: 'board, plank', line: 'ita', hook: 'A tree (木) beside a hand turning back: wood sawn flat into a board.', like: '反' },
+  { k: '柱', r: 'hashira', mean: 'pillar', line: 'hashira', hook: 'A tree (木) beside a master (主): the main post that holds the house up.', like: '注' },
+  { k: '机', r: 'tsukue', mean: 'desk', line: 'tsukue', hook: 'A tree (木) beside a small table on two legs: a wooden desk.' },
+  { k: '油', r: 'abura', mean: 'oil', line: 'abura', hook: 'Water beside a reason (由): a liquid that comes from somewhere, oil.', like: '由' },
+  { k: '瓶', r: 'bin', mean: 'bottle, jar', line: 'bin', hook: 'Side by side over a clay pot: two jars standing together.' },
+  { k: '缶', r: 'kan', mean: 'can, tin', line: 'kan', hook: 'A lid over a round container with a stand: a tin can.' },
+  { k: '渡', r: 'wata', mean: 'to cross', line: 'wataru', hook: 'Water beside degree (度): measuring the water as you cross it.', like: '度' },
+  { k: '砂', r: 'suna', mean: 'sand', line: 'suna', hook: 'A stone (石) made a little (少): stone ground small, sand.', like: '少' },
+  { k: '泥', r: 'doro', mean: 'mud', line: 'doro', hook: 'Water beside a body bent over a spoon: wet earth you sink into, mud.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
