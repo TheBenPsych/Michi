@@ -1116,6 +1116,15 @@ export const KANJI: Kana[] = [
   { k: '被', r: 'hi', mean: 'to suffer; to cover', line: 'higai_k', hook: 'Clothing beside skin (皮): skin covered by clothes, to cover; to suffer harm.', like: '皮' },
   { k: '雇', r: 'yato', mean: 'to hire', line: 'yatou_k', hook: 'A door over a short-tailed bird: a bird kept at your door to work, to hire.' },
   { k: '補', r: 'ogina', mean: 'to make up for, patch', line: 'oginau_k', hook: 'Clothing beside a wide field with a sprouting shoot: patching clothes, to make up for what is missing.', like: '被' },
+  { k: '遺', r: 'i', mean: 'to leave behind', line: 'iseki_k', hook: 'A road shape carrying a precious bundle: what is passed down the road after you, left behind.' },
+  { k: '跡', r: 'ato', mean: 'trace, mark', line: 'ashiato_k', hook: 'A foot (足) beside a mark: the mark a foot leaves, a trace.', like: '足' },
+  { k: '存', r: 'zon', mean: 'to exist; to keep', line: 'hozon_k', hook: 'A child (子) under a sheltering stroke: a child kept safe, to exist and to keep.', like: '字' },
+  { k: '往', r: 'ou', mean: 'to go', line: 'oufuku_k', hook: 'A walking-person stroke beside a master (主): the master setting out, going.', like: '住' },
+  { k: '復', r: 'fuku', mean: 'to return; again', line: 'fukushuu_k', hook: 'A walking-person stroke beside a figure doubling back on the road: going back again, to return.', like: '夏' },
+  { k: '片', r: 'kata', mean: 'one side, piece', line: 'katamichi_k', hook: 'Half of a split log: one side, one piece.', like: '版' },
+  { k: '製', r: 'sei', mean: 'to manufacture', line: 'seihin_k', hook: 'A cutting mark over clothing: cloth cut to a pattern, to manufacture.' },
+  { k: '造', r: 'tsuku', mean: 'to build, make', line: 'tsukuru_k', hook: 'A road shape carrying an announcement (告): building things and sending them out, to make.', like: '告' },
+  { k: '提', r: 'tei', mean: 'to present, hold up', line: 'teishutsu_k', hook: 'A hand beside a sun over a correct foot: holding something up for all to see, to present.', like: '題' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
