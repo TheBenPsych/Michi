@@ -918,6 +918,15 @@ export const KANJI: Kana[] = [
   { k: '虫', r: 'mushi', mean: 'insect, bug', line: 'mushi_k', hook: 'A head on a long body with little legs: a crawling insect.' },
   { k: '蚊', r: 'ka', mean: 'mosquito', line: 'ka_k', hook: 'An insect (虫) beside writing (文): an insect that leaves its mark on you, a mosquito.' },
   { k: '蜂', r: 'hachi', mean: 'bee, wasp', line: 'hachi', hook: 'An insect (虫) beside a pointed peak shape: an insect with a sharp sting, a bee.', like: '峰' },
+  { k: '鹿', r: 'shika', mean: 'deer', line: 'shika_k', hook: 'A deer standing side-on: antlers on top, a long body, legs below.' },
+  { k: '猿', r: 'saru', mean: 'monkey', line: 'saru_k', hook: 'An animal side (like 犬) beside a long loose robe: a monkey that looks almost like a person in a coat.', like: '遠' },
+  { k: '亀', r: 'kame', mean: 'turtle', line: 'kame_k', hook: 'A head on top, a round patterned shell, and a tail curling out: a turtle.' },
+  { k: '梅', r: 'ume', mean: 'plum, plum blossom', line: 'ume_k', hook: 'A tree (木) beside every (毎): the tree that flowers every year before spring, the plum.', like: '海' },
+  { k: '松', r: 'matsu', mean: 'pine tree', line: 'matsu_k', hook: 'A tree (木) beside an open, shared shape: the pine that grows in every public garden.' },
+  { k: '竹', r: 'take', mean: 'bamboo', line: 'take_k', hook: 'Two stalks side by side with leaves hanging down: bamboo.' },
+  { k: '霧', r: 'kiri', mean: 'fog, mist', line: 'kiri_k', hook: 'Rain (雨) over a figure pushing forward: wet air you have to push through, fog.', like: '雪' },
+  { k: '霜', r: 'shimo', mean: 'frost', line: 'shimo_k', hook: 'Rain (雨) over 相 (together): cold dew that settles on everything together, frost.', like: '雪' },
+  { k: '涼', r: 'suzu', mean: 'cool, refreshing', line: 'suzushii', hook: 'Water beside the capital (京): cool water in a hot city.', like: '京' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
