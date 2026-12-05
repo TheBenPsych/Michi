@@ -537,3 +537,14 @@ button.chip{border:0;cursor:pointer;font-family:inherit;min-height:36px;height:a
 .gap{display:inline-flex;min-width:2.2em;justify-content:center;border-bottom:3px dashed var(--accent);margin:0 3px;color:var(--accent)}
 .gap.on{border-bottom-style:solid}
 .gbox.t4{gap:10px;padding:12px 14px}.gbox.t4 .gline .jp{font-size:1.25rem;line-height:1.5}
+
+/* Extra exercise types (drills.ts) */
+.chip{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:flex-end;padding:0 4px;margin:2px 1px;border-radius:8px;background:var(--raise);box-shadow:0 2px 0 var(--hair)}
+.chip.no{background:var(--badbg);color:var(--bad)}
+.chip.ok{background:var(--goodbg);color:var(--good)}
+span.chip{cursor:default;font-family:var(--jp);font-weight:700;font-size:1.3rem;padding:6px 12px}
+.gline .jp .chip{font-size:inherit}
+.olist{margin:0 0 12px;padding-left:1.4em;display:flex;flex-direction:column;gap:6px}
+.olist .tx,.opt .tx{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;width:100%}
+.olist .jp,.opt .tx .jp{font-family:var(--jp);font-size:1.15rem}
+small.who{color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.04em}

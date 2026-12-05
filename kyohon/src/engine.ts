@@ -17,6 +17,10 @@ export interface Card {
   gap?: { id: string; pool: string[] };
   /** Set on fill-the-gap cards: their tier (1-4). */
   fill?: number;
+  /** Set on the seven extra exercise types (drills.ts): which one it is. */
+  drill?: string;
+  /** A listening card's dialogue lines, so the course can add a listen-and-answer card after it. */
+  dlg?: [string, 'f' | 'm', string][];
   build(run: Run, body: HTMLElement): void;
 }
 export type Tag = 'listen' | 'read' | 'speak';

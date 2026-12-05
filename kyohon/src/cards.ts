@@ -18,7 +18,7 @@ export const pick = <T>(a: T[], n: number) => shuffle(a).slice(0, n);
 /** Turn a test card into practice: same task, but nothing is recorded, and a miss just comes back a little later. */
 export const practise = (c: Card): Card => ({ ...c, item: undefined, learn: c.item, practice: true });
 
-const playBtn = (fn: () => void, label = '▶', cls = '') => h('button', { class: `play ${cls}`, 'aria-label': label === '▶' ? 'Play' : 'Play slowly', onclick: fn }, label);
+export const playBtn = (fn: () => void, label = '▶', cls = '') => h('button', { class: `play ${cls}`, 'aria-label': label === '▶' ? 'Play' : 'Play slowly', onclick: fn }, label);
 /** Japanese with romaji under any chunk that has a letter the learner has not been taught. Taught letters are in ink. */
 export function rl(id: string): HTMLElement {
   return h('div', { class: 'rl', lang: 'ja' }, ...L[id].chunks.map(([ja, ro]) => {
@@ -387,7 +387,7 @@ export function quizFor(item: string): Card | null {
 
 /* ---------- grammar and sentences ---------- */
 const playRow = (id: string, kind: 'f' | 'm' = 'f') => playBtn(() => sayLine(id, kind));
-const voiceOf = (id: string): 'f' | 'm' => (L[id].voices.includes('f') ? 'f' : 'm');
+export const voiceOf = (id: string): 'f' | 'm' => (L[id].voices.includes('f') ? 'f' : 'm');
 /** Study a grammar point: the pattern, a two-sentence note with an optional "more", and examples to hear. Nothing is graded. */
 export const grammarNote = (gid: string, examples?: string[]): Card => ({
   tag: 'read',
@@ -442,6 +442,7 @@ export const meaningOf = (id: string, pool: string[], item?: string): Card => {
 /** Listen to a short exchange, line by line, with romaji under any letter not yet taught. */
 export const dialogue = (title: string, lines: [string, 'f' | 'm', string][]): Card => ({
   tag: 'listen',
+  dlg: lines,
   build(run, body) {
     body.append(h('p', { class: 'ey' }, 'Listen'), h('p', { class: 'p' }, title));
     lines.forEach(([who, v, id]) => body.append(h('div', { class: 'dl' }, av(v), h('div', null, h('div', { class: 'who' }, who), h('div', { class: 'ja' }, rl(id)), h('div', { class: 'hint' }, L[id].en)), playBtn(() => sayLine(id, v), '▶', 'sm'))));
@@ -481,9 +482,9 @@ export const gapTier = (ch: number): GapTier => (ch < 20 ? 1 : ch < 60 ? 2 : ch 
 const CORE = new Set(['は', 'が', 'を', 'に', 'で', 'へ', 'と', 'も', 'の', 'か', 'や', 'から', 'まで', 'より', 'ね', 'よ']);
 const PARTICLES = new Set([...CORE, 'です', 'ですか', 'ます', 'でした', 'ました', 'じゃないです', 'ません']);
 /** Pairs that can both be right in many sentences, so one is never a wrong option for the other. */
-const CLASH: Record<string, string[]> = { は: ['が', 'も'], が: ['は', 'も'], も: ['は', 'が'], に: ['へ'], へ: ['に'], です: ['でした'], でした: ['です'], ます: ['ました'], ました: ['ます'] };
+export const CLASH: Record<string, string[]> = { は: ['が', 'も'], が: ['は', 'も'], も: ['は', 'が'], に: ['へ'], へ: ['に'], です: ['でした'], でした: ['です'], ます: ['ました'], ました: ['ます'] };
 const kanaOnly = (s: string) => [...s].every((c) => !isKanji(c));
-const usable = (id: string) => !!L[id] && L[id].chunks.length >= 2 && L[id].chunks.every((c) => c[1]);
+export const usable = (id: string) => !!L[id] && L[id].chunks.length >= 2 && L[id].chunks.every((c) => c[1]);
 /** Which chunk of a line to blank: a particle or ending first (the grammar), else a word. */
 export function gapAt(id: string, n = 1, typed = false): number[] {
   const ch = L[id].chunks, idx = ch.map((_, i) => i).filter((i) => !typed || kanaOnly(ch[i][0]));
@@ -492,7 +493,7 @@ export function gapAt(id: string, n = 1, typed = false): number[] {
   return [...shuffle(core), ...shuffle(end), ...shuffle(rest)].slice(0, Math.min(n, Math.max(1, ch.length - 1))).sort((a, b) => a - b);
 }
 const clean = (s: string) => s.replace(/[。、？！]/g, '');
-const normRo = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̄]/g, '').replace(/[^a-z]/g, '');
+export const normRo = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̄]/g, '').replace(/[^a-z]/g, '');
 /** True when a typed answer matches a chunk: the kana itself, its romaji, or a common romaji spelling. */
 export const gapOk = (chunk: string[], typed: string) => {
   const t = typed.trim().replace(/\s/g, '');
@@ -502,7 +503,7 @@ export const gapOk = (chunk: string[], typed: string) => {
   const longs = (s: string) => s.replace(/ou/g, 'o').replace(/uu/g, 'u').replace(/aa/g, 'a').replace(/ii/g, 'i').replace(/ee/g, 'e').replace(/oo/g, 'o');
   return tn === ro || longs(tn) === longs(ro) || (kanaOnly(clean(chunk[0])) && romajiOk(clean(chunk[0]), t));
 };
-const chunkEl = (c: string[]) => h('span', { style: { display: 'inline-flex', flexDirection: 'column', alignItems: 'center' } }, c[0], [...c[0]].every((k) => knows(k) || /[。、？！]/.test(k)) ? null : h('small', { lang: 'en', style: { fontSize: '.6em', color: 'var(--muted)' } }, c[1]));
+export const chunkEl = (c: string[]) => h('span', { style: { display: 'inline-flex', flexDirection: 'column', alignItems: 'center' } }, c[0], [...c[0]].every((k) => knows(k) || /[。、？！]/.test(k)) ? null : h('small', { lang: 'en', style: { fontSize: '.6em', color: 'var(--muted)' } }, c[1]));
 /** Fill the gap(s). `item` is graded on the whole card (all blanks right). */
 export const fillGap = (id: string, pool: string[], item: string | undefined, tier: GapTier): Card => ({
   item,
