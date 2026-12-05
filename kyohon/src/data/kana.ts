@@ -1314,6 +1314,15 @@ export const KANJI: Kana[] = [
   { k: '講', r: 'kou', mean: 'lecture', line: 'kouen_k', hook: 'Words (言) beside a carefully built frame: words built up in order, a lecture.', like: '構' },
   { k: '弁', r: 'ben', mean: 'speech; packed lunch', line: 'bentou_k', hook: 'A small tent over two hands held together: hands that wrap up a lunch, or shape a speech.' },
   { k: '般', r: 'han', mean: 'general, sort', line: 'ippan_k', hook: 'A boat (舟) beside a hand holding a pole: one boat that carries everyone, general.', like: '船' },
+  { k: '府', r: 'fu', mean: 'prefecture, office', line: 'osakafu_k', hook: 'A roof and wall sheltering attach (付): an office where records are kept, a prefecture.', like: '付' },
+  { k: '沢', r: 'sawa', mean: 'marsh; plenty', line: 'takusan_k', hook: 'Water beside a short measuring hand: a marsh brimming with water, plenty.', like: '駅' },
+  { k: '与', r: 'yo', mean: 'to give', line: 'ataeru_k', hook: 'A hook with a bar across it: one hand passing something over, to give.', like: '写' },
+  { k: '捜', r: 'sou', mean: 'to search', line: 'sagasu_k', hook: 'A hand beside an old man with a stick poking in the dark: rummaging around, to search.' },
+  { k: '視', r: 'shi', mean: 'to look, sight', line: 'shiryoku_k', hook: 'An altar sign beside see (見): looking hard and carefully, eyesight.', like: '見' },
+  { k: '異', r: 'i', mean: 'different, strange', line: 'ijou_k', hook: 'A field (田) over a figure with arms out: someone in a strange mask, different.', like: '共' },
+  { k: '策', r: 'saku', mean: 'plan, measure', line: 'taisaku_k', hook: 'Bamboo over a thorny branch: a sharp stick you plan to use, a measure.', like: '第' },
+  { k: '条', r: 'jou', mean: 'item, clause', line: 'jouken_k', hook: 'A walking foot over a tree (木): branches set out one by one, an item in a list.', like: '各' },
+  { k: '維', r: 'i', mean: 'to hold, fibre', line: 'iji_k', hook: 'Thread (糸) beside a short-tailed bird: a cord that keeps holding on, to maintain.', like: '進' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
