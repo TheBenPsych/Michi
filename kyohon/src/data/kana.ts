@@ -855,6 +855,15 @@ export const KANJI: Kana[] = [
   { k: '寿', r: 'ju', mean: 'long life', line: 'beiju', hook: 'Many lines stacked high over a small hand: years piled up, a long life.' },
   { k: '歳', r: 'sai', mean: 'years of age', line: 'hachijuuhassai', hook: 'Stop (止) over a halberd: a marker cut for every year that passes.', like: '止' },
   { k: '皆', r: 'mina', mean: 'everyone', line: 'minasan', hook: 'Two people side by side, as in 比, over white (白): everyone together.', like: '比' },
+  { k: '絵', r: 'e', mean: 'picture', line: 'e', hook: 'Thread (糸) beside meet (会): coloured threads meeting to make a picture.', like: '会' },
+  { k: '描', r: 'ega', mean: 'to draw, to depict', line: 'egaku', hook: 'A hand beside grass over a field (田): drawing the shapes of the fields.', like: '猫' },
+  { k: '鉛', r: 'en', mean: 'lead (metal)', line: 'enpitsu', hook: 'Metal (金) beside a valley mouth: soft grey metal, lead, as in a pencil.', like: '船' },
+  { k: '似', r: 'ni', mean: 'to resemble', line: 'niru', hook: 'A person beside 以: one person made in the image of another, to resemble.', like: '以' },
+  { k: '姿', r: 'sugata', mean: 'figure, appearance', line: 'sugata', hook: 'A yawning shape over a woman (女): how someone looks, their figure.' },
+  { k: '影', r: 'kage', mean: 'shadow', line: 'kage', hook: 'The sun (日) over a tall building, beside three slanting rays: a shadow.' },
+  { k: '緑', r: 'midori', mean: 'green', line: 'midori', hook: 'Thread (糸) beside dripping water: thread dyed green with plants.' },
+  { k: '訓', r: 'kun', mean: 'instruction', line: 'kunren', hook: 'Words (言) beside a river (川): words that flow and guide, instruction.', like: '川' },
+  { k: '刻', r: 'koku', mean: 'to carve; moment', line: 'jikoku', hook: 'An animal shape beside a knife: carving notches to mark the time.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
