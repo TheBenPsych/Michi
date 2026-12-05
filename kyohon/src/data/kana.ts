@@ -1080,6 +1080,15 @@ export const KANJI: Kana[] = [
   { k: '求', r: 'kyuu', mean: 'to seek, request', line: 'kyuujin_k', hook: 'Drops scattered around a reaching cross: hands reaching out for what you want, to seek.', like: '救' },
   { k: '募', r: 'bo', mean: 'to recruit, gather', line: 'boshuu_k', hook: 'Grass over the sun (日) and big (大), with strength (力) below: calling in strong helpers, to recruit.' },
   { k: '採', r: 'sai', mean: 'to pick, hire', line: 'saiyou_k', hook: 'A hand beside a hand over a tree (木): picking the best fruit, to pick or hire.', like: '菜' },
+  { k: '就', r: 'shuu', mean: 'to take up (a job)', line: 'shuushoku_k', hook: 'The capital (京) beside a bent leg stepping up: settling into a post in the big city, to take up a job.', like: '京' },
+  { k: '勤', r: 'tsuto', mean: 'to work for, serve', line: 'tsutomeru_k', hook: 'Clay piled high beside strength (力): working the earth with all your strength, to work for someone.', like: '動' },
+  { k: '務', r: 'mu', mean: 'duty, task', line: 'jimusho_k', hook: 'A spear and a striking hand above strength (力): doing your duty with effort, a task.', like: '勤' },
+  { k: '印', r: 'shirushi', mean: 'mark, seal', line: 'shirushi_k', hook: 'A hand pressing down beside a kneeling figure: pressing a seal to leave a mark.', like: '卵' },
+  { k: '鑑', r: 'kan', mean: 'model; seal; to judge', line: 'inkan_k', hook: 'Metal (金) beside a person looking down into a bowl of water: an old metal mirror for judging, and the seal you check.', like: '銀' },
+  { k: '型', r: 'kata', mean: 'mould, model, type', line: 'shingata_k', hook: 'A frame with a knife cut over earth (土): a clay mould cut to shape, a type or model.' },
+  { k: '濃', r: 'ko', mean: 'thick, strong, dark', line: 'koi_k', hook: 'Water beside farming (農): thick muddy water from the fields, strong and dark.', like: '農' },
+  { k: '薄', r: 'usu', mean: 'thin, weak, pale', line: 'usui_k', hook: 'Grass over water and a spread-out sheet: a thin film of water on the leaves, thin.' },
+  { k: '形', r: 'katachi', mean: 'shape, form', line: 'katachi_k', hook: 'A frame on the left with three brush strokes on the right: drawing the outline, a shape.', like: '型' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
