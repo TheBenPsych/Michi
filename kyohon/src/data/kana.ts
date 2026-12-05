@@ -1224,6 +1224,15 @@ export const KANJI: Kana[] = [
   { k: '張', r: 'chou', mean: 'to stretch', line: 'shucchou_k', hook: 'A bow (弓) beside long (長): drawing the bow long, to stretch.', like: '長' },
   { k: '移', r: 'i', mean: 'to move, shift', line: 'idou_k', hook: 'Grain beside many (多): moving the harvest to many places, to move.', like: '多' },
   { k: '横', r: 'yoko', mean: 'side, sideways', line: 'yoko_k', hook: 'A tree (木) beside a wide field: a beam lying sideways, the side.' },
+  { k: '団', r: 'dan', mean: 'group; dumpling', line: 'dango_k', hook: 'A hand measuring inside a fence: people held together inside one fence, a group.', like: '国' },
+  { k: '第', r: 'dai', mean: 'number (order)', line: 'daiichi_k', hook: 'Bamboo (竹) over younger brother (弟): bamboo slips lined up in order like brothers, number one, two…', like: '弟' },
+  { k: '放', r: 'hou', mean: 'to let go, release', line: 'housou_k', hook: 'A direction (方) beside a tapping hand: sending something off in one direction, to let go.', like: '方' },
+  { k: '児', r: 'ji', mean: 'child', line: 'ikuji_k', hook: 'A baby’s head on two little legs: a small child.', like: '兄' },
+  { k: '抱', r: 'da', mean: 'to hug, hold', line: 'daku_k', hook: 'A hand beside wrap (包): wrapping your arms round someone, to hold.', like: '包' },
+  { k: '坊', r: 'bou', mean: 'boy, baby; monk', line: 'akanbou_k', hook: 'Earth (土) beside a direction (方): a little one who stays at home, a baby boy.', like: '防' },
+  { k: '整', r: 'sei', mean: 'to put in order', line: 'seiri_k', hook: 'A bundle (束) and a tapping hand over correct (正): tying and tapping things until they are right, to put in order.', like: '正' },
+  { k: '録', r: 'roku', mean: 'record', line: 'rokuga_k', hook: 'Metal (金) beside carving: marks cut into metal to keep, a record.', like: '緑' },
+  { k: '構', r: 'kama', mean: 'structure; to mind', line: 'kamawanai_k', hook: 'A tree (木) beside crossed beams: wood built into a frame, a structure.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
