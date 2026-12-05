@@ -21,6 +21,7 @@ import { shelf } from './shelf';
 import { LIGHT_PALS, DARK_PALS } from './themes';
 import { practiceHub, newTools, chapterPractice } from './gym';
 import { progressRows, testOut } from './progress';
+import { corrections } from './extras';
 
 const top = (title: string, back: () => void = home) => h('div', { class: 'top' }, h('button', { class: 'x', 'aria-label': 'Back', onclick: back }, ic('back', '')), h('h2', null, title), h('span', { class: 'sp' }));
 /** The bottom bar on the five main screens. */
@@ -470,6 +471,7 @@ function wordList() {
     ps.length ? h('div', { class: 'list2' }, ...ps.map((p) => h('button', { class: 'rowcard', style: { boxShadow: 'none', borderRadius: '0' }, onclick: () => sayLine(p.id) },
       h('span', { class: 'ib listen' }, ic('sound')), h('span', { class: 'tx' }, h('b', null, label(`p:${p.id}`)), h('span', { class: 'hint' }, L[p.id].en))))) : null,
     Object.keys(S.saved).length ? h('button', { class: 'rowcard', onclick: () => shelf('dict') }, h('span', { class: 'ib read' }, ic('search')), h('span', { class: 'tx' }, h('b', null, `${Object.keys(S.saved).length} saved from the dictionary`), h('span', { class: 'hint' }, 'Open them on the Shelf'))) : null,
+    h('button', { class: 'rowcard', onclick: () => corrections(wordList) }, h('span', { class: 'ib speak' }, ic('pen')), h('span', { class: 'tx' }, h('b', null, S.fixes.length ? `Corrections · ${S.fixes.length}` : 'Corrections'), h('span', { class: 'hint' }, 'What a partner or tutor corrected, kept for review'))),
     ws.length >= 2 ? h('button', { class: 'btn ghost', onclick: () => runSession({ cards: shuffle(ws).map((w, i) => ([...L[w.id].ja].every(knows) ? spell(w.id, i % 2 ? 'audio' : 'pic') : quizFor(`w:${w.id}`))).filter((c): c is Card => !!c), onExit: wordList, onDone: wordList }) }, 'Quiz me on the words') : null),
   tabs('words'));
 }

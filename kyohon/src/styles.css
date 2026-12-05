@@ -551,3 +551,5 @@ small.who{color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-sp
 .chips.react{align-items:center;margin-top:10px}
 .chips.react .chip{font-family:var(--jp);font-size:1.05rem;color:var(--ink);padding:6px 12px;min-height:40px}
 .opts.lines .opt.jp{font-size:1.1rem;line-height:1.5;min-height:56px;padding:10px 14px}
+.fixf{display:flex;flex-direction:column;gap:8px}
+.fixf .in{font-size:1rem;min-height:48px;height:auto;padding:10px 12px;text-align:left}
