@@ -783,6 +783,15 @@ export const KANJI: Kana[] = [
   { k: '響', r: 'hibi', mean: 'to echo', line: 'hibiku', hook: 'A village over a sound (音): a sound carrying across the whole village.', like: '音' },
   { k: '騒', r: 'sawa', mean: 'noisy; to fuss', line: 'sawagu', hook: 'A horse beside a hand and an insect: a horse kicking up a fuss.', like: '験' },
   { k: '呼', r: 'yo', mean: 'to call', line: 'yobu', hook: 'A mouth (口) beside a breath going out: calling someone.' },
+  { k: '酒', r: 'sake', mean: 'sake; alcohol', line: 'sake', hook: 'Water beside a jar with a lid: liquid kept in a jar, rice wine.' },
+  { k: '米', r: 'kome', mean: 'rice', line: 'kome', hook: 'A rice plant with grains scattered in four directions.', like: '来' },
+  { k: '豆', r: 'mame', mean: 'bean', line: 'mame', hook: 'A tall dish on a stand, with a lid: a bowl for beans.', like: '頭' },
+  { k: '冷', r: 'tsume', mean: 'cold', line: 'tsumetai', hook: 'Two drops of ice beside a person kneeling under a roof: shivering in the cold.' },
+  { k: '氷', r: 'koori', mean: 'ice', line: 'koori', hook: 'Water (水) with one extra drop frozen on: ice.', like: '水' },
+  { k: '滑', r: 'sube', mean: 'to slide', line: 'suberu', hook: 'Water beside a bone and flesh (月): slipping on a wet floor.' },
+  { k: '猫', r: 'neko', mean: 'cat', line: 'neko', hook: 'The animal sign beside sprouts over a field (田): a cat hunting in the field.', like: '犬' },
+  { k: '迷', r: 'mayo', mean: 'to get lost', line: 'mayou', hook: 'Rice (米) on the moving road: grains scattered in all directions, losing your way.', like: '米' },
+  { k: '困', r: 'koma', mean: 'to be in trouble', line: 'komaru', hook: 'A tree (木) boxed in (口): a tree with no room to grow, in trouble.', like: '国' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
