@@ -1098,6 +1098,15 @@ export const KANJI: Kana[] = [
   { k: '販', r: 'han', mean: 'to sell', line: 'hanbai_k', hook: 'A shell (貝), old money, beside reverse (反): money passing back and forth, to sell.', like: '飯' },
   { k: '省', r: 'sei', mean: 'to reflect; to omit', line: 'hansei_k', hook: 'Few (少) over an eye (目): looking closely at the small things you did, to reflect.', like: '目' },
   { k: '疑', r: 'utaga', mean: 'to doubt', line: 'utagau_k', hook: 'An arrow (矢) and a wavering spoon shape beside a foot that has stopped: someone halted mid-step, unsure, to doubt.', like: '矢' },
+  { k: '議', r: 'gi', mean: 'to discuss', line: 'kaigi_k', hook: 'Words (言) beside a sheep over a hand holding a spear: arguing over what is right, to discuss.', like: '語' },
+  { k: '態', r: 'tai', mean: 'attitude, state', line: 'taido_k', hook: 'Able (能) over heart (心): what your heart lets you show, your attitude.', like: '能' },
+  { k: '容', r: 'you', mean: 'to contain; content', line: 'naiyou_k', hook: 'A roof over a valley (谷): a space big enough to hold a whole valley, to contain.', like: '谷' },
+  { k: '丘', r: 'oka', mean: 'hill', line: 'oka_k', hook: 'A low, flat-topped mound standing on the ground line: a hill.' },
+  { k: '巻', r: 'ma', mean: 'to roll, wrap', line: 'maku_k', hook: 'Grains scattered over a curled-up shape: rice rolled up tight, to roll.', like: '券' },
+  { k: '末', r: 'matsu', mean: 'end, tip', line: 'shuumatsu_k', hook: 'A tree (木) with a long top stroke: the very tip of the branches, the end.', like: '未' },
+  { k: '法', r: 'hou', mean: 'law, method', line: 'houhou_k', hook: 'Water beside going (去): water always going downhill, the way things must go, a rule or method.', like: '去' },
+  { k: '派', r: 'ha', mean: 'group; showy', line: 'hade_k', hook: 'Water beside a river splitting into branches: a stream spreading out for show, flashy; also a faction.' },
+  { k: '換', r: 'ka', mean: 'to exchange', line: 'torikaeru_k', hook: 'A hand beside a figure trading a big (大) bundle: hand one over, take another, to exchange.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
