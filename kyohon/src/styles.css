@@ -159,7 +159,7 @@ button.card{all:unset;box-sizing:border-box;cursor:pointer;width:100%;background
 .li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--hair);font-weight:700}
 .seg{display:flex;border-radius:12px;overflow:hidden;background:var(--sunk);font-size:.84rem;font-weight:700}
 .seg button{all:unset;cursor:pointer;padding:8px 12px;color:var(--muted)}
-.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-radius:12px}
+.seg button[aria-pressed="true"]{background:var(--btnbg);color:var(--btntx);border-radius:12px}
 .list{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px}
 /* ---------- redesign pieces ---------- */
 .ico{width:22px;height:22px;flex:none}
@@ -545,10 +545,10 @@ button.chip{border:0;cursor:pointer;font-family:inherit;min-height:36px;height:a
 .gbox.t4{gap:10px;padding:12px 14px}.gbox.t4 .gline .jp{font-size:1.25rem;line-height:1.5}
 
 /* Extra exercise types (drills.ts) */
-.chip{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:flex-end;padding:0 4px;margin:2px 1px;border-radius:8px;background:var(--raise);box-shadow:0 2px 0 var(--hair)}
-.chip.no{background:var(--badbg);color:var(--bad)}
-.chip.ok{background:var(--goodbg);color:var(--good)}
-span.chip{cursor:default;font-family:var(--jp);font-weight:700;font-size:1.3rem;padding:6px 12px}
+.dchip,.tiles .chip{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:flex-end;padding:0 4px;margin:2px 1px;border-radius:8px;background:var(--raise);box-shadow:0 2px 0 var(--hair)}
+.dchip.no,.tiles .chip.no{background:var(--badbg);color:var(--bad)}
+.dchip.ok,.tiles .chip.ok{background:var(--goodbg);color:var(--good)}
+.tiles span.chip{cursor:default;font-family:var(--jp);font-weight:700;font-size:1.3rem;padding:6px 12px}
 .gline .jp .chip{font-size:inherit}
 .olist{margin:0 0 12px;padding-left:1.4em;display:flex;flex-direction:column;gap:6px}
 .olist .tx,.opt .tx{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;width:100%}
@@ -575,3 +575,34 @@ small.who{color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-sp
 .chopen>.link{padding:2px 0 12px 60px;text-align:left}
 .chl{display:flex;flex-direction:column;gap:10px}
 .cover .back svg{width:22px;height:22px;color:var(--fg)}
+/* Practice hub, grouped by skill */
+.forch{display:flex;flex-direction:column;gap:8px}
+.strip{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}
+.fchip{all:unset;cursor:pointer;flex:none;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:18px;background:var(--tint);max-width:15rem}
+.fchip>.jp{font-size:1.2rem;font-weight:700;color:var(--accent-ink)}
+.fchip .tx{display:flex;flex-direction:column;min-width:0}
+.fchip b{font-size:.9rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fchip small{font-size:.74rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pgroups{display:flex;flex-direction:column;gap:18px}
+.pgroup{display:flex;flex-direction:column;gap:8px}
+.rowcard.locked{cursor:default;opacity:.55;box-shadow:none;background:var(--sunk)}
+.rowcard.locked .ib{background:var(--raise);color:var(--muted)}
+@media (min-width:960px){.pgroups{display:block;columns:2;column-gap:28px}.pgroup{break-inside:avoid;margin-bottom:22px}}
+/* "More" sheet on study cards */
+.morebtn{all:unset;cursor:pointer;align-self:center;padding:10px 18px;border-radius:999px;background:var(--sunk);font-size:.9rem;font-weight:600;color:var(--accent-ink)}
+.msheet{position:fixed;inset:0;z-index:55;display:flex;align-items:flex-end;justify-content:center;background:rgba(20,16,12,.42)}
+.msheet-card{box-sizing:border-box;width:100%;max-width:560px;max-height:80vh;overflow:auto;display:flex;flex-direction:column;gap:12px;background:var(--raise);color:var(--fg);border-radius:28px 28px 0 0;padding:18px 20px calc(20px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 24px var(--shadow)}
+.msheet-hd{display:flex;justify-content:space-between;align-items:center}
+.msheet-hd b{font-size:1.05rem}
+.motion .msheet-card{animation:up .22s ease-out}
+@media (min-width:960px){.msheet{align-items:stretch;justify-content:flex-end;background:rgba(20,16,12,.25)}.msheet-card{max-width:26rem;max-height:none;height:100%;border-radius:28px 0 0 28px;padding:24px}}
+.gaprow{display:flex;gap:8px;align-items:stretch}.gaprow .in{flex:1;min-width:0}.gaprow .btn{flex:0 0 auto;width:auto;padding:0 20px}
+.pg.shelf>.shq{order:0}
+/* Me: can-do first */
+.ticks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.ticks li{display:flex;gap:10px;align-items:flex-start;font-size:.94rem;line-height:1.35}
+.ticks svg{width:18px;height:18px;flex:none;margin-top:1px;color:var(--good)}
+.lvbar{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--hair);padding-top:10px}
+.mepg .hello .cog svg{width:24px;height:24px}
+.opt.again{align-self:center;min-width:12rem;text-align:center}
+.recback{display:flex;flex-direction:column;gap:8px}

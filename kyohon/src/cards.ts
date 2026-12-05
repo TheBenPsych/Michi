@@ -1,5 +1,5 @@
 /** Every kind of lesson card. Each one asks the learner to do something: hear, say, write, spell or choose. */
-import { h, jp, ic } from './ui';
+import { h, jp, ic, moreBtn } from './ui';
 import { Card, Run, fb, Tag } from './engine';
 import { ill, av, SPEAKER } from './art';
 import { sayLine, sayKana, sfx } from './audio';
@@ -102,14 +102,17 @@ export const meetKana = (k: string, then = 'Write it'): Card => ({
   learn: `k:${k}`,
   build(run, body) {
     const d = kanaOf(k), like = d.like && isKanji(d.like) && knows(d.like) ? kanaOf(d.like) : null, ex = d.mean ? exampleOf(k) : undefined;
+    const extra = (): Node[] => [
+      ...(d.mean ? [h('p', { class: 'p' }, 'Romaji only spells the Japanese sound. Read it as Japanese, not as English.')] : []),
+      ...(ex ? [h('div', { class: 'note' }, h('p', null, h('b', null, 'In a word you know. '), h('span', { class: 'jp', lang: 'ja' }, L[ex].tts.replace(/[。？]/g, '')), ` · ${L[ex].ja} · ${L[ex].en}`))] : []),
+      ...(like ? [h('div', { class: 'note' }, h('p', null, h('b', null, 'Do not mix up. '), h('span', { class: 'jp', lang: 'ja' }, k), ` is ${kread(k)}, ${d.mean}. `, h('span', { class: 'jp', lang: 'ja' }, like.k), ` is ${kread(like.k)}, ${like.mean}.`))] : []),
+    ];
     body.append(...(d.mean ? [h('p', { class: 'ey c' }, 'New kanji')] : []), h('div', { class: 'kbig jp', lang: 'ja' }, k),
-      ...(d.mean ? [h('p', { class: 'p c' }, h('b', null, d.mean)), h('p', { class: 'p c' }, 'Read ', h('b', { class: 'jp', lang: 'ja' }, kread(k)), ` (${d.r})`),
-        h('p', { class: 'hint c' }, 'Romaji only spells the Japanese sound. Read it as Japanese, not as English.')]
+      ...(d.mean ? [h('p', { class: 'p c' }, h('b', null, d.mean)), h('p', { class: 'p c' }, 'Read ', h('b', { class: 'jp', lang: 'ja' }, kread(k)), ` (${d.r})`)]
         : [h('p', { class: 'p c' }, h('b', null, d.r), d.sound ? ` · ${d.sound}` : '')]),
       h('div', { class: 'row c' }, playBtn(() => sayKana(k)), playBtn(() => sayKana(k, true), '½')),
       h('div', { class: 'note' }, h('p', null, h('b', null, 'Memory hook. '), d.hook)),
-      ...(ex ? [h('div', { class: 'note' }, h('p', null, h('b', null, 'In a word you know. '), h('span', { class: 'jp', lang: 'ja' }, L[ex].tts.replace(/[。？]/g, '')), ` · ${L[ex].ja} · ${L[ex].en}`))] : []),
-      ...(like ? [h('div', { class: 'note' }, h('p', null, h('b', null, 'Do not mix up. '), h('span', { class: 'jp', lang: 'ja' }, k), ` is ${kread(k)}, ${d.mean}. `, h('span', { class: 'jp', lang: 'ja' }, like.k), ` is ${kread(like.k)}, ${like.mean}.`))] : []));
+      ...(ex || like || d.mean ? [moreBtn(d.mean ? `${k} · ${d.mean}` : k, extra)] : []));
     sayKana(k); learnKana([k]);
     run.footer(then, run.next);
   },
@@ -396,11 +399,11 @@ export const grammarNote = (gid: string, examples?: string[]): Card => ({
   tag: 'read',
   learn: `g:${gid}`,
   build(run, body) {
-    const g = grammar(gid), more = h('p', { class: 'p muted', hidden: true }, g.more);
-    body.append(h('p', { class: 'ey' }, 'Grammar'), h('h3', { class: 'lt' }, g.title), h('div', { class: 'note' }, h('p', null, h('b', null, g.pattern)), h('p', null, g.note), more),
-      h('button', { class: 'link', onclick: (e: Event) => { more.hidden = false; (e.target as HTMLElement).remove(); } }, 'More about this'),
-      ...((examples ?? g.examples).length ? [h('p', { class: 'hint' }, 'Examples. Tap ▶ to hear each one.')] : []),
-      ...(examples ?? g.examples.slice(0, 3)).map((id) => h('div', { class: 'dl' }, h('div', null, rl(id), h('div', { class: 'hint' }, L[id].en)), playRow(id, voiceOf(id)))));
+    const g = grammar(gid), ex = examples ?? g.examples.slice(0, 3), shown = ex.slice(0, 2), rest = (examples ? [] : g.examples.slice(2)).concat(ex.slice(2)).filter((id, i, a) => a.indexOf(id) === i);
+    const exRow = (id: string) => h('div', { class: 'dl' }, h('div', null, rl(id), h('div', { class: 'hint' }, L[id].en)), playRow(id, voiceOf(id)));
+    body.append(h('p', { class: 'ey' }, 'Grammar'), h('h3', { class: 'lt' }, g.title), h('div', { class: 'note' }, h('p', null, h('b', null, g.pattern)), h('p', null, g.note)),
+      ...(shown.length ? [h('p', { class: 'hint' }, 'Examples. Tap ▶ to hear each one.')] : []), ...shown.map(exRow),
+      ...(g.more || rest.length ? [moreBtn(g.title, () => [...(g.more ? [h('p', { class: 'p' }, g.more)] : []), ...(rest.length ? [h('p', { class: 'hint' }, 'More examples')] : []), ...rest.map(exRow)])] : []));
     meet(`g:${gid}`);
     run.footer('Got it', run.next);
   },
@@ -567,3 +570,30 @@ export const fillGap = (id: string, pool: string[], item: string | undefined, ti
     run.footer('Next', run.next, false);
   },
 });
+
+/** Warm-up card: recall it in your head, tap Show, then mark yourself. Quicker than a quiz, and recall is what makes memory last. */
+export function recallCard(item: string): Card | null {
+  const [kind, id] = item.split(':');
+  let front: Node[], back: Node[], play: () => void, q: string;
+  if (kind === 'k') {
+    if (/^[ゃゅょっ]$/.test(id)) return null;
+    const d = kanaOf(id);
+    front = [h('div', { class: 'kbig jp', lang: 'ja' }, id)]; q = d.mean ? 'What does it mean, and how is it read?' : 'What sound is it?';
+    back = d.mean ? [h('p', { class: 'p c' }, h('b', null, d.mean)), h('p', { class: 'p c' }, h('b', { class: 'jp', lang: 'ja' }, kread(id)), ` (${d.r})`)] : [h('p', { class: 'p c' }, h('b', null, d.r))];
+    play = () => sayKana(id);
+  } else if (kind === 'w' || kind === 'p') {
+    if (!L[id]) return null;
+    front = [[...L[id].ja].every(knows) ? h('div', { class: 'kbig jp two', lang: 'ja' }, L[id].ja) : rl(id)]; q = 'What does it mean?';
+    back = [h('p', { class: 'p c' }, h('b', null, L[id].en))];
+    play = () => sayLine(id);
+  } else return null;
+  return {
+    tag: 'read', item,
+    build(run, body) {
+      const ans = h('div', { class: 'recback', hidden: true }, ...back, h('div', { class: 'row c' }, playBtn(play)));
+      const again = h('button', { class: 'opt again', hidden: true, onclick: () => run.mark(false) }, 'Again soon');
+      body.append(h('p', { class: 'p' }, `${q} Say it to yourself first.`), ...front, ans, again);
+      run.footer('Show', () => { ans.hidden = false; again.hidden = false; play(); run.footer('I knew it', () => run.mark(true)); });
+    },
+  };
+}

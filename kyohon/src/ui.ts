@@ -47,6 +47,7 @@ const PATHS: Record<string, string> = {
   course: '<path d="M4 5 H10 Q12 5 12 7 V20 Q12 18 10 18 H4Z"/><path d="M20 5 H14 Q12 5 12 7 V20 Q12 18 14 18 H20Z"/>',
   practice: '<path d="M5 17 L15 7 L18 10 L8 20 H5Z"/><path d="M14 6 L17 3 L21 7 L18 10"/>',
   shelf: '<circle cx="11" cy="11" r="6"/><path d="M16 16 L20 20"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>',
   me: '<circle cx="12" cy="8" r="4"/><path d="M4 21 Q4 14 12 14 Q20 14 20 21"/>',
 };
 export function ic(name: keyof typeof PATHS | string, cls = 'ico'): HTMLElement {
@@ -55,3 +56,18 @@ export function ic(name: keyof typeof PATHS | string, cls = 'ico'): HTMLElement 
   s.innerHTML = `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PATHS[name] ?? ''}</svg>`;
   return s;
 }
+
+/** "More" notes: a sheet from the bottom on a phone, a panel on the right on a wide screen. Esc, the scrim or Close shuts it. */
+export function moreSheet(title: string, kids: Child[]) {
+  document.querySelector('.msheet')?.remove();
+  const close = () => { wrap.remove(); window.removeEventListener('keydown', esc, true); };
+  const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+  const card = h('div', { class: 'msheet-card', role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
+    h('div', { class: 'msheet-hd' }, h('b', null, title), h('button', { class: 'link', onclick: close }, 'Close')), ...kids);
+  const wrap = h('div', { class: 'msheet', onclick: (e: Event) => { if (e.target === wrap) close(); } }, card);
+  window.addEventListener('keydown', esc, true);
+  document.body.append(wrap);
+  (card.querySelector('button') as HTMLElement | null)?.focus();
+}
+/** The "More" button that opens it. */
+export const moreBtn = (title: string, kids: () => Child[]) => h('button', { class: 'morebtn', onclick: () => moreSheet(title, kids()) }, 'More', h('span', { 'aria-hidden': 'true' }, ' ›'));

@@ -34,6 +34,8 @@ export interface Run {
   enable(on: boolean): void;
   /** Show the result of an answer, record it, and bring a missed card back a little later. */
   answer(ok: boolean, msg: string | Node, o?: { undo?: boolean; extra?: Node }): void;
+  /** Record a self-marked answer and go straight on (a miss comes back a little later). */
+  mark(ok: boolean): void;
   redraw(): void;
 }
 let root: HTMLElement;
@@ -84,6 +86,12 @@ export function runSession(o: { cards: Card[]; start?: number; onPos?: (i: numbe
       footer(label, fn, enabled = true) { if (!sheet) clearSheet(); sheet = false; btn.textContent = label; action = fn; btn.disabled = !enabled; },
       enable(on) { btn.disabled = !on; },
       redraw: draw,
+      mark(ok) {
+        sfx(ok ? 'good' : 'bad');
+        if (card.item && !card.retry) { grade(card.item, ok); stats.asked++; if (ok) stats.right++; else if (!stats.missed.includes(card.item)) stats.missed.push(card.item); }
+        if (!ok) queue.splice(Math.min(i + 3, queue.length), 0, { ...card, retry: true });
+        run.next();
+      },
       answer(ok, msg, opt = {}) {
         sfx(ok ? 'good' : 'bad');
         let clone: Card | null = null;

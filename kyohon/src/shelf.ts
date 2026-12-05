@@ -69,10 +69,15 @@ export function shelf(tab: Tab = TAB) {
     else if (tab === 'kanji') kanjiList(box, Q);
     else readList(box);
   }
+  if (tab === 'read') return show(h('div', { class: 'pg shelf' },
+    h('div', { class: 'top' }, h('button', { class: 'x', 'aria-label': 'Back', onclick: () => shelf('dict') }, ic('back', '')), h('h2', null, 'Read anything'), h('span', { class: 'sp' })), box), tabs('shelf')), fill();
   show(h('div', { class: 'pg shelf' },
     h('div', { class: 'hello' }, h('h1', null, 'Shelf'), h('span', { class: 'hint' }, 'Look up anything')),
-    h('div', { class: 'seg shseg', role: 'group' }, segBtn('dict', 'Dictionary'), segBtn('grammar', 'Grammar'), segBtn('kanji', 'Kanji'), segBtn('read', 'Read'), h('button', { 'aria-pressed': 'false', onclick: () => wordList() }, 'My words')),
-    tab === 'read' ? null : input, box), tabs('shelf'));
+    input,
+    h('div', { class: 'seg shseg', role: 'group', 'aria-label': 'Search in' }, segBtn('dict', 'Words'), segBtn('kanji', 'Kanji'), segBtn('grammar', 'Grammar'), h('button', { 'aria-pressed': 'false', onclick: () => wordList() }, 'Mine')),
+    box,
+    Q.trim() ? null : h('button', { class: 'rowcard', onclick: () => shelf('read') }, h('span', { class: 'ib good jp', lang: 'ja', style: { fontSize: '1.3rem' } }, '読'),
+      h('span', { class: 'tx' }, h('b', null, 'Read anything'), h('span', { class: 'hint' }, 'Paste Japanese text: see how much you know, with help only on the words you don’t')), ic('next', 'ico'))), tabs('shelf'));
   fill();
 }
 
@@ -82,7 +87,7 @@ function gapsBox() {
   const add = () => { const en = inp.value.trim(); if (!en) return; S.gaps.unshift({ en, day: today() }); save(); Q = en; shelf('dict'); };
   inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') add(); });
   return h('div', { class: 'note' }, h('b', null, 'Things I wanted to say'), h('p', null, 'Stuck for a word while talking or thinking in Japanese? Note it here and look it up. Save the word to review it.'),
-    h('div', { class: 'row' }, inp, h('button', { class: 'btn ghost', style: { flex: '0 0 auto' }, onclick: add }, 'Add')),
+    h('div', { class: 'gaprow' }, inp, h('button', { class: 'btn ghost', onclick: add }, 'Add')),
     ...S.gaps.slice(0, 12).map((g, i) => h('div', { class: 'row', style: { alignItems: 'center' } },
       h('button', { class: 'link', style: { flex: '1', textAlign: 'left' }, onclick: () => { Q = g.en; shelf('dict'); } }, `“${g.en}”`),
       h('button', { class: 'link', 'aria-label': 'Remove', onclick: () => { S.gaps.splice(i, 1); save(); shelf('dict'); } }, '✕'))));
