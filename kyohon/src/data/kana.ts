@@ -810,6 +810,15 @@ export const KANJI: Kana[] = [
   { k: '駐', r: 'chuu', mean: 'to stay; to park', line: 'chuushajou', hook: 'A horse beside a master (主): a horse waiting where its master left it.', like: '注' },
   { k: '停', r: 'tei', mean: 'to stop', line: 'teishi', hook: 'A person beside a tall rest house: stopping for a rest.' },
   { k: '渋', r: 'shibu', mean: 'astringent; reluctant', line: 'shibui', hook: 'Water beside a stop (止) over little drops: a taste that makes you stop.', like: '歩' },
+  { k: '胸', r: 'mune', mean: 'chest', line: 'mune', hook: 'Flesh (月) beside a wrapped-up shape: the ribcage wrapping the heart.' },
+  { k: '腹', r: 'hara', mean: 'belly', line: 'onaka', hook: 'Flesh (月) beside a person walking back again: the belly that keeps asking for food.' },
+  { k: '筋', r: 'suji', mean: 'muscle; sinew', line: 'kinniku', hook: 'Bamboo over flesh (月) and strength (力): strong fibres in the body.', like: '力' },
+  { k: '芝', r: 'shiba', mean: 'lawn grass', line: 'shibai', hook: 'Grass over a winding path: a lawn. Plays were once watched sitting on the grass.' },
+  { k: '居', r: 'i', mean: 'to be, to stay', line: 'shibai', hook: 'A body bent over old (古): someone who has stayed a long time.', like: '古' },
+  { k: '幕', r: 'maku', mean: 'curtain', line: 'maku', hook: 'Grass over the sun (日) over a big cloth: a cloth hung up in the evening, a curtain.' },
+  { k: '傘', r: 'kasa', mean: 'umbrella', line: 'kasa', hook: 'A roof with four people sheltering under it, on one handle: an umbrella.' },
+  { k: '袋', r: 'fukuro', mean: 'bag', line: 'fukuro', hook: 'Replace (代) over clothing: cloth folded to carry things, a bag.', like: '代' },
+  { k: '靴', r: 'kutsu', mean: 'shoe', line: 'kutsu', hook: 'Leather beside change (化): leather made into something you wear, shoes.', like: '化' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];

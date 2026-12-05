@@ -87,6 +87,7 @@ export type Scene = 'morning' | 'day' | 'evening' | 'gift' | 'excuse' | 'house' 
   | 'shrinevisit' | 'omikujitie' | 'skirun' | 'snowman' | 'lostcat' | 'catfound' | 'kanji192' | 'kanji193' | 'kanji194'
   | 'bakingclass' | 'weighflour' | 'pitchslides' | 'proposaldesk' | 'fishingboat' | 'sunburn' | 'kanji195' | 'kanji196' | 'kanji197'
   | 'zoogate' | 'feedelephant' | 'volcanoview' | 'warnsign' | 'companycar' | 'carparkrules' | 'kanji198' | 'kanji199' | 'kanji200'
+  | 'gymweights' | 'backache' | 'stagecurtain' | 'rehearsalroom' | 'shoeshop' | 'umbrellastand' | 'kanji201' | 'kanji202' | 'kanji203'
   | 'cafe' | 'cocoa' | 'kiwi' | 'icecream' | 'ski' | 'sauce' | 'yum' | 'cakesign' | 'menu' | 'pointing';
 
 export interface Phrase { id: string; scene: Scene; when: string; cue: string }
@@ -269,6 +270,7 @@ export const WORDS: Word[] = [
   { id: 'hatsumoude', scene: 'shrinevisit', step: 1118 }, { id: 'omikuji', scene: 'omikujitie', step: 1119 }, { id: 'sukiijou', scene: 'skirun', step: 1122 }, { id: 'yukidaruma', scene: 'snowman', step: 1123 }, { id: 'maigo', scene: 'lostcat', step: 1126 }, { id: 'mitsukaru', scene: 'catfound', step: 1127 },
   { id: 'okashizukuri', scene: 'bakingclass', step: 1134 }, { id: 'keiryou', scene: 'weighflour', step: 1135 }, { id: 'purezen', scene: 'pitchslides', step: 1138 }, { id: 'kikakusho', scene: 'proposaldesk', step: 1139 }, { id: 'umizuri', scene: 'fishingboat', step: 1142 }, { id: 'hiyake', scene: 'sunburn', step: 1143 },
   { id: 'doubutsuen', scene: 'zoogate', step: 1150 }, { id: 'esa', scene: 'feedelephant', step: 1151 }, { id: 'kazan', scene: 'volcanoview', step: 1154 }, { id: 'yougan', scene: 'warnsign', step: 1155 }, { id: 'shayousha', scene: 'companycar', step: 1158 }, { id: 'kitei', scene: 'carparkrules', step: 1159 },
+  { id: 'jimu', scene: 'gymweights', step: 1166 }, { id: 'youtsuu', scene: 'backache', step: 1167 }, { id: 'gekidan', scene: 'stagecurtain', step: 1170 }, { id: 'keiko', scene: 'rehearsalroom', step: 1171 }, { id: 'nagagutsu', scene: 'shoeshop', step: 1174 }, { id: 'kasatate', scene: 'umbrellastand', step: 1175 },
   { id: 'okaasan', scene: 'mother', step: 28 }, { id: 'otousan', scene: 'father', step: 28 }, { id: 'oniisan', scene: 'brother', step: 28 }, { id: 'oneesan', scene: 'sister', step: 28 },
 ];
 export const word = (id: string) => WORDS.find((w) => w.id === id)!;
@@ -2010,6 +2012,30 @@ GRAMMAR.push(
     note: 'ところを marks the moment someone was in, often to thank or apologise: おいそがしい ところを ありがとう ございます, “thank you for your time when you’re so busy”.',
     more: 'Also: ねて いる ところを おこされた, woken while sleeping.',
     examples: ['s_isogashii_tokorowo', 's_yasumi_tokorowo', 's_ayauku_tokorowo', 's_neru_tokorowo'] },
+  { id: 'woshite', title: 'Despite, pushing through · …をおして', pattern: '[noun] を おして',
+    note: 'を おして says someone did something in spite of a difficulty: いたみを おして、ジムに いった, “despite the pain, he went to the gym”.',
+    more: 'Common with びょうき, はんたい, あめ. Written style.',
+    examples: ['s_itami_woshite', 's_byouki_woshite', 's_hantai_woshite', 's_ame_woshite'] },
+  { id: 'nimohodogaaru', title: 'There’s a limit to · …にもほどがある', pattern: '[noun / dictionary form] にも ほどが ある',
+    note: 'にも ほどが ある says something has gone too far: むりにも ほどが ある, “there’s a limit to pushing yourself”.',
+    more: 'A strong, spoken complaint.',
+    examples: ['s_muri_hodogaaru', 's_joudan_hodogaaru', 's_wagamama_hodogaaru', 's_baka_hodogaaru'] },
+  { id: 'gahayaika', title: 'No sooner than · …がはやいか', pattern: '[dictionary form / た form] が はやいか',
+    note: 'が はやいか says B happened almost at the same instant as A: まくが あがるが はやいか、かんきゃくは しずかに なった, “the instant the curtain rose, the audience fell silent”.',
+    more: 'Written, about past events. Close to や いなや.',
+    examples: ['s_maku_hayaika', 's_beru_hayaika', 's_kaeru_hayaika', 's_kiku_hayaika'] },
+  { id: 'tekaratoiumono', title: 'Ever since · …てからというもの', pattern: '[て form] から と いうもの',
+    note: 'てから と いうもの says a big change has continued ever since A: げきだんに はいってから と いうもの、まいばん れんしゅうして いる, “ever since joining, she has practised every night”.',
+    more: 'It stresses a lasting change.',
+    examples: ['s_hairu_karatoiu', 's_kekkon_karatoiu', 's_neko_karatoiu', 's_nihon_karatoiu'] },
+  { id: 'zutomo', title: 'Even without · …ずとも', pattern: '[ない stem] ずとも',
+    note: 'ずとも means even without doing A: いわずとも わかる, “you don’t even need to say it; I know”.',
+    more: 'Written form of なくても. する becomes せずとも.',
+    examples: ['s_iwazu_zutomo', 's_shirabezu_zutomo', 's_isogazu_zutomo', 's_kazu_zutomo'] },
+  { id: 'naimonodemonai', title: 'Not impossible · …ないものでもない', pattern: '[ない form] ものでも ない',
+    note: 'ない ものでも ない says something is possible under some condition: やすく なれば、かえない ものでも ない, “if it gets cheaper, it’s not impossible I’d buy it”.',
+    more: 'A cautious, roundabout yes.',
+    examples: ['s_kaenai_monodemonai', 's_dekinai_monodemonai', 's_wakaranai_monodemonai', 's_ikenai_monodemonai'] },
 );
 export const grammar = (id: string) => GRAMMAR.find((g) => g.id === id)!;
 
@@ -2024,7 +2050,7 @@ export interface Step {
 export interface Chapter { title: string; can: string; story: string; cover: Scene; sign?: { scene: Scene; title: string; text: string }; steps: Step[] }
 
 const K1 = 'あいうえおかきくけこ', K2 = K1 + 'さしすせそ', K3 = K2 + 'たちつてと', K4 = K3 + 'なにぬねの', K5 = K4 + 'はひふへほ', K6 = K5 + 'まみむめも', K7 = K6 + 'やゆよらりるれろ', K8 = K7 + 'わをん', K9 = K8 + 'がぎぐげござじずぜぞ', K10 = K9 + 'だぢづでどばびぶべぼ', K11 = K10 + 'ぱぴぷぺぽ', K12 = K11 + 'ゃゅょ', K13 = K12 + 'っ';
-const K14 = K13 + 'アイウエオ', K15 = K14 + 'カキクケコー', K16 = K15 + 'サシスセソ', K17 = K16 + 'タチツテト', K18 = K17 + 'ナニヌネノ', K19 = K18 + 'ハヒフヘホ', K20 = K19 + 'マミムメモ', K21 = K20 + 'ヤユヨラリルレロ', K22 = K21 + 'ワヲン', K23 = K22 + 'ガギグゲゴザジズゼゾ', K24 = K23 + 'ダヂヅデドバビブベボ', K25 = K24 + 'パピプペポ', K26 = K25 + 'ャュョ', K27 = K26 + 'ッ', K28 = K27 + '一二三四五', K29 = K28 + '六七八九十', K30 = K29 + '百千万円時', K31 = K30 + '日本人', K32 = K31 + '上下中', K33 = K32 + '月火水', K34 = K33 + '木金土', K35 = K34 + '大小山', K36 = K35 + '川天口', K37 = K36 + '女男子', K38 = K37 + '今私何', K39 = K38 + '右左外', K40 = K39 + '東西南', K41 = K40 + '北学国', K42 = K41 + '父母友', K43 = K42 + '高安長', K44 = K43 + '新書毎', K45 = K44 + '行来見', K46 = K45 + '食飲読', K47 = K46 + '聞話生', K48 = K47 + '先名語', K49 = K48 + '午前後', K50 = K49 + '半分休', K51 = K50 + '年週曜', K52 = K51 + '電車駅', K53 = K52 + '道店気', K54 = K53 + '雨入出', K55 = K54 + '買立言', K56 = K55 + '間校古', K57 = K56 + '白社会', K58 = K57 + '体病院', K59 = K58 + '医心元', K60 = K59 + 'ァィゥェォ', K61 = K60 + '物料理', K62 = K61 + '肉鳥飯', K63 = K62 + '海空港', K64 = K63 + '親切英', K65 = K64 + '音楽歌', K66 = K65 + '家族犬', K67 = K66 + '夏魚寺', K68 = K67 + '足走場', K69 = K68 + '地旅館', K70 = K69 + '起寝使', K71 = K70 + '自転借', K72 = K71 + '待教洗', K73 = K72 + '写真字', K74 = K73 + '習歩集', K75 = K74 + '結婚主', K76 = K75 + '宿題図', K77 = K76 + '試験終', K78 = K77 + '洋服貸', K79 = K78 + '春秋冬', K80 = K79 + '兄姉様', K81 = K80 + '質問多', K82 = K81 + '茶皿枚', K83 = K82 + '払笑痛', K84 = K83 + '最続声', K85 = K84 + '弟妹若', K86 = K85 + '送重遅', K87 = K86 + '初台風', K88 = K87 + '怒泣嫌', K89 = K88 + '運守拾', K90 = K89 + '野菜由', K91 = K90 + '負勝悲', K92 = K91 + '別決方', K93 = K92 + '信辞貯', K94 = K93 + '必要変', K95 = K94 + '準備急', K96 = K95 + '予報性', K97 = K96 + '原因代', K98 = K97 + '失敗成', K99 = K98 + '経留職', K100 = K99 + '関係特', K101 = K100 + '感覚思', K102 = K101 + '増減比', K103 = K102 + '違当確', K104 = K103 + '説明解', K105 = K104 + '昔秘密', K106 = K105 + '頼伝届', K107 = K106 + '熱薬治', K108 = K107 + '忘注意', K109 = K108 + '対反賛', K110 = K109 + '例種類', K111 = K110 + '割程度', K112 = K111 + '驚喜怖', K113 = K112 + '残念疲', K114 = K113 + '過去未', K115 = K114 + '調査資', K116 = K115 + '戻返汚', K117 = K116 + '環境窓', K118 = K117 + '規則従', K119 = K118 + '技術慣', K120 = K119 + '故郷懐', K121 = K120 + '観歴史', K122 = K121 + '政済際', K123 = K122 + '限機械', K124 = K123 + '京都町', K125 = K124 + '帰引光', K126 = K125 + '練消加', K127 = K126 + '仕事作', K128 = K127 + '部屋着', K129 = K128 + '暑静夢', K130 = K129 + '知発表', K131 = K130 + '品番号', K132 = K131 + '低直暖', K133 = K132 + '朝昼夜', K134 = K133 + '目耳手', K135 = K134 + '早少力', K136 = K135 + '始持開', K137 = K136 + '赤青黒', K138 = K137 + '色味夕', K139 = K138 + '近遠寒', K140 = K139 + '強弱暗', K141 = K140 + '考好頭', K142 = K141 + '勉文工', K143 = K142 + '動働売', K144 = K143 + '住所乗', K145 = K144 + '同答正', K146 = K145 + '短太軽', K147 = K146 + '死止有', K148 = K147 + '通回合', K149 = K148 + '映画世', K150 = K149 + '界銀化', K151 = K150 + '市区県', K152 = K151 + '員者業', K153 = K152 + '計研究', K154 = K153 + '田村林', K155 = K154 + '不便用', K156 = K155 + '顔首悪', K157 = K156 + '建広室', K158 = K157 + '紙池門', K159 = K158 + '進以堂', K160 = K159 + '牛産民', K161 = K160 + '達両実', K162 = K161 + '葉果選', K163 = K162 + '彼遊泳', K164 = K163 + '席階段', K165 = K164 + '晴雪降', K166 = K165 + '込寄越', K167 = K166 + '優美恥', K168 = K167 + '泊荷置', K169 = K168 + '再久恋', K170 = K169 + '告相談', K171 = K170 + '受格内', K172 = K171 + '記筆版', K173 = K172 + '役任責', K174 = K173 + '判断認', K175 = K174 + '血圧科', K176 = K175 + '危険保', K177 = K176 + '平和争', K178 = K177 + '望願然', K179 = K178 + '突落付', K180 = K179 + '戦労給', K181 = K180 + '歯指鼻', K182 = K181 + '髪腕背', K183 = K182 + '甘辛苦', K184 = K183 + '肩腰骨', K185 = K184 + '箱棚壁', K186 = K185 + '床鏡鳴', K187 = K186 + '閉改装', K188 = K187 + '眠汗涙', K189 = K188 + '症状患', K190 = K189 + '温泉湯', K191 = K190 + '祖孫贈', K192 = K191 + '応援点', K193 = K192 + '警察犯', K194 = K193 + '税価値', K195 = K194 + '湿乾燥', K196 = K195 + '舞劇演', K197 = K196 + '奏曲踊', K198 = K197 + '芸展覧', K199 = K198 + '農畑植', K200 = K199 + '島岸波', K201 = K200 + '招祝式', K202 = K201 + '郵封配', K203 = K202 + '鉄橋線', K204 = K203 + '祭季節', K205 = K204 + '預額損', K206 = K205 + '診検療', K207 = K206 + '災害避', K208 = K207 + '競賞退', K209 = K208 + '監督撮', K210 = K209 + '燃源染', K211 = K210 + '契約賃', K212 = K211 + '雲雷嵐', K213 = K212 + '利得捨', K214 = K213 + '鍋焼卵', K215 = K214 + '登森湖', K216 = K215 + '混雑券', K217 = K216 + '浴石星', K218 = K217 + '掃除磨', K219 = K218 + '響騒呼', K220 = K219 + '酒米豆', K221 = K220 + '冷氷滑', K222 = K221 + '猫迷困', K223 = K222 + '粉糖塩', K224 = K223 + '定期満', K225 = K224 + '船湾陽', K226 = K225 + '馬象熊', K227 = K226 + '煙岩灰', K228 = K227 + '駐停渋';
+const K14 = K13 + 'アイウエオ', K15 = K14 + 'カキクケコー', K16 = K15 + 'サシスセソ', K17 = K16 + 'タチツテト', K18 = K17 + 'ナニヌネノ', K19 = K18 + 'ハヒフヘホ', K20 = K19 + 'マミムメモ', K21 = K20 + 'ヤユヨラリルレロ', K22 = K21 + 'ワヲン', K23 = K22 + 'ガギグゲゴザジズゼゾ', K24 = K23 + 'ダヂヅデドバビブベボ', K25 = K24 + 'パピプペポ', K26 = K25 + 'ャュョ', K27 = K26 + 'ッ', K28 = K27 + '一二三四五', K29 = K28 + '六七八九十', K30 = K29 + '百千万円時', K31 = K30 + '日本人', K32 = K31 + '上下中', K33 = K32 + '月火水', K34 = K33 + '木金土', K35 = K34 + '大小山', K36 = K35 + '川天口', K37 = K36 + '女男子', K38 = K37 + '今私何', K39 = K38 + '右左外', K40 = K39 + '東西南', K41 = K40 + '北学国', K42 = K41 + '父母友', K43 = K42 + '高安長', K44 = K43 + '新書毎', K45 = K44 + '行来見', K46 = K45 + '食飲読', K47 = K46 + '聞話生', K48 = K47 + '先名語', K49 = K48 + '午前後', K50 = K49 + '半分休', K51 = K50 + '年週曜', K52 = K51 + '電車駅', K53 = K52 + '道店気', K54 = K53 + '雨入出', K55 = K54 + '買立言', K56 = K55 + '間校古', K57 = K56 + '白社会', K58 = K57 + '体病院', K59 = K58 + '医心元', K60 = K59 + 'ァィゥェォ', K61 = K60 + '物料理', K62 = K61 + '肉鳥飯', K63 = K62 + '海空港', K64 = K63 + '親切英', K65 = K64 + '音楽歌', K66 = K65 + '家族犬', K67 = K66 + '夏魚寺', K68 = K67 + '足走場', K69 = K68 + '地旅館', K70 = K69 + '起寝使', K71 = K70 + '自転借', K72 = K71 + '待教洗', K73 = K72 + '写真字', K74 = K73 + '習歩集', K75 = K74 + '結婚主', K76 = K75 + '宿題図', K77 = K76 + '試験終', K78 = K77 + '洋服貸', K79 = K78 + '春秋冬', K80 = K79 + '兄姉様', K81 = K80 + '質問多', K82 = K81 + '茶皿枚', K83 = K82 + '払笑痛', K84 = K83 + '最続声', K85 = K84 + '弟妹若', K86 = K85 + '送重遅', K87 = K86 + '初台風', K88 = K87 + '怒泣嫌', K89 = K88 + '運守拾', K90 = K89 + '野菜由', K91 = K90 + '負勝悲', K92 = K91 + '別決方', K93 = K92 + '信辞貯', K94 = K93 + '必要変', K95 = K94 + '準備急', K96 = K95 + '予報性', K97 = K96 + '原因代', K98 = K97 + '失敗成', K99 = K98 + '経留職', K100 = K99 + '関係特', K101 = K100 + '感覚思', K102 = K101 + '増減比', K103 = K102 + '違当確', K104 = K103 + '説明解', K105 = K104 + '昔秘密', K106 = K105 + '頼伝届', K107 = K106 + '熱薬治', K108 = K107 + '忘注意', K109 = K108 + '対反賛', K110 = K109 + '例種類', K111 = K110 + '割程度', K112 = K111 + '驚喜怖', K113 = K112 + '残念疲', K114 = K113 + '過去未', K115 = K114 + '調査資', K116 = K115 + '戻返汚', K117 = K116 + '環境窓', K118 = K117 + '規則従', K119 = K118 + '技術慣', K120 = K119 + '故郷懐', K121 = K120 + '観歴史', K122 = K121 + '政済際', K123 = K122 + '限機械', K124 = K123 + '京都町', K125 = K124 + '帰引光', K126 = K125 + '練消加', K127 = K126 + '仕事作', K128 = K127 + '部屋着', K129 = K128 + '暑静夢', K130 = K129 + '知発表', K131 = K130 + '品番号', K132 = K131 + '低直暖', K133 = K132 + '朝昼夜', K134 = K133 + '目耳手', K135 = K134 + '早少力', K136 = K135 + '始持開', K137 = K136 + '赤青黒', K138 = K137 + '色味夕', K139 = K138 + '近遠寒', K140 = K139 + '強弱暗', K141 = K140 + '考好頭', K142 = K141 + '勉文工', K143 = K142 + '動働売', K144 = K143 + '住所乗', K145 = K144 + '同答正', K146 = K145 + '短太軽', K147 = K146 + '死止有', K148 = K147 + '通回合', K149 = K148 + '映画世', K150 = K149 + '界銀化', K151 = K150 + '市区県', K152 = K151 + '員者業', K153 = K152 + '計研究', K154 = K153 + '田村林', K155 = K154 + '不便用', K156 = K155 + '顔首悪', K157 = K156 + '建広室', K158 = K157 + '紙池門', K159 = K158 + '進以堂', K160 = K159 + '牛産民', K161 = K160 + '達両実', K162 = K161 + '葉果選', K163 = K162 + '彼遊泳', K164 = K163 + '席階段', K165 = K164 + '晴雪降', K166 = K165 + '込寄越', K167 = K166 + '優美恥', K168 = K167 + '泊荷置', K169 = K168 + '再久恋', K170 = K169 + '告相談', K171 = K170 + '受格内', K172 = K171 + '記筆版', K173 = K172 + '役任責', K174 = K173 + '判断認', K175 = K174 + '血圧科', K176 = K175 + '危険保', K177 = K176 + '平和争', K178 = K177 + '望願然', K179 = K178 + '突落付', K180 = K179 + '戦労給', K181 = K180 + '歯指鼻', K182 = K181 + '髪腕背', K183 = K182 + '甘辛苦', K184 = K183 + '肩腰骨', K185 = K184 + '箱棚壁', K186 = K185 + '床鏡鳴', K187 = K186 + '閉改装', K188 = K187 + '眠汗涙', K189 = K188 + '症状患', K190 = K189 + '温泉湯', K191 = K190 + '祖孫贈', K192 = K191 + '応援点', K193 = K192 + '警察犯', K194 = K193 + '税価値', K195 = K194 + '湿乾燥', K196 = K195 + '舞劇演', K197 = K196 + '奏曲踊', K198 = K197 + '芸展覧', K199 = K198 + '農畑植', K200 = K199 + '島岸波', K201 = K200 + '招祝式', K202 = K201 + '郵封配', K203 = K202 + '鉄橋線', K204 = K203 + '祭季節', K205 = K204 + '預額損', K206 = K205 + '診検療', K207 = K206 + '災害避', K208 = K207 + '競賞退', K209 = K208 + '監督撮', K210 = K209 + '燃源染', K211 = K210 + '契約賃', K212 = K211 + '雲雷嵐', K213 = K212 + '利得捨', K214 = K213 + '鍋焼卵', K215 = K214 + '登森湖', K216 = K215 + '混雑券', K217 = K216 + '浴石星', K218 = K217 + '掃除磨', K219 = K218 + '響騒呼', K220 = K219 + '酒米豆', K221 = K220 + '冷氷滑', K222 = K221 + '猫迷困', K223 = K222 + '粉糖塩', K224 = K223 + '定期満', K225 = K224 + '船湾陽', K226 = K225 + '馬象熊', K227 = K226 + '煙岩灰', K228 = K227 + '駐停渋', K229 = K228 + '胸腹筋', K230 = K229 + '芝居幕', K231 = K230 + '傘袋靴';
 const ks = (s: string) => [...s].map((k) => `k:${k}`);
 export const CHAPTERS: Chapter[] = [
   { title: 'First words', can: 'greet people, say thank you and excuse me, and read ten letters', cover: 'morning',
@@ -5776,6 +5802,58 @@ export const CHAPTERS: Chapter[] = [
         kana: K228, items: [], scene: 'talk', tags: ['speak'] },
       { title: 'The big check', sub: 'A test on chapters 281 to 283', mins: 12, can: '', next: '', story: 'One elephant, one volcano and one car without a scratch.',
         kana: K228, items: [], scene: 'test', tags: ['read', 'listen'] },
+    ] },
+  { title: 'Back pain', can: 'say despite and there’s a limit to, and read 胸, 腹 and 筋', cover: 'gymweights',
+    story: 'Kenji starts going to the gym, and pushes himself too hard.',
+    sign: { scene: 'kanji201', title: 'You can read this', text: '胸 is the chest, お腹 is the belly, and 筋肉 is muscle.' },
+    steps: [
+      { title: 'Pushing through', sub: '…をおして, ジム', mins: 11, can: 'You can say someone did something despite a difficulty', story: '“ようつうを おして、ジムに いったの?” Mika, not impressed.', next: 'Next: there’s a limit.',
+        kana: K228, items: ['w:jimu', 'g:woshite'], scene: 'gymweights', tags: ['listen', 'speak'] },
+      { title: 'Too far', sub: '…にもほどがある, ようつう', mins: 11, can: 'You can say something has gone too far', story: '“むりにも ほどが あるよ.” Mika, bringing an ice pack.', next: 'Next: three kanji.',
+        kana: K228, items: ['w:youtsuu', 'g:nimohodogaaru'], scene: 'backache', tags: ['listen', 'speak'] },
+      { title: 'Chest, belly, muscle', sub: '胸 腹 筋', mins: 11, can: 'You can read and write 胸, 腹 and 筋', story: 'The trainer pointed at Kenji’s 胸, then his お腹. “More 筋肉, less beer.”', next: 'Next: the next morning, then the chapter check.',
+        kana: K229, items: [...[...'胸腹筋'].map((k) => `k:${k}`)], scene: 'kanji201', tags: ['read'] },
+      { title: 'Put it together', sub: 'The next morning and the chapter check', mins: 9, can: '', next: '', story: 'Kenji could not get out of bed. He worked from home, lying on the floor.',
+        kana: K229, items: [], scene: 'backache', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'On stage', can: 'say no sooner than and ever since, and read 芝, 居 and 幕', cover: 'stagecurtain',
+    story: 'Lin has joined an amateur theatre company, and tonight is her first show.',
+    sign: { scene: 'kanji202', title: 'You can read this', text: '芝居 is a play, and 幕 is a curtain.' },
+    steps: [
+      { title: 'Every night since', sub: '…てからというもの, げきだん', mins: 11, can: 'You can say something has continued ever since', story: '“げきだんに はいってから と いうもの、まいばん れんしゅうよ.” Lin, to Mika.', next: 'Next: no sooner than.',
+        kana: K229, items: ['w:gekidan', 'g:tekaratoiumono'], scene: 'stagecurtain', tags: ['listen', 'speak'] },
+      { title: 'The curtain rises', sub: '…がはやいか, けいこ', mins: 11, can: 'You can say B happened the instant A did', story: '“まくが あがるが はやいか、しずかに なった.” Mika, whispering to Kenji.', next: 'Next: three kanji.',
+        kana: K229, items: ['w:keiko', 'g:gahayaika'], scene: 'rehearsalroom', tags: ['listen', 'speak'] },
+      { title: 'Lawn, stay, curtain', sub: '芝 居 幕', mins: 11, can: 'You can read and write 芝, 居 and 幕', story: 'The 芝居 was two hours long. When the 幕 came down, Lin was crying and smiling.', next: 'Next: the party, then the chapter check.',
+        kana: K230, items: [...[...'芝居幕'].map((k) => `k:${k}`)], scene: 'kanji202', tags: ['read'] },
+      { title: 'Put it together', sub: 'The party and the chapter check', mins: 9, can: '', next: '', story: 'Lin’s husband brought flowers. Kenji brought a cushion for his back.',
+        kana: K230, items: [], scene: 'rehearsalroom', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'The rainy season', can: 'say even without and not impossible, and read 傘, 袋 and 靴', cover: 'shoeshop',
+    story: 'The rainy season begins, and Aya goes shopping for rain boots.',
+    sign: { scene: 'kanji203', title: 'You can read this', text: '傘 is an umbrella, 袋 is a bag, and 靴 is a shoe.' },
+    steps: [
+      { title: 'If it’s on sale', sub: '…ないものでもない, ながぐつ', mins: 11, can: 'You can give a cautious yes', story: '“セールに なれば、かえない ものでも ない.” Aya, holding the boots.', next: 'Next: even without.',
+        kana: K230, items: ['w:nagagutsu', 'g:naimonodemonai'], scene: 'shoeshop', tags: ['listen', 'speak'] },
+      { title: 'No umbrella needed', sub: '…ずとも, かさたて', mins: 11, can: 'You can say even without doing something', story: '“かさを かわずとも、ながぐつが あれば いい.” Aya, at the door.', next: 'Next: three kanji.',
+        kana: K230, items: ['w:kasatate', 'g:zutomo'], scene: 'umbrellastand', tags: ['listen', 'speak'] },
+      { title: 'Umbrella, bag, shoe', sub: '傘 袋 靴', mins: 11, can: 'You can read and write 傘, 袋 and 靴', story: 'Aya left her 傘 in the shop. She carried the new 靴 home in a paper 袋, in the rain.', next: 'Next: going home, then the chapter check.',
+        kana: K231, items: [...[...'傘袋靴'].map((k) => `k:${k}`)], scene: 'kanji203', tags: ['read'] },
+      { title: 'Put it together', sub: 'Going home and the chapter check', mins: 9, can: '', next: '', story: 'The bag fell apart at the station. Aya wore the boots home instead.',
+        kana: K231, items: [], scene: 'umbrellastand', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'Review: gym, stage, rain', can: 'follow をおして, にもほどがある, がはやいか, てからというもの, ずとも and ないものでもない', cover: 'stagecurtain',
+    story: 'A review of despite, there’s a limit, no sooner than, ever since, even without and not impossible. Nothing new.',
+    sign: { scene: 'kanji203', title: 'You can read this', text: 'Six hundred and fifteen kanji. 筋肉, 芝居, 長靴: muscle, a play and rain boots.' },
+    steps: [
+      { title: 'Read it', sub: 'Back pain, a play, boots', mins: 9, can: 'You can read about health, shows and shopping', story: 'Mika read Lin’s message about the next show.', next: 'Next: the same by ear.',
+        kana: K231, items: [], scene: 'message', tags: ['read'] },
+      { title: 'Listen', sub: 'The week by ear', mins: 8, can: 'You can follow people talking about their week', story: 'Kenji explained to his trainer why he had missed a week.', next: 'Next: your turn.',
+        kana: K231, items: [], scene: 'phone', tags: ['listen'] },
+      { title: 'Your turn', sub: 'Build it and say it', mins: 9, can: 'You can complain, encourage and give cautious answers', story: 'Aya practised asking the shop for a discount.', next: 'Next: the check for chapters 285 to 287.',
+        kana: K231, items: [], scene: 'talk', tags: ['speak'] },
+      { title: 'The big check', sub: 'A test on chapters 285 to 287', mins: 12, can: '', next: '', story: 'One sore back, one standing ovation and one pair of boots.',
+        kana: K231, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
 ];
 
