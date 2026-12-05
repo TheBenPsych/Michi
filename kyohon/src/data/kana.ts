@@ -819,6 +819,15 @@ export const KANJI: Kana[] = [
   { k: '傘', r: 'kasa', mean: 'umbrella', line: 'kasa', hook: 'A roof with four people sheltering under it, on one handle: an umbrella.' },
   { k: '袋', r: 'fukuro', mean: 'bag', line: 'fukuro', hook: 'Replace (代) over clothing: cloth folded to carry things, a bag.', like: '代' },
   { k: '靴', r: 'kutsu', mean: 'shoe', line: 'kutsu', hook: 'Leather beside change (化): leather made into something you wear, shoes.', like: '化' },
+  { k: '庭', r: 'niwa', mean: 'garden', line: 'niwa', hook: 'A wide roof, as in 広, over a yard where people gather: a garden.', like: '広' },
+  { k: '咲', r: 'saku', mean: 'to bloom', line: 'saku', hook: 'A mouth (口) beside a figure opening its arms: a flower opening like a smile.', like: '笑' },
+  { k: '枝', r: 'eda', mean: 'branch', line: 'eda', hook: 'A tree (木) beside a hand holding a twig: a branch.', like: '技' },
+  { k: '糸', r: 'ito', mean: 'thread', line: 'ito', hook: 'Twisted strands at the top, loose ends hanging below: thread.' },
+  { k: '針', r: 'hari', mean: 'needle', line: 'hari', hook: 'Metal (金) beside ten (十): a thin metal needle with a cross-shaped eye.', like: '計' },
+  { k: '布', r: 'nuno', mean: 'cloth', line: 'nuno', hook: 'A hand reaching over a cloth hanging from a pole: a piece of cloth.' },
+  { k: '畳', r: 'tatami', mean: 'tatami mat', line: 'tatami', hook: 'A field (田) over layers stacked up: mats laid side by side.' },
+  { k: '訪', r: 'hou', mean: 'to visit', line: 'houmon', hook: 'Words (言) beside a direction (方): going somewhere to talk with someone, a visit.', like: '方' },
+  { k: '宅', r: 'taku', mean: 'home, house', line: 'jitaku', hook: 'A roof over a plant putting down roots: where a family settles, a home.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
