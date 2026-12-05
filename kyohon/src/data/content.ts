@@ -212,7 +212,7 @@ export const WORDS: Word[] = [
   { id: 'shakkin', scene: 'debt', step: 734 }, { id: 'renraku', scene: 'nocontact', step: 735 }, { id: 'tokai', scene: 'bigcity', step: 738 }, { id: 'saikai', scene: 'reunion', step: 739 }, { id: 'kenka', scene: 'quarrel', step: 742 }, { id: 'tabako', scene: 'smoking', step: 743 },
   { id: 'hitokoto', scene: 'oneword', step: 750 }, { id: 'sanzan', scene: 'dithering', step: 751 }, { id: 'kesshin', scene: 'resolve', step: 754 }, { id: 'akirameru', scene: 'giveup', step: 755 }, { id: 'kenkyuu', scene: 'lab', step: 758 }, { id: 'ronbun', scene: 'thesis', step: 759 },
   { id: 'tanbo', scene: 'ricefield', step: 766 }, { id: 'akiya', scene: 'vacant', step: 767 }, { id: 'kouji', scene: 'roadworks', step: 770 }, { id: 'choushoku', scene: 'skipmeal', step: 771 }, { id: 'kandou', scene: 'awestruck', step: 774 }, { id: 'bijutsukan', scene: 'artmuseum', step: 775 },
-  { id: 'juumin', scene: 'townmeeting', step: 782 }, { id: 'deeta', scene: 'datachart', step: 783 }, { id: 'shikai', scene: 'emcee', step: 786 }, { id: 'kitai', scene: 'hopeful', step: 787 }, { id: 'hitome', scene: 'publiccry', step: 790 }, { id: 'kinchou', scene: 'nerves', step: 791 },
+  { id: 'juumin', scene: 'townmeeting', step: 782 }, { id: 'deeta', scene: 'datachart', step: 783 }, { id: 'shikai', scene: 'emcee', step: 786 }, { id: 'kitai', scene: 'hopeful', step: 787 }, { id: 'kinchou', scene: 'nerves', step: 790 }, { id: 'hitome', scene: 'publiccry', step: 791 },
   { id: 'okaasan', scene: 'mother', step: 28 }, { id: 'otousan', scene: 'father', step: 28 }, { id: 'oniisan', scene: 'brother', step: 28 }, { id: 'oneesan', scene: 'sister', step: 28 },
 ];
 export const word = (id: string) => WORDS.find((w) => w.id === id)!;
