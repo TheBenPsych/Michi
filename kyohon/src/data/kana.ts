@@ -702,6 +702,15 @@ export const KANJI: Kana[] = [
   { k: '応', r: 'ou', mean: 'to respond', line: 'ouen', hook: 'A heart (心) under a roof: your heart answers back.' },
   { k: '援', r: 'en', mean: 'to help', line: 'ouen', hook: 'A hand (扌) reaching down to pull someone up: to help.' },
   { k: '点', r: 'ten', mean: 'point; dot', line: 'ten_point', hook: 'A sign on top of four dots of fire: points marked on a board.', like: '店' },
+  { k: '警', r: 'kei', mean: 'to warn; police', line: 'keisatsu', hook: 'Respect on top of words (言): a warning spoken firmly.' },
+  { k: '察', r: 'satsu', mean: 'to guess; to inspect', line: 'keisatsu', hook: 'A roof over an offering on an altar: looking closely at what is inside.' },
+  { k: '犯', r: 'han', mean: 'crime; to commit', line: 'hannin', hook: 'A dog-like beast beside a crouching person: someone who crossed the line.' },
+  { k: '税', r: 'zei', mean: 'tax', line: 'zeikin', hook: 'A grain stalk beside a person opening their mouth: the share of the harvest you hand over.' },
+  { k: '価', r: 'ka', mean: 'price; value', line: 'kakaku', hook: 'A person beside a covered box (西): what the goods in the box are worth.', like: '西' },
+  { k: '値', r: 'chi', mean: 'price; value', line: 'nedan', hook: 'A person beside straight (直): a fair, straight price.', like: '直' },
+  { k: '湿', r: 'shitsu', mean: 'damp', line: 'shikke', hook: 'Water beside the sun (日) over wet ground: damp that never dries.' },
+  { k: '乾', r: 'kan', mean: 'to dry', line: 'kawaku', hook: 'Early (早) sun beside a rising wisp: things drying in the morning sun.', like: '早' },
+  { k: '燥', r: 'sou', mean: 'dry; parched', line: 'kansou', hook: 'Fire (火) beside birds chattering on a tree: dry heat, noisy and parched.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
