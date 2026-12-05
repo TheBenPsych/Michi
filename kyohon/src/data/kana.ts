@@ -711,6 +711,15 @@ export const KANJI: Kana[] = [
   { k: '湿', r: 'shitsu', mean: 'damp', line: 'shikke', hook: 'Water beside the sun (日) over wet ground: damp that never dries.' },
   { k: '乾', r: 'kan', mean: 'to dry', line: 'kawaku', hook: 'Early (早) sun beside a rising wisp: things drying in the morning sun.', like: '早' },
   { k: '燥', r: 'sou', mean: 'dry; parched', line: 'kansou', hook: 'Fire (火) beside birds chattering on a tree: dry heat, noisy and parched.' },
+  { k: '舞', r: 'bu', mean: 'to dance; to flutter', line: 'mau', hook: 'A figure with sleeves spread over two stepping feet: dancing.' },
+  { k: '劇', r: 'geki', mean: 'drama; play', line: 'engeki', hook: 'A tiger and a boar fighting beside a knife: drama on the stage.' },
+  { k: '演', r: 'en', mean: 'to perform', line: 'shutsuen', hook: 'Water beside a roof over a field: a show that flows across the stage.' },
+  { k: '奏', r: 'sou', mean: 'to play (music)', line: 'ensou', hook: 'Two hands raised over heaven (天): playing music up to the sky.', like: '天' },
+  { k: '曲', r: 'kyoku', mean: 'tune; bend', line: 'kyoku', hook: 'A field (田) with two strings poking up: a tune with ups and downs.', like: '由' },
+  { k: '踊', r: 'you', mean: 'to dance', line: 'odoru', hook: 'A foot (足) beside a jumping figure: feet that dance.', like: '足' },
+  { k: '芸', r: 'gei', mean: 'art; skill', line: 'geijutsu', hook: 'Grass on top of a cloud shape: a skill that grows and floats.' },
+  { k: '展', r: 'ten', mean: 'to display', line: 'tenji', hook: 'A body lying under a roof over clothes laid out: things spread out to show.' },
+  { k: '覧', r: 'ran', mean: 'to look at', line: 'tenrankai', hook: 'A minister bending over to see (見): looking closely.', like: '見' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
