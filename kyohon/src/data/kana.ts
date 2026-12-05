@@ -936,6 +936,15 @@ export const KANJI: Kana[] = [
   { k: '枕', r: 'makura', mean: 'pillow', line: 'makura_k', hook: 'A tree (木) beside a person lying down: a block of wood to rest your head on, a pillow.' },
   { k: '濡', r: 'nu', mean: 'to get wet', line: 'nureru', hook: 'Water beside rain (雨) over a long beard: dripping wet from the rain.' },
   { k: '拭', r: 'fu', mean: 'to wipe', line: 'fuku_k', hook: 'A hand beside a ceremony (式): wiping everything clean before the ceremony.', like: '式' },
+  { k: '桜', r: 'sakura', mean: 'cherry tree, cherry blossom', line: 'sakura_k', hook: 'A tree (木) beside a little figure with blossoms on top: the tree everyone sits under in spring, the cherry.' },
+  { k: '菊', r: 'kiku', mean: 'chrysanthemum', line: 'kiku_k', hook: 'Grass on top, over a hand wrapped round rice (米): a flower with petals as thin and many as rice grains.', like: '米' },
+  { k: '杉', r: 'sugi', mean: 'Japanese cedar', line: 'sugi_k', hook: 'A tree (木) beside three slanting strokes: a tall tree covered in straight lines of needles, the cedar.' },
+  { k: '羊', r: 'hitsuji', mean: 'sheep', line: 'hitsuji', hook: 'Two horns on top of a body with a straight back and a long tail: a sheep.', like: '美' },
+  { k: '豚', r: 'buta', mean: 'pig', line: 'buta_k', hook: 'Flesh (月) beside a round animal with short legs: a pig.' },
+  { k: '鶏', r: 'niwatori', mean: 'chicken', line: 'niwatori', hook: 'A hand holding a thread beside a bird (鳥): a bird kept tied up at home, the chicken.', like: '鳥' },
+  { k: '偽', r: 'nise', mean: 'fake, false', line: 'nisemono', hook: 'A person beside a busy, tangled shape: a person putting on an act, something fake.' },
+  { k: '誠', r: 'makoto', mean: 'sincerity, truly', line: 'makoto', hook: 'Words (言) beside become (成): words that become real actions, sincerity.', like: '城' },
+  { k: '恐', r: 'oso', mean: 'to fear', line: 'osoreru', hook: 'A heart (心) under a tool and a bent arm: a heart frozen with fear.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
