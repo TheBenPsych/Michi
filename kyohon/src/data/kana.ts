@@ -1179,6 +1179,15 @@ export const KANJI: Kana[] = [
   { k: '益', r: 'eki', mean: 'profit, benefit', line: 'rieki_k', hook: 'Water spilling over a full dish (皿): more than enough, profit.', like: '皿' },
   { k: '幣', r: 'hei', mean: 'money, offering', line: 'shihei_k', hook: 'Torn strips over a hanging cloth: cloth offerings, which later became money.' },
   { k: '華', r: 'hana', mean: 'flower, splendid', line: 'hanayaka_k', hook: 'Grass over a tall stem crowded with blossoms: flowers, splendid.' },
+  { k: '健', r: 'ken', mean: 'healthy, strong', line: 'hoken_k', hook: 'A person beside build (建): a body built strong, healthy.', like: '建' },
+  { k: '康', r: 'kou', mean: 'peace, health', line: 'kenkou_k', hook: 'A roof over a hand and falling grains of rice: a full house, calm and well.' },
+  { k: '身', r: 'mi', mean: 'body, oneself', line: 'nakami_k', hook: 'A body seen from the side, big belly and one leg: the body, oneself.' },
+  { k: '蔵', r: 'kura', mean: 'storehouse', line: 'reizouko_k', hook: 'Grass over a guarded building: where goods are hidden and kept, a storehouse.', like: '臓' },
+  { k: '倉', r: 'sou', mean: 'barn, warehouse', line: 'souko_k', hook: 'A roof over a door and an opening: a barn for storing grain.', like: '食' },
+  { k: '庫', r: 'ko', mean: 'store room, garage', line: 'kinko_k', hook: 'A car (車) under a roof: a garage, a place to keep things.', like: '車' },
+  { k: '令', r: 'rei', mean: 'order, command', line: 'meirei_k', hook: 'A roof over a kneeling person: someone receiving an order.', like: '今' },
+  { k: '命', r: 'inochi', mean: 'life, order', line: 'inochi_k', hook: 'An order (令) with a mouth (口) giving it: the order from heaven, life.', like: '令' },
+  { k: '己', r: 'ko', mean: 'self', line: 'jiko_k', hook: 'A cord bent back on itself three times: one’s own self.', like: '記' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
