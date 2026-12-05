@@ -1,6 +1,7 @@
 /** The course chapters as short steps, plus the generic "learn a row of kana" lesson used by the trainer. */
 import { convoCards } from './convo';
 import { talkLesson } from './talk';
+import { meCards } from './aboutme';
 import { withDrills } from './drills';
 import { Card } from './engine';
 import { hearNumber, grammarNote, buildLine, meaningOf, dialogue, pickPic, hear, meetKana, writeKana, recallSound, recallLetter, meetWord, spell, typeSound, sayIt, whenPhrase, whichPhrase, choose, shuffle, pick, practise, rl, compareSounds, fillGap, gapTier, GapTier } from './cards';
@@ -38,7 +39,7 @@ const GREET = ['ohayo', 'konnichiwa', 'konbanwa'], ALLP = [...GREET, 'arigato', 
 /** A step's cards. The last step of a chapter ends with the chapter's spoken conversation, when it has one. */
 export function stepCards(n: number, base: string[] = S.kana): Card[] {
   const cards = withDrills(withGaps(stepCards0(n, base), gapTier(where(n).ch)), n), w = where(n);
-  return w.i === w.count - 1 ? [...cards, ...talkLesson(w.ch), ...convoCards(w.ch)] : cards;
+  return w.i === w.count - 1 ? [...cards, ...talkLesson(w.ch), ...meCards(w.ch), ...convoCards(w.ch)] : cards;
 }
 /** Fill-the-gap ladder: an ungraded gap before the step's first sentence build, and a graded one (another line, same grammar) before its first graded build. */
 export function withGaps(cards: Card[], tier: GapTier): Card[] {

@@ -129,7 +129,7 @@ function curveball(ch: number, c: Convo, me: string): Card {
         mic.hidden = true; run.footer('Next', run.next);
       };
       opts.forEach(([pid], k) => box.append(h('button', { class: 'opt gopt', onclick: () => { if (!box.classList.contains('done')) done(k); } }, ja(pid === '__yes' ? 'はい' : L[pid].ja), h('small', null, pid === '__yes' ? 'Yes (and hope for the best)' : L[pid].en))));
-      const chat = h('div', { class: 'chat' }, h('div', { class: 'note' }, h('b', null, 'Real speed'), h('p', null, `${c.who} says the next thing fast, the way people really talk. No text this time. If you didn’t catch it, say so.`)),
+      const chat = h('div', { class: 'chat' }, h('div', { class: 'note' }, h('b', null, 'Real speed'), h('p', null, `${c.who[0].toUpperCase()}${c.who.slice(1)} says the next thing fast, the way people really talk. No text this time. If you didn’t catch it, say so.`)),
         h('div', { class: 'bub l' }, h('span', { class: 'hint' }, '(fast speech)')));
       const mic = h('button', { class: 'mic', 'aria-label': 'Answer out loud' }, ic('mic', ''));
       mic.onclick = async () => {
