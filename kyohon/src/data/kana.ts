@@ -837,6 +837,15 @@ export const KANJI: Kana[] = [
   { k: '渡', r: 'wata', mean: 'to cross', line: 'wataru', hook: 'Water beside degree (度): measuring the water as you cross it.', like: '度' },
   { k: '砂', r: 'suna', mean: 'sand', line: 'suna', hook: 'A stone (石) made a little (少): stone ground small, sand.', like: '少' },
   { k: '泥', r: 'doro', mean: 'mud', line: 'doro', hook: 'Water beside a body bent over a spoon: wet earth you sink into, mud.' },
+  { k: '皮', r: 'kawa', mean: 'skin, peel', line: 'kawa', hook: 'A hand pulling back a hide stretched on a frame: skin, peel.', like: '波' },
+  { k: '粒', r: 'tsubu', mean: 'grain, drop', line: 'tsubu', hook: 'Rice (米) beside standing (立): single grains of rice standing in a row.', like: '米' },
+  { k: '束', r: 'taba', mean: 'bundle', line: 'taba', hook: 'A tree (木) with a cord tied round its middle: a bundle.', like: '東' },
+  { k: '香', r: 'kaori', mean: 'fragrance', line: 'kaori', hook: 'A rice plant over the sun (日): the sweet smell of grain drying in the sun.' },
+  { k: '匂', r: 'nioi', mean: 'smell', line: 'nioi', hook: 'A wrapping hand around a hook: a smell that wraps around you.' },
+  { k: '紅', r: 'beni', mean: 'crimson', line: 'kuchibeni', hook: 'Thread (糸) beside craft (工): thread dyed deep red, crimson.', like: '工' },
+  { k: '折', r: 'o', mean: 'to fold, to break', line: 'oru', hook: 'A hand beside an axe: snapping a branch, to break or fold.' },
+  { k: '伸', r: 'no', mean: 'to stretch', line: 'nobiru', hook: 'A person beside a bolt reaching up and down: stretching out tall.' },
+  { k: '縮', r: 'chiji', mean: 'to shrink', line: 'chijimu', hook: 'Thread (糸) beside an inn (宿): thread pulled in tight, shrinking.', like: '宿' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
