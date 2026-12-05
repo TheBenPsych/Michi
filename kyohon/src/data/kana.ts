@@ -1260,6 +1260,15 @@ export const KANJI: Kana[] = [
   { k: '供', r: 'kyou', mean: 'to offer, attend', line: 'kodomo_k', hook: 'A person (人) beside two hands holding up a gift together (共): to offer.', like: '共' },
   { k: '施', r: 'shi', mean: 'to carry out, give', line: 'shisetsu_k', hook: 'A waving flag over a person bending low to hand something out: to carry out, to give.', like: '旅' },
   { k: '導', r: 'dou', mean: 'to guide, lead', line: 'shidou_k', hook: 'The way (道) over a careful hand: someone leading you along the way, to guide.', like: '道' },
+  { k: '効', r: 'kou', mean: 'effect, to work', line: 'kouka_k', hook: 'Mix (交) beside strength (力): mix in some strength and it starts to work, effect.', like: '郊' },
+  { k: '率', r: 'ritsu', mean: 'rate, to lead', line: 'kouritsu_k', hook: 'A twisted rope between drops above and ten (十) below: pulling a rope to lead, a rate.' },
+  { k: '積', r: 'seki', mean: 'to pile up', line: 'sekkyokuteki_k', hook: 'A stalk of grain beside duty (責): grain piled high as a duty, to pile up.', like: '績' },
+  { k: '材', r: 'zai', mean: 'material, timber', line: 'zairyou_k', hook: 'A tree (木) beside a small sprouting mark: wood full of promise, material.', like: '村' },
+  { k: '含', r: 'fuku', mean: 'to contain', line: 'fukumu_k', hook: 'Now (今) over a mouth (口): something held in your mouth right now, to contain.', like: '今' },
+  { k: '完', r: 'kan', mean: 'complete', line: 'kansei_k', hook: 'A roof over origin (元): a house built from the ground up and finished, complete.', like: '元' },
+  { k: '授', r: 'ju', mean: 'to give, teach', line: 'kyouju_k', hook: 'A hand beside receive (受): handing over so someone can receive it, to give, to teach.', like: '受' },
+  { k: '識', r: 'shiki', mean: 'to know, recognise', line: 'chishiki_k', hook: 'Words (言) beside a sound (音) and a spear: words and sounds you can tell apart, to know.', like: '職' },
+  { k: '専', r: 'sen', mean: 'exclusive, specialty', line: 'senmon_k', hook: 'A spindle wound tight over a careful hand: all your attention on one thing, a specialty.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
