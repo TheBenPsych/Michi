@@ -945,6 +945,15 @@ export const KANJI: Kana[] = [
   { k: '偽', r: 'nise', mean: 'fake, false', line: 'nisemono', hook: 'A person beside a busy, tangled shape: a person putting on an act, something fake.' },
   { k: '誠', r: 'makoto', mean: 'sincerity, truly', line: 'makoto', hook: 'Words (言) beside become (成): words that become real actions, sincerity.', like: '城' },
   { k: '恐', r: 'oso', mean: 'to fear', line: 'osoreru', hook: 'A heart (心) under a tool and a bent arm: a heart frozen with fear.' },
+  { k: '花', r: 'hana', mean: 'flower', line: 'hana', hook: 'Grass on top over change (化): a plant that changes into bloom, a flower.', like: '化' },
+  { k: '公', r: 'kou', mean: 'public', line: 'kouen', hook: 'Eight (八) opening up over a small closed shape: opening up what was private, public.', like: '八' },
+  { k: '園', r: 'en', mean: 'garden, park', line: 'doubutsuen', hook: 'A big fence around a long robe shape: a fenced-in place where people stroll, a garden or park.', like: '遠' },
+  { k: '鶴', r: 'tsuru', mean: 'crane (bird)', line: 'tsuru_k', hook: 'A tall bird standing on a rooftop beside a bird (鳥): the elegant crane.', like: '鳥' },
+  { k: '蝶', r: 'chou', mean: 'butterfly', line: 'chou_k', hook: 'An insect (虫) beside a tree full of leaves (like 葉): an insect that flits between the leaves, a butterfly.', like: '葉' },
+  { k: '鳩', r: 'hato', mean: 'pigeon, dove', line: 'hato', hook: 'Nine (九) beside a bird (鳥): a bird that coos all day, the pigeon.', like: '九' },
+  { k: '漢', r: 'kan', mean: 'China; Chinese (as in 漢字)', line: 'kanji_k', hook: 'Water beside a figure in a grass hat over a big body: the Han river of China, and so Chinese characters.' },
+  { k: '匠', r: 'takumi', mean: 'master craftsman', line: 'takumi', hook: 'A box holding an axe: a craftsman with a toolbox, a master of the trade.' },
+  { k: '掛', r: 'ka', mean: 'to hang', line: 'kakeru_k', hook: 'A hand beside earth (土) piled twice and a little peg: hanging something up on a peg.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
