@@ -76,10 +76,23 @@ export function shelf(tab: Tab = TAB) {
   fill();
 }
 
+/** "I wanted to say…": things the learner could not say in a conversation, kept to look up later (self-talk, real talk). */
+function gapsBox() {
+  const inp = h('input', { class: 'in', type: 'text', placeholder: 'I wanted to say… (in English)', 'aria-label': 'Something you wanted to say', autocomplete: 'off' }) as HTMLInputElement;
+  const add = () => { const en = inp.value.trim(); if (!en) return; S.gaps.unshift({ en, day: today() }); save(); Q = en; shelf('dict'); };
+  inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') add(); });
+  return h('div', { class: 'note' }, h('b', null, 'Things I wanted to say'), h('p', null, 'Stuck for a word while talking or thinking in Japanese? Note it here and look it up. Save the word to review it.'),
+    h('div', { class: 'row' }, inp, h('button', { class: 'btn ghost', style: { flex: '0 0 auto' }, onclick: add }, 'Add')),
+    ...S.gaps.slice(0, 12).map((g, i) => h('div', { class: 'row', style: { alignItems: 'center' } },
+      h('button', { class: 'link', style: { flex: '1', textAlign: 'left' }, onclick: () => { Q = g.en; shelf('dict'); } }, `“${g.en}”`),
+      h('button', { class: 'link', 'aria-label': 'Remove', onclick: () => { S.gaps.splice(i, 1); save(); shelf('dict'); } }, '✕'))));
+}
+
 function dictList(box: HTMLElement, q: string) {
   if (!q.trim()) {
     const sv = Object.entries(S.saved).sort((a, b) => b[1].day - a[1].day);
     box.append(h('p', { class: 'hint' }, `${ready() ? count().toLocaleString() : 'About 190,000'} words, all offline. Type in English (“eat”), romaji (“taberu”), kana or kanji. Conjugated words work too: 食べなかった finds 食べる.`));
+    box.append(gapsBox());
     if (sv.length) {
       box.append(h('p', { class: 'ey' }, `Your saved words · ${sv.length}`), h('div', { class: 'list2' }, ...sv.map(([k, v]) => h('button', { class: 'li', onclick: () => withDict(box, () => openSaved(k)) },
         h('span', { class: 'shw' }, ja(v.w), v.w !== v.r ? ja(v.r, 'hint') : null), h('span', { class: 'hint shg' }, v.en)))));

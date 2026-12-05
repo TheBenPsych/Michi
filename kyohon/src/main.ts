@@ -6,6 +6,10 @@ import { startKeys } from './desk';
 import { autoCheck } from './update';
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { openText } from './shelf';
+import { quizHooks } from './cards';
+import { fixQuiz } from './extras';
+
+quizHooks.x = fixQuiz; // corrections from a partner or tutor join the warm-up reviews
 
 /** Text sent to Shirube with Android's Share button opens in the reader. */
 const ShareIn = registerPlugin<{ take(): Promise<{ text: string }> }>('ShareIn');

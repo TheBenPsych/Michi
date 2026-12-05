@@ -370,6 +370,8 @@ export const whichPhrase = (id: string, pool: string[]): Card => {
 const GLUE = new Set(['です', 'ですか', 'は', 'さん', 'みか', 'かとう', 'はい、', 'いいえ、', 'なん', 'おなまえ', 'さい', 'みかさん', 'にじゅうご', 'じゅうきゅう', 'さんじゅうに', 'にじゅうろく', 'じ', 'はん', 'さん', 'よ', 'く', 'に', 'しち', 'じゅう', 'の', 'にほんご', 'だれ']);
 /** A sentence is fair to test once every word in it has been met (names and grammar words aside). */
 export const lineKnown = (id: string) => L[id].chunks.every(([ja]) => GLUE.has(ja.replace('。', '')) || WORDS.some((w) => L[w.id].ja === ja && S.items[`w:${w.id}`]));
+/** Review cards for item kinds defined elsewhere (x: corrections, in extras.ts). */
+export const quizHooks: Record<string, (item: string) => Card | null> = {};
 /** One review question for any item, used by the warm-up and by practice. */
 export function quizFor(item: string): Card | null {
   const [kind, id] = item.split(':');
@@ -381,6 +383,7 @@ export function quizFor(item: string): Card | null {
   }
   if (kind === 'g') { const ex = grammar(id).examples, pool = ex.filter(lineKnown); const l = pick(pool, 1)[0]; return l ? (Math.random() < 0.5 ? buildLine(l, ex, item) : meaningOf(l, ex, item)) : null; }
   if (kind === 'd') return savedQuiz(item);
+  if (quizHooks[kind]) return quizHooks[kind](item);
   if (kind === 'p') { const pool = PHRASES.map((p) => p.id).filter((x) => S.items[`p:${x}`]); return pool.length >= 3 ? (Math.random() < 0.5 ? whenPhrase(id, pool) : whichPhrase(id, pool)) : null; }
   return null;
 }

@@ -17,6 +17,8 @@ import REALIA from './data/realia.json';
 import SIT from './data/situations.json';
 import { realDocs, seasons, docPage } from './realia';
 import { pitchMirror, situations, typing, runSit } from './speak';
+import { walkTalk } from './extras';
+import { realTalk } from './beyond';
 
 const ja = (t: string, cls = '') => h('span', { class: `jp ${cls}`, lang: 'ja' }, t);
 const top = (title: string, back: () => void) => h('div', { class: 'top' }, h('button', { class: 'x', 'aria-label': 'Back', onclick: back }, ic('back', '')), h('h2', null, title), h('span', { class: 'sp' }));
@@ -53,6 +55,8 @@ function toolList(): Tool[] {
     { id: 'situations', k: '話', name: 'Situations', sub: 'Konbini, restaurant, station, clinic: answer out loud and the conversation follows you', at: minStep(SIT as { step: number }[]), go: situations },
     { id: 'speed', k: '速', name: 'Real-speed listening', sub: 'The same conversation: textbook, natural speed, then in a noisy café', at: minStep(LIB.listen), go: realSpeed },
     { id: 'typing', k: '入', name: 'Typing trainer', sub: 'Type Japanese the real way and pick the right kanji', at: kanjiStep(15), go: typing },
+    { id: 'walk', k: '歩', name: 'Walk and talk', sub: 'Hands-free: a question, a pause to answer out loud, then an answer. For walks and chores', at: STEPS.indexOf(CHAPTERS[6].steps.at(-1)!), go: walkTalk },
+    { id: 'realtalk', k: '会', name: 'Real talk', sub: 'Prepare for a language-exchange call or tutor: questions, your answers, partner cards, tutor sheet', at: STEPS.indexOf(CHAPTERS[29].steps.at(-1)!), go: realTalk },
     { id: 'keigo', k: '敬', name: 'Keigo ladder', sub: 'One sentence from casual to respectful and humble', at: gStep('keigo'), go: () => keigo() },
   ];
 }

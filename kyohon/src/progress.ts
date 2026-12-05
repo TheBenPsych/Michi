@@ -10,6 +10,7 @@ import { slipTarget } from './gym';
 import { soundLab } from './listen';
 import { situations, typing } from './speak';
 import { saveText } from './transfer';
+import { beyond, beyondSub } from './beyond';
 
 const top = (title: string, back: () => void) => h('div', { class: 'top' }, h('button', { class: 'x', 'aria-label': 'Back', onclick: back }, ic('back', '')), h('h2', null, title), h('span', { class: 'sp' }));
 const chStart = (ch: number) => where(STEPS.indexOf(CHAPTERS[ch].steps[0])).first;
@@ -177,5 +178,6 @@ export function progressRows(back: () => void) {
     row('試', 'JLPT readiness', S.plan ? `${S.plan.level} on ${nice(S.plan.date)}` : `N5 ${pct(n5)} · plan for a test date`, () => jlpt(back)),
     row('能', 'What I can do', 'Chapter goals, and the ones you have done for real', () => canDo(back)),
     row('誤', 'Mistake patterns', 'Where your mistakes cluster, and what to practise', () => mistakes(back)),
+    row('外', 'Beyond the app', beyondSub(), () => beyond(back)),
     row('送', 'Export my words', 'Anki or spreadsheet file of everything you have met', () => exporter(back))));
 }

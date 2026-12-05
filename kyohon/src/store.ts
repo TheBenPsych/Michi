@@ -52,6 +52,13 @@ export interface State {
   me: Record<string, string>;
   /** What the learner wrote for each chapter's writing task (serial.ts), by 1-based chapter. */
   journal: Record<string, string>;
+  /** Things the learner wanted to say but couldn't (Shelf), newest first. */
+  gaps: { en: string; day: number }[];
+  /** Corrections from a partner or tutor (Words > Corrections); each is also a review item x:{id}. */
+  fixes: { id: number; said: string; fix: string; note: string; day: number }[];
+  /** Minutes spent outside the app (Me > Beyond the app), by skill, and today's ticked plan items. */
+  out: Record<'read' | 'listen' | 'talk' | 'write', number>;
+  outDay: { day: number; done: string[] };
   settings: Settings;
 }
 // Storage keys keep the old Kyōhon names so progress carries over to Shirube.
@@ -61,7 +68,7 @@ const flag = () => { try { return localStorage.getItem(DEVFLAG) === '1'; } catch
 export const dev = { on: flag() };
 /** The secret code that unlocks dev tools (typed on the Me page). */
 export const DEV_CODE = 'shirube-dev';
-const fresh = (): State => ({ started: false, step: 0, pos: 0, kana: [], base: [], items: {}, warmDay: 0, lastDay: 0, backDay: 0, hooks: {}, log: {}, saved: {}, texts: [], slips: {}, cando: {}, plan: null, tools: [], me: {}, journal: {},
+const fresh = (): State => ({ started: false, step: 0, pos: 0, kana: [], base: [], items: {}, warmDay: 0, lastDay: 0, backDay: 0, hooks: {}, log: {}, saved: {}, texts: [], slips: {}, cando: {}, plan: null, tools: [], me: {}, journal: {}, gaps: [], fixes: [], out: { read: 0, listen: 0, talk: 0, write: 0 }, outDay: { day: 0, done: [] },
   settings: { theme: 'auto', lightPal: 'paper', darkPal: 'night', sfx: true, motion: true, speech: true, strict: false, paper: false, warm: 3, text: 0, rhythm: 'daily', size: 6, remind: -1, furi: 'new' } });
 export const DAY = 86400000;
 export const today = (now = Date.now()) => Math.floor((now - new Date(now).getTimezoneOffset() * 60000) / DAY);
@@ -70,7 +77,7 @@ const boxOf = (s: number) => (s >= 21 ? 4 : s >= 7 ? 3 : s >= 3 ? 2 : s >= 1.5 ?
 /** Fill in anything an older save is missing. */
 function normalise(s: State): State {
   const f = fresh();
-  const st: State = { ...f, ...s, hooks: { ...s.hooks }, log: { ...s.log }, saved: { ...s.saved }, texts: [...(s.texts ?? [])], slips: { ...s.slips }, cando: { ...s.cando }, tools: [...(s.tools ?? [])], me: { ...s.me }, journal: { ...s.journal }, settings: { ...f.settings, ...s.settings } };
+  const st: State = { ...f, ...s, hooks: { ...s.hooks }, log: { ...s.log }, saved: { ...s.saved }, texts: [...(s.texts ?? [])], slips: { ...s.slips }, cando: { ...s.cando }, tools: [...(s.tools ?? [])], me: { ...s.me }, journal: { ...s.journal }, gaps: [...(s.gaps ?? [])], fixes: [...(s.fixes ?? [])], out: { ...f.out, ...s.out }, outDay: { ...f.outDay, ...s.outDay }, settings: { ...f.settings, ...s.settings } };
   // Items saved by the old fixed ladder get a strength that matches their step on it.
   for (const it of Object.values(st.items)) if (it.s == null) { it.s = GAPS[Math.max(0, it.box - 1)] ?? 1; it.last = it.due - GAPS[Math.min(it.box, GAPS.length - 1)]; }
   if (!st.lastDay) st.lastDay = Math.max(0, ...Object.values(st.items).map((i) => i.last));
