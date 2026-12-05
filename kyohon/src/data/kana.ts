@@ -1008,6 +1008,15 @@ export const KANJI: Kana[] = [
   { k: '貝', r: 'kai', mean: 'shell, shellfish', line: 'kai_k', hook: 'A shell open at the bottom with two little feet: a shellfish. Old money was made of shells.', like: '見' },
   { k: '鯨', r: 'kujira', mean: 'whale', line: 'kujira_k', hook: 'Fish (魚) beside capital (京): the fish as big as a capital city, a whale.', like: '京' },
   { k: '吹', r: 'fu', mean: 'to blow', line: 'fuku_kj', hook: 'A mouth (口) beside a person yawning wide: breath coming out, to blow.', like: '口' },
+  { k: '織', r: 'o', mean: 'to weave', line: 'oru_k', hook: 'Thread (糸) beside a sound (音) and a spear: the clack of the loom as threads are woven, to weave.', like: '職' },
+  { k: '綿', r: 'wata', mean: 'cotton', line: 'wata_k', hook: 'Thread (糸) beside white (白) over a cloth: soft white thread, cotton.', like: '線' },
+  { k: '絹', r: 'kinu', mean: 'silk', line: 'kinu_k', hook: 'Thread (糸) beside a mouth over flesh (月): the thread a silkworm spins from its mouth, silk.' },
+  { k: '牧', r: 'boku', mean: 'pasture, to herd', line: 'bokujou_k', hook: 'A cow (牛) beside a hand with a stick: herding cows, a pasture.', like: '物' },
+  { k: '乳', r: 'nyuu', mean: 'milk', line: 'gyuunyuu_k', hook: 'A hand over a child (子) beside a curled shape: a mother feeding her child, milk.' },
+  { k: '穂', r: 'ho', mean: 'ear of grain', line: 'ho_k', hook: 'A grain plant on the left beside a heavy heart-shaped head: the full, drooping top of a rice plant, an ear of grain.' },
+  { k: '桃', r: 'momo', mean: 'peach', line: 'momo_k', hook: 'A tree (木) beside a split-open shape: a fruit that splits down the middle, the peach.' },
+  { k: '旗', r: 'hata', mean: 'flag', line: 'hata_k', hook: 'A direction (方) under a flagpole beside a stand: cloth that shows which way to go, a flag.', like: '族' },
+  { k: '笛', r: 'fue', mean: 'flute, whistle', line: 'fue_k', hook: 'Bamboo (竹) over reason (由): a bamboo tube you blow through, a flute.', like: '由' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
