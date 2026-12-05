@@ -1161,6 +1161,15 @@ export const KANJI: Kana[] = [
   { k: '範', r: 'han', mean: 'model, pattern', line: 'hani_k', hook: 'Bamboo over a car (車) and a kneeling figure: a pattern to follow, a range.', like: '節' },
   { k: '囲', r: 'kako', mean: 'to surround', line: 'kakomu_k', hook: 'A well (井) inside a box: something closed in all round, to surround.', like: '井' },
   { k: '略', r: 'ryaku', mean: 'to shorten, leave out', line: 'shouryaku_k', hook: 'A field (田) beside each (各): marking off fields one by one, to shorten.', like: '路' },
+  { k: '謝', r: 'sha', mean: 'thanks; apology', line: 'kansha_k', hook: 'Words (言) beside a figure bending to shoot: words aimed straight at someone, thanks or an apology.' },
+  { k: '敬', r: 'kei', mean: 'respect', line: 'keigo_k', hook: 'A bent figure with a mouth under grass, beside a hand with a stick: bowing low, respect.', like: '警' },
+  { k: '恩', r: 'on', mean: 'kindness owed, debt of gratitude', line: 'onshi_k', hook: 'A big figure in a box over a heart (心): someone you carry in your heart, a debt of kindness.', like: '思' },
+  { k: '隣', r: 'tonari', mean: 'next door, neighbour', line: 'tonari_k', hook: 'A town marker beside rice (米) over dancing feet: the house just over the way, next door.' },
+  { k: '齢', r: 'rei', mean: 'age', line: 'nenrei_k', hook: 'Teeth (歯) beside a figure kneeling under a roof: counting the years by the teeth, age.', like: '歯' },
+  { k: '姓', r: 'sei', mean: 'surname', line: 'seimei_k', hook: 'A woman (女) beside birth (生): the name you are born with, a surname.', like: '性' },
+  { k: '膚', r: 'fu', mean: 'skin', line: 'hifu_k', hook: 'A tiger’s head over a stomach (胃): the hide over the body, skin.', like: '胃' },
+  { k: '臓', r: 'zou', mean: 'internal organ', line: 'shinzou_k', hook: 'Flesh (月) beside a storehouse full of treasure: where the body keeps its life, an organ.' },
+  { k: '肺', r: 'hai', mean: 'lungs', line: 'hai_k', hook: 'Flesh (月) beside a market (市): the busy organ that trades air, the lungs.', like: '市' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
