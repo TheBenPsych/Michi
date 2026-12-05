@@ -864,6 +864,15 @@ export const KANJI: Kana[] = [
   { k: '緑', r: 'midori', mean: 'green', line: 'midori', hook: 'Thread (糸) beside dripping water: thread dyed green with plants.' },
   { k: '訓', r: 'kun', mean: 'instruction', line: 'kunren', hook: 'Words (言) beside a river (川): words that flow and guide, instruction.', like: '川' },
   { k: '刻', r: 'koku', mean: 'to carve; moment', line: 'jikoku', hook: 'An animal shape beside a knife: carving notches to mark the time.' },
+  { k: '煮', r: 'ni', mean: 'to simmer, to boil food', line: 'niru_c', hook: 'A person (者) over four dots of fire: someone simmering food over a flame.', like: '者' },
+  { k: '蒸', r: 'mu', mean: 'to steam', line: 'musu', hook: 'Grass on top, water and fire below: greens steamed over boiling water.' },
+  { k: '沸', r: 'wa', mean: 'to boil (water)', line: 'wakasu', hook: 'Water beside a twisting rope: water churning as it boils.' },
+  { k: '傷', r: 'kizu', mean: 'wound', line: 'kizu', hook: 'A person beside the sun (日) over a slope: someone hurt in a fall.' },
+  { k: '包', r: 'tsutsu', mean: 'to wrap', line: 'tsutsumu', hook: 'A curve wrapped around a small curled shape: something wrapped up.' },
+  { k: '帯', r: 'obi', mean: 'sash, band', line: 'houtai', hook: 'A belt with things hanging from it, over a cloth: a sash or band.' },
+  { k: '盗', r: 'nusu', mean: 'to steal', line: 'nusumu', hook: 'Water and an open mouth over a dish: drooling over food, then stealing it.' },
+  { k: '罪', r: 'tsumi', mean: 'crime, sin', line: 'tsumi', hook: 'A net over something wrong: caught for a crime.' },
+  { k: '捕', r: 'tsuka', mean: 'to catch', line: 'tsukamaeru', hook: 'A hand beside a net-like shape: grabbing someone, to catch.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
