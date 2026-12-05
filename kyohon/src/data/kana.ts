@@ -720,6 +720,15 @@ export const KANJI: Kana[] = [
   { k: '芸', r: 'gei', mean: 'art; skill', line: 'geijutsu', hook: 'Grass on top of a cloud shape: a skill that grows and floats.' },
   { k: '展', r: 'ten', mean: 'to display', line: 'tenji', hook: 'A body lying under a roof over clothes laid out: things spread out to show.' },
   { k: '覧', r: 'ran', mean: 'to look at', line: 'tenrankai', hook: 'A minister bending over to see (見): looking closely.', like: '見' },
+  { k: '農', r: 'nou', mean: 'farming', line: 'nougyou', hook: 'A bent shape (曲) over a figure pushing a plough: bent double, farming.', like: '曲' },
+  { k: '畑', r: 'hatake', mean: 'field (for crops)', line: 'hatake', hook: 'Fire (火) beside a rice field (田): a dry field cleared by burning.', like: '田' },
+  { k: '植', r: 'shoku', mean: 'to plant', line: 'ueru', hook: 'A tree (木) beside straight (直): a young tree planted standing straight.', like: '直' },
+  { k: '島', r: 'shima', mean: 'island', line: 'shima', hook: 'A bird (鳥) whose feet are a mountain (山): a bird resting on an island peak.', like: '鳥' },
+  { k: '岸', r: 'kishi', mean: 'shore; bank', line: 'kaigan', hook: 'A mountain (山) over a cliff edge: the steep shore.' },
+  { k: '波', r: 'nami', mean: 'wave', line: 'nami', hook: 'Water on the left beside a stretched hide: the skin of the sea, rippling.' },
+  { k: '招', r: 'shou', mean: 'to invite; to beckon', line: 'shoutai', hook: 'A hand beside a mouth (口) under a blade: a hand waving, calling someone over.' },
+  { k: '祝', r: 'shuku', mean: 'to celebrate', line: 'iwau', hook: 'The altar sign beside big brother (兄) shouting: giving thanks out loud.', like: '兄' },
+  { k: '式', r: 'shiki', mean: 'ceremony; style', line: 'shiki', hook: 'Work (工) with a stake and a mark: a set way of doing things, a ceremony.', like: '試' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
