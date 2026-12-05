@@ -1125,6 +1125,15 @@ export const KANJI: Kana[] = [
   { k: '製', r: 'sei', mean: 'to manufacture', line: 'seihin_k', hook: 'A cutting mark over clothing: cloth cut to a pattern, to manufacture.' },
   { k: '造', r: 'tsuku', mean: 'to build, make', line: 'tsukuru_k', hook: 'A road shape carrying an announcement (告): building things and sending them out, to make.', like: '告' },
   { k: '提', r: 'tei', mean: 'to present, hold up', line: 'teishutsu_k', hook: 'A hand beside a sun over a correct foot: holding something up for all to see, to present.', like: '題' },
+  { k: '夫', r: 'otto', mean: 'husband, man', line: 'otto_k', hook: 'A big person (大) with a hairpin stroke across the head: a grown man, a husband.', like: '天' },
+  { k: '妻', r: 'tsuma', mean: 'wife', line: 'tsuma_k', hook: 'A hand holding a hairpin over a woman (女): the wife who runs the house.' },
+  { k: '婦', r: 'fu', mean: 'woman; married', line: 'fuufu_k', hook: 'A woman (女) beside a broom: the household, as in a married couple.', like: '掃' },
+  { k: '神', r: 'kami', mean: 'god, spirit', line: 'jinja_k', hook: 'The altar shape beside a bolt of lightning reaching down: a god.', like: '祖' },
+  { k: '宮', r: 'miya', mean: 'shrine, palace', line: 'omiya_k', hook: 'A roof over two linked rooms: a palace, a shrine.' },
+  { k: '礼', r: 'rei', mean: 'thanks, bow, manners', line: 'orei_k', hook: 'The altar shape beside a figure bent in a bow: thanks and good manners.', like: '札' },
+  { k: '誕', r: 'tan', mean: 'birth', line: 'tanjoubi_k', hook: 'Words (言) beside a long stretching stroke: the words spoken as a new life stretches out, birth.' },
+  { k: '宴', r: 'en', mean: 'banquet, party', line: 'enkai_k', hook: 'A roof over a sun and a woman (女): everyone at home under one roof for a party.', like: '安' },
+  { k: '典', r: 'ten', mean: 'rule book; ceremony', line: 'shikiten_k', hook: 'A bundle of written strips laid on a stand: a book of rules, a formal ceremony.', like: '曲' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
