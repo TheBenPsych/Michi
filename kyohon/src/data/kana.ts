@@ -1107,6 +1107,15 @@ export const KANJI: Kana[] = [
   { k: '法', r: 'hou', mean: 'law, method', line: 'houhou_k', hook: 'Water beside going (去): water always going downhill, the way things must go, a rule or method.', like: '去' },
   { k: '派', r: 'ha', mean: 'group; showy', line: 'hade_k', hook: 'Water beside a river splitting into branches: a stream spreading out for show, flashy; also a faction.' },
   { k: '換', r: 'ka', mean: 'to exchange', line: 'torikaeru_k', hook: 'A hand beside a figure trading a big (大) bundle: hand one over, take another, to exchange.' },
+  { k: '交', r: 'kou', mean: 'to cross, mix', line: 'koutsuu_k', hook: 'A lid over two crossing legs: legs crossing over, to cross or mix.', like: '父' },
+  { k: '晩', r: 'ban', mean: 'evening, night', line: 'konban_k', hook: 'The sun (日) beside a figure slipping away: the sun has gone, evening.', like: '明' },
+  { k: '井', r: 'i', mean: 'well', line: 'tenjou_k', hook: 'Two lines crossed by two lines: the wooden frame around a well.' },
+  { k: '訳', r: 'yaku', mean: 'to translate; reason', line: 'tsuuyaku_k', hook: 'Words (言) beside a measuring shape: measuring words over into another language, to translate.', like: '駅' },
+  { k: '収', r: 'shuu', mean: 'to collect, take in', line: 'shuunyuu_k', hook: 'A bent cord beside a reaching hand: gathering things in, to collect.' },
+  { k: '領', r: 'ryou', mean: 'to receive; territory', line: 'ryoushuusho_k', hook: 'A kneeling figure taking orders beside a big head shape: the head that receives orders, to receive; the land it rules.', like: '頭' },
+  { k: '被', r: 'hi', mean: 'to suffer; to cover', line: 'higai_k', hook: 'Clothing beside skin (皮): skin covered by clothes, to cover; to suffer harm.', like: '皮' },
+  { k: '雇', r: 'yato', mean: 'to hire', line: 'yatou_k', hook: 'A door over a short-tailed bird: a bird kept at your door to work, to hire.' },
+  { k: '補', r: 'ogina', mean: 'to make up for, patch', line: 'oginau_k', hook: 'Clothing beside a wide field with a sprouting shoot: patching clothes, to make up for what is missing.', like: '被' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
