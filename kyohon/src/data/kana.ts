@@ -1188,6 +1188,15 @@ export const KANJI: Kana[] = [
   { k: '令', r: 'rei', mean: 'order, command', line: 'meirei_k', hook: 'A roof over a kneeling person: someone receiving an order.', like: '今' },
   { k: '命', r: 'inochi', mean: 'life, order', line: 'inochi_k', hook: 'An order (令) with a mouth (口) giving it: the order from heaven, life.', like: '令' },
   { k: '己', r: 'ko', mean: 'self', line: 'jiko_k', hook: 'A cord bent back on itself three times: one’s own self.', like: '記' },
+  { k: '沖', r: 'oki', mean: 'offshore, open sea', line: 'oki_k', hook: 'Water beside middle (中): out in the middle of the water, offshore.', like: '仲' },
+  { k: '縄', r: 'nawa', mean: 'rope', line: 'nawa_k', hook: 'Thread (糸) beside a thick twisted shape: threads twisted together, a rope.' },
+  { k: '豪', r: 'gou', mean: 'grand, powerful', line: 'gouka_k', hook: 'A tall roof over a bristling animal: big, strong and grand.', like: '家' },
+  { k: '潜', r: 'mogu', mean: 'to dive, hide', line: 'moguru_k', hook: 'Water beside two people over the sun (日): slipping under the water out of the sun, to dive.' },
+  { k: '浮', r: 'u', mean: 'to float', line: 'ukabu_k', hook: 'Water beside a hand holding up a child (子): held up on the water, to float.' },
+  { k: '底', r: 'soko', mean: 'bottom', line: 'kaitei_k', hook: 'A roof over something sinking low (低 without the person): the very bottom.', like: '低' },
+  { k: '漂', r: 'tadayo', mean: 'to drift', line: 'tadayou_k', hook: 'Water beside a ticket (票): a slip of paper drifting on the water.', like: '票' },
+  { k: '泡', r: 'awa', mean: 'bubble, foam', line: 'awa_k', hook: 'Water beside wrap (包): water wrapped round air, a bubble.', like: '包' },
+  { k: '溺', r: 'obo', mean: 'to drown', line: 'oboreru_k', hook: 'Water beside weak (弱): too weak in the water, to drown.', like: '弱' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
