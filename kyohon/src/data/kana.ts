@@ -801,6 +801,15 @@ export const KANJI: Kana[] = [
   { k: '船', r: 'fune', mean: 'ship', line: 'fune', hook: 'A boat beside eight (八) over a mouth (口): a ship carrying many people.' },
   { k: '湾', r: 'wan', mean: 'bay', line: 'toukyouwan', hook: 'Water beside a bow under a cover: water curving like a bow, a bay.', like: '湖' },
   { k: '陽', r: 'you', mean: 'sun; sunshine', line: 'taiyou', hook: 'A hill beside the sun (日) over rays: sunshine on a hillside.', like: '場' },
+  { k: '馬', r: 'uma', mean: 'horse', line: 'uma', hook: 'A horse’s head and mane on top, four legs as dots below.', like: '駅' },
+  { k: '象', r: 'zou', mean: 'elephant', line: 'zou', hook: 'A trunk at the top, a big body and legs below: an elephant.' },
+  { k: '熊', r: 'kuma', mean: 'bear', line: 'kuma', hook: 'A powerful beast over four paws (the fire dots): a bear.' },
+  { k: '煙', r: 'kemuri', mean: 'smoke', line: 'kemuri', hook: 'Fire (火) beside a chimney over earth (土): smoke rising.' },
+  { k: '岩', r: 'iwa', mean: 'rock', line: 'iwa', hook: 'A mountain (山) over a stone (石): a big rock on the mountain.', like: '石' },
+  { k: '灰', r: 'hai', mean: 'ash', line: 'haiiro', hook: 'A hand under a cliff over fire (火): what’s left after the fire, ash.' },
+  { k: '駐', r: 'chuu', mean: 'to stay; to park', line: 'chuushajou', hook: 'A horse beside a master (主): a horse waiting where its master left it.', like: '注' },
+  { k: '停', r: 'tei', mean: 'to stop', line: 'teishi', hook: 'A person beside a tall rest house: stopping for a rest.' },
+  { k: '渋', r: 'shibu', mean: 'astringent; reluctant', line: 'shibui', hook: 'Water beside a stop (止) over little drops: a taste that makes you stop.', like: '歩' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
