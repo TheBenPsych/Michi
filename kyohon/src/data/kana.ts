@@ -657,6 +657,15 @@ export const KANJI: Kana[] = [
   { k: '平', r: 'hei', mean: 'flat, calm', line: 'heijitsu', hook: 'A flat line on top, scales balanced in the middle: level and calm.', like: '半' },
   { k: '和', r: 'wa', mean: 'harmony; Japanese', line: 'heiwa', hook: 'Grain (禾) beside a mouth (口): enough rice for everyone to eat in peace.' },
   { k: '争', r: 'sō', mean: 'compete, quarrel', line: 'arasou', hook: 'Two hands pulling at a stick from top and bottom: fighting over something.', like: '事' },
+  { k: '望', r: 'bō', mean: 'hope, wish', line: 'nozomu', hook: 'Someone lost on the left, the moon (月) on the right, a king below: gazing at the moon and hoping.' },
+  { k: '願', r: 'gan', mean: 'request, wish', line: 'negau', hook: 'A spring on a cliff (原) beside a head (頁): bowing your head to make a wish.', like: '原' },
+  { k: '然', r: 'zen', mean: 'so, like that', line: 'shizen', hook: 'Meat (月) and a dog (犬) over fire: the way things naturally are.' },
+  { k: '突', r: 'totsu', mean: 'sudden; thrust', line: 'totsuzen', hook: 'A dog (犬) bursting out of a hole: suddenly!', like: '空' },
+  { k: '落', r: 'raku', mean: 'fall, drop', line: 'ochiru', hook: 'Grass on top, water and each (各) below: leaves falling into the river.' },
+  { k: '付', r: 'fu', mean: 'attach, stick to', line: 'tsukeru', hook: 'A person (亻) beside a hand (寸): handing something over and attaching it.', like: '村' },
+  { k: '戦', r: 'sen', mean: 'war, battle', line: 'tatakau', hook: 'A single unit on the left, a spear (戈) on the right: going into battle.' },
+  { k: '労', r: 'rō', mean: 'labour, toil', line: 'roudou', hook: 'Sparks on a roof over strength (力): working hard under the lights.' },
+  { k: '給', r: 'kyū', mean: 'pay, supply', line: 'kyuuryou', hook: 'Thread (糸) beside fit together (合): what you are given each month.', like: '合' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
