@@ -963,6 +963,15 @@ export const KANJI: Kana[] = [
   { k: '曇', r: 'kumo', mean: 'cloudy', line: 'kumori', hook: 'The sun (日) over clouds (雲): the sun hidden by cloud, cloudy.', like: '雲' },
   { k: '宇', r: 'u', mean: 'eaves; the universe', line: 'uchuujin', hook: 'A roof over a shape reaching high: the vast roof over everything, the universe.', like: '字' },
   { k: '宙', r: 'chuu', mean: 'mid-air, space', line: 'uchuu', hook: 'A roof over reason (由): the empty air under the sky’s roof, space.', like: '由' },
+  { k: '麺', r: 'men', mean: 'noodles', line: 'men_k', hook: 'Wheat (麦) beside a flat face shape: wheat dough rolled flat and cut into strands, noodles.', like: '麦' },
+  { k: '箸', r: 'hashi', mean: 'chopsticks', line: 'hashi_k', hook: 'Bamboo (竹) over a person (者): what a person eats with, made of bamboo, chopsticks.', like: '者' },
+  { k: '汁', r: 'shiru', mean: 'soup, juice', line: 'shiru_k', hook: 'Water beside ten (十): water with lots of things in it, soup.', like: '計' },
+  { k: '草', r: 'kusa', mean: 'grass, weeds', line: 'kusa_k', hook: 'Grass on top over early (早): the plants that come up first, grass.', like: '早' },
+  { k: '根', r: 'ne', mean: 'root', line: 'ne_k', hook: 'A tree (木) beside the stubborn right side of 限: the part of a tree that will not move, the root.', like: '限' },
+  { k: '芽', r: 'me', mean: 'sprout, bud', line: 'me_k', hook: 'Grass on top over a sharp tusk shape: a little shoot poking up through the soil, a sprout.' },
+  { k: '河', r: 'kawa', mean: 'river', line: 'kawara', hook: 'Water beside a hooked mouth shape (as in 何): a wide river that boats can travel.', like: '何' },
+  { k: '流', r: 'naga', mean: 'to flow', line: 'nagareru', hook: 'Water beside a baby with its hair streaming: water streaming along, to flow.' },
+  { k: '飛', r: 'to', mean: 'to fly', line: 'tobu_k', hook: 'Two wings and feathers rising up: to fly.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
