@@ -1017,6 +1017,15 @@ export const KANJI: Kana[] = [
   { k: '桃', r: 'momo', mean: 'peach', line: 'momo_k', hook: 'A tree (木) beside a split-open shape: a fruit that splits down the middle, the peach.' },
   { k: '旗', r: 'hata', mean: 'flag', line: 'hata_k', hook: 'A direction (方) under a flagpole beside a stand: cloth that shows which way to go, a flag.', like: '族' },
   { k: '笛', r: 'fue', mean: 'flute, whistle', line: 'fue_k', hook: 'Bamboo (竹) over reason (由): a bamboo tube you blow through, a flute.', like: '由' },
+  { k: '枯', r: 'ka', mean: 'to wither', line: 'kareru_k', hook: 'A tree (木) beside old (古): a tree that has grown old and dry, to wither.', like: '古' },
+  { k: '露', r: 'tsuyu', mean: 'dew', line: 'tsuyu_k', hook: 'Rain (雨) over a foot on a path: water that settles on the path overnight, dew.', like: '雪' },
+  { k: '寂', r: 'sabi', mean: 'lonely, quiet', line: 'sabishii_k', hook: 'A roof over a small figure and a hand: someone alone under a quiet roof, lonely.' },
+  { k: '虎', r: 'tora', mean: 'tiger', line: 'tora_k', hook: 'The striped top of a big cat’s head over a crouching body: the tiger.' },
+  { k: '蛇', r: 'hebi', mean: 'snake', line: 'hebi_k', hook: 'A creature (虫) beside a roof with a long curling tail: a creature that curls up, the snake.', like: '虫' },
+  { k: '肌', r: 'hada', mean: 'skin', line: 'hada_k', hook: 'Flesh (月) beside a small low table shape: the smooth surface of the body, skin.', like: '机' },
+  { k: '頂', r: 'chou', mean: 'summit, top', line: 'choujou_k', hook: 'A nail shape beside a head: the very top of the head, the summit.' },
+  { k: '炊', r: 'ta', mean: 'to cook rice', line: 'taku_k', hook: 'Fire (火) beside a person with an open mouth, as in 吹: fire under the pot, to cook rice.', like: '吹' },
+  { k: '揚', r: 'a', mean: 'to raise, to deep-fry', line: 'ageru_k', hook: 'A hand beside the sun over rays, as in 場: lifting up, and food rising in hot oil, to deep-fry.', like: '場' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
