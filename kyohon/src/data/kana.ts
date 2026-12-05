@@ -1071,6 +1071,15 @@ export const KANJI: Kana[] = [
   { k: '弓', r: 'yumi', mean: 'bow', line: 'yumi_k', hook: 'A bent, twisting line: the shape of a bow.', like: '引' },
   { k: '矢', r: 'ya', mean: 'arrow', line: 'ya_k', hook: 'An arrowhead over a big (大) shape with feathers: an arrow.', like: '失' },
   { k: '的', r: 'mato', mean: 'target', line: 'mato_k', hook: 'White (白) beside a ladle with a dot: the white bullseye in the middle, a target.', like: '約' },
+  { k: '非', r: 'hi', mean: 'not, wrong; emergency', line: 'hijou_k', hook: 'Two rows of bars turned back to back: things facing away, not, wrong.', like: '北' },
+  { k: '常', r: 'jou', mean: 'always, usual', line: 'nichijou_k', hook: 'A small roof and a mouth (口) over a hanging cloth: the shop banner that is always there, usual.', like: '堂' },
+  { k: '良', r: 'yo', mean: 'good', line: 'yoi_k', hook: 'A dot over a bowl of rice on legs: the good rice, good.', like: '食' },
+  { k: '次', r: 'tsugi', mean: 'next', line: 'tsugi_k', hook: 'Two drops beside a yawning mouth (欠): one yawn, then the next.', like: '欠' },
+  { k: '客', r: 'kyaku', mean: 'guest, customer', line: 'okyaku_k', hook: 'A roof over each (各): each person under your roof is a guest.', like: '各' },
+  { k: '取', r: 'to', mean: 'to take', line: 'toru_k', hook: 'An ear (耳) beside a grabbing hand: take hold of it, to take.', like: '最' },
+  { k: '求', r: 'kyuu', mean: 'to seek, request', line: 'kyuujin_k', hook: 'Drops scattered around a reaching cross: hands reaching out for what you want, to seek.', like: '救' },
+  { k: '募', r: 'bo', mean: 'to recruit, gather', line: 'boshuu_k', hook: 'Grass over the sun (日) and big (大), with strength (力) below: calling in strong helpers, to recruit.' },
+  { k: '採', r: 'sai', mean: 'to pick, hire', line: 'saiyou_k', hook: 'A hand beside a hand over a tree (木): picking the best fruit, to pick or hire.', like: '菜' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
