@@ -909,6 +909,15 @@ export const KANJI: Kana[] = [
   { k: '帆', r: 'ho', mean: 'sail', line: 'hansen', hook: 'A cloth shape beside a wind-filled curve: cloth catching the wind, a sail.' },
   { k: '潮', r: 'shio', mean: 'tide', line: 'shiokaze', hook: 'Water beside morning (朝): the sea coming in each morning, the tide.', like: '朝' },
   { k: '磯', r: 'iso', mean: 'rocky shore', line: 'iso', hook: 'A stone (石) beside a few threads and a spear: rocks where the sea comes in, a rocky shore.' },
+  { k: '城', r: 'shiro', mean: 'castle', line: 'shiro_k', hook: 'Earth (土) beside “become” (成): earth walls built up until they become a castle.', like: '成' },
+  { k: '塔', r: 'tou', mean: 'tower, pagoda', line: 'tou_k', hook: 'Earth (土) beside grass over a meeting place: a tall tower where people gather.' },
+  { k: '堀', r: 'hori', mean: 'moat, ditch', line: 'hori', hook: 'Earth (土) beside a bent roof over “go out” (出): earth dug out around a castle, a moat.' },
+  { k: '仏', r: 'hotoke', mean: 'Buddha', line: 'daibutsu', hook: 'A person beside a curled shape: a person sitting in calm thought, the Buddha.' },
+  { k: '拝', r: 'oga', mean: 'to pray, to worship', line: 'ogamu', hook: 'A hand beside two joined hands: pressing your palms together to pray.' },
+  { k: '祈', r: 'ino', mean: 'to pray, to wish', line: 'inoru', hook: 'An altar shape beside an axe shape: making an offering at the altar, to pray.' },
+  { k: '虫', r: 'mushi', mean: 'insect, bug', line: 'mushi_k', hook: 'A head on a long body with little legs: a crawling insect.' },
+  { k: '蚊', r: 'ka', mean: 'mosquito', line: 'ka_k', hook: 'An insect (虫) beside writing (文): an insect that leaves its mark on you, a mosquito.' },
+  { k: '蜂', r: 'hachi', mean: 'bee, wasp', line: 'hachi', hook: 'An insect (虫) beside a pointed peak shape: an insect with a sharp sting, a bee.', like: '峰' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
