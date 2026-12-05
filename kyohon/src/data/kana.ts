@@ -1035,6 +1035,15 @@ export const KANJI: Kana[] = [
   { k: '路', r: 'ro', mean: 'road, path', line: 'roji_k', hook: 'A foot (足) beside a walking figure over a mouth: the way your feet travel, a road.', like: '足' },
   { k: '丁', r: 'chou', mean: 'block; counter for knives', line: 'houchou_k', hook: 'A nail seen from the side: a solid block, and the counter for knives and blocks of tofu.', like: '町' },
   { k: '邪', r: 'ja', mean: 'harmful, in the way', line: 'kaze_kj', hook: 'A fang beside a town shape: something harmful that gets in, like a cold.' },
+  { k: '護', r: 'go', mean: 'to protect', line: 'hogo_k', hook: 'Words (言) beside a bird held safe under a hand: words that guard what you hold, to protect.' },
+  { k: '側', r: 'gawa', mean: 'side', line: 'migigawa_k', hook: 'A person beside a rule (則): standing at the side of the rule, a side.', like: '則' },
+  { k: '可', r: 'ka', mean: 'possible, OK', line: 'kawaii_k', hook: 'A mouth (口) tucked under a hook: a mouth that says yes, possible, OK.', like: '何' },
+  { k: '輪', r: 'wa', mean: 'wheel, ring', line: 'sharin_k', hook: 'A car (車) beside a roof over bound strips: the round parts a car turns on, a wheel or ring.', like: '車' },
+  { k: '連', r: 'tsu', mean: 'to take along, in a row', line: 'tsureru_k', hook: 'A car (車) moving along a road shape: cars in a line, to take someone along.', like: '運' },
+  { k: '沼', r: 'numa', mean: 'marsh', line: 'numa_k', hook: 'Water drops beside a knife (刀) over a mouth (口): still, muddy water, a marsh.', like: '池' },
+  { k: '眉', r: 'mayu', mean: 'eyebrow', line: 'mayu_k', hook: 'Hair lines over an eye (目): the hair just above the eye, the eyebrow.', like: '目' },
+  { k: '唇', r: 'kuchibiru', mean: 'lips', line: 'kuchibiru_k', hook: 'A soft shell shape over a mouth (口): the soft edges of the mouth, the lips.' },
+  { k: '各', r: 'kaku', mean: 'each', line: 'kakuchi_k', hook: 'A walking foot over a mouth (口): each person arriving at their own door, each.', like: '名' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
