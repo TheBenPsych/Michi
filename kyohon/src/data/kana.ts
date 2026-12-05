@@ -603,6 +603,15 @@ export const KANJI: Kana[] = [
   { k: '進', r: 'shin', mean: 'go forward', line: 'susumu', hook: 'A bird walking along a road (⻌): moving forward.' },
   { k: '以', r: 'i', mean: 'by means of; from … on', line: 'ijou', hook: 'A person holding a tool: by means of it, and from here on.' },
   { k: '堂', r: 'dō', mean: 'hall', line: 'shokudou', hook: 'A big roof over earth (土): a hall where people gather.' },
+  { k: '牛', r: 'ushi', mean: 'cow', line: 'gyuunyuu', hook: 'A cow’s head seen from the front, with one horn sticking up.', like: '午' },
+  { k: '産', r: 'san', mean: 'give birth, produce', line: 'omiyage', hook: 'Something standing (立) over a cliff, with life (生) underneath: something being born.' },
+  { k: '民', r: 'min', mean: 'people, citizens', line: 'shimin', hook: 'An eye with a line through it, bowed low: the ordinary people of the land.' },
+  { k: '達', r: 'tachi', mean: 'reach; (people) plural', line: 'tomodachi', hook: 'A sheep on the earth walking along a road (⻌): many reaching the same place together.' },
+  { k: '両', r: 'ryō', mean: 'both', line: 'ryoushin', hook: 'A yoke balanced across two sides: both.' },
+  { k: '実', r: 'jitsu', mean: 'truth; fruit', line: 'jitsuwa', hook: 'A roof over a big (大) harvest: a house full of real fruit.' },
+  { k: '葉', r: 'ha', mean: 'leaf', line: 'kotoba', hook: 'Grass on top and a tree (木) below, with the leaves in between.' },
+  { k: '果', r: 'ka', mean: 'fruit; result', line: 'kekka', hook: 'A field (田) on top of a tree (木): fruit at the top, the result of growing.', like: '東' },
+  { k: '選', r: 'sen', mean: 'choose', line: 'erabu', hook: 'Two people kneeling on a stand, moving along a road (⻌): picking who goes.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
