@@ -1233,6 +1233,15 @@ export const KANJI: Kana[] = [
   { k: '整', r: 'sei', mean: 'to put in order', line: 'seiri_k', hook: 'A bundle (束) and a tapping hand over correct (正): tying and tapping things until they are right, to put in order.', like: '正' },
   { k: '録', r: 'roku', mean: 'record', line: 'rokuga_k', hook: 'Metal (金) beside carving: marks cut into metal to keep, a record.', like: '緑' },
   { k: '構', r: 'kama', mean: 'structure; to mind', line: 'kamawanai_k', hook: 'A tree (木) beside crossed beams: wood built into a frame, a structure.' },
+  { k: '激', r: 'geki', mean: 'fierce, intense', line: 'gekikara_k', hook: 'Water beside white (白) over a direction (方), with a striking hand: water smashing white on the rocks, fierce.', like: '放' },
+  { k: '極', r: 'kyoku', mean: 'extreme, pole', line: 'hokkyoku_k', hook: 'A tree (木) beside a person squeezed between sky and ground: as far as anything can go, the extreme.' },
+  { k: '量', r: 'ryou', mean: 'amount, quantity', line: 'tairyou_k', hook: 'Sun (日) over a weight on a scale, like heavy (重): weighing goods in daylight, amount.', like: '重' },
+  { k: '並', r: 'nara', mean: 'to line up', line: 'narabu_k', hook: 'Two people standing side by side on one line: in a row, to line up.' },
+  { k: '群', r: 'mu', mean: 'flock, group', line: 'mure_k', hook: 'A master’s mouth beside a sheep (羊): sheep gathered round their master, a flock.', like: '羊' },
+  { k: '衆', r: 'shuu', mean: 'the masses, many', line: 'gunshuu_k', hook: 'Blood (血) over three people: many people of one blood, the masses.', like: '血' },
+  { k: '旧', r: 'kyuu', mean: 'old, former', line: 'kyuuyuu_k', hook: 'A single stick beside the sun (日): days long gone by, old, former.' },
+  { k: '級', r: 'kyuu', mean: 'grade, class', line: 'doukyuusei_k', hook: 'Thread (糸) beside a reaching hand: threads sorted by how far they reach, grade, class.' },
+  { k: '卒', r: 'sotsu', mean: 'to finish, graduate', line: 'sotsugyou_k', hook: 'A hat over two people over ten (十): soldiers lined up at the end of their service, to finish, to graduate.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
