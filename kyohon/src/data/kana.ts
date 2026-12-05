@@ -1206,6 +1206,15 @@ export const KANJI: Kana[] = [
   { k: '現', r: 'gen', mean: 'present, appear', line: 'genkin_k', hook: 'A jewel beside see (見): what you can see right in front of you, the present.', like: '見' },
   { k: '情', r: 'jou', mean: 'feeling, emotion', line: 'kanjou_k', hook: 'A heart beside blue (青): the colours of the heart, feelings.', like: '晴' },
   { k: '活', r: 'katsu', mean: 'lively, active', line: 'seikatsu_k', hook: 'Water beside a tongue (舌): fresh and wet, lively, alive.', like: '話' },
+  { k: '昨', r: 'saku', mean: 'yesterday, last', line: 'sakunen_k', hook: 'Sun (日) beside a saw cutting: a day already cut off, yesterday, last.', like: '作' },
+  { k: '向', r: 'mu', mean: 'to face, towards', line: 'mukau_k', hook: 'A window in a house wall: the way the window faces, towards.', like: '同' },
+  { k: '想', r: 'sou', mean: 'to think of, imagine', line: 'kansou_k', hook: 'Mutual (相) over a heart (心): someone held in your heart, to think of.', like: '相' },
+  { k: '商', r: 'shou', mean: 'trade, selling', line: 'shouhin_k', hook: 'A stall with goods on top and a mouth (口) below: a merchant calling out, trade.' },
+  { k: '景', r: 'kei', mean: 'view, scenery', line: 'keshiki_k', hook: 'Sun (日) over the capital (京): sunlight on the city, a view.', like: '京' },
+  { k: '街', r: 'machi', mean: 'street, town', line: 'shigai_k', hook: 'Earth (土) piled twice inside go (行): buildings along the way you go, a street.', like: '行' },
+  { k: '共', r: 'tomo', mean: 'together, both', line: 'kyoutsuu_k', hook: 'Two hands lifting something up together: together, both.' },
+  { k: '丸', r: 'maru', mean: 'round, circle', line: 'marui_k', hook: 'Nine (九) curled up with a dot: rolled up into a ball, round.', like: '九' },
+  { k: '深', r: 'fuka', mean: 'deep', line: 'fukai_k', hook: 'Water beside a hand reaching into a hole over a tree (木): water too deep to touch the bottom.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
