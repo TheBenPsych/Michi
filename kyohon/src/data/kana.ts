@@ -648,6 +648,15 @@ export const KANJI: Kana[] = [
   { k: '判', r: 'han', mean: 'judge; stamp', line: 'hanko', hook: 'Half (半) beside a knife (刂): cutting cleanly to decide.', like: '半' },
   { k: '断', r: 'dan', mean: 'cut off; refuse', line: 'kotowaru', hook: 'Rice in a box beside an axe (斤): cutting something off, saying no.' },
   { k: '認', r: 'nin', mean: 'recognise, accept', line: 'mitomeru', hook: 'Words (言) beside a blade over a heart (忍): admitting something hard.' },
+  { k: '血', r: 'ketsu', mean: 'blood', line: 'chi', hook: 'A drop on top of a dish (皿): blood collected in a bowl.' },
+  { k: '圧', r: 'atsu', mean: 'pressure', line: 'ketsuatsu', hook: 'A cliff pressing down on earth (土): weight pushing down.' },
+  { k: '科', r: 'ka', mean: 'subject, department', line: 'kagaku', hook: 'Grain (禾) beside a measuring ladle (斗): sorting things into kinds.' },
+  { k: '危', r: 'ki', mean: 'danger', line: 'abunai', hook: 'A person on the edge of a cliff, another crouching below: dangerous.' },
+  { k: '険', r: 'ken', mean: 'steep, risky', line: 'kiken', hook: 'A hill (阝) beside a sharp peak: a steep, risky climb.' },
+  { k: '保', r: 'ho', mean: 'keep, protect', line: 'hoken', hook: 'A person (亻) beside a child on a tree (木): looking after and keeping safe.' },
+  { k: '平', r: 'hei', mean: 'flat, calm', line: 'heijitsu', hook: 'A flat line on top, scales balanced in the middle: level and calm.', like: '半' },
+  { k: '和', r: 'wa', mean: 'harmony; Japanese', line: 'heiwa', hook: 'Grain (禾) beside a mouth (口): enough rice for everyone to eat in peace.' },
+  { k: '争', r: 'sō', mean: 'compete, quarrel', line: 'arasou', hook: 'Two hands pulling at a stick from top and bottom: fighting over something.', like: '事' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
