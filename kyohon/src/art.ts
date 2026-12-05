@@ -1,8 +1,11 @@
+import { figure, Arms } from './people';
 /** All drawings in the app: flat scenes in the Warm paper colours, hand-written SVG. No faces on objects or places. */
 import type { Scene } from './data/content';
 
 const INK = '#3A2E26', CREAM = '#FFF7E8', RED = '#B5482F', SLATE = '#5E6B7A', WOOD = '#8A6A45', GLASS = '#BFD6E6', GREEN = '#7FA487', LEAF = '#4C8A6A';
-const svg = (label: string, body: string) => `<svg viewBox="0 0 280 160" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+/** Paper-cut look: every shape casts a small soft shadow (text excluded), and a light paper grain lies over the picture. "Simple pictures" turns both off. */
+const PAPER = '<defs><filter id="pcut" filterUnits="userSpaceOnUse" x="-20" y="-20" width="320" height="200"><feDropShadow in="SourceGraphic" dx="0" dy="2.4" stdDeviation="1.6" flood-color="#3A2614" flood-opacity=".42"/></filter><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .23  0 0 0 0 .16  0 0 0 0 .08  0 0 0 .55 0"/></filter></defs>';
+const svg = (label: string, body: string) => `<svg viewBox="0 0 280 160" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${PAPER}<g class="pc">${body}</g><rect class="grain" width="280" height="160" filter="url(#grain)" opacity=".38"/></svg>`;
 const O = `stroke="${INK}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"`;
 
 /** A small house. x is the left wall, base is the ground line. */
@@ -23,8 +26,7 @@ const swatch = (label: string, c: string, dark: string) => svg(label,
   `<rect x="84" y="36" width="112" height="70" rx="4" fill="${c}"/><path d="M92 46h40" stroke="#fff" stroke-opacity=".35" stroke-width="6" stroke-linecap="round"/>` +
   `<path d="M96 122h56" stroke="${dark}" stroke-width="5" stroke-linecap="round"/><path d="M162 122h22" stroke="${INK}" stroke-opacity=".25" stroke-width="5" stroke-linecap="round"/>`);
 
-const person = (x: number, y: number, top: string, hair: string, s = 1) =>
-  `<g transform="translate(${x} ${y}) scale(${s})" ${O}><path d="M-17 62c0-22 8-30 17-30s17 8 17 30z" fill="${top}"/><circle cx="0" cy="18" r="13" fill="#F1CFAE"/><path d="${hair}" fill="${INK}"/></g>`;
+const person = (x: number, y: number, top: string, hair: string, s = 1, arms: Arms = {}) => figure(top, hair, x, y, s, arms);
 const HAIR_SHORT = 'M-13 18c-1-12 5-17 13-17s14 5 13 17c-4-7-8-9-13-9s-9 2-13 9z';
 const HAIR_BACK = 'M-13 18a13 13 0 0 1 26 0c0 8-5 13-13 13s-13-5-13-13z';
 
@@ -81,9 +83,7 @@ export const SCENES = {
     `<rect x="158" y="46" width="14" height="16" fill="#E0B25C"/><rect x="238" y="42" width="12" height="20" fill="${RED}"/></g>` +
     person(206, 52, LEAF, HAIR_BACK) +
     `<g ${O}><rect x="120" y="108" width="160" height="52" fill="#C9A474"/><path d="M112 108h168" stroke-width="4"/></g>` +
-    `<path d="M80 128C92 108 98 84 101 60" stroke="${INK}" stroke-width="15" stroke-linecap="round" fill="none"/><path d="M80 128C92 108 98 84 101 60" stroke="${RED}" stroke-width="11" stroke-linecap="round" fill="none"/>` +
-    `<g ${O}><circle cx="102" cy="50" r="8" fill="#F1CFAE"/></g>` +
-    person(64, 74, RED, HAIR_SHORT, 1.25) +
+    person(64, 74, RED, HAIR_SHORT, 1.25, { r: [100, 52] }) +
     `<g stroke="${RED}" stroke-width="2.5" stroke-linecap="round"><path d="M117 38l8-6M120 50h10M113 28l4-9"/></g>`),
   house: svg('A house with a garden',
     `<rect width="280" height="160" fill="#D9ECF2"/>` + hills('#BFD3A6', '#9DBB8D') +
@@ -156,9 +156,7 @@ export const SCENES = {
     `<g ${O}><path d="M60 96h160l-8 12H68z" fill="#C79B62"/><path d="M72 108v32M208 108v32M92 108v26M188 108v26" stroke-width="5"/>` +
     `<path d="M96 96l6-12h40l2 12z" fill="${CREAM}"/><path d="M120 84v12" fill="none"/><path d="M160 92l40-8" stroke-width="5" stroke="#E0B25C"/></g>`),
   me: svg('A woman with her hand on her chest, talking about herself',
-    `<rect width="280" height="160" fill="#F3E7D8"/><rect y="140" width="280" height="20" fill="#E3D3BC"/>` + person(140, 40, RED, HAIR_SHORT, 1.6) +
-    `<path d="M164 138c4-18-2-30-18-34" stroke="${INK}" stroke-width="13" stroke-linecap="round" fill="none"/><path d="M164 138c4-18-2-30-18-34" stroke="#C9583D" stroke-width="9" stroke-linecap="round" fill="none"/>` +
-    `<g ${O}><ellipse cx="143" cy="104" rx="9" ry="7" fill="#F1CFAE"/></g>`),
+    `<rect width="280" height="160" fill="#F3E7D8"/><rect y="140" width="280" height="20" fill="#E3D3BC"/>` + person(140, 40, RED, HAIR_SHORT, 1.6, { r: [142, 108] })),
   student: svg('A student with a backpack and books',
     `<rect width="280" height="160" fill="#E2ECF4"/><rect y="136" width="280" height="24" fill="#C9D6CC"/><path d="M0 136h280" stroke="${INK}" stroke-width="2"/>` +
     `<g ${O}><rect x="150" y="72" width="34" height="44" rx="8" fill="#E0B25C"/></g>` + person(140, 44, '#3E6B9A', HAIR_SHORT, 1.4) +
@@ -200,8 +198,7 @@ export const SCENES = {
     `<circle cx="140" cy="34" r="12" fill="#F4A3B6"/><circle cx="124" cy="46" r="12" fill="#F4A3B6"/><circle cx="156" cy="46" r="12" fill="#F4A3B6"/><circle cx="130" cy="62" r="12" fill="#F4A3B6"/><circle cx="150" cy="62" r="12" fill="#F4A3B6"/>` +
     `<circle cx="140" cy="50" r="9" fill="#F2C94C"/><path d="M112 110h56l-8 40h-40z" fill="#C46B47"/><path d="M108 104h64v10h-64z" fill="#D88160"/></g>`),
   person: svg('A man standing and waving',
-    `<rect width="280" height="160" fill="#E3EAF2"/><rect y="140" width="280" height="20" fill="#CBD6E0"/>` + person(140, 46, '#5E7D5A', HAIR_SHORT, 1.5) +
-    `<path d="M164 104l20-40" stroke="${INK}" stroke-width="12" stroke-linecap="round"/><path d="M164 104l20-40" stroke="#5E7D5A" stroke-width="8" stroke-linecap="round"/><g ${O}><circle cx="186" cy="58" r="7" fill="#F1CFAE"/></g>`),
+    `<rect width="280" height="160" fill="#E3EAF2"/><rect y="140" width="280" height="20" fill="#CBD6E0"/>` + person(140, 46, '#5E7D5A', HAIR_SHORT, 1.5, { r: [180, 62], wave: true })),
   boat: svg('A small boat on the sea',
     `<rect width="280" height="160" fill="#D8E9F2"/><circle cx="226" cy="36" r="14" fill="#F5CF6B"/><rect y="104" width="280" height="56" fill="#7FB3D0"/>` +
     `<g ${O}><path d="M78 98h124l-18 26H96z" fill="${RED}"/><path d="M140 98V26" fill="none" stroke-width="3"/><path d="M144 30l40 60h-40z" fill="${CREAM}"/><path d="M136 40l-30 50h30z" fill="#F3E3C7"/></g>` +
@@ -387,8 +384,8 @@ export const SCENES = {
     `<path d="M186 44h26M186 66h26M186 88h26M186 110h26" stroke="#F6D27A" stroke-width="5" stroke-linecap="round"/>`),
   pointing: svg('Two people at a table, one pointing at a cup near the other',
     `<rect width="280" height="160" fill="#F3E9DA"/><rect x="40" y="112" width="200" height="12" rx="3" fill="${WOOD}" ${O}/>` +
-    person(66, 52, '#5E8A9A', HAIR_SHORT) + person(214, 52, '#C0533A', HAIR_BACK) +
-    `<g ${O}><path d="M80 96l70-8" stroke-width="6" stroke="#F1CFAE"/><path d="M172 112l4-20h20l4 20z" fill="${CREAM}"/></g>`),
+    person(66, 52, '#5E8A9A', HAIR_SHORT, 1, { r: [120, 88] }) + person(214, 52, '#C0533A', HAIR_BACK) +
+    `<g ${O}><path d="M172 112l4-20h20l4 20z" fill="${CREAM}"/></g>`),
   test: svg('An exam paper with a pencil and a red circle mark',
     `<rect width="280" height="160" fill="#EEE8DC"/><g ${O}><rect x="80" y="16" width="120" height="132" rx="4" fill="#FFFDF8"/>` +
     `<path d="M96 40h70M96 62h88M96 84h80M96 106h60" fill="none" stroke-width="3" opacity=".5"/><circle cx="184" cy="40" r="12" fill="none" stroke="${RED}" stroke-width="3"/>` +
@@ -551,8 +548,7 @@ export const SCENES = {
     `<rect width="280" height="160" fill="#DDEBF0"/><rect y="104" width="280" height="56" fill="#8DBF73"/><g ${O}><path d="M150 104V40h110v64" fill="none" stroke-width="4" stroke="#FFFDF8"/>` +
     `<circle cx="96" cy="112" r="24" fill="#FFFDF8"/><path d="M96 102l9 7l-3 10h-12l-3-10z" fill="${INK}"/></g>`),
   metoo: svg('Two people, one pointing at herself',
-    `<rect width="280" height="160" fill="#EEF0E2"/>` + person(90, 50, '#7FA487', HAIR_SHORT) + person(190, 50, '#C0533A', HAIR_BACK) +
-    `<path d="M196 104l-14-12" stroke="#F1CFAE" stroke-width="6" stroke-linecap="round"/>`),
+    `<rect width="280" height="160" fill="#EEF0E2"/>` + person(90, 50, '#7FA487', HAIR_SHORT) + person(190, 50, '#C0533A', HAIR_BACK, 1, { l: [188, 96] })),
   notmine: svg('A hand holding out a cup and another hand waving it away',
     `<rect width="280" height="160" fill="#F0E9DE"/><g ${O}><path d="M30 104q30-10 60 0v16H30z" fill="#E9BE98"/><path d="M92 84h36l-4 40h-28z" fill="#9CC4D9"/>` +
     `<path d="M196 50v52q0 10 10 10h30q10 0 10-10V64q0-8-8-8v-6q0-8-8-8t-8 8v-4q0-8-8-8t-8 8v4q0-8-8-8t-8 8z" fill="#F1CFAE"/></g>`),
@@ -621,8 +617,8 @@ export const SCENES = {
     `<rect width="280" height="160" fill="#F2D3B0"/>` + house(170, 126, 70, 46, RED, CREAM, true) + `<rect y="126" width="280" height="34" fill="#C9B48C"/>` + person(90, 64, '#3F6FA6', HAIR_BACK) +
     `<path d="M120 100h36M146 90l10 10l-10 10" stroke="${INK}" stroke-width="4" fill="none" stroke-linecap="round"/>`),
   come: svg('A person waving someone over towards them',
-    `<rect width="280" height="160" fill="#EEF0E2"/>` + person(180, 50, '#C0533A', HAIR_SHORT) + person(70, 64, '#5E8A9A', HAIR_BACK, 0.8) +
-    `<path d="M168 80l-16-26" stroke="#F1CFAE" stroke-width="6" stroke-linecap="round"/><path d="M120 100h-30M100 90l-10 10l10 10" stroke="${INK}" stroke-width="4" fill="none" stroke-linecap="round"/>`),
+    `<rect width="280" height="160" fill="#EEF0E2"/>` + person(180, 50, '#C0533A', HAIR_SHORT, 1, { l: [154, 58], wave: false }) + person(70, 64, '#5E8A9A', HAIR_BACK, 0.8) +
+    `<path d="M120 100h-30M100 90l-10 10l10 10" stroke="${INK}" stroke-width="4" fill="none" stroke-linecap="round"/>`),
   home: svg('A home with a lit window and a front door',
     `<rect width="280" height="160" fill="#E9DCC6"/>` + house(90, 140, 100, 70, RED, CREAM, true) + `<rect y="140" width="280" height="20" fill="#A9B08A"/>`),
   library: svg('Library shelves full of books',
@@ -653,8 +649,7 @@ export const SCENES = {
     `<path d="M146 36h80l14 10l-14 10h-80z" fill="${CREAM}"/><path d="M134 66h-80l-14 10l14 10h80z" fill="#F6D27A"/><path d="M146 96h70l14 10l-14 10h-70z" fill="#BFD6E6"/></g>`),
   getup: svg('A person stretching beside a bed and an alarm clock at seven',
     `<rect width="280" height="160" fill="#FBEBD0"/><g ${O}><rect x="150" y="96" width="110" height="26" fill="#FFFDF8"/><rect x="150" y="122" width="110" height="10" fill="${WOOD}"/><rect x="200" y="96" width="60" height="26" fill="#7A9CC6"/>` +
-    `<circle cx="214" cy="62" r="18" fill="#FFFDF8"/><path d="M214 50v12l-8 6" fill="none"/></g>` + person(90, 50, '#F2C14E', HAIR_SHORT) +
-    `<path d="M74 84l-16-30M106 84l16-30" stroke="#F1CFAE" stroke-width="6" stroke-linecap="round"/>`),
+    `<circle cx="214" cy="62" r="18" fill="#FFFDF8"/><path d="M214 50v12l-8 6" fill="none"/></g>` + person(90, 50, '#F2C14E', HAIR_SHORT, 1, { l: [62, 56], r: [118, 56] })),
   sleep: svg('A person asleep in bed under the moon',
     `<rect width="280" height="160" fill="#2F3A5A"/><path d="M226 24a16 16 0 1 0 0 28a12 12 0 1 1 0-28z" fill="#F6D27A"/><g ${O}><rect x="40" y="96" width="200" height="30" fill="#FFFDF8"/>` +
     `<rect x="40" y="126" width="200" height="10" fill="${WOOD}"/><path d="M100 96h140v30H100z" fill="#7A9CC6"/><circle cx="76" cy="88" r="14" fill="#F1CFAE"/><path d="M62 88a14 14 0 0 1 28 0z" fill="${INK}"/></g>` +
@@ -725,8 +720,7 @@ export const SCENES = {
     [0, 1, 2].map((i) => `<rect x="${44 + i * 70}" y="112" width="52" height="10" fill="${WOOD}"/><path d="M${50 + i * 70} 122v26M${90 + i * 70} 122v26" stroke="${WOOD}" stroke-width="4"/>`).join('') + `</g>` +
     `<path d="M72 40h60M72 58h90" stroke="#E9E2CC" stroke-width="3" stroke-linecap="round"/>`),
   child: svg('A small child holding an adult’s hand',
-    `<rect width="280" height="160" fill="#E4ECEF"/><rect y="138" width="280" height="22" fill="#A9B08A"/>` + person(110, 50, '#5E8A9A', HAIR_SHORT, 1.4) + person(176, 84, '#F2C14E', HAIR_BACK, 0.85) +
-    `<path d="M130 120q16 10 30 4" stroke="#F1CFAE" stroke-width="6" fill="none" stroke-linecap="round"/>`),
+    `<rect width="280" height="160" fill="#E4ECEF"/><rect y="138" width="280" height="22" fill="#A9B08A"/>` + person(176, 84, '#F2C14E', HAIR_BACK, 0.85, { l: [150, 124] }) + person(110, 50, '#5E8A9A', HAIR_SHORT, 1.4, { r: [146, 124] })),
   bird: svg('A small bird sitting on a branch',
     `<rect width="280" height="160" fill="#DCEAF2"/><path d="M20 120q120-20 240 6" stroke="${WOOD}" stroke-width="8" fill="none" stroke-linecap="round"/><ellipse cx="200" cy="112" rx="14" ry="6" fill="${LEAF}"/>` +
     `<g ${O}><ellipse cx="140" cy="92" rx="30" ry="22" fill="#7A9CC6"/><circle cx="164" cy="72" r="14" fill="#7A9CC6"/><path d="M176 70l12 4l-12 4z" fill="#F2B23C"/><path d="M112 88l-22-8l6 16z" fill="#5E7EA6"/><path d="M132 114v8M146 114v8" fill="none"/></g><circle cx="168" cy="68" r="2.5" fill="${INK}"/>`),
@@ -844,8 +838,7 @@ export const SCENES = {
     `<rect width="280" height="160" fill="#DCEAF2"/>` + hills('#BFD3A6', '#9DBB8D') + house(20, 130, 50, 34, RED, CREAM) + house(90, 130, 44, 40, SLATE, '#F3E3C7') +
     `<g ${O}><path d="M156 130V96h80v34z" fill="${CREAM}"/><path d="M146 98q50-30 100 0z" fill="#5E6B7A"/></g>` + `<rect y="130" width="280" height="30" fill="#D8CBB2"/>`),
   energetic: svg('A person jumping with both arms up',
-    `<rect width="280" height="160" fill="#FBEBD0"/><ellipse cx="140" cy="146" rx="30" ry="5" fill="${INK}" opacity=".15"/>` + person(140, 30, '#7FA487', HAIR_SHORT) +
-    `<path d="M124 64l-20-36M156 64l20-36" stroke="#F1CFAE" stroke-width="7" stroke-linecap="round"/><path d="M130 94l-10 30M150 94l10 30" stroke="#3F6FA6" stroke-width="8" stroke-linecap="round"/>`),
+    `<rect width="280" height="160" fill="#FBEBD0"/><ellipse cx="140" cy="146" rx="30" ry="5" fill="${INK}" opacity=".15"/>` + person(140, 50, '#7FA487', HAIR_SHORT, 1, { l: [116, 38], r: [164, 38] })),
   free: svg('A person relaxing beside an empty planner',
     `<rect width="280" height="160" fill="#EEF0E2"/><g ${O}><rect x="170" y="24" width="80" height="104" rx="4" fill="#FFFDF8"/><rect x="30" y="110" width="120" height="16" rx="6" fill="#7A9CC6"/></g>` +
     `<path d="M184 48h52M184 70h52M184 92h52M184 114h52" stroke="#D8D2C6" stroke-width="2"/><g ${O}><circle cx="50" cy="100" r="12" fill="#F1CFAE"/><path d="M62 104h70v10H62z" fill="#E0B25C"/></g>`),
@@ -950,8 +943,7 @@ export const SCENES = {
     `<rect width="280" height="160" fill="#E4E8EC"/><g ${O}><rect x="30" y="30" width="120" height="100" fill="#CFC6B4"/><rect x="46" y="46" width="88" height="40" fill="#FFFDF8"/><rect x="180" y="80" width="70" height="56" fill="#D9B88F"/></g>` +
     `<text x="90" y="76" text-anchor="middle" font-size="28" font-family="BIZ UDPGothic,sans-serif" font-weight="700" fill="${INK}">大学</text><text x="215" y="120" text-anchor="middle" font-size="28" font-family="BIZ UDPGothic,sans-serif" font-weight="700" fill="${INK}">北</text>`),
   directions: svg('A person pointing the way at a crossroads',
-    `<rect width="280" height="160" fill="#A9C88A"/><path d="M0 100h280v40H0zM180 0h40v160h-40z" fill="#D8CBB2"/>` + person(110, 40, '#C0533A', HAIR_BACK) + person(60, 50, '#5E8A9A', HAIR_SHORT, 0.9) +
-    `<path d="M126 70l40-14" stroke="#F1CFAE" stroke-width="6" stroke-linecap="round"/>`),
+    `<rect width="280" height="160" fill="#A9C88A"/><path d="M0 100h280v40H0zM180 0h40v160h-40z" fill="#D8CBB2"/>` + person(110, 40, '#C0533A', HAIR_BACK, 1, { r: [150, 62] }) + person(60, 50, '#5E8A9A', HAIR_SHORT, 0.9)),
   nophoto: svg('A no-photos sign: a camera crossed out',
     `<rect width="280" height="160" fill="#F1E6E4"/><g ${O}><rect x="100" y="60" width="80" height="54" rx="8" fill="${SLATE}"/><circle cx="140" cy="87" r="16" fill="#2F3A4A"/></g>` +
     `<circle cx="140" cy="86" r="56" fill="none" stroke="${RED}" stroke-width="8"/><path d="M100 46l80 80" stroke="${RED}" stroke-width="8"/>`),
@@ -1057,8 +1049,8 @@ export const SCENES = {
     `<rect width="280" height="160" fill="#EFE8DA"/><g ${O}><rect x="16" y="30" width="96" height="110" fill="#FFFDF8"/><path d="M130 26h70v44h-50l-12 12v-12h-8z" fill="#FFFDF8"/><rect x="190" y="94" width="76" height="40" rx="6" fill="#F2C14E"/></g>` +
     `<text x="64" y="66" text-anchor="middle" font-size="26" font-family="BIZ UDPGothic,sans-serif" font-weight="700" fill="${INK}">新聞</text><path d="M30 84h68M30 98h68M30 112h68M30 126h50" stroke="${INK}" stroke-width="2"/><text x="165" y="58" text-anchor="middle" font-size="28" font-family="BIZ UDPGothic,sans-serif" font-weight="700" fill="${INK}">話</text><text x="228" y="122" text-anchor="middle" font-size="22" font-family="BIZ UDPGothic,sans-serif" font-weight="700" fill="${INK}">学生</text>`),
   dance: svg('Two people dancing, with music notes',
-    `<rect width="280" height="160" fill="#EAE6F2"/><rect y="140" width="280" height="20" fill="#D9D3E6"/>` + person(110, 40, '#D9433B', 'M-14 20c-2-14 6-20 14-20s16 6 14 20c-2-8-6-12-14-12s-12 4-14 12zM12 6c10 2 14 12 10 22') + person(176, 40, '#5E8A9A', HAIR_SHORT) +
-    `<path d="M94 84l-20-24M192 84l20-24" stroke="#F1CFAE" stroke-width="6" stroke-linecap="round"/><path d="M60 40v-22l14-4v22" stroke="${INK}" stroke-width="2.5" fill="none"/><circle cx="56" cy="40" r="4" fill="${INK}"/><circle cx="70" cy="36" r="4" fill="${INK}"/><path d="M230 36v-22l14-4v22" stroke="${INK}" stroke-width="2.5" fill="none"/><circle cx="226" cy="36" r="4" fill="${INK}"/><circle cx="240" cy="32" r="4" fill="${INK}"/>`),
+    `<rect width="280" height="160" fill="#EAE6F2"/><rect y="140" width="280" height="20" fill="#D9D3E6"/>` + person(110, 40, '#D9433B', 'M-14 20c-2-14 6-20 14-20s16 6 14 20c-2-8-6-12-14-12s-12 4-14 12zM12 6c10 2 14 12 10 22', 1, { l: [76, 60] }) + person(176, 40, '#5E8A9A', HAIR_SHORT, 1, { r: [210, 60] }) +
+    `<path d="M60 40v-22l14-4v22" stroke="${INK}" stroke-width="2.5" fill="none"/><circle cx="56" cy="40" r="4" fill="${INK}"/><circle cx="70" cy="36" r="4" fill="${INK}"/><path d="M230 36v-22l14-4v22" stroke="${INK}" stroke-width="2.5" fill="none"/><circle cx="226" cy="36" r="4" fill="${INK}"/><circle cx="240" cy="32" r="4" fill="${INK}"/>`),
   sing: svg('A person singing with music notes coming out',
     `<rect width="280" height="160" fill="#F4EBDD"/><rect y="140" width="280" height="20" fill="#E6D8C2"/>` + person(110, 40, '#A45A7A', 'M-14 20c-2-14 6-20 14-20s16 6 14 20c-2-8-6-12-14-12s-12 4-14 12zM12 6c10 2 14 12 10 22') + `<ellipse cx="110" cy="76" rx="5" ry="6" fill="${INK}"/><path d="M170 60v-22l14-4v22" stroke="${INK}" stroke-width="2.5" fill="none"/><circle cx="166" cy="60" r="4" fill="${INK}"/><circle cx="180" cy="56" r="4" fill="${INK}"/><path d="M210 40v-22l14-4v22" stroke="${INK}" stroke-width="2.5" fill="none"/><circle cx="206" cy="40" r="4" fill="${INK}"/><circle cx="220" cy="36" r="4" fill="${INK}"/>`),
   tired: svg('A tired person slumped at a table with a yawn',
@@ -1161,7 +1153,7 @@ export const SCENES = {
   head: svg('A person holding their aching head',
     `<rect width="280" height="160" fill="#F1E6E4"/><rect y="140" width="280" height="20" fill="#E3D3D3"/>` + person(140, 36, '#5E8A9A', HAIR_SHORT, 1.5) + `<path d="M104 40l-12-8M100 56l-14 0M176 40l12-8M180 56l14 0" stroke="${RED}" stroke-width="3" stroke-linecap="round"/><path d="M126 66q6-4 12 0M144 66q6-4 12 0" stroke="${INK}" stroke-width="2" fill="none"/>`),
   stomach: svg('A person holding their sore stomach',
-    `<rect width="280" height="160" fill="#F4EBDD"/><rect y="140" width="280" height="20" fill="#E6D8C2"/>` + person(140, 30, '#D9733B', HAIR_SHORT, 1.4) + `<g ${O}><ellipse cx="140" cy="118" rx="20" ry="8" fill="#F1CFAE"/></g><path d="M176 106l14-4M178 120l14 2" stroke="${RED}" stroke-width="3" stroke-linecap="round"/>`),
+    `<rect width="280" height="160" fill="#F4EBDD"/><rect y="140" width="280" height="20" fill="#E6D8C2"/>` + person(140, 30, '#D9733B', HAIR_SHORT, 1.4, { l: [132, 108], r: [148, 112] }) + `<path d="M176 106l14-4M178 120l14 2" stroke="${RED}" stroke-width="3" stroke-linecap="round"/>`),
   throat: svg('A person with a scarf round a sore throat',
     `<rect width="280" height="160" fill="#E6EAF0"/><rect y="140" width="280" height="20" fill="#D3D9E3"/>` + person(140, 30, SLATE, HAIR_SHORT, 1.4) + `<g ${O}><rect x="116" y="88" width="48" height="12" rx="6" fill="${RED}"/><path d="M150 98v26h12v-26" fill="${RED}"/></g>`),
   sickbed: svg('A person in bed with a thermometer and a cold',
@@ -1183,7 +1175,7 @@ export const SCENES = {
   tower: svg('A tall white office tower',
     `<rect width="280" height="160" fill="#BFE0F4"/><g ${O}><rect x="100" y="10" width="80" height="140" fill="#FFFDF8"/></g>` + [24, 46, 68, 90, 112].map((y) => `<rect x="112" y="${y}" width="56" height="12" fill="${GLASS}" stroke="${INK}" stroke-width="1"/>`).join('')),
   handshake: svg('Two people meeting and shaking hands',
-    `<rect width="280" height="160" fill="#F4EBDD"/><rect y="140" width="280" height="20" fill="#E6D8C2"/>` + person(96, 40, '#4C8A6A', HAIR_SHORT) + person(184, 40, '#A45A7A', HAIR_BACK) + `<path d="M116 98l24-6l24 6" stroke="#F1CFAE" stroke-width="7" fill="none" stroke-linecap="round"/>`),
+    `<rect width="280" height="160" fill="#F4EBDD"/><rect y="140" width="280" height="20" fill="#E6D8C2"/>` + person(96, 40, '#4C8A6A', HAIR_SHORT, 1, { r: [138, 92] }) + person(184, 40, '#A45A7A', HAIR_BACK, 1, { l: [142, 92] })),
   forecast: svg('A TV weather forecast: sun, then cloud, then rain',
     `<rect width="280" height="160" fill="#EFE8DA"/><g ${O}><rect x="30" y="20" width="220" height="120" rx="8" fill="#2F3A4A"/><rect x="42" y="32" width="196" height="96" fill="#DDEBF2"/><circle cx="80" cy="76" r="16" fill="#F2C14E"/><path d="M124 88a12 12 0 0 1 4-22a16 16 0 0 1 30 4a10 10 0 0 1 2 18z" fill="#D8DEE4"/><path d="M186 82a12 12 0 0 1 4-22a16 16 0 0 1 30 4a10 10 0 0 1 2 18z" fill="#9AA7B4"/></g><path d="M196 92l-4 10M208 92l-4 10" stroke="#5E7FA6" stroke-width="3"/>`),
   kanji30: svg('A white company tower with a sign reading 会社, and 白',
@@ -1229,7 +1221,7 @@ export const SCENES = {
   driving: svg('A small car driving down a road',
     `<rect width="280" height="160" fill="#BFE0F4"/><rect y="118" width="280" height="42" fill="#8C8C8C"/><path d="M0 140h40M70 140h40M140 140h40M210 140h40" stroke="#FFFDF8" stroke-width="4"/><g ${O}><path d="M80 112v-24l20-22h70l24 22h14v24z" fill="#5E8A9A"/><path d="M106 70h28v18h-40zM142 70h26l18 18h-44z" fill="${GLASS}"/><circle cx="110" cy="114" r="12" fill="#3A3A3A"/><circle cx="184" cy="114" r="12" fill="#3A3A3A"/></g>`),
   cando: svg('A person giving a confident thumbs up',
-    `<rect width="280" height="160" fill="#F4EBDD"/>` + person(130, 44, '#4C8A6A', HAIR_SHORT, 1.15) + `<g ${O}><path d="M164 100q14-6 14-24" fill="none" stroke-width="6"/><rect x="170" y="56" width="18" height="22" rx="6" fill="#F1CFAE"/><path d="M176 56v-14q6 0 6 8v6" fill="#F1CFAE"/></g>`),
+    `<rect width="280" height="160" fill="#F4EBDD"/>` + person(130, 44, '#4C8A6A', HAIR_SHORT, 1.15, { r: [162, 84] }) + `<g ${O}><rect x="154" y="62" width="18" height="22" rx="6" fill="#F1CFAE"/><path d="M160 62v-14q6 0 6 8v6" fill="#F1CFAE"/></g>`),
   food: svg('A table with a bowl of rice, a plate of fish and a cup',
     `<rect width="280" height="160" fill="#F1E4D0"/><rect y="104" width="280" height="56" fill="${WOOD}"/><g ${O}><path d="M40 86h60q0 30-30 30t-30-30z" fill="#C0533A"/><path d="M44 86q26-26 52 0z" fill="#FFFDF8"/><ellipse cx="160" cy="108" rx="44" ry="12" fill="#FFFDF8"/><path d="M130 104q30-18 54 0q-24 10-54 0zM184 104l12-8v16z" fill="#9AA7B4"/><path d="M222 78h30l-4 34h-22z" fill="#9CC45A"/></g>`),
   vegetables: svg('A carrot, a cabbage and a green pepper',
@@ -1267,7 +1259,7 @@ export const SCENES = {
   giving: svg('One person handing a bunch of flowers to another',
     `<rect width="280" height="160" fill="#EEF0E2"/>` + person(80, 50, '#4C8A6A', HAIR_SHORT, 1.1) + person(200, 50, '#C0533A', HAIR_BACK, 1.1) + `<g ${O}><path d="M104 104l30-10" stroke-width="5"/><path d="M132 96l14-30M140 96l20-24M136 96l4-34" fill="none" stroke="${LEAF}"/><circle cx="146" cy="64" r="7" fill="#F2A7B8"/><circle cx="160" cy="70" r="7" fill="#F2C14E"/><circle cx="140" cy="60" r="7" fill="#D9433B"/></g><path d="M150 120h30l-8-6M180 120l-8 6" fill="none" stroke="${SLATE}" stroke-width="2"/>`),
   receiving: svg('A person holding out both hands to receive a small present',
-    `<rect width="280" height="160" fill="#F4EBDD"/>` + person(140, 40, '#7A6A9A', HAIR_SHORT, 1.15) + `<g ${O}><path d="M112 112q28 14 56 0" fill="#F1CFAE"/><g transform="translate(123 98) scale(.6)"><rect x="0" y="0" width="56" height="44" rx="4" fill="#D9433B"/><path d="M28 0v44M0 20h56" stroke="#F2C14E" stroke-width="6"/><path d="M28 0q-16-16-20 0M28 0q16-16 20 0" fill="none" stroke="#F2C14E" stroke-width="4"/></g></g><path d="M140 30v-14l-6 6M140 16l6 6" fill="none" stroke="${SLATE}" stroke-width="2"/>`),
+    `<rect width="280" height="160" fill="#F4EBDD"/>` + person(140, 40, '#7A6A9A', HAIR_SHORT, 1.15, { l: [124, 116], r: [156, 116] }) + `<g ${O}><g transform="translate(123 98) scale(.6)"><rect x="0" y="0" width="56" height="44" rx="4" fill="#D9433B"/><path d="M28 0v44M0 20h56" stroke="#F2C14E" stroke-width="6"/><path d="M28 0q-16-16-20 0M28 0q16-16 20 0" fill="none" stroke="#F2C14E" stroke-width="4"/></g></g><path d="M140 30v-14l-6 6M140 16l6 6" fill="none" stroke="${SLATE}" stroke-width="2"/>`),
   letter: svg('An open envelope with a handwritten letter',
     `<rect width="280" height="160" fill="#EEF0E2"/><g ${O}><rect x="96" y="26" width="90" height="80" rx="2" fill="#FFFDF8"/><path d="M108 46h60M108 60h66M108 74h50" fill="none" stroke="${SLATE}" stroke-width="2"/><path d="M70 70h140v70H70z" fill="#E9DCC0"/><path d="M70 70l70 40l70-40" fill="none"/><path d="M160 110q8-8 12 0q4 8-12 16q-16-8-12-16q4-8 12 0z" fill="#D9433B"/></g>`),
   kind: svg('A person helping an older person carry a bag',
@@ -1333,7 +1325,7 @@ export const SCENES = {
   kanji44: svg('A message reading 待っています, a blackboard marked 教 and a sink marked 洗',
     `<rect width="280" height="160" fill="#F4EBDD"/><g ${O}><rect x="20" y="16" width="170" height="54" rx="8" fill="#FFFDF8"/><rect x="24" y="90" width="90" height="56" rx="4" fill="#2F3A33"/><path d="M150 110h100v10q0 20-20 20h-60q-20 0-20-20z" fill="#C9CED6"/></g><text x="105" y="52" text-anchor="middle" font-size="24" font-family="BIZ UDPGothic,sans-serif" font-weight="600" fill="${INK}">待っています</text><text x="69" y="128" text-anchor="middle" font-size="30" font-family="BIZ UDPGothic,sans-serif" font-weight="600" fill="#FFF7E8">教</text><text x="200" y="104" text-anchor="middle" font-size="26" font-family="BIZ UDPGothic,sans-serif" font-weight="600" fill="${INK}">洗</text>`),
   gossip: svg('One person whispering into another person’s ear behind a hand',
-    `<rect width="280" height="160" fill="#F4EBDD"/>` + person(110, 40, '#D9433B', HAIR_BACK, 1.15) + person(170, 44, '#5E8A9A', HAIR_SHORT, 1.1) + `<g ${O}><path d="M126 66q12-6 18 2l-4 10q-8-4-14-2z" fill="#F1CFAE"/><path d="M190 20h60q10 0 10 10v18q0 10-10 10h-40l-12 10v-10h-8q-10 0-10-10v-18q0-10 10-10z" fill="#FFFDF8"/></g><circle cx="208" cy="39" r="4" fill="${INK}"/><circle cx="222" cy="39" r="4" fill="${INK}"/><circle cx="236" cy="39" r="4" fill="${INK}"/>`),
+    `<rect width="280" height="160" fill="#F4EBDD"/>` + person(170, 44, '#5E8A9A', HAIR_SHORT, 1.1) + person(110, 40, '#D9433B', HAIR_BACK, 1.15, { r: [146, 68] }) + `<g ${O}><path d="M190 20h60q10 0 10 10v18q0 10-10 10h-40l-12 10v-10h-8q-10 0-10-10v-18q0-10 10-10z" fill="#FFFDF8"/></g><circle cx="208" cy="39" r="4" fill="${INK}"/><circle cx="222" cy="39" r="4" fill="${INK}"/><circle cx="236" cy="39" r="4" fill="${INK}"/>`),
   news: svg('A television showing a news presenter at a desk with a red banner',
     `<rect width="280" height="160" fill="#E8E6E0"/><g ${O}><rect x="40" y="14" width="200" height="120" rx="10" fill="#3E5A8A"/><rect x="52" y="26" width="176" height="96" rx="4" fill="#BFE0F4"/><path d="M110 150l14-16h32l14 16z" fill="#9AA7B4"/></g>` + person(140, 40, '#3A2E26', HAIR_SHORT, 0.9) + `<g ${O}><rect x="80" y="86" width="120" height="22" fill="${WOOD}"/><rect x="52" y="108" width="176" height="14" fill="${RED}"/></g><path d="M64 115h90" stroke="#FFFDF8" stroke-width="3" stroke-linecap="round"/>`),
   moving: svg('A stack of cardboard boxes beside a small van with its back open',
@@ -1407,7 +1399,7 @@ export const SCENES = {
   meeting: svg('A meeting table with three people and a chart on a screen behind',
     `<rect width="280" height="160" fill="#E7EEF0"/><g ${O}><rect x="80" y="10" width="120" height="66" rx="4" fill="#FFFDF8"/><path d="M96 66v-16h16v16M120 66v-30h16v30M144 66v-22h16v22M168 66v-40h16v40" fill="#9CC4D9"/></g>` + person(70, 70, '#3E5A8A', HAIR_SHORT, 0.9) + person(140, 74, '#D9433B', HAIR_BACK, 0.9) + person(210, 70, '#7FA487', HAIR_SHORT, 0.9) + `<g ${O}><rect x="30" y="118" width="220" height="22" rx="4" fill="${WOOD}"/></g>`),
   question: svg('A student raising a hand with a big question mark beside them',
-    `<rect width="280" height="160" fill="#EEF0E2"/>` + person(120, 50, '#5E8A9A', HAIR_SHORT, 1.15) + `<g ${O}><path d="M136 86l20-60" fill="none" stroke-width="6"/><circle cx="158" cy="22" r="8" fill="#F1CFAE"/></g><text x="186" y="104" font-size="70" font-family="Lexend,sans-serif" font-weight="700" fill="${RED}">?</text>`),
+    `<rect width="280" height="160" fill="#EEF0E2"/>` + person(120, 50, '#5E8A9A', HAIR_SHORT, 1.15, { r: [152, 30] }) + `<text x="186" y="104" font-size="70" font-family="Lexend,sans-serif" font-weight="700" fill="${RED}">?</text>`),
   crowd: svg('A crowd of many people at a busy crossing',
     `<rect width="280" height="160" fill="#E8E6E0"/><path d="M0 130h280" stroke="#FFFDF8" stroke-width="12" stroke-dasharray="20 14"/>` + [[30,'#D9433B'],[70,'#5E8A9A'],[110,'#F2C14E'],[150,'#8A4A6A'],[190,'#7FA487'],[230,'#3E5A8A']].map(([x,c],i)=>person(x as number, 46+(i%2)*14, c as string, i%2?HAIR_BACK:HAIR_SHORT, 0.8)).join('')),
   kanji51: svg('Three hanging scrolls reading 春, 秋 and 冬',
@@ -1419,7 +1411,7 @@ export const SCENES = {
   visiting: svg('A visitor in a suit standing at an office reception desk',
     `<rect width="280" height="160" fill="#EEE8DC"/><g ${O}><rect x="150" y="96" width="120" height="54" fill="${WOOD}"/><rect x="170" y="40" width="80" height="40" rx="4" fill="#FFFDF8"/></g>` + person(90, 40, '#3A2E26', HAIR_SHORT, 1.15) + `<g ${O}><rect x="112" y="98" width="30" height="22" rx="3" fill="${WOOD}"/></g>`),
   atyourservice: svg('A shop assistant with one hand on their chest, offering help',
-    `<rect width="280" height="160" fill="#F4EBDD"/>` + person(140, 34, '#7FA487', HAIR_BACK, 1.3) + `<g ${O}><rect x="118" y="100" width="44" height="30" fill="#FFFDF8"/><path d="M128 90q10-8 20 0" fill="#F1CFAE"/></g><path d="M190 60q20-10 40 0M196 74q14-6 28 0" stroke="${RED}" stroke-width="3" fill="none" stroke-linecap="round"/>`),
+    `<rect width="280" height="160" fill="#F4EBDD"/>` + person(140, 34, '#7FA487', HAIR_BACK, 1.3, { r: [140, 96] }) + `<path d="M190 60q20-10 40 0M196 74q14-6 28 0" stroke="${RED}" stroke-width="3" fill="none" stroke-linecap="round"/>`),
   luggage: svg('Two suitcases and a travel bag stacked together',
     `<rect width="280" height="160" fill="#E7EEF0"/><rect y="140" width="280" height="20" fill="#D8CBB2"/><g ${O}><rect x="40" y="56" width="70" height="86" rx="8" fill="${RED}"/><path d="M62 56v-14h26v14" fill="none" stroke-width="4"/><rect x="120" y="76" width="60" height="66" rx="8" fill="#3E5A8A"/><path d="M140 76v-12h20v12" fill="none" stroke-width="4"/><path d="M190 100q0-20 30-20t30 20v40h-60z" fill="#F2C14E"/><path d="M204 84q16-22 32 0" fill="none" stroke-width="4"/></g>`),
   plate: svg('An empty round white plate on a placemat',
@@ -1481,7 +1473,7 @@ export const SCENES = {
   crying: svg('A child crying, with big tears falling',
     `<rect width="280" height="160" fill="#E7EEF0"/>` + person(140, 46, '#F2C14E', HAIR_SHORT, 1.05) + `<g ${O}><path d="M128 70q-6 12 0 18q6-6 0-18z" fill="#9CC4E4"/><path d="M152 70q-6 12 0 18q6-6 0-18z" fill="#9CC4E4"/><path d="M116 96q-6 12 0 18q6-6 0-18z" fill="#9CC4E4"/><path d="M164 96q-6 12 0 18q6-6 0-18z" fill="#9CC4E4"/></g>`),
   strict: svg('A strict parent pointing up at a clock that says nine',
-    `<rect width="280" height="160" fill="#EEE8DC"/>` + person(100, 40, '#3E5A8A', HAIR_SHORT, 1.15) + `<g ${O}><circle cx="210" cy="56" r="34" fill="#FFFDF8"/><path d="M210 56v-22M210 56h-18" fill="none" stroke-width="4"/><path d="M134 90l40-30" fill="none" stroke-width="6" stroke="#F1CFAE"/></g>`),
+    `<rect width="280" height="160" fill="#EEE8DC"/>` + person(100, 40, '#3E5A8A', HAIR_SHORT, 1.15, { r: [168, 62] }) + `<g ${O}><circle cx="210" cy="56" r="34" fill="#FFFDF8"/><path d="M210 56v-22M210 56h-18" fill="none" stroke-width="4"/></g>`),
   enduring: svg('A person gritting their teeth while carrying on in the cold wind',
     `<rect width="280" height="160" fill="#DDE3EA"/>` + person(140, 40, '#7FA487', HAIR_SHORT, 1.1) + `<path d="M30 50h60M20 80h70M36 110h50" stroke="#FFFDF8" stroke-width="4" stroke-linecap="round"/><path d="M128 84h24" stroke="${INK}" stroke-width="3"/>`),
   protect: svg('A big umbrella-shaped shield sheltering a small house from rain',
@@ -1505,13 +1497,13 @@ export const SCENES = {
   lose: svg('A tennis player slumped beside the net after losing',
     `<rect width="280" height="160" fill="#DDEFD9"/><rect y="110" width="280" height="50" fill="#7FA487"/><g ${O}><rect x="180" y="70" width="6" height="70" fill="#FFFDF8"/><path d="M186 76h80v40h-80z" fill="none" stroke-dasharray="4 4"/></g>` + person(110, 50, '#5E8A9A', HAIR_BACK, 1.0) + `<path d="M90 40q-4 8 0 14" stroke="#9CC4E4" stroke-width="3" fill="none"/>`),
   win: svg('A tennis player raising a trophy in triumph',
-    `<rect width="280" height="160" fill="#FFF1C9"/>` + person(140, 46, '#B5482F', HAIR_SHORT, 1.1) + `<g ${O}><path d="M180 20h36v14q0 20-18 20q-18 0-18-20z" fill="#F2C14E"/><rect x="190" y="54" width="16" height="12" fill="#F2C14E"/><path d="M168 70l22-6" fill="none" stroke-width="6" stroke="#F1CFAE"/></g><path d="M60 30l6 10M80 20l2 12M230 80l10-4" stroke="${RED}" stroke-width="3" stroke-linecap="round"/>`),
+    `<rect width="280" height="160" fill="#FFF1C9"/>` + person(140, 46, '#B5482F', HAIR_SHORT, 1.1, { r: [196, 70] }) + `<g ${O}><path d="M180 20h36v14q0 20-18 20q-18 0-18-20z" fill="#F2C14E"/><rect x="190" y="54" width="16" height="12" fill="#F2C14E"/></g><path d="M60 30l6 10M80 20l2 12M230 80l10-4" stroke="${RED}" stroke-width="3" stroke-linecap="round"/>`),
   sad: svg('A person sitting alone under a small grey rain cloud',
     `<rect width="280" height="160" fill="#DDE3EA"/><g ${O}><path d="M100 30q0-16 20-16q6-10 20-4q16-4 20 10q16 2 12 16h-72z" fill="#9AA7B4"/></g><path d="M112 46l-4 10M132 46l-4 10M152 46l-4 10" stroke="#5E8AC4" stroke-width="3" stroke-linecap="round"/>` + person(140, 62, '#6E7682', HAIR_SHORT, 0.95)),
   decide: svg('A pen ticking one box firmly on a choice form',
     `<rect width="280" height="160" fill="#EEE8DC"/><g ${O}><rect x="60" y="16" width="160" height="130" rx="4" fill="#FFFDF8"/><rect x="80" y="40" width="22" height="22" fill="#FFFDF8"/><rect x="80" y="78" width="22" height="22" fill="#FFFDF8"/><rect x="80" y="116" width="22" height="22" fill="#FFFDF8"/></g><path d="M84 88l8 8l16-22" stroke="${RED}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M116 51h80M116 89h80M116 127h80" stroke="${SLATE}" stroke-width="3" opacity=".5"/>`),
   myself: svg('A person pointing at themselves',
-    `<rect width="280" height="160" fill="#F4EBDD"/>` + person(140, 40, '#7FA487', HAIR_SHORT, 1.15) + `<g ${O}><path d="M184 134l-36-30" fill="none" stroke-width="7" stroke="#F1CFAE"/></g>`),
+    `<rect width="280" height="160" fill="#F4EBDD"/>` + person(140, 40, '#7FA487', HAIR_SHORT, 1.15, { r: [144, 104] })),
   savings: svg('A piggy bank with coins dropping in',
     `<rect width="280" height="160" fill="#F8E4EA"/><g ${O}><ellipse cx="140" cy="100" rx="64" ry="42" fill="#F2A7B8"/><circle cx="196" cy="94" r="12" fill="#F2A7B8"/><rect x="104" y="136" width="14" height="16" fill="#F2A7B8"/><rect x="160" y="136" width="14" height="16" fill="#F2A7B8"/><path d="M110 60l10-12l8 14" fill="#F2A7B8"/><rect x="126" y="56" width="28" height="6" fill="${INK}"/><circle cx="140" cy="30" r="12" fill="#F2C14E"/></g><circle cx="176" cy="88" r="3" fill="${INK}"/>`),
   breakup: svg('Two friends waving goodbye as they walk apart',
@@ -1521,7 +1513,7 @@ export const SCENES = {
   believe: svg('Two hands holding each other, with a small heart above',
     `<rect width="280" height="160" fill="#F4EBDD"/><g ${O}><path d="M40 110q40-30 100-10q-20 20-60 30h-40z" fill="#F1CFAE"/><path d="M240 110q-40-30-100-10q20 20 60 30h40z" fill="#D9A983"/><path d="M140 66q-14-18-24-6q-8 12 24 30q32-18 24-30q-10-12-24 6z" fill="${RED}"/></g>`),
   lie: svg('A person with crossed fingers behind their back',
-    `<rect width="280" height="160" fill="#EEE8DC"/>` + person(130, 40, '#8A4A6A', HAIR_SHORT, 1.15) + `<g ${O}><path d="M176 112l12-20l8 4l-8 18z" fill="#F1CFAE"/><path d="M186 92l14-10l4 6l-12 10z" fill="#F1CFAE"/></g><text x="230" y="60" font-size="34" font-family="Lexend,sans-serif" font-weight="700" fill="${RED}">?</text>`),
+    `<rect width="280" height="160" fill="#EEE8DC"/>` + person(130, 40, '#8A4A6A', HAIR_SHORT, 1.15, { r: [166, 104] }) + `<g ${O}><path d="M168 104l12-20l8 4l-8 18z" fill="#F1CFAE"/><path d="M178 84l14-10l4 6l-12 10z" fill="#F1CFAE"/></g><text x="230" y="60" font-size="34" font-family="Lexend,sans-serif" font-weight="700" fill="${RED}">?</text>`),
   quit: svg('An office desk being cleared into a cardboard box',
     `<rect width="280" height="160" fill="#E8E6E0"/><g ${O}><rect x="30" y="100" width="220" height="14" fill="${WOOD}"/><path d="M50 114v36M230 114v36" fill="none" stroke-width="4"/><path d="M110 60h80v40h-80z" fill="#D9B27A"/><path d="M110 60l-14-14M190 60l14-14" fill="none"/><rect x="130" y="38" width="16" height="26" fill="#7FA487"/><rect x="150" y="30" width="24" height="34" fill="#FFFDF8"/></g>`),
   keepgoing: svg('A path of stepping stones leading up a hill toward the sunrise',
@@ -1615,7 +1607,7 @@ export const SCENES = {
   olddays: svg('An old sepia photograph of a child by a river, pinned to a board',
     `<rect width="280" height="160" fill="#E8E6E0"/><g ${O}><rect x="60" y="20" width="160" height="120" fill="#E9D8B8" transform="rotate(-4 140 80)"/><circle cx="140" cy="22" r="6" fill="${RED}"/></g><path d="M74 110q40-20 132 0" stroke="#B9A07A" stroke-width="8" fill="none"/><circle cx="120" cy="70" r="10" fill="#B9A07A"/><rect x="112" y="80" width="16" height="22" fill="#B9A07A"/>`),
   explain: svg('A person pointing at a whiteboard with a simple diagram',
-    `<rect width="280" height="160" fill="#EEE8DC"/><g ${O}><rect x="120" y="20" width="140" height="96" fill="#FFFDF8"/><circle cx="160" cy="68" r="16" fill="none"/><rect x="200" y="52" width="32" height="32" fill="none"/></g><path d="M176 68h24" stroke="${RED}" stroke-width="3"/>` + person(70, 40, '#3E5A8A', HAIR_SHORT, 1.05) + `<g ${O}><path d="M100 96l30-20" fill="none" stroke-width="6" stroke="#F1CFAE"/></g>`),
+    `<rect width="280" height="160" fill="#EEE8DC"/><g ${O}><rect x="120" y="20" width="140" height="96" fill="#FFFDF8"/><circle cx="160" cy="68" r="16" fill="none"/><rect x="200" y="52" width="32" height="32" fill="none"/></g><path d="M176 68h24" stroke="${RED}" stroke-width="3"/>` + person(70, 40, '#3E5A8A', HAIR_SHORT, 1.05, { r: [124, 78] })),
   understand: svg('A puzzle with the last piece clicking into place',
     `<rect width="280" height="160" fill="#DDEFD9"/><g ${O}><rect x="60" y="30" width="80" height="50" fill="#9CC4E4"/><rect x="140" y="30" width="80" height="50" fill="#F2C14E"/><rect x="60" y="80" width="80" height="50" fill="#F2A7B8"/><rect x="146" y="86" width="74" height="44" fill="#7FA487"/></g><path d="M226 92l12-8M228 110h14" stroke="${RED}" stroke-width="3" stroke-linecap="round"/>`),
   secret: svg('A finger to the lips beside a sealed envelope',
@@ -1633,7 +1625,7 @@ export const SCENES = {
   delivery: svg('A delivery person handing a parcel over at a front door',
     `<rect width="280" height="160" fill="#E7EEF0"/><g ${O}><rect x="190" y="20" width="70" height="130" fill="${WOOD}"/><circle cx="246" cy="86" r="4" fill="#F2C14E"/></g>` + person(110, 40, '#5E8A9A', HAIR_SHORT, 1.05) + `<g ${O}><rect x="136" y="86" width="44" height="36" fill="#D9B27A"/><path d="M136 100h44" fill="none"/></g>`),
   favour: svg('A person with hands pressed together, asking a friend a favour',
-    `<rect width="280" height="160" fill="#F4EBDD"/>` + person(90, 44, '#8A4A6A', HAIR_BACK, 1.0) + person(200, 44, '#5E8A9A', HAIR_SHORT, 1.0) + `<g ${O}><path d="M128 90l6-20l6 20z" fill="#F1CFAE"/></g><path d="M150 40q10-10 20 0" stroke="${RED}" stroke-width="3" fill="none"/>`),
+    `<rect width="280" height="160" fill="#F4EBDD"/>` + person(90, 44, '#8A4A6A', HAIR_BACK, 1.0, { l: [100, 84], r: [106, 84] }) + person(200, 44, '#5E8A9A', HAIR_SHORT, 1.0) + `<path d="M150 40q10-10 20 0" stroke="${RED}" stroke-width="3" fill="none"/>`),
   heal: svg('A plaster on an arm with a little sparkle, and a thermometer back to normal',
     `<rect width="280" height="160" fill="#DDEFD9"/><g ${O}><path d="M20 110q60-30 140-10v30q-80-10-140 10z" fill="#F1CFAE"/><rect x="70" y="90" width="50" height="22" rx="10" fill="#F2D2A9" transform="rotate(-8 95 101)"/><rect x="200" y="20" width="16" height="100" rx="8" fill="#FFFDF8"/><circle cx="208" cy="124" r="14" fill="${RED}"/><rect x="204" y="80" width="8" height="40" fill="${RED}"/></g><path d="M140 60l6-10M150 70l12-4" stroke="#F2C14E" stroke-width="3" stroke-linecap="round"/>`),
   caution: svg('A yellow warning triangle with an exclamation mark beside a wet floor',
