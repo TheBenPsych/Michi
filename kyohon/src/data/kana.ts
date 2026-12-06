@@ -1539,6 +1539,15 @@ export const KANJI: Kana[] = [
   { k: '免', r: 'men', mean: 'to be excused, licence', line: 'menkyo_k', hook: 'A person crouching to slip out of a tight spot: getting away, being let off, a licence.', like: '勉' },
   { k: '埋', r: 'mai', mean: 'to bury, to fill', line: 'umeru_k', hook: 'Earth (土) beside a field with earth piled on it: covering it over, to bury, to fill in.', like: '理' },
   { k: '微', r: 'bi', mean: 'tiny, faint', line: 'binetsu_k', hook: 'A walking step, a tiny mountain and a hand with a stick: something very small, faint.', like: '徴' },
+  { k: '唱', r: 'shou', mean: 'to sing out', line: 'gasshou_k', hook: 'Mouth (口) beside two suns stacked up: a voice ringing out bright and clear, to sing out.', like: '品' },
+  { k: '勧', r: 'kan', mean: 'to recommend', line: 'susumeru_k', hook: 'A bird on a perch beside power (力): putting your strength behind something, to recommend.', like: '歓' },
+  { k: '是', r: 'ze', mean: 'right, by all means', line: 'zehi_k', hook: 'Sun (日) over a straight foot: what is right under the sun, by all means.', like: '題' },
+  { k: '揺', r: 'you', mean: 'to shake, to sway', line: 'yureru_k', hook: 'A hand beside a jar on a stand with meat on top: something shaken back and forth, to sway.' },
+  { k: '津', r: 'tsu', mean: 'harbour', line: 'tsunami_k', hook: 'Water beside a hand holding a brush, as in rule (律): the water’s edge where boats come in, a harbour.', like: '律' },
+  { k: '戒', r: 'kai', mean: 'to warn, to guard', line: 'keikai_k', hook: 'Two hands holding up a halberd: standing guard, to warn.', like: '械' },
+  { k: '滞', r: 'tai', mean: 'to stay, to be held up', line: 'taizai_k', hook: 'Water beside belt (帯): water held in by a belt, staying put.', like: '帯' },
+  { k: '翌', r: 'yoku', mean: 'next, following', line: 'yokujitsu_k', hook: 'Wings (羽) over stand (立): a bird that stands up and flies off the next day.', like: '習' },
+  { k: '孝', r: 'kou', mean: 'devotion to parents', line: 'oyakoukou_k', hook: 'An old person over a child (子): a child carrying an old parent, devotion to parents.', like: '考' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
