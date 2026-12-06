@@ -1863,6 +1863,15 @@ export const KANJI: Kana[] = [
   { k: '漬', r: 'tsuke', mean: 'to pickle', line: 'tsukemono_k', hook: 'Water beside responsibility (責): vegetables left soaking until the job is done; 漬け物, pickles.', like: '積' },
   { k: '酢', r: 'su', mean: 'vinegar', line: 'su_k', hook: 'A wine jar on the left: wine left standing too long goes sharp and sour, vinegar; 酢.', like: '作' },
   { k: '湧', r: 'yū', mean: 'to well up', line: 'wakimizu_k', hook: 'Water beside courage (勇): water bravely pushing up out of the ground; 湧き水, spring water.', like: '勇' },
+  { k: '魂', r: 'kon', mean: 'soul', line: 'tamashii_k', hook: 'Two lines over a curl of mist beside a ghost (鬼): the part of you that floats free, the soul; 魂.', like: '鬼' },
+  { k: '裾', r: 'suso', mean: 'hem', line: 'suso_k', hook: 'Clothing on the left beside to be (居): where a garment sits on the ground, the hem; 裾.', like: '居' },
+  { k: '紐', r: 'himo', mean: 'string', line: 'himo_k', hook: 'Thread (糸) beside a hand twisting: a twisted cord, string; 紐.', like: '細' },
+  { k: '僧', r: 'sō', mean: 'monk', line: 'sou_k', hook: 'A person beside increase without its earth: a person who gives up more and more, a monk; 僧.', like: '増' },
+  { k: '侶', r: 'ryo', mean: 'companion', line: 'souryo_k', hook: 'A person beside two mouths, one over the other: people who chant together, companions; 僧侶, a priest.' },
+  { k: '禅', r: 'zen', mean: 'Zen', line: 'zazen_k', hook: 'An altar on the left beside single (単): sitting alone before the altar, Zen; 座禅.', like: '単' },
+  { k: '藍', r: 'ai', mean: 'indigo', line: 'aizome_k', hook: 'Grass over a person looking into a bowl: the plant that turns the dye bowl deep blue, indigo; 藍染め.' },
+  { k: '繕', r: 'zen', mean: 'to mend', line: 'tsukurou_k', hook: 'Thread (糸) beside good (善): making cloth good again with thread, to mend; 繕う.', like: '善' },
+  { k: '墨', r: 'boku', mean: 'ink', line: 'suibokuga_k', hook: 'Black (黒) over earth (土): black earth ground with water, ink; 水墨画, ink painting.', like: '黒' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
