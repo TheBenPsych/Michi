@@ -1935,6 +1935,15 @@ export const KANJI: Kana[] = [
   { k: '胎', r: 'tai', mean: 'womb', line: 'taiji_k', hook: 'Flesh (月) beside a platform (台): the body’s first platform, the womb; 胎児, a baby before birth.', like: '治' },
   { k: '股', r: 'ko', mean: 'thigh, crotch', line: 'kokansetsu_k', hook: 'Flesh (月) beside a hand holding a pole: where the legs branch like a held pole, the thigh; 股関節.' },
   { k: '唾', r: 'da', mean: 'saliva', line: 'daeki_k', hook: 'Mouth (口) beside something hanging down: what drips from the mouth, saliva; 唾液.' },
+  { k: '惰', r: 'da', mean: 'idle, lazy', line: 'taida_k', hook: 'Heart on the left beside a shape of something left lying on flesh (月): a heart that lets things lie, idleness; 怠惰.' },
+  { k: '悶', r: 'mon', mean: 'anguish', line: 'monmon_k', hook: 'Heart (心) shut inside a gate (門): feelings that cannot get out, brooding; 悶々.', like: '問' },
+  { k: '憤', r: 'fun', mean: 'indignation', line: 'fungai_k', hook: 'Heart on the left beside the right side of erupt (噴): feelings erupting, indignation; 憤慨.', like: '噴' },
+  { k: '癌', r: 'gan', mean: 'cancer', line: 'gan_k', hook: 'A sickness shape over goods (品) piled on a mountain (山): a hard lump like a rocky hill, cancer; 癌.' },
+  { k: '瘍', r: 'yō', mean: 'tumour, swelling', line: 'shuyou_k', hook: 'A sickness shape around the right side of sun (陽): a swelling that rises like the sun; 腫瘍.', like: '陽' },
+  { k: '髄', r: 'zui', mean: 'marrow', line: 'kotsuzui_k', hook: 'Bone (骨) beside the right side of follow (随): what runs along inside the bone, marrow; 骨髄.', like: '随' },
+  { k: '虜', r: 'ryo', mean: 'captive', line: 'horyo_k', hook: 'A tiger’s head over man (男): a man caught in the tiger’s grip, a captive; 捕虜.', like: '慮' },
+  { k: '尉', r: 'i', mean: 'officer', line: 'taii_k', hook: 'A body with a small fire beside an inch (寸): an officer who keeps everything in order down to the inch; 大尉.' },
+  { k: '曹', r: 'sō', mean: 'sergeant', line: 'gunsou_k', hook: 'A wide frame of rows over the sun (日): the one who keeps the rows in line each day, a sergeant; 軍曹.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
