@@ -2259,6 +2259,15 @@ export const KANJI: Kana[] = [
   { k: '爵', r: 'shaku', mean: 'noble title', line: 'danshaku_k', hook: 'A hand over an eye shape over a cup and inch (寸): a noble holding a ceremonial cup, a title; 男爵.', like: '受' },
   { k: '芯', r: 'shin', mean: 'core, wick', line: 'shin_k', hook: 'Grass on top over heart (心): the heart of a plant, a core; 芯.', like: '必' },
   { k: '辣', r: 'ratsu', mean: 'harsh, biting', line: 'shinratsu_k', hook: 'Bitter (辛) beside bundle (束): a whole bundle of bitterness, biting; 辛辣.', like: '辛' },
+  { k: '蹴', r: 'shū', mean: 'to kick', line: 'keru_k', hook: 'Foot (足) beside take up (就): the foot taking up the ball, to kick; 蹴る.', like: '就' },
+  { k: '痩', r: 'sō', mean: 'to get thin', line: 'yaseru_k', hook: 'A sickbed shape over the right of search (捜): searching for flesh on a sick body, to get thin; 痩せる.', like: '捜' },
+  { k: '旺', r: 'ō', mean: 'flourishing', line: 'ousei_k', hook: 'Sun (日) beside king (王): the king of suns at noon, full of life; 旺盛.', like: '往' },
+  { k: '凸', r: 'totsu', mean: 'sticking out', line: 'dekoboko_k', hook: 'A shape that pokes up in the middle: sticking out; 凸凹, bumpy.', like: '出' },
+  { k: '凹', r: 'ō', mean: 'dented', line: 'hekomu_k', hook: 'A shape that dips down in the middle, the partner of 凸: a dent; 凹む.', like: '凸' },
+  { k: '哺', r: 'ho', mean: 'to feed by mouth', line: 'honyuurui_k', hook: 'Mouth (口) beside the right of catch (捕): a mouth catching milk, to nurse; 哺乳類, mammals.', like: '捕' },
+  { k: '詮', r: 'sen', mean: 'to look into', line: 'sensaku_k', hook: 'Words (言) beside whole (全): asking about the whole thing, prying; 詮索.', like: '栓' },
+  { k: '妄', r: 'mō', mean: 'reckless, wild', line: 'mousou_k', hook: 'Lost (亡) over woman (女): a mind lost in dreams, wild fancy; 妄想.', like: '忘' },
+  { k: '戚', r: 'seki', mean: 'relative', line: 'shinseki_k', hook: 'Shaped like threaten (威) with a small bean inside: family close enough to worry about, relatives; 親戚.', like: '威' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
