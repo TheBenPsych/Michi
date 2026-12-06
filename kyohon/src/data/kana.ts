@@ -1413,6 +1413,15 @@ export const KANJI: Kana[] = [
   { k: '房', r: 'bou', mean: 'room, cluster', line: 'reibou_k', hook: 'A door (戸) over a direction (方): the room off to one side; cooling a room.', like: '戸' },
   { k: '択', r: 'taku', mean: 'to choose', line: 'sentaku_k', hook: 'A hand beside a measuring stick: picking one out by hand, to choose.', like: '沢' },
   { k: '徴', r: 'chou', mean: 'sign, mark', line: 'tokuchou_k', hook: 'A going sign around a mountain (山) over a king (王) beside a striking hand: a mark that stands out, a sign.' },
+  { k: '奈', r: 'na', mean: '(used for its sound, na)', line: 'kanagawa_k', hook: 'Big (大) over show (示): a big offering shown at the altar; today used mostly for the sound na.', like: '示' },
+  { k: '了', r: 'ryou', mean: 'to finish, understand', line: 'ryoukai_k', hook: 'A child (子) with no arms: a bundle wrapped up and done, finished; got it.', like: '子' },
+  { k: '我', r: 'ga', mean: 'self, our', line: 'wagaya_k', hook: 'A hand holding a long halberd: a person standing their ground, the self.' },
+  { k: '撤', r: 'tetsu', mean: 'to withdraw', line: 'tekkai_k', hook: 'A hand beside a set of laid-out pieces and a striking stick: taking back what was put out, to withdraw.' },
+  { k: '措', r: 'so', mean: 'to set, a measure', line: 'sochi_k', hook: 'A hand beside long ago (昔): putting things back where they were, to set aside, a measure.', like: '昔' },
+  { k: '執', r: 'shitsu', mean: 'to hold fast', line: 'koshitsu_k', hook: 'Happiness (幸) beside a kneeling person gripping it: holding on tight, to cling to.', like: '熱' },
+  { k: '庁', r: 'chou', mean: 'government office', line: 'kankouchou_k', hook: 'A sloping roof over a nail (丁): a building with a roof, a government office.', like: '丁' },
+  { k: '拠', r: 'kyo', mean: 'base, grounds', line: 'kyoten_k', hook: 'A hand beside a stool with a person resting on it: something to hold on to, a base.' },
+  { k: '抑', r: 'yoku', mean: 'to hold down', line: 'osaeru_k', hook: 'A hand beside a person bowing low: pressing down with the hand, to hold back.', like: '迎' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
