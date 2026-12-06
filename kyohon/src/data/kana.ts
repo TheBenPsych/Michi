@@ -1512,6 +1512,15 @@ export const KANJI: Kana[] = [
   { k: '浦', r: 'ura', mean: 'inlet, shore', line: 'miura_k', hook: 'Water beside a wide field with paths: where the sea comes into the land, an inlet, a shore.', like: '補' },
   { k: '射', r: 'sha', mean: 'to shoot', line: 'hizashi_k', hook: 'Body (身) beside a small hand: drawing a bow with your whole body, to shoot, rays shooting down.', like: '謝' },
   { k: '至', r: 'shi', mean: 'to reach', line: 'itarutokoro_k', hook: 'A bird swooping down to the ground (土): arriving, reaching the end.', like: '室' },
+  { k: '侵', r: 'shin', mean: 'to invade', line: 'shinnyuu_k', hook: 'A person (人) beside a hand holding a broom: sweeping step by step into someone else’s place, to invade.' },
+  { k: '逮', r: 'tai', mean: 'to catch up, to arrest', line: 'taiho_k', hook: 'Moving along a road, and a hand grabbing a tail: catching up with someone, to arrest.' },
+  { k: '括', r: 'katsu', mean: 'to bundle', line: 'ikkatsu_k', hook: 'A hand beside tongue (舌): tying everything up into one bundle, all together.', like: '活' },
+  { k: '陣', r: 'jin', mean: 'camp, battle line', line: 'enjin_k', hook: 'A hill beside a cart (車): carts lined up on a hill, a camp, a battle line.', like: '連' },
+  { k: '貢', r: 'kou', mean: 'to offer, to contribute', line: 'kouken_k', hook: 'Work (工) over shell money (貝): bringing what you worked for as a gift, to contribute.', like: '責' },
+  { k: '俊', r: 'shun', mean: 'quick, gifted', line: 'shunsoku_k', hook: 'A person (人) beside feet that dash and stop: someone quick and gifted.' },
+  { k: '郡', r: 'gun', mean: 'county', line: 'gun_k', hook: 'Lord (君) beside the village sign on the right of 部: the villages a lord rules, a county.', like: '君' },
+  { k: '宗', r: 'shuu', mean: 'religion, sect', line: 'shuuha_k', hook: 'A roof over show (示): the house where the gods are shown, religion.', like: '宇' },
+  { k: '智', r: 'chi', mean: 'wisdom', line: 'chie_k', hook: 'Know (知) over the sun (日): knowledge that shines, wisdom.', like: '知' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
