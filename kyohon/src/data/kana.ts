@@ -1791,6 +1791,15 @@ export const KANJI: Kana[] = [
   { k: '襟', r: 'eri', mean: 'collar', line: 'eri_k', hook: 'Clothes on the left beside forbid (禁): the part of your clothes that keeps the neck in, the collar.', like: '禁' },
   { k: '垣', r: 'kaki', mean: 'fence, hedge', line: 'ikegaki_k', hook: 'Earth (土) beside the sun between two lines: earth built up round a home, a fence or hedge.', like: '恒' },
   { k: '淑', r: 'shuku', mean: 'graceful', line: 'shukujo_k', hook: 'Water on the left beside a small hand gathering beans: quiet and clear as water, graceful; in 淑女, a lady.' },
+  { k: '忙', r: 'bō', mean: 'busy', line: 'isogashii_k', hook: 'Heart on the left beside lost (亡): so rushed that your heart gets lost, busy.', like: '忘' },
+  { k: '駄', r: 'da', mean: 'worthless', line: 'muda_k', hook: 'Horse (馬) beside thick (太): a slow packhorse with a heavy load for nothing; in 無駄, waste.', like: '太' },
+  { k: '徐', r: 'jo', mean: 'slowly', line: 'jojoni_k', hook: 'A walking person on the left beside spare (余): walking with time to spare, slowly; 徐々に, gradually.', like: '除' },
+  { k: '翻', r: 'hon', mean: 'to flip over', line: 'honyaku_k', hook: 'Turn (番) beside wings (羽): wings flipping over and over; in 翻訳, turning words into another language.', like: '番' },
+  { k: '勘', r: 'kan', mean: 'intuition', line: 'kanchigai_k', hook: 'A deep pot beside strength (力): weighing things up by feel, intuition; in 勘違い, a misunderstanding.' },
+  { k: '添', r: 'ten', mean: 'to add', line: 'soeru_k', hook: 'Water on the left beside heaven (天) over a little heart: adding a little extra, to attach.' },
+  { k: '奮', r: 'fun', mean: 'to rouse', line: 'funpatsu_k', hook: 'Big (大) over a bird over a field (田): a big bird bursting up from a field, roused; in 奮発, to splurge.', like: '奪' },
+  { k: '才', r: 'sai', mean: 'talent; years old', line: 'tensai_k', hook: 'A shoot pushing up through the ground: natural talent; also used for age, as in 十一才.', like: '材' },
+  { k: '斜', r: 'sha', mean: 'slanting', line: 'naname_k', hook: 'Spare (余) beside a ladle: tipping the ladle, slanting; 斜め, diagonal.', like: '料' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
