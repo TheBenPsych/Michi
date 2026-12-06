@@ -2250,6 +2250,15 @@ export const KANJI: Kana[] = [
   { k: '賦', r: 'fu', mean: 'to levy, instalment', line: 'geppu_k', hook: 'Shell (貝), money, beside military (武): money taken in by force, a levy, a payment; 月賦.', like: '武' },
   { k: '箇', r: 'ka', mean: 'item, spot', line: 'kasho_k', hook: 'Bamboo on top over hard (固): a counter for hard little things, a spot; 箇所.', like: '個' },
   { k: '桁', r: 'keta', mean: 'beam, digit', line: 'keta_k', hook: 'Tree (木) beside go (行): beams laid side by side in a row, a digit; 桁.', like: '行' },
+  { k: '箋', r: 'sen', mean: 'notepaper', line: 'binsen_k', hook: 'Bamboo on top over the right side of shallow (浅): thin strips of bamboo once used for writing, notepaper; 便箋.', like: '銭' },
+  { k: '羞', r: 'shū', mean: 'shame, shyness', line: 'shuuchi_k', hook: 'Sheep (羊) over a hand shape: a lamb hiding its face, bashfulness; 羞恥.', like: '差' },
+  { k: '臆', r: 'oku', mean: 'timid', line: 'okubyou_k', hook: 'Flesh (月) beside idea (意): worries held in the gut, timid; 臆病.', like: '億' },
+  { k: '畝', r: 'une', mean: 'ridge of soil', line: 'une_k', hook: 'A lid over field (田) beside a long-time shape: soil turned year after year into rows, a ridge; 畝.', like: '畜' },
+  { k: '墾', r: 'kon', mean: 'to clear land', line: 'kaikon_k', hook: 'A beast shape and the right of root (根) over earth (土): pulling roots out of wild earth, clearing new land; 開墾.', like: '懇' },
+  { k: '耗', r: 'mō', mean: 'to wear down', line: 'shoumou_k', hook: 'A plough shape beside fur (毛): worn down like fur rubbed thin, to use up; 消耗.', like: '耕' },
+  { k: '爵', r: 'shaku', mean: 'noble title', line: 'danshaku_k', hook: 'A hand over an eye shape over a cup and inch (寸): a noble holding a ceremonial cup, a title; 男爵.', like: '受' },
+  { k: '芯', r: 'shin', mean: 'core, wick', line: 'shin_k', hook: 'Grass on top over heart (心): the heart of a plant, a core; 芯.', like: '必' },
+  { k: '辣', r: 'ratsu', mean: 'harsh, biting', line: 'shinratsu_k', hook: 'Bitter (辛) beside bundle (束): a whole bundle of bitterness, biting; 辛辣.', like: '辛' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
