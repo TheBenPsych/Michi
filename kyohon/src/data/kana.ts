@@ -1890,6 +1890,15 @@ export const KANJI: Kana[] = [
   { k: '弦', r: 'gen', mean: 'string', line: 'gen_k', hook: 'Bow (弓) beside dark (玄): the dark cord pulled tight on a bow, a string; 弦.', like: '玄' },
   { k: '挟', r: 'kyō', mean: 'to sandwich', line: 'hasamu_k', hook: 'A hand beside a person squeezed between two others: to put something between, to sandwich; 挟む.', like: '狭' },
   { k: '斤', r: 'kin', mean: 'loaf', line: 'ikkin_k', hook: 'An old axe shape: once a weight, now the size of a loaf of bread; 一斤.' },
+  { k: '肘', r: 'hiji', mean: 'elbow', line: 'hiji_k', hook: 'Flesh (月) beside an inch (寸): the joint a short way down the arm, the elbow; 肘.', like: '村' },
+  { k: '脇', r: 'waki', mean: 'side, armpit', line: 'waki_k', hook: 'Flesh (月) beside three strengths (力): the strong side of the body under the arm; 脇.' },
+  { k: '腫', r: 'shu', mean: 'to swell', line: 'hareru_k', hook: 'Flesh (月) beside heavy (重): flesh that turns heavy and puffy, to swell; 腫れる.', like: '種' },
+  { k: '惜', r: 'seki', mean: 'regret, a pity', line: 'oshii_k', hook: 'Heart on the left beside long ago (昔): a heart that keeps looking back, what a pity; 惜しい, so close.', like: '借' },
+  { k: '嘆', r: 'tan', mean: 'to lament', line: 'nageku_k', hook: 'A mouth on the left beside a hard shape: a mouth sighing at hard times, to lament; 嘆く.', like: '漢' },
+  { k: '憾', r: 'kan', mean: 'regret', line: 'ikan_k', hook: 'Heart on the left beside feeling (感): a heavy feeling in the heart, regret; 遺憾, used in formal apologies.', like: '感' },
+  { k: '羨', r: 'sen', mean: 'envy', line: 'urayamashii_k', hook: 'A sheep (羊) over a mouth watering: wishing you had what someone else has, envy; 羨ましい.' },
+  { k: '慕', r: 'bo', mean: 'to adore', line: 'shitau_k', hook: 'Grass and sun over a heart at the bottom: a warm heart turned toward someone, to look up to; 慕う.', like: '墓' },
+  { k: '瞳', r: 'dō', mean: 'pupil of the eye', line: 'hitomi_k', hook: 'Eye (目) beside child (童): the small dark child at the centre of the eye, the pupil; 瞳.', like: '童' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
