@@ -1989,6 +1989,15 @@ export const KANJI: Kana[] = [
   { k: '砕', r: 'sai', mean: 'to smash', line: 'kudakeru_k', hook: 'Stone (石) beside the right side of graduate (卒): stone broken down to the end, to smash; 砕ける.', like: '酔' },
   { k: '漠', r: 'baku', mean: 'vast, vague', line: 'bakuzen_k', hook: 'Water beside the right side of curtain (幕): water hidden behind a curtain of sand, a vast desert; 漠然, vague.', like: '幕' },
   { k: '穏', r: 'on', mean: 'calm', line: 'odayaka_k', hook: 'A grain plant beside the right side of hide (隠): a quiet heart hidden in the fields, calm; 穏やか.', like: '隠' },
+  { k: '班', r: 'han', mean: 'group, squad', line: 'hanchou_k', hook: 'Two jewel shapes, as in king (王), with a knife (刀) between them: one thing cut into groups; 班長, group leader.' },
+  { k: '劣', r: 'retsu', mean: 'inferior', line: 'rettoukan_k', hook: 'Few (少) over power (力): too little strength, worse than others; 劣等感, feeling inferior.' },
+  { k: '履', r: 'ri', mean: 'to wear on the feet', line: 'haku_k', hook: 'A bent body under a lid, with the right side of again (復): feet going back and forth in shoes; 履く.', like: '復' },
+  { k: '債', r: 'sai', mean: 'debt', line: 'fusai_k', hook: 'Person beside blame (責): what a person is held to, a debt; 負債.', like: '責' },
+  { k: '賄', r: 'wai', mean: 'to cover costs', line: 'makanau_k', hook: 'Shell money (貝) beside have (有): having the money to cover it; 賄う.', like: '有' },
+  { k: '諭', r: 'yu', mean: 'to advise gently', line: 'satosu_k', hook: 'Words (言) beside the right side of transport (輸): carrying words across gently, to advise; 諭す.', like: '輸' },
+  { k: '幻', r: 'gen', mean: 'illusion', line: 'maboroshi_k', hook: 'Young (幼) without its power (力): something that looks real but has no strength, an illusion; 幻.', like: '幼' },
+  { k: '喚', r: 'kan', mean: 'to yell', line: 'wameku_k', hook: 'Mouth (口) beside the right side of exchange (換): a mouth throwing words about, to yell; 喚く.', like: '換' },
+  { k: '塚', r: 'tsuka', mean: 'mound', line: 'tsuka_k', hook: 'Earth (土) beside the bottom of house (家) with a dot: earth heaped up like a little house, a mound; 貝塚.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
