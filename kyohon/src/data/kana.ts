@@ -2097,6 +2097,15 @@ export const KANJI: Kana[] = [
   { k: '郭', r: 'kaku', mean: 'enclosure', line: 'joukaku_k', hook: 'A tall building shape over child (子), beside the village side: the walls round a town; 城郭.', like: '郷' },
   { k: '葛', r: 'kuzu', mean: 'arrowroot', line: 'kuzu_k', hook: 'Grass over sun (日) over a bent shape holding a person: a vine creeping over everything in the sun, arrowroot; 葛.' },
   { k: '岐', r: 'ki', mean: 'to branch', line: 'bunki_k', hook: 'Mountain (山) beside branch (支): where a mountain road splits, to branch; 分岐.', like: '枝' },
+  { k: '狩', r: 'kari', mean: 'to hunt', line: 'karu_k', hook: 'An animal shape beside protect (守): guarding the fields by going after the animals, to hunt; 狩る.', like: '守' },
+  { k: '猟', r: 'ryō', mean: 'hunting', line: 'ryoushi2_k', hook: 'An animal shape beside a head with flowing hair: chasing wild animals through the hills, hunting; 猟師, a hunter.', like: '狩' },
+  { k: '銃', r: 'jū', mean: 'gun', line: 'juusei_k', hook: 'Metal (金) beside full (充): a metal tube filled with powder, a gun; 銃声, a gunshot.', like: '充' },
+  { k: '顕', r: 'ken', mean: 'clear, visible', line: 'kenbikyou_k', hook: 'Sun (日) over a row of threads, beside a head shape: even threads shown clearly in the light, visible; 顕微鏡, a microscope.' },
+  { k: '剖', r: 'bō', mean: 'to cut open', line: 'kaibou_k', hook: 'The left side of section (部) beside a knife: cutting something into sections, to dissect; 解剖.', like: '部' },
+  { k: '雌', r: 'mesu', mean: 'female', line: 'mesu_k', hook: 'Stop (止) beside a spoon shape, beside the bird from male (雄): the female; 雌.', like: '雄' },
+  { k: '俺', r: 'ore', mean: 'I (rough)', line: 'ore_k', hook: 'Person beside big (大) over a box with a hooked tail: a big, rough way to say I; 俺.' },
+  { k: '敢', r: 'kan', mean: 'daring', line: 'aete_k', hook: 'An ear-like shape over a hand, beside a striking hand: going in and striking anyway, daring; 敢えて.', like: '厳' },
+  { k: '喝', r: 'katsu', mean: 'a shout', line: 'katsuoireru_k', hook: 'Mouth (口) beside the right side of arrowroot (葛): a sharp shout to wake someone up; 喝を入れる.', like: '葛' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
