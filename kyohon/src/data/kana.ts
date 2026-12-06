@@ -2133,6 +2133,15 @@ export const KANJI: Kana[] = [
   { k: '迭', r: 'tetsu', mean: 'to alternate', line: 'koutetsu2_k', hook: 'A road shape around lose (失): one loses their place on the road and another takes it, to swap; 更迭.', like: '鉄' },
   { k: '猶', r: 'yū', mean: 'to delay', line: 'yuuyo_k', hook: 'An animal shape beside a wine jar with two horns: sniffing the jar and waiting, to put off; 猶予, a grace period.' },
   { k: '宜', r: 'gi', mean: 'suitable', line: 'tekigi_k', hook: 'Roof over a stack on a base line: a house where everything is in its place, suitable; 適宜.', like: '宣' },
+  { k: '謎', r: 'nazo', mean: 'riddle', line: 'nazo_k', hook: 'Words (言) beside lost (迷): words that leave you lost, a riddle; 謎.', like: '迷' },
+  { k: '幽', r: 'yū', mean: 'faint, hidden', line: 'yuurei_k', hook: 'A mountain (山) holding two tiny twisted threads: something faint, hidden deep in the hills; 幽霊, a ghost.', like: '幼' },
+  { k: '遮', r: 'sha', mean: 'to block', line: 'saegiru_k', hook: 'A road shape around common people (庶): people crowding the road and blocking the way; 遮る.', like: '庶' },
+  { k: '酪', r: 'raku', mean: 'dairy', line: 'rakunou_k', hook: 'A jar shape beside each (各): milk left in each jar to turn, dairy; 酪農.', like: '格' },
+  { k: '抹', r: 'matsu', mean: 'to rub, powder', line: 'matcha_k', hook: 'Hand on the left beside end (末): rubbing something to the very end, into powder; 抹茶.', like: '末' },
+  { k: '頃', r: 'koro', mean: 'around (a time)', line: 'chikagoro_k', hook: 'A small bent shape beside a head shape: a tilted head, thinking roughly when; 近頃, these days.', like: '傾' },
+  { k: '扶', r: 'fu', mean: 'to support', line: 'fuyou_k', hook: 'Hand on the left beside husband (夫): a hand that holds someone up, to support; 扶養.', like: '夫' },
+  { k: '俸', r: 'hō', mean: 'salary', line: 'nenpou_k', hook: 'Person beside offer (奉): what is offered to a person for their work, a salary; 年俸.', like: '奉' },
+  { k: '諮', r: 'shi', mean: 'to consult', line: 'shimon_k', hook: 'Words (言) beside next (次) over mouth (口): asking one mouth after the next, to consult; 諮問.', like: '資' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
