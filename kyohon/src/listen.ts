@@ -6,7 +6,7 @@ import { S, slip, save, today } from './store';
 import { L, STEP_ITEMS, where, GRAMMAR } from './data/content';
 import { hira } from './data/kana';
 import { tokenize, ruby, toKana } from './dict';
-import { playClip, stopAudio } from './audio';
+import { playClip, stopAudio, setPhone } from './audio';
 import { shuffle, pick } from './cards';
 import { practiceHub } from './gym';
 import { withDict, textView } from './shelf';
@@ -102,9 +102,11 @@ function storyQs(t: Txt) {
 }
 
 /* ---------- real-speed listening ---------- */
-interface Talk { id: string; title: string; step: number; l: [string, string, string, string][] }
+interface Talk { id: string; title: string; step: number; l: [string, string, string, string][]; q?: [string, string[], number][] }
+interface Narrow { id: string; title: string; step: number; v: { label: string; voice: string; l: [string, string][] }[]; q: [string, string[], number][] }
+const NARROW = (LIB as unknown as { narrow: Narrow[] }).narrow;
 const TALKS = LIB.listen as Talk[];
-type Mode = 't' | 'n' | 'noise';
+type Mode = 't' | 'n' | 'noise' | 'phone';
 let noise: { ctx: AudioContext; src: AudioBufferSourceNode } | null = null;
 /** A café or street murmur under the voices: filtered noise with a slow swell, made on the phone. */
 function noiseOn(level: number) {
@@ -117,26 +119,61 @@ function noiseOn(level: number) {
     src.connect(f).connect(g).connect(ctx.destination); src.start(); noise = { ctx, src };
   } catch { /* no audio */ }
 }
-function noiseOff() { if (noise) { try { noise.src.stop(); noise.ctx.close(); } catch { /* closed */ } noise = null; } }
+function noiseOff() { setPhone(false); if (noise) { try { noise.src.stop(); noise.ctx.close(); } catch { /* closed */ } noise = null; } }
 export function realSpeed() {
+  noiseOff();
+  const row = (title: string, step: number, sub: string, go: () => void) => h('button', { class: 'li', disabled: !open(step), onclick: () => open(step) && go() },
+    h('span', { class: 'shw wide' }, h('span', null, title), h('span', { class: 'hint' }, open(step) ? sub : `Opens at chapter ${chOf(step)}`)), open(step) ? ic('chev', 'ico') : h('span', { class: 'hint' }, 'Later'));
   show(top('Real-speed listening', practiceHub), h('div', { class: 'pg' },
-    h('p', { class: 'p' }, 'Textbook audio is slow and tidy. Real people run words together (わすれちゃった, まってる) and talk over noise. Hear each conversation three ways.'),
-    h('div', { class: 'list2 plist' }, ...TALKS.map((t) => h('button', { class: 'li', disabled: !open(t.step), onclick: () => open(t.step) && talk(t, 'n') },
-      h('span', { class: 'shw wide' }, h('span', null, t.title), h('span', { class: 'hint' }, open(t.step) ? `${t.l.length} lines` : `Opens at chapter ${chOf(t.step)}`)), open(t.step) ? ic('chev', 'ico') : h('span', { class: 'hint' }, 'Later'))))));
+    h('p', { class: 'p' }, 'Textbook audio is slow and tidy. Real people run words together (わすれちゃった, まってる), talk over noise and phone you. Hear each conversation in four ways, by ear first.'),
+    h('p', { class: 'ey' }, 'Conversations'),
+    h('div', { class: 'list2 plist' }, ...TALKS.map((t) => row(t.title, t.step, `${t.l.length} lines${t.q ? ' · questions' : ''}`, () => talk(t, 'n')))),
+    h('p', { class: 'ey' }, 'Narrow listening: one story, four tellers'),
+    h('p', { class: 'hint' }, 'The same event told politely, casually, in Osaka dialect and as fast news. Hearing one topic several ways is one of the quickest routes to following natural speech.'),
+    h('div', { class: 'list2 plist' }, ...NARROW.map((n) => row(n.title, n.step, n.v.map((v) => v.label.split(',')[0]).join(' · '), () => narrowSet(n))))));
+}
+/** Two or three gist questions after a conversation or story. */
+function gistQs(qs: [string, string[], number][], back: () => void) {
+  const cards: Card[] = qs.map(([q, opts, ok]) => ({
+    tag: 'listen', practice: true,
+    build(run, body) {
+      const grid = h('div', { class: 'opts one' });
+      body.append(h('p', { class: 'p' }, q), grid);
+      shuffle(opts.map((o, i) => [o, i] as [string, number])).forEach(([o, i]) => {
+        const b = h('button', { class: 'opt gopt', onclick: () => { grid.classList.add('done'); b.classList.add(i === ok ? 'ok' : 'no'); run.answer(i === ok, i === ok ? 'Correct.' : `It was: ${opts[ok]}.`, { undo: true }); } }, o);
+        grid.append(b);
+      });
+      run.footer('Next', run.next, false);
+    },
+  }));
+  runSession({ cards, onExit: back, onDone: back });
 }
 export function talk(t: Talk, mode: Mode, shown = false) {
   noiseOff();
   const clip = (i: number) => (mode === 't' ? [`rs_${t.id}_${i}_t`, t.l[i][0]] : [`rs_${t.id}_${i}_n`, `${t.l[i][0]}q`]);
   let stop = false;
-  const all = async () => { stop = false; if (mode === 'noise') noiseOn(0.35); for (let i = 0; i < t.l.length && !stop; i++) { const [id, v] = clip(i); await playClip(id, v); } noiseOff(); };
-  const m = (k: Mode, name: string) => h('button', { 'aria-pressed': String(mode === k), onclick: () => talk(t, k, shown) }, name);
+  const all = async () => { stop = false; if (mode === 'noise') noiseOn(0.35); if (mode === 'phone') { setPhone(true); noiseOn(0.06); } for (let i = 0; i < t.l.length && !stop; i++) { const [id, v] = clip(i); await playClip(id, v); } noiseOff(); };
+  const m = (k: Mode, name: string) => h('button', { 'aria-pressed': String(mode === k), onclick: () => talk(t, k, k === 'phone' ? false : shown) }, name);
   show(top(t.title, () => { noiseOff(); realSpeed(); }), h('div', { class: 'pg' },
-    h('div', { class: 'seg', role: 'group' }, m('t', 'Textbook'), m('n', 'Natural'), m('noise', 'Noisy place')),
-    h('p', { class: 'hint' }, mode === 't' ? 'Clear, slow and complete: what the course plays.' : mode === 'n' ? 'Natural speed, with the short casual forms people really use.' : 'Natural speed, in a busy café. Can you still follow it?'),
+    h('div', { class: 'seg', role: 'group' }, m('t', 'Textbook'), m('n', 'Natural'), m('noise', 'Noisy'), m('phone', 'Phone')),
+    h('p', { class: 'hint' }, mode === 't' ? 'Clear, slow and complete: what the course plays.' : mode === 'n' ? 'Natural speed, with the short casual forms people really use.' : mode === 'noise' ? 'Natural speed, in a busy café. Can you still follow it?' : 'A phone call: natural speed, a thin phone line, no faces and no text. The hardest way to listen.'),
     h('div', { class: 'row' }, h('button', { class: 'btn', onclick: all }, '▶ Play the conversation'), h('button', { class: 'btn ghost', style: { flex: '0 0 30%' }, onclick: () => { stop = true; noiseOff(); stopAudio(); } }, 'Stop')),
+    t.q ? h('button', { class: 'btn ghost', onclick: () => { stop = true; noiseOff(); stopAudio(); gistQs(t.q!, () => talk(t, mode, shown)); } }, 'Quick questions (answer by ear)') : null,
     shown ? h('div', { class: 'list2 plist' }, ...t.l.map((x, i) => h('div', { class: 'li', style: { alignItems: 'flex-start' } },
       h('span', { class: 'shw wide' }, ja(mode === 't' ? x[1] : x[2]), mode !== 't' ? ja(x[1], 'hint') : null, h('span', { class: 'hint' }, x[3])), play(...(clip(i) as [string, string])))))
       : h('button', { class: 'btn ghost', onclick: () => talk(t, mode, true) }, 'Show the words (try it by ear first)')));
+}
+/** One narrow-listening set: each version with its own play button; words hidden until asked for. */
+export function narrowSet(n: Narrow, shown: number[] = []) {
+  let stop = false;
+  const playV = async (k: number) => { stop = false; for (let i = 0; i < n.v[k].l.length && !stop; i++) await playClip(`nl_${n.id}_${k}_${i}`, n.v[k].voice); };
+  show(top(n.title, () => { stopAudio(); realSpeed(); }), h('div', { class: 'pg' },
+    h('p', { class: 'hint' }, 'Listen to each version, top to bottom, before reading anything. By the last one, most of the words should feel familiar.'),
+    ...n.v.map((v, k) => h('div', { class: 'card' },
+      h('div', { class: 'row', style: { justifyContent: 'space-between', alignItems: 'center' } }, h('b', null, `${k + 1}. ${v.label}`), h('button', { class: 'play', 'aria-label': `Play version ${k + 1}`, onclick: () => playV(k) }, '▶')),
+      shown.includes(k) ? h('div', null, ...v.l.map(([j, en]) => h('p', null, ja(j), h('br'), h('span', { class: 'hint' }, en))))
+        : h('button', { class: 'link', onclick: () => narrowSet(n, [...shown, k]) }, 'Show the words'))),
+    h('div', { class: 'row' }, h('button', { class: 'btn ghost', onclick: () => { stop = true; stopAudio(); } }, 'Stop'), h('button', { class: 'btn', onclick: () => { stop = true; stopAudio(); gistQs(n.q, () => narrowSet(n, shown)); } }, 'Quick questions'))));
 }
 
 /* ---------- dictation ---------- */
@@ -183,6 +220,37 @@ export function dictation() {
     }));
     runSession({ cards, onExit: practiceHub, onDone: practiceHub });
   });
+}
+
+/* ---------- dictogloss ---------- */
+/** A short passage (two to four sentences from a story the learner has opened), heard twice, then rewritten from memory. */
+function passage(): { t: Txt; from: number; to: number } | null {
+  const ts = TEXTS.filter((t) => open(t.step) && t.s.length >= 3).slice(-6); // the newest stories: right at the learner's level
+  if (!ts.length) return null;
+  const t = pick(ts, 1)[0], n = Math.min(t.s.length, ts.length > 10 ? 4 : 3), from = Math.floor(Math.random() * (t.s.length - n + 1));
+  return { t, from, to: from + n };
+}
+export function dictogloss() {
+  const p = passage();
+  if (!p) { show(top('Dictogloss', practiceHub), h('div', { class: 'pg' }, h('p', { class: 'p' }, 'Dictogloss uses the Library stories. It opens with the first one.'))); return; }
+  const { t, from, to } = p, ids = Array.from({ length: to - from }, (_, i) => `lb_${t.id}_${from + i}`);
+  let heard = 0;
+  const playAll = async () => { for (const id of ids) { if (!go.isConnected) return; await playClip(id, t.voice); } heard++; go.textContent = heard < 2 ? '▶ Hear it a second time' : '▶ Hear it again'; if (heard >= 2) ta.disabled = false; };
+  const go = h('button', { class: 'btn' }, '▶ Hear the passage') as HTMLButtonElement;
+  go.onclick = playAll;
+  const ta = h('textarea', { class: 'in jp', lang: 'ja', rows: 5, disabled: true, style: { width: '100%', height: '140px', flex: 'none', resize: 'vertical' }, placeholder: 'After the second listening: write it from memory, in your own words if you need to', 'aria-label': 'Your version' }) as HTMLTextAreaElement;
+  const after = h('div');
+  const check = h('button', { class: 'btn ghost', onclick: () => {
+    if (!ta.value.trim()) return;
+    check.remove(); ta.disabled = true;
+    const want = strip(kanaOf(t.s.slice(from, to).map((x) => x[0]).join(''))), got = strip(/[a-z]/i.test(ta.value) ? toKana(ta.value) : kanaOf(ta.value));
+    after.append(h('p', { class: 'ey' }, 'The original'), h('div', { class: 'note' }, ...t.s.slice(from, to).map(([j, en]) => h('p', null, ja(j), h('br'), h('span', { class: 'hint' }, en)))),
+      h('p', { class: 'ey' }, 'Sounds you missed are highlighted'), h('p', { class: 'jp dict' }, ...diff(want, got)),
+      h('p', { class: 'hint' }, 'Your own words are fine: the goal is the meaning and the grammar, not a perfect copy. Look at what you left out; that is your next thing to notice.'),
+      h('button', { class: 'btn', onclick: dictogloss }, 'Another passage'));
+  } }, 'Compare with the original');
+  show(top('Dictogloss', practiceHub), h('div', { class: 'pg' },
+    h('p', { class: 'p' }, `Hear a short passage twice, then write it from memory. From “${t.title}”.`), h('div', { class: 'row c' }, go), ta, h('div', { class: 'row c' }, check), after));
 }
 
 /* ---------- sound lab ---------- */

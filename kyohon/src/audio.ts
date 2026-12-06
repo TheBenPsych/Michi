@@ -77,6 +77,9 @@ function stopAll() {
 }
 /** Play one recorded clip from the start. Resolves true when it ends, false if the file is missing, so screens can
  * chain audio. A clip that is stopped or replaced never resolves, so a chain of lines stops with it. */
+let phone = false;
+/** Phone line: voices through a narrow telephone band (300 to 3,200 Hz), for the listening tools' phone-call mode. */
+export const setPhone = (on: boolean) => { phone = on; };
 async function play(src: string): Promise<boolean> {
   stopAll();
   const my = gen;
@@ -87,7 +90,9 @@ async function play(src: string): Promise<boolean> {
   // Audio that could not start now must not start later, on another page: give up quietly instead.
   if (!awake) return never;
   const c = ac(), s = c.createBufferSource(), g = c.createGain();
-  s.buffer = buf; s.connect(g).connect(c.destination);
+  s.buffer = buf; s.connect(g);
+  if (phone) { const lo = c.createBiquadFilter(), hi = c.createBiquadFilter(); hi.type = 'highpass'; hi.frequency.value = 320; lo.type = 'lowpass'; lo.frequency.value = 3200; g.gain.value = 1.3; g.connect(hi).connect(lo).connect(c.destination); }
+  else g.connect(c.destination);
   return new Promise((resolve) => {
     cur = { src: s, gain: g };
     s.onended = () => { if (cur?.src === s) { cur = null; resolve(true); } }; // a stopped clip clears cur first
