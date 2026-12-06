@@ -1926,6 +1926,15 @@ export const KANJI: Kana[] = [
   { k: '艦', r: 'kan', mean: 'warship', line: 'gunkanmaki_k', hook: 'A boat (舟) beside a figure looking down from high: a great ship keeping watch, a warship; 軍艦巻き, battleship sushi.', like: '監' },
   { k: '騰', r: 'tō', mean: 'to rise', line: 'futtou_k', hook: 'A horse (馬) beside a rising shape: something leaping up like a horse, to boil up; 沸騰.' },
   { k: '滋', r: 'ji', mean: 'nourishing', line: 'jiyou_k', hook: 'Water beside two twists of thread: water that feeds every little root, nourishing; 滋養.', like: '慈' },
+  { k: '陛', r: 'hei', mean: 'steps of the throne', line: 'heika_k', hook: 'A hillside on the left beside steps going up: the steps before a throne; 陛下, Your Majesty.', like: '階' },
+  { k: '妃', r: 'hi', mean: 'queen, princess', line: 'ouhi_k', hook: 'Woman (女) beside self (己): the woman who stands beside the king, the queen; 王妃.', like: '配' },
+  { k: '廷', r: 'tei', mean: 'court', line: 'kyuutei_k', hook: 'A long sweeping stroke under a figure standing straight: the hall where the court stands in line; 宮廷.', like: '庭' },
+  { k: '嘲', r: 'chō', mean: 'to sneer', line: 'choushou_k', hook: 'Mouth (口) beside morning (朝): a mouth that laughs at someone first thing, a sneer; 嘲笑.', like: '朝' },
+  { k: '罵', r: 'ba', mean: 'to shout abuse', line: 'basei_k', hook: 'A net over a horse (馬): words thrown like a net over a horse, shouting abuse; 罵声.', like: '馬' },
+  { k: '蔑', r: 'betsu', mean: 'to look down on', line: 'keibetsu_k', hook: 'Grass on top, an eye in the middle and a spear below: looking down at someone as if they were weeds, contempt; 軽蔑.' },
+  { k: '胎', r: 'tai', mean: 'womb', line: 'taiji_k', hook: 'Flesh (月) beside a platform (台): the body’s first platform, the womb; 胎児, a baby before birth.', like: '治' },
+  { k: '股', r: 'ko', mean: 'thigh, crotch', line: 'kokansetsu_k', hook: 'Flesh (月) beside a hand holding a pole: where the legs branch like a held pole, the thigh; 股関節.' },
+  { k: '唾', r: 'da', mean: 'saliva', line: 'daeki_k', hook: 'Mouth (口) beside something hanging down: what drips from the mouth, saliva; 唾液.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
