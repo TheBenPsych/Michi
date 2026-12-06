@@ -1665,6 +1665,15 @@ export const KANJI: Kana[] = [
   { k: '憶', r: 'oku', mean: 'to remember', line: 'kioku_k', hook: 'Heart beside idea (意): an idea kept in the heart, memory.', like: '億' },
   { k: '卓', r: 'taku', mean: 'table', line: 'shokutaku_k', hook: 'Early (早) with a mark on top: a raised flat top, a table.', like: '早' },
   { k: '溶', r: 'yō', mean: 'to melt', line: 'tokeru_k', hook: 'Water beside contain (容): something taken into water, to melt, to dissolve.', like: '容' },
+  { k: '塾', r: 'juku', mean: 'cram school', line: 'juku_k', hook: 'A figure kneeling with offerings over earth (土): a small private school on solid ground, a cram school.' },
+  { k: '慢', r: 'man', mean: 'slow, lazy', line: 'gaman_k', hook: 'Heart beside a long, drawn-out eye: a heart that drags on; in 我慢, putting up with it.' },
+  { k: '唯', r: 'yui', mean: 'only', line: 'yuiitsu_k', hook: 'Mouth (口) beside a little bird: one small voice singing, the only one.', like: '推' },
+  { k: '稿', r: 'kō', mean: 'draft', line: 'genkou_k', hook: 'Grain beside tall (高): tall stalks of straw, rough material, a draft.', like: '高' },
+  { k: '拍', r: 'haku', mean: 'to clap, beat', line: 'hakushu_k', hook: 'Hand beside white (白): white palms striking, to clap, a beat.', like: '泊' },
+  { k: '隔', r: 'kaku', mean: 'to separate', line: 'kakushuu_k', hook: 'A hill beside a cooking pot on legs: something set apart, every other one.' },
+  { k: '猛', r: 'mō', mean: 'fierce', line: 'mouretsu_k', hook: 'Animal beside a child (子) over a dish: a beast guarding its young and its food, fierce.' },
+  { k: '烈', r: 'retsu', mean: 'violent', line: 'kyouretsu_k', hook: 'Row (列) over fire: rows of flames, violent and intense.', like: '列' },
+  { k: '漏', r: 'rō', mean: 'to leak', line: 'amamori_k', hook: 'Water beside a roof over rain (雨): rain getting in under the roof, to leak.', like: '雨' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
