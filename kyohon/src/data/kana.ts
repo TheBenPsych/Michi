@@ -1440,6 +1440,15 @@ export const KANJI: Kana[] = [
   { k: '躍', r: 'yaku', mean: 'to leap', line: 'katsuyaku_k', hook: 'A foot (足) beside wings (羽) over a bird: feet that spring up like a bird, to leap.', like: '曜' },
   { k: '繰', r: 'kuru', mean: 'to reel, to repeat', line: 'kurikaesu_k', hook: 'Thread (糸) beside three mouths (口) over a tree (木): winding thread round and round, to repeat.' },
   { k: '恵', r: 'megumi', mean: 'blessing', line: 'megumi_k', hook: 'A full field (田) over a heart (心): a heart that shares its harvest, a blessing.', like: '思' },
+  { k: '照', r: 'shou', mean: 'to shine on', line: 'shoumei_k', hook: 'The bright word (昭) over four fire dots: light that shines on things, to light up.', like: '昭' },
+  { k: '属', r: 'zoku', mean: 'to belong', line: 'shozoku_k', hook: 'A bent body over a creature with a tail: animals that live under one roof, to belong.', like: '尾' },
+  { k: '複', r: 'fuku', mean: 'double, complex', line: 'fukuzatsu_k', hook: 'A clothes sign beside a figure walking back again: layer upon layer, double, complicated.', like: '復' },
+  { k: '栄', r: 'ei', mean: 'to flourish', line: 'eiyou_k', hook: 'Three sparks over a lid over a tree (木): a tree glowing with blossom, to flourish.', like: '労' },
+  { k: '儀', r: 'gi', mean: 'ceremony, manners', line: 'reigi_k', hook: 'A person beside right conduct (義): doing things properly, ceremony, manners.', like: '義' },
+  { k: '依', r: 'i', mean: 'to rely on', line: 'irai_k', hook: 'A person beside a robe shape: leaning on someone else’s sleeve, to rely on.' },
+  { k: '著', r: 'cho', mean: 'to write, notable', line: 'chosha_k', hook: 'Grass over a person (者): a name that stands out like new grass, an author.', like: '者' },
+  { k: '掲', r: 'kei', mean: 'to put up', line: 'keijiban_k', hook: 'A hand beside the sun over a person calling out: holding something up high for all to see, to post.', like: '揚' },
+  { k: '項', r: 'kou', mean: 'item', line: 'koumoku_k', hook: 'Craft (工) beside a big head shape: each heading on a list, an item.', like: '頂' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
