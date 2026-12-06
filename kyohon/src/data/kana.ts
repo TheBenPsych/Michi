@@ -1467,6 +1467,15 @@ export const KANJI: Kana[] = [
   { k: '韓', r: 'kan', mean: 'Korea', line: 'kankoku_k', hook: 'Sunrise among the grass, as in morning (朝), beside a wrapped bundle: a name for Korea.', like: '朝' },
   { k: '融', r: 'yuu', mean: 'to melt, to flow', line: 'kinyuu_k', hook: 'A cooking pot beside an insect (虫): steam spreading out like a swarm, to melt, to flow.', like: '触' },
   { k: '殺', r: 'satsu', mean: 'to kill', line: 'satsujin_k', hook: 'A cross over a tree (木) beside a hand with a weapon: striking down, to kill.', like: '役' },
+  { k: '慮', r: 'ryo', mean: 'to consider', line: 'enryo_k', hook: 'A tiger’s head over thinking (思): thinking carefully, as if a tiger were near, to consider.', like: '思' },
+  { k: '緩', r: 'kan', mean: 'loose, to ease', line: 'kanwa_k', hook: 'Thread (糸) beside a hand passing something down: thread let out slack, loose, to ease.', like: '暖' },
+  { k: '焦', r: 'shou', mean: 'to scorch, to fret', line: 'shouten_k', hook: 'A bird held over four fire dots: something starting to burn, to scorch, to be in a hurry.', like: '集' },
+  { k: '君', r: 'kimi', mean: 'you, lord', line: 'kimi_k', hook: 'A hand holding a rod over a mouth (口): the one who gives orders, a lord, and later a warm word for you.', like: '若' },
+  { k: '貴', r: 'ki', mean: 'precious', line: 'kichou_k', hook: 'A basket over shell money (貝): a basket full of money, precious.', like: '責' },
+  { k: '簡', r: 'kan', mean: 'simple', line: 'kantan_k', hook: 'Bamboo (竹) over between (間): bamboo strips with gaps for short notes, simple.', like: '間' },
+  { k: '暮', r: 'bo', mean: 'evening, to live', line: 'kurashi_k', hook: 'Grass with the sun (日) and big (大), over another sun: the sun sinking into the grass, evening, daily life.', like: '墓' },
+  { k: '秒', r: 'byou', mean: 'second (of time)', line: 'ichibyou_k', hook: 'A grain plant beside few (少): the tiny tip of a grain, a second.', like: '少' },
+  { k: '章', r: 'shou', mean: 'chapter', line: 'bunshou_k', hook: 'Stand (立) over early (早): the part that stands at the start, a chapter, a badge.', like: '早' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
