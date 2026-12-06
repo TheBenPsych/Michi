@@ -2043,6 +2043,15 @@ export const KANJI: Kana[] = [
   { k: '堤', r: 'tei', mean: 'embankment', line: 'teibou_k', hook: 'Earth (土) beside right-this (是): earth set firmly along the river, a bank; 堤防.', like: '是' },
   { k: '暁', r: 'gyō', mean: 'dawn', line: 'akatsuki_k', hook: 'Sun (日) beside the right side of burn (焼): the sun burning at the edge of the sky, dawn; 暁.', like: '焼' },
   { k: '唄', r: 'uta', mean: 'song', line: 'uta_k', hook: 'Mouth (口) beside shell (貝): a mouth making a sweet sound, a folk song; 唄.' },
+  { k: '瓦', r: 'kawara', mean: 'roof tile', line: 'kawara_k', hook: 'A curved shape with a small hook, like a tile that hooks onto the next one: a roof tile; 瓦.' },
+  { k: '坪', r: 'tsubo', mean: 'tsubo, a floor area', line: 'tsubo_k', hook: 'Earth (土) beside flat (平): a flat square of ground, a unit of floor area; 坪.', like: '平' },
+  { k: '慌', r: 'kō', mean: 'to panic', line: 'awateru_k', hook: 'Heart on the left beside wild (荒): a heart running wild, to panic; 慌てる.', like: '荒' },
+  { k: '碑', r: 'hi', mean: 'monument', line: 'sekihi_k', hook: 'Stone (石) beside a shape like a hand holding up a seal: a stone set up to be remembered, a monument; 石碑.' },
+  { k: '墳', r: 'fun', mean: 'burial mound', line: 'kofun_k', hook: 'Earth (土) beside the right side of anger (憤): earth heaped high over a grave; 古墳.', like: '憤' },
+  { k: '薫', r: 'kun', mean: 'fragrance', line: 'kaoru_k', hook: 'Grass over heavy (重) over fire dots: grass warmed by the sun, a sweet smell; 薫る.', like: '重' },
+  { k: '飽', r: 'hō', mean: 'to tire of', line: 'akiru_k', hook: 'Eat (食) beside wrap (包): so much food it wraps round you, full and fed up; 飽きる.', like: '包' },
+  { k: '閑', r: 'kan', mean: 'quiet, leisure', line: 'kanseina_k', hook: 'Gate (門) with a tree (木) inside: a quiet gateway with only a tree, peace and leisure; 閑静な.', like: '間' },
+  { k: '詠', r: 'ei', mean: 'to compose a poem', line: 'yomu8_k', hook: 'Words (言) beside forever (永): words made to last forever, to compose a poem; 詠む.', like: '泳' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
