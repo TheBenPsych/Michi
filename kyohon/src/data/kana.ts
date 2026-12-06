@@ -1368,6 +1368,15 @@ export const KANJI: Kana[] = [
   { k: '測', r: 'soku', mean: 'to measure', line: 'yosoku_k', hook: 'Water beside a rule (則): measuring the water by the rule, to measure.', like: '側' },
   { k: '角', r: 'kado', mean: 'corner, horn', line: 'kado_k', hook: 'A striped horn with a point on top: an animal’s horn, a sharp corner.', like: '解' },
   { k: '玉', r: 'tama', mean: 'ball, jewel', line: 'yukidama_k', hook: 'Three bars on a pole with a small dot of jade: a round jewel, a ball.', like: '国' },
+  { k: '吉', r: 'kichi', mean: 'good luck', line: 'daikichi_k', hook: 'A samurai (士) over a mouth (口): good words spoken aloud, good luck.', like: '告' },
+  { k: '占', r: 'sen', mean: 'fortune-telling, to occupy', line: 'uranai_k', hook: 'A crack mark over a mouth (口): reading the cracks and saying what they mean, fortune-telling.', like: '点' },
+  { k: '王', r: 'ou', mean: 'king', line: 'ousama_k', hook: 'Three bars joined by one line down the middle: heaven, people and earth held together by one ruler, a king.', like: '玉' },
+  { k: '倍', r: 'bai', mean: 'double, times', line: 'nibai_k', hook: 'A person beside stand (立) over a mouth (口): a person who says it all again, double.', like: '部' },
+  { k: '億', r: 'oku', mean: 'hundred million', line: 'ichioku_k', hook: 'A person beside thought (意): a number too big for one person to think of, a hundred million.', like: '意' },
+  { k: '脱', r: 'datsu', mean: 'to take off, escape', line: 'nugu_k', hook: 'Body (月) beside an older brother (兄) with two marks on top: the body slipping out of its clothes, to take off.', like: '説' },
+  { k: '壊', r: 'kai', mean: 'to break', line: 'kowareru_k', hook: 'Earth (土) beside a torn bundle of cloth: a wall falling to pieces, to break.' },
+  { k: '崩', r: 'hou', mean: 'to crumble', line: 'kuzusu_k', hook: 'A mountain (山) over two moons side by side: a mountainside sliding down, to crumble.' },
+  { k: '清', r: 'sei', mean: 'pure, clear', line: 'shimizu_k', hook: 'Water beside blue (青): clear blue water, pure.', like: '晴' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
