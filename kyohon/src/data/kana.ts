@@ -1548,6 +1548,15 @@ export const KANJI: Kana[] = [
   { k: '滞', r: 'tai', mean: 'to stay, to be held up', line: 'taizai_k', hook: 'Water beside belt (帯): water held in by a belt, staying put.', like: '帯' },
   { k: '翌', r: 'yoku', mean: 'next, following', line: 'yokujitsu_k', hook: 'Wings (羽) over stand (立): a bird that stands up and flies off the next day.', like: '習' },
   { k: '孝', r: 'kou', mean: 'devotion to parents', line: 'oyakoukou_k', hook: 'An old person over a child (子): a child carrying an old parent, devotion to parents.', like: '考' },
+  { k: '暫', r: 'zan', mean: 'for a while', line: 'shibaraku_k', hook: 'A cart (車) and an axe over the sun (日): a short slice of the day, for a while.' },
+  { k: '敏', r: 'bin', mean: 'quick, sensitive', line: 'binkan_k', hook: 'Every (毎) beside a hand with a stick: someone who reacts every single time, quick and sensitive.', like: '毎' },
+  { k: '妙', r: 'myou', mean: 'strange, subtle', line: 'bimyou_k', hook: 'Woman (女) beside few (少): a woman of few words, strange and subtle.', like: '少' },
+  { k: '綱', r: 'kou', mean: 'rope', line: 'tsunahiki_k', hook: 'Thread (糸) beside a hill in a frame, as in steel (鋼): threads twisted into a thick rope.', like: '鋼' },
+  { k: '堅', r: 'ken', mean: 'firm, solid', line: 'kenjitsu_k', hook: 'An eye and a hand over earth (土): ground pressed down hard, firm and solid.', like: '緊' },
+  { k: '威', r: 'i', mean: 'power, dignity', line: 'ibaru_k', hook: 'A woman (女) under a halberd: power that makes people stand back, dignity.', like: '成' },
+  { k: '里', r: 'ri', mean: 'village, home', line: 'satogaeri_k', hook: 'Field (田) over earth (土): farmland, the village you come from.', like: '理' },
+  { k: '御', r: 'go', mean: 'honourable', line: 'goryoushin_k', hook: 'Walking steps beside a kneeling person: someone who serves with respect, honourable.' },
+  { k: '祉', r: 'shi', mean: 'blessing, welfare', line: 'fukushi_k', hook: 'The altar sign, as in luck (福), beside stop (止): blessings that stay, welfare.', like: '社' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
