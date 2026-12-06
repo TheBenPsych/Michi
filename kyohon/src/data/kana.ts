@@ -1683,6 +1683,15 @@ export const KANJI: Kana[] = [
   { k: '聖', r: 'sei', mean: 'holy', line: 'seichi_k', hook: 'Ear (耳) and mouth (口) over a king (王): one who hears and speaks for heaven, holy.', like: '望' },
   { k: '仙', r: 'sen', mean: 'hermit', line: 'sennin_k', hook: 'A person beside a mountain (山): someone who lives up in the hills, a hermit sage.', like: '山' },
   { k: '貫', r: 'kan', mean: 'to pierce', line: 'tsuranuku_k', hook: 'A cord threaded through a money shell (貝): to pierce right through.', like: '慣' },
+  { k: '葬', r: 'sō', mean: 'to bury', line: 'soushiki_k', hook: 'Grass above and below death (死): a body laid back into the fields, a burial.', like: '死' },
+  { k: '喪', r: 'mo', mean: 'mourning', line: 'mochuu_k', hook: 'Two crying mouths (口) over a figure in clothes (衣): mourning someone lost.', like: '衣' },
+  { k: '擁', r: 'yō', mean: 'to embrace', line: 'houyou_k', hook: 'A hand beside a sheltering roof over a little bird: wrapping someone in your arms.' },
+  { k: '帝', r: 'tei', mean: 'emperor', line: 'koutei_k', hook: 'Stand (立) over a cloth hung on a frame: the one under the grandest canopy, an emperor.', like: '市' },
+  { k: '砲', r: 'hō', mean: 'cannon', line: 'taihou_k', hook: 'Stone (石) beside wrap (包): a stone ball wrapped in iron and fired, a cannon.', like: '包' },
+  { k: '襲', r: 'shū', mean: 'to attack', line: 'osou_k', hook: 'Dragon (竜) over clothing (衣): a dragon swooping down on its prey, to attack.', like: '竜' },
+  { k: '排', r: 'hai', mean: 'to push out', line: 'haisui_k', hook: 'Hand beside not (非): pushing away what you do not want, to expel.', like: '非' },
+  { k: '賠', r: 'bai', mean: 'to compensate', line: 'baishou_k', hook: 'Money (貝) beside a standing mouth: paying back what you owe, compensation.', like: '倍' },
+  { k: '訟', r: 'shō', mean: 'lawsuit', line: 'soshou_k', hook: 'Words (言) beside public (公): words brought out in public, a lawsuit.', like: '公' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
