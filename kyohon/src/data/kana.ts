@@ -1953,6 +1953,15 @@ export const KANJI: Kana[] = [
   { k: '頸', r: 'kei', mean: 'neck', line: 'keibu_k', hook: 'The right side of pass through (経) beside a big head: the stalk that holds up the head, the neck; 頸部.', like: '経' },
   { k: '臀', r: 'den', mean: 'buttocks', line: 'denbu_k', hook: 'Hall (殿) over flesh (月): the seat of the body, the buttocks; 臀部.', like: '殿' },
   { k: '痘', r: 'tō', mean: 'pox', line: 'suitou_k', hook: 'A sickness shape around bean (豆): spots like little beans on the skin; 水痘, chickenpox.', like: '豆' },
+  { k: '錘', r: 'sui', mean: 'weight, sinker', line: 'omori_k', hook: 'Metal (金) beside a shape of something hanging down: a metal weight that hangs on a line, a sinker; 錘.' },
+  { k: '舷', r: 'gen', mean: 'side of a ship', line: 'ugen_k', hook: 'Boat (舟) beside dark (玄): the dark wall of a ship’s side; 右舷, starboard.', like: '玄' },
+  { k: '昌', r: 'shō', mean: 'prosperous', line: 'hanjoushou_k', hook: 'Sun (日) over sun (日): brightness doubled, business booming; 繁昌.' },
+  { k: '准', r: 'jun', mean: 'next in rank', line: 'junyuushou_k', hook: 'Two drops of ice beside the right side of standard (準): almost the standard, the next one down; 准優勝, runner-up.', like: '準' },
+  { k: '仁', r: 'jin', mean: 'kindness', line: 'nioudachi_k', hook: 'Person beside two (二): what passes between two people, kindness; also the temple guardians, 仁王立ち.' },
+  { k: '靖', r: 'sei', mean: 'peaceful', line: 'yasuko_k', hook: 'Stand (立) beside blue (青): standing calm under a blue sky, peace; often in names, like 靖子.', like: '清' },
+  { k: '虐', r: 'gyaku', mean: 'cruel', line: 'gyakutai_k', hook: 'A tiger’s head over a clawing shape: claws used on the weak, cruelty; 虐待.', like: '虚' },
+  { k: '媒', r: 'bai', mean: 'go-between', line: 'baikai_k', hook: 'Woman (女) beside the right side of plot (謀): the woman who plans a match, a go-between; now anything that carries something across, 媒介.', like: '謀' },
+  { k: '貞', r: 'tei', mean: 'loyal, true', line: 'futekusareru_k', hook: 'A small mark over shell (貝): a true, loyal heart; 不貞腐れる, to sulk.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
