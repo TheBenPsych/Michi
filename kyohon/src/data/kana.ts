@@ -1602,6 +1602,15 @@ export const KANJI: Kana[] = [
   { k: '液', r: 'eki', mean: 'liquid', line: 'ketsueki_k', hook: 'Water beside night (夜): water dripping through the night, liquid.', like: '夜' },
   { k: '酸', r: 'san', mean: 'sour, acid', line: 'suppai_k', hook: 'A wine jar beside a person walking slowly: wine left too long, sour.', like: '酒' },
   { k: '炎', r: 'en', mean: 'flame, inflammation', line: 'kounaien_k', hook: 'Fire (火) over fire (火): flames piled up, also an inflammation.', like: '談' },
+  { k: '殿', r: 'den', mean: 'hall, lord', line: 'tonosama_k', hook: 'A body bent under a roof beside a hand with a weapon: a guarded hall, the lord inside.', like: '展' },
+  { k: '臣', r: 'shin', mean: 'retainer, minister', line: 'daijin_k', hook: 'A big eye seen from the side, bowed low: a servant watching over the lord, a minister.', like: '巨' },
+  { k: '敷', r: 'fu', mean: 'to spread, to lay', line: 'shiku_k', hook: 'A field of seedlings beside a hand with a stick: spreading things out flat, to lay down.', like: '数' },
+  { k: '翼', r: 'yoku', mean: 'wing', line: 'tsubasa_k', hook: 'Feathers (羽) over different (異): feathers spread out on both sides, wings.', like: '異' },
+  { k: '抵', r: 'tei', mean: 'to resist', line: 'teikou_k', hook: 'A hand beside the bottom part of low (低): a hand pushing back from below, to resist.', like: '低' },
+  { k: '零', r: 'rei', mean: 'zero, to spill', line: 'kobosu_k', hook: 'Rain (雨) over order (令): raindrops falling one by one, spilling; also zero.', like: '冷' },
+  { k: '距', r: 'kyo', mean: 'distance', line: 'kyori_k', hook: 'Foot (足) beside huge (巨): one huge stride, distance.', like: '巨' },
+  { k: '圏', r: 'ken', mean: 'range, sphere', line: 'kengai_k', hook: 'A box around roll (巻): an area fenced all round, a range.', like: '巻' },
+  { k: '滅', r: 'metsu', mean: 'to destroy', line: 'metta_k', hook: 'Water beside a halberd over fire (火): water putting a fire out, to wipe out; in 滅多に, rarely.', like: '減' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
