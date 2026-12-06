@@ -1350,6 +1350,15 @@ export const KANJI: Kana[] = [
   { k: '欧', r: 'ou', mean: 'Europe', line: 'oushuu_k', hook: 'A boxed cross (区) beside a yawning mouth: a far-off land you yawn just travelling to, Europe.', like: '区' },
   { k: '盟', r: 'mei', mean: 'alliance, oath', line: 'kamei_k', hook: 'Bright (明) over a dish (皿): an oath sworn in daylight over a shared cup, an alliance.', like: '明' },
   { k: '諸', r: 'sho', mean: 'various, all', line: 'shokoku_k', hook: 'Words (言) beside a person (者): words for every sort of person, various.', like: '者' },
+  { k: '軍', r: 'gun', mean: 'army', line: 'gunte_k', hook: 'A cover over a cart (車): wagons under canvas on the march, an army.', like: '車' },
+  { k: '岡', r: 'oka', mean: 'hill', line: 'shizuoka_k', hook: 'A frame around a small mountain (山) with a cap on top: a hill seen through a window.', like: '同' },
+  { k: '佐', r: 'sa', mean: 'to help, assistant', line: 'hosa_k', hook: 'A person beside left (左): the one at your left hand, your helper.', like: '左' },
+  { k: '邦', r: 'hou', mean: 'country, our land', line: 'houga_k', hook: 'Thick growth beside a village flag: a land full of villages, our own country.', like: '郎' },
+  { k: '批', r: 'hi', mean: 'to criticise', line: 'hihan_k', hook: 'A hand beside compare (比): holding two things side by side and judging them, to criticise.', like: '比' },
+  { k: '核', r: 'kaku', mean: 'core, nucleus', line: 'kakushin_k', hook: 'Wood (木) beside a curled-up animal: the hard stone at the heart of a fruit, the core.', like: '刻' },
+  { k: '党', r: 'tou', mean: 'party, group', line: 'seitou_k', hook: 'Little sparks over a roof over a pair of legs: people gathered under one roof, a party.', like: '堂' },
+  { k: '閣', r: 'kaku', mean: 'tower, cabinet', line: 'naikaku_k', hook: 'Each (各) inside a gate (門): a hall that each minister enters, a cabinet.', like: '格' },
+  { k: '憲', r: 'ken', mean: 'law, constitution', line: 'kenpou_k', hook: 'A roof over a crossed frame, an eye and a heart (心): the rules held in a nation’s heart, a constitution.', like: '害' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
