@@ -2169,6 +2169,15 @@ export const KANJI: Kana[] = [
   { k: '妖', r: 'yō', mean: 'bewitching', line: 'youkai_k', hook: 'Woman (女) beside a swaying shape: a strange, bewitching figure; 妖怪, a spirit.', like: '笑' },
   { k: '奔', r: 'hon', mean: 'to run free', line: 'honpou_k', hook: 'Big (大) over many grass shapes: running wild across the fields; 奔放, free-spirited.', like: '奮' },
   { k: '遷', r: 'sen', mean: 'to move, shift', line: 'sasen_k', hook: 'A road shape around a shape for lifting up: being picked up and moved along the road; 左遷, a move down.', like: '選' },
+  { k: '畔', r: 'han', mean: 'ridge, bank', line: 'aze_k', hook: 'Field (田) beside half (半): the line that halves two fields, a paddy ridge; 畔.', like: '半' },
+  { k: '斑', r: 'han', mean: 'spot, speck', line: 'hanten_k', hook: 'Two jewel (王) shapes with writing (文) between them: patterns dotted across, spots; 斑点.', like: '班' },
+  { k: '汽', r: 'ki', mean: 'steam', line: 'kiteki_k', hook: 'Water on the left beside the outline of air (気): water turned to air, steam; 汽笛, a steam whistle.', like: '気' },
+  { k: '丼', r: 'don', mean: 'rice bowl', line: 'donburi_k', hook: 'A well (井) with a dot dropped in: something dropped into a deep bowl; 丼.', like: '井' },
+  { k: '串', r: 'kushi', mean: 'skewer', line: 'kushi_k', hook: 'Two mouth (口) shapes pierced by one line: pieces of food on a stick, a skewer; 串.', like: '中' },
+  { k: '升', r: 'masu', mean: 'measuring box', line: 'masu_k', hook: 'A box-like shape with ten (十) inside: a square box that measures ten parts; 升.', like: '昇' },
+  { k: '拐', r: 'kai', mean: 'to snatch away', line: 'yuukai_k', hook: 'Hand on the left beside a mouth over a blade shape: a hand that snatches someone away; 誘拐, kidnapping.', like: '別' },
+  { k: '厄', r: 'yaku', mean: 'misfortune', line: 'yakkai_k', hook: 'A cliff shape over a crouching person: someone stuck under a cliff, bad luck; 厄介, a nuisance.', like: '危' },
+  { k: '呂', r: 'ro', mean: 'backbone, ro', line: 'furoya_k', hook: 'Two mouth (口) shapes stacked and joined: linked bones, a backbone, and the ro of 風呂, a bath.', like: '宮' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
