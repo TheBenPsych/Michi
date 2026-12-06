@@ -1782,6 +1782,15 @@ export const KANJI: Kana[] = [
   { k: '姫', r: 'hime', mean: 'princess', line: 'ohimesama_k', hook: 'Woman (女) beside a soft round face: a noble girl, a princess.', like: '臣' },
   { k: '鯛', r: 'tai', mean: 'sea bream', line: 'taimeshi_k', hook: 'Fish (魚) beside around (周): the fish passed all around at celebrations, sea bream.', like: '調' },
   { k: '紺', r: 'kon', mean: 'navy blue', line: 'konniro_k', hook: 'Thread (糸) beside sweet (甘): thread left deep in the dye pot, dark navy blue.', like: '甘' },
+  { k: '挨', r: 'ai', mean: 'to push close', line: 'goaisatsu_k', hook: 'A hand on the left beside a person bent under a heavy sack: pressing up close to someone; in 挨拶, a greeting.' },
+  { k: '拶', r: 'satsu', mean: 'to press near', line: 'aisatsu_k', hook: 'A hand on the left beside crossing lines over evening (夕): pressing near at the end of the day; in 挨拶, a greeting.' },
+  { k: '偉', r: 'i', mean: 'great, eminent', line: 'erai_k', hook: 'A person on the left beside feet walking round a wall: someone who stands out from the crowd, great.', like: '緯' },
+  { k: '謡', r: 'yō', mean: 'song, chant', line: 'douyou_k', hook: 'Words (言) beside a hand over a jar: words sung over a jar of sake, a folk song; in 童謡, children’s songs.', like: '揺' },
+  { k: '偶', r: 'gū', mean: 'chance; even number', line: 'guuzen_k', hook: 'A person on the left beside a long-tailed creature: bumping into someone by chance; in 偶然, by chance.', like: '遇' },
+  { k: '隅', r: 'sumi', mean: 'corner', line: 'sumi_k', hook: 'A hill on the left beside a long-tailed creature: the spot where the creature hides as the hill turns, a corner.', like: '偶' },
+  { k: '襟', r: 'eri', mean: 'collar', line: 'eri_k', hook: 'Clothes on the left beside forbid (禁): the part of your clothes that keeps the neck in, the collar.', like: '禁' },
+  { k: '垣', r: 'kaki', mean: 'fence, hedge', line: 'ikegaki_k', hook: 'Earth (土) beside the sun between two lines: earth built up round a home, a fence or hedge.', like: '恒' },
+  { k: '淑', r: 'shuku', mean: 'graceful', line: 'shukujo_k', hook: 'Water on the left beside a small hand gathering beans: quiet and clear as water, graceful; in 淑女, a lady.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
