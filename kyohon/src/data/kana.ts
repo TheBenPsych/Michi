@@ -1818,6 +1818,15 @@ export const KANJI: Kana[] = [
   { k: '肥', r: 'hi', mean: 'fat; fertile', line: 'hiryou_k', hook: 'Flesh (月) beside a curled-up shape: flesh piling on, fat; 肥料, fertiliser for fat crops.' },
   { k: '濁', r: 'daku', mean: 'muddy', line: 'nigoru_k', hook: 'Water beside a net over a curled insect: water full of bugs, muddy; 濁る.', like: '独' },
   { k: '拓', r: 'taku', mean: 'to open up', line: 'kaitaku_k', hook: 'A hand on the left beside stone (石): clearing stones by hand, to open up land; 開拓.', like: '石' },
+  { k: '俵', r: 'hyō', mean: 'straw bale', line: 'dohyou_k', hook: 'A person on the left beside an outer cover (表): wrapping rice in a straw cover, a bale; 土俵, the sumo ring.', like: '表' },
+  { k: '逸', r: 'itsu', mean: 'to slip away; outstanding', line: 'itsuzai_k', hook: 'A rabbit running off along a road: getting away fast, ahead of the rest; 逸材, a rare talent.', like: '免' },
+  { k: '泰', r: 'tai', mean: 'calm', line: 'taizen_k', hook: 'Two hands joined over water (水): calm as still water held in both hands; 泰然, composed.', like: '奏' },
+  { k: '諾', r: 'daku', mean: 'consent', line: 'shoudaku_k', hook: 'Words (言) beside if (若): words saying yes, if you like, consent; 承諾.', like: '若' },
+  { k: '浪', r: 'rō', mean: 'wave; wandering', line: 'rouhi_k', hook: 'Water beside good (良): waves rolling on and on, wandering; 浪費, waste.', like: '朗' },
+  { k: '捉', r: 'soku', mean: 'to catch', line: 'toraeru_k', hook: 'A hand on the left beside a foot (足): grabbing someone by the foot, to catch hold; 捉える.', like: '足' },
+  { k: '窃', r: 'setsu', mean: 'to steal', line: 'settou_k', hook: 'A hole (穴) over cutting (切): cutting a hole to sneak in, to steal; 窃盗, theft.', like: '切' },
+  { k: '遭', r: 'sō', mean: 'to meet with', line: 'au_k', hook: 'Moving along a road beside a crowd: bumping into something on the way, to meet with trouble; 遭う.' },
+  { k: '惨', r: 'san', mean: 'miserable', line: 'mijime_k', hook: 'A heart on the left beside join (参): everything piling onto the heart, miserable; 惨め.', like: '参' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
