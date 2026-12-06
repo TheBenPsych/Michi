@@ -2340,6 +2340,15 @@ export const KANJI: Kana[] = [
   { k: '勾', r: 'kō', mean: 'bent, slope', line: 'koubai_k', hook: 'A wrapping shape round a small hook, like 句 without its mouth: bent, sloping; 勾配.', like: '句' },
   { k: '斥', r: 'seki', mean: 'to push away', line: 'shirizokeru_k', hook: 'Axe (斤) with one extra dot: an axe pushing something away, to reject; 斥ける.', like: '斤' },
   { k: '頒', r: 'han', mean: 'to hand out', line: 'hanpu_k', hook: 'Divide (分) beside the head shape from 頭: dividing things out head by head, to hand out; 頒布.', like: '領' },
+  { k: '謁', r: 'etsu', mean: 'to have an audience', line: 'ekken_k', hook: 'Words (言) beside the right side of 渇: the words you speak when you are let in to see someone great, an audience; 謁見.', like: '渇' },
+  { k: '朕', r: 'chin', mean: 'we (the emperor)', line: 'chin_k', hook: 'Moon (月) on the left beside the right side of 勝 without its power: the old word an emperor used for himself, we; 朕.', like: '勝' },
+  { k: '侯', r: 'kō', mean: 'lord, marquis', line: 'oukou_k', hook: 'A person on the left beside an arrow (矢) under a roof line: a lord who guarded the border with arrows; 王侯.', like: '候' },
+  { k: '孔', r: 'kō', mean: 'hole', line: 'bikou12_k', hook: 'Child (子) beside one hooked line: a small round hole; 鼻孔, a nostril.', like: '子' },
+  { k: '骸', r: 'gai', mean: 'bones, remains', line: 'gaikotsu_k', hook: 'Bone (骨) beside the right side of 核: what is left of the bones, a skeleton; 骸骨.', like: '核' },
+  { k: '沃', r: 'yoku', mean: 'fertile', line: 'hiyoku_k', hook: 'Water on the left beside a shape like 天 with a bent top: well-watered land, fertile; 肥沃.', like: '妖' },
+  { k: '摯', r: 'shi', mean: 'earnest', line: 'shinshi12_k', hook: 'Hold on (執) over hand (手): holding on with both hands, earnest; 真摯.', like: '執' },
+  { k: '苛', r: 'ka', mean: 'harsh', line: 'iradatsu_k', hook: 'Grass on top over can (可): grass that pricks, harsh, to torment; 苛立つ.', like: '可' },
+  { k: '恣', r: 'shi', mean: 'selfish, as you please', line: 'shiiteki_k', hook: 'Next (次) over heart (心): the heart doing whatever it wants next, as you please; 恣意的.', like: '姿' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
