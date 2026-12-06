@@ -1998,6 +1998,15 @@ export const KANJI: Kana[] = [
   { k: '幻', r: 'gen', mean: 'illusion', line: 'maboroshi_k', hook: 'Young (幼) without its power (力): something that looks real but has no strength, an illusion; 幻.', like: '幼' },
   { k: '喚', r: 'kan', mean: 'to yell', line: 'wameku_k', hook: 'Mouth (口) beside the right side of exchange (換): a mouth throwing words about, to yell; 喚く.', like: '換' },
   { k: '塚', r: 'tsuka', mean: 'mound', line: 'tsuka_k', hook: 'Earth (土) beside the bottom of house (家) with a dot: earth heaped up like a little house, a mound; 貝塚.' },
+  { k: '稚', r: 'chi', mean: 'young, childish', line: 'youchien_k', hook: 'A grain plant beside the bird shape from advance (進): small young shoots, childish; 幼稚園, kindergarten.', like: '進' },
+  { k: '践', r: 'sen', mean: 'to step, to carry out', line: 'jissen_k', hook: 'Foot (足) beside the right side of remain (残): stepping out and really doing it; 実践.', like: '残' },
+  { k: '架', r: 'ka', mean: 'to build across', line: 'kakeru2_k', hook: 'Add (加) over tree (木): wood added across a gap, to build across; 架ける.', like: '加' },
+  { k: '疎', r: 'so', mean: 'sparse', line: 'kaso_k', hook: 'A foot shape beside bundle (束): a bundle come loose and spread thin, sparse; 過疎, a village losing people.', like: '束' },
+  { k: '仰', r: 'gyō', mean: 'to look up at', line: 'aogu_k', hook: 'Person beside the right side of welcome (迎): a person lifting their face, to look up at; 仰ぐ.', like: '迎' },
+  { k: '鎮', r: 'chin', mean: 'to calm', line: 'shizumeru_k', hook: 'Metal (金) beside true (真): a heavy weight that holds things still and true, to calm; 鎮める.', like: '真' },
+  { k: '犠', r: 'gi', mean: 'sacrifice', line: 'gisei_k', hook: 'Ox (牛) beside justice (義): an ox given up for what is right, a sacrifice; 犠牲.', like: '義' },
+  { k: '牲', r: 'sei', mean: 'offering', line: 'giseinisuru_k', hook: 'Ox (牛) beside life (生): a living ox given up, an offering; 犠牲にする.', like: '性' },
+  { k: '疾', r: 'shitsu', mean: 'fast; illness', line: 'shissou_k', hook: 'A sickness shape over arrow (矢): something that flies at you like an arrow, fast; 疾走, a dash.', like: '病' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
