@@ -1728,6 +1728,15 @@ export const KANJI: Kana[] = [
   { k: '浄', r: 'jō', mean: 'pure, clean', line: 'jousuijou_k', hook: 'Water beside a struggle (争): water that fights the dirt away, pure.', like: '争' },
   { k: '胞', r: 'hō', mean: 'cell, sac', line: 'saibou_k', hook: 'Flesh (月) beside wrap (包): a tiny wrapped bag of flesh, a cell.', like: '包' },
   { k: '鉱', r: 'kō', mean: 'ore, mineral', line: 'kouseki_k', hook: 'Metal (金) beside wide (広): metal spread wide under the ground, ore.', like: '広' },
+  { k: '塗', r: 'to', mean: 'to paint, smear', line: 'nuru_k', hook: 'Water beside spare (余) over earth (土): wet earth spread over a wall, to paint.', like: '途' },
+  { k: '軒', r: 'ken', mean: 'eaves; houses', line: 'nokishita_k', hook: 'Cart (車) beside dry (干): the dry spot under the roof edge where carts wait, the eaves.', like: '干' },
+  { k: '陰', r: 'in', mean: 'shade', line: 'hikage_k', hook: 'A hill beside now (今) over a cloud: the side of the hill under cloud, in the shade.', like: '陽' },
+  { k: '漫', r: 'man', mean: 'aimless; comics', line: 'manga_k', hook: 'Water beside a long, drawn-out eye: water drifting everywhere, aimless; in 漫画, manga.', like: '慢' },
+  { k: '熟', r: 'juku', mean: 'ripe, mature', line: 'hanjuku_k', hook: 'A figure holding something over fire: cooked over the fire until ripe, mature.', like: '熱' },
+  { k: '悔', r: 'kai', mean: 'regret', line: 'koukai_k', hook: 'Heart beside every (毎): the same thought every day in your heart, regret.', like: '海' },
+  { k: '毒', r: 'doku', mean: 'poison', line: 'dokukinoko_k', hook: 'Growing grass over a mother (母): something that grows inside and harms, poison.', like: '毎' },
+  { k: '淡', r: 'tan', mean: 'pale, faint', line: 'awai_k', hook: 'Water beside two fires (炎): fire cooled by water, pale and faint.', like: '談' },
+  { k: '浸', r: 'shin', mean: 'to soak', line: 'hitasu_k', hook: 'Water beside a hand with a broom: dipping things in water, to soak.', like: '侵' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
