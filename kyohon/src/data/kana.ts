@@ -1701,6 +1701,15 @@ export const KANJI: Kana[] = [
   { k: '懇', r: 'kon', mean: 'cordial', line: 'konshinkai_k', hook: 'A heart (心) under a root-like figure: friendliness that comes from deep down, cordial.', like: '根' },
   { k: '閥', r: 'batsu', mean: 'clique', line: 'habatsu_k', hook: 'People with weapons inside a gate (門): a group that guards its own, a clique.', like: '門' },
   { k: '阻', r: 'so', mean: 'to block', line: 'soshi_k', hook: 'A hill beside a stacked altar: something piled up in the way, to block.', like: '祖' },
+  { k: '棋', r: 'ki', mean: 'board game piece', line: 'shougi_k', hook: 'Tree (木) beside a square board on legs: wooden pieces on a board, as in shogi.', like: '期' },
+  { k: '恒', r: 'kō', mean: 'constant', line: 'kourei_k', hook: 'A heart beside the sun held between two lines: a heart as steady as each day, constant.' },
+  { k: '炭', r: 'sumi', mean: 'charcoal', line: 'sumibi_k', hook: 'Mountain (山) over a cliff with fire (火): what fire leaves behind in the hills, charcoal.', like: '灰' },
+  { k: '撲', r: 'boku', mean: 'to strike', line: 'sumou_k', hook: 'Hand beside a thick bush: striking again and again; in 相撲, sumo.', like: '僕' },
+  { k: '膨', r: 'bō', mean: 'to swell', line: 'fukuramu_k', hook: 'Flesh (月) beside a drum with three ripples: a body swelling like a drum skin.' },
+  { k: '克', r: 'koku', mean: 'to overcome', line: 'kokufuku_k', hook: 'Ten (十) over an older brother (兄): carrying a heavy load and still standing, to overcome.', like: '兄' },
+  { k: '雰', r: 'fun', mean: 'atmosphere', line: 'funiki_k', hook: 'Rain (雨) over divide (分): mist spreading through the air, atmosphere.', like: '雨' },
+  { k: '拘', r: 'kō', mean: 'to cling to', line: 'kodawaru_k', hook: 'Hand beside a phrase (句): a hand holding on tight to one thing, to be fussy about it.', like: '句' },
+  { k: '寛', r: 'kan', mean: 'generous', line: 'kandai_k', hook: 'A roof over grass and a looking eye (見): a wide house with room to look around, generous.', like: '見' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
