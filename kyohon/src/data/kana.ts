@@ -1620,6 +1620,15 @@ export const KANJI: Kana[] = [
   { k: '励', r: 'rei', mean: 'to encourage', line: 'hagemasu_k', hook: 'Ten thousand (万) under a cliff, beside power (力): ten thousand times the strength, to cheer on.' },
   { k: '耐', r: 'tai', mean: 'to endure', line: 'taeru_k', hook: 'A beard beside a gripping hand: clenching your jaw and holding on, to endure.', like: '需' },
   { k: '瞬', r: 'shun', mean: 'blink, instant', line: 'isshun_k', hook: 'An eye (目) beside the top of dance (舞): an eyelid that dances shut, a blink, an instant.', like: '舞' },
+  { k: '浅', r: 'sen', mean: 'shallow', line: 'asai_k', hook: 'Water beside a pile of little blades: water so low the blades touch the bottom, shallow.', like: '残' },
+  { k: '掘', r: 'kutsu', mean: 'to dig', line: 'horu_k', hook: 'A hand beside a crouching body over go out (出): a hand making a way out through the earth, to dig.' },
+  { k: '沈', r: 'chin', mean: 'to sink', line: 'shizumu_k', hook: 'Water beside a man with a weight on his neck: going down under the water, to sink.' },
+  { k: '輝', r: 'ki', mean: 'to shine', line: 'kagayaku_k', hook: 'Light (光) beside army (軍): a whole army glinting in the sun, to sparkle.', like: '軍' },
+  { k: '誇', r: 'ko', mean: 'pride, to boast', line: 'hokori_k', hook: 'Words (言) beside a big (大) shout: big words about yourself, pride.', like: '誤' },
+  { k: '縦', r: 'jū', mean: 'vertical', line: 'tate_k', hook: 'Thread (糸) beside follow (従): threads that follow straight down, vertical.', like: '従' },
+  { k: '噴', r: 'fun', mean: 'to spout', line: 'funsui_k', hook: 'Mouth (口) beside a top bursting with plants: something gushing out of a mouth, to spout.' },
+  { k: '巡', r: 'jun', mean: 'to go round', line: 'meguru_k', hook: 'Flowing water (川) riding the road: water that keeps moving round, to go round, to tour.', like: '川' },
+  { k: '彩', r: 'sai', mean: 'colour', line: 'irodori_k', hook: 'Pick (採 without the hand) beside three shining strokes: picked colours glowing, colour.', like: '採' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
