@@ -1494,6 +1494,15 @@ export const KANJI: Kana[] = [
   { k: '為', r: 'i', mean: 'to do, for the sake of', line: 'kawase_k', hook: 'A hand leading a big animal by the nose: putting it to work, to do.' },
   { k: '替', r: 'tai', mean: 'to swap', line: 'ryougae_k', hook: 'Two husbands (夫) side by side over the sun (日): two people swapping places, to exchange.', like: '賛' },
   { k: '挑', r: 'chou', mean: 'to challenge', line: 'chousen_k', hook: 'A hand beside cracks read as an omen: poking at fate, to challenge.', like: '桃' },
+  { k: '詰', r: 'kitsu', mean: 'to pack, to cram', line: 'hakozume_k', hook: 'Words (言) beside good luck (吉): packing your words in tight, to cram, to pack.', like: '結' },
+  { k: '棄', r: 'ki', mean: 'to throw away', line: 'haiki_k', hook: 'A child turned upside down over a basket held up with a tree (木) below: tipping something out, to throw away.' },
+  { k: '託', r: 'taku', mean: 'to entrust', line: 'takusu_k', hook: 'Words (言) beside a plant putting down a root: words that leave something in safe hands, to entrust.', like: '宅' },
+  { k: '操', r: 'sou', mean: 'to handle', line: 'taisou_k', hook: 'A hand beside three mouths (口) over a tree (木): handling many voices skilfully, to handle, to control.', like: '繰' },
+  { k: '奪', r: 'datsu', mean: 'to snatch', line: 'ubau_k', hook: 'Big (大) over a bird pinned down by a hand: snatching the bird away, to seize.' },
+  { k: '衝', r: 'shou', mean: 'to collide', line: 'shougeki_k', hook: 'Heavy (重) inside go (行): heavy things meeting at a crossroads, to collide.', like: '衛' },
+  { k: '促', r: 'soku', mean: 'to urge', line: 'unagasu_k', hook: 'A person (人) beside a foot (足): one person nudging another’s feet along, to urge.', like: '足' },
+  { k: '控', r: 'kou', mean: 'to hold back', line: 'hikaeru_k', hook: 'A hand beside empty sky (空): a hand held back in the air, to refrain.', like: '空' },
+  { k: '樹', r: 'ju', mean: 'tree', line: 'jumoku_k', hook: 'Tree (木) beside a drum on a stand and a hand: a tree standing tall and upright, a living tree.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
