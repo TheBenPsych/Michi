@@ -2304,6 +2304,15 @@ export const KANJI: Kana[] = [
   { k: '璧', r: 'heki', mean: 'flawless jewel', line: 'kanpeki_k', hook: 'Jewel (玉) under the top of wall (壁): a round jewel without a flaw, perfect; 完璧.', like: '壁' },
   { k: '慄', r: 'ritsu', mean: 'to shudder', line: 'senritsu_k', hook: 'Heart on the left beside chestnut (栗): a heart as prickly as a chestnut shell, shuddering; 戦慄.', like: '栗' },
   { k: '乞', r: 'kotsu', mean: 'to beg', line: 'kou_k', hook: 'A bent figure under a breath line, like 気 with nothing inside: someone bowing low to ask, to beg; 乞う.', like: '気' },
+  { k: '璽', r: 'ji', mean: 'imperial seal', line: 'gyoji_k', hook: 'A crowded, criss-crossed top over jewel (玉): the jewel-seal of an emperor; 御璽.', like: '璧' },
+  { k: '詔', r: 'shō', mean: 'imperial edict', line: 'shousho_k', hook: 'Words (言) beside summon (召): words that summon the whole country, an imperial edict; 詔書.', like: '招' },
+  { k: '勅', r: 'choku', mean: 'imperial order', line: 'chokugo_k', hook: 'Bundle (束) beside power (力): orders bound together by the emperor’s power; 勅語.', like: '束' },
+  { k: '謄', r: 'tō', mean: 'to copy out', line: 'touhon_k', hook: 'The top of win (勝) over words (言): words copied out in full, a full copy; 謄本.', like: '勝' },
+  { k: '抄', r: 'shō', mean: 'extract', line: 'shouhon_k', hook: 'A hand on the left beside few (少): a hand picking out only a few parts, an extract; 抄本.', like: '砂' },
+  { k: '且', r: 'katsu', mean: 'and also', line: 'katsu_k', hook: 'A stand with shelves stacked one on another: one thing, and another on top; 且つ, moreover.', like: '目' },
+  { k: '禍', r: 'ka', mean: 'disaster', line: 'wazawai_k', hook: 'The altar on the left of god (神) beside the right of pass (過): what the gods let pass over us, disaster; 禍.', like: '過' },
+  { k: '潰', r: 'kai', mean: 'to crush', line: 'tsubureru_k', hook: 'Water on the left beside precious (貴): a flood that crushes precious things, to crush; 潰れる.', like: '遺' },
+  { k: '蔽', r: 'hei', mean: 'to cover', line: 'oou_k', hook: 'Grass over the top of worn-out (弊): laying grass over something worn, to cover; 蔽う.', like: '弊' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
