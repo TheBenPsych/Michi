@@ -2061,6 +2061,15 @@ export const KANJI: Kana[] = [
   { k: '朽', r: 'kyū', mean: 'to rot', line: 'kuchiru_k', hook: 'Tree (木) beside the bent shape from skill (巧): wood that has bent and gone soft, to rot; 朽ちる.', like: '巧' },
   { k: '崇', r: 'sū', mean: 'to revere', line: 'suuhai_k', hook: 'Mountain (山) over religion (宗): a mountain held holy, to revere; 崇拝.', like: '宗' },
   { k: '闇', r: 'an', mean: 'darkness', line: 'yami_k', hook: 'Gate (門) with sound (音) inside: behind the gate you can hear but not see, darkness; 闇.', like: '暗' },
+  { k: '搬', r: 'han', mean: 'to carry', line: 'unpan_k', hook: 'Hand on the left beside general (般): many hands moving things along, to carry; 運搬.', like: '般' },
+  { k: '訂', r: 'tei', mean: 'to correct', line: 'teisei_k', hook: 'Words (言) beside a nail (丁): pinning the words down right, to correct; 訂正.', like: '丁' },
+  { k: '傍', r: 'bō', mean: 'side', line: 'bousen_k', hook: 'Person beside a stand shape over a lid over direction (方): someone standing at your side; 傍線, a line at the side.' },
+  { k: '珠', r: 'shu', mean: 'pearl, bead', line: 'shinju_k', hook: 'The jewel side, as in ball (球), beside a tree with a stroke across it: a round jewel, a pearl; 真珠.', like: '株' },
+  { k: '唐', r: 'tō', mean: 'old China', line: 'karaage_k', hook: 'A broad roof shape over a hand holding a brush, over a mouth (口): the old Tang court far away, old China; 唐揚げ.' },
+  { k: '粋', r: 'iki', mean: 'stylish', line: 'iki_k', hook: 'Rice (米) beside nine (九) over ten (十): rice polished nineteen times, pure and stylish; 粋.' },
+  { k: '刃', r: 'ha', mean: 'blade', line: 'hamono_k', hook: 'Sword (刀) with one extra stroke on its edge: the sharp part, the blade; 刃物.', like: '刀' },
+  { k: '忍', r: 'nin', mean: 'to endure, stealth', line: 'ninja_k', hook: 'Blade (刃) over heart (心): holding a blade over your heart and not flinching, to endure; 忍者.', like: '認' },
+  { k: '凶', r: 'kyō', mean: 'bad luck', line: 'daikyou_k', hook: 'An open box with a cross inside it: something gone wrong, bad luck; 大凶.', like: '区' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
