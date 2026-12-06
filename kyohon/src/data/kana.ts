@@ -1692,6 +1692,15 @@ export const KANJI: Kana[] = [
   { k: '排', r: 'hai', mean: 'to push out', line: 'haisui_k', hook: 'Hand beside not (非): pushing away what you do not want, to expel.', like: '非' },
   { k: '賠', r: 'bai', mean: 'to compensate', line: 'baishou_k', hook: 'Money (貝) beside a standing mouth: paying back what you owe, compensation.', like: '倍' },
   { k: '訟', r: 'shō', mean: 'lawsuit', line: 'soshou_k', hook: 'Words (言) beside public (公): words brought out in public, a lawsuit.', like: '公' },
+  { k: '隆', r: 'ryū', mean: 'rising, prosperous', line: 'takashi_k', hook: 'A hill beside life (生) pushing up from the ground: rising high, prosperous; common in names like Takashi.', like: '降' },
+  { k: '浩', r: 'kō', mean: 'vast', line: 'hiroko_k', hook: 'Water beside tell (告): news spreading like wide water, vast; common in names like Hiroko.', like: '告' },
+  { k: '斉', r: 'sei', mean: 'all together', line: 'issei_k', hook: 'A row of grain heads standing exactly level: even, all together at once.', like: '済' },
+  { k: '潟', r: 'kata', mean: 'lagoon', line: 'niigata_k', hook: 'Water beside a wading bird: shallow water where birds stand, a lagoon; as in Niigata.' },
+  { k: '埼', r: 'sai', mean: 'cape', line: 'saitama_k', hook: 'Earth (土) beside strange (奇): land jutting oddly into the sea, a cape; as in Saitama.', like: '崎' },
+  { k: '茨', r: 'ibara', mean: 'thorn, briar', line: 'ibaraki_k', hook: 'Grass over next (次): one thorny plant after the next, briars; as in Ibaraki.', like: '次' },
+  { k: '懇', r: 'kon', mean: 'cordial', line: 'konshinkai_k', hook: 'A heart (心) under a root-like figure: friendliness that comes from deep down, cordial.', like: '根' },
+  { k: '閥', r: 'batsu', mean: 'clique', line: 'habatsu_k', hook: 'People with weapons inside a gate (門): a group that guards its own, a clique.', like: '門' },
+  { k: '阻', r: 'so', mean: 'to block', line: 'soshi_k', hook: 'A hill beside a stacked altar: something piled up in the way, to block.', like: '祖' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
