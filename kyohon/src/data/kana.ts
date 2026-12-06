@@ -1377,6 +1377,15 @@ export const KANJI: Kana[] = [
   { k: '壊', r: 'kai', mean: 'to break', line: 'kowareru_k', hook: 'Earth (土) beside a torn bundle of cloth: a wall falling to pieces, to break.' },
   { k: '崩', r: 'hou', mean: 'to crumble', line: 'kuzusu_k', hook: 'A mountain (山) over two moons side by side: a mountainside sliding down, to crumble.' },
   { k: '清', r: 'sei', mean: 'pure, clear', line: 'shimizu_k', hook: 'Water beside blue (青): clear blue water, pure.', like: '晴' },
+  { k: '暴', r: 'bou', mean: 'violent, to run wild', line: 'abareru_k', hook: 'The sun (日) over joined hands and water drops: a fierce storm breaking out, running wild.' },
+  { k: '乱', r: 'ran', mean: 'disorder', line: 'midareru_k', hook: 'A tongue (舌) beside a hooked line: words tangling out of control, disorder.', like: '話' },
+  { k: '精', r: 'sei', mean: 'spirit, refined', line: 'seiippai_k', hook: 'Rice (米) beside blue (青): rice polished until it is clean and pure, spirit and energy.', like: '清' },
+  { k: '聴', r: 'chou', mean: 'to listen', line: 'choukai_k', hook: 'An ear (耳) beside a straight look and a heart (心): listening with ear, eyes and heart.' },
+  { k: '紀', r: 'ki', mean: 'record, era', line: 'seiki_k', hook: 'Thread (糸) beside self (己): the thread of your own story, a record of an age.', like: '記' },
+  { k: '陸', r: 'riku', mean: 'land', line: 'chakuriku_k', hook: 'A hill sign beside earth piled on earth: hills and soil, dry land.' },
+  { k: '爆', r: 'baku', mean: 'to burst', line: 'bakuhatsu_k', hook: 'Fire (火) beside the violent (暴): fire running wild, an explosion.', like: '暴' },
+  { k: '善', r: 'zen', mean: 'good', line: 'saizen_k', hook: 'A sheep (羊) over words from a mouth (口): gentle, kind words, goodness.', like: '美' },
+  { k: '継', r: 'kei', mean: 'to continue, inherit', line: 'chuukei_k', hook: 'Thread (糸) beside rice in a box: tying the threads to carry on, to continue.', like: '続' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
