@@ -1746,6 +1746,15 @@ export const KANJI: Kana[] = [
   { k: '径', r: 'kei', mean: 'path; diameter', line: 'chokkei_k', hook: 'A walking person on the left beside a hand over earth (土): a short straight path; in 直径, diameter.', like: '経' },
   { k: '繊', r: 'sen', mean: 'fine, slender', line: 'sensai_k', hook: 'Thread (糸) beside a blade cutting thin shoots: threads cut very fine, slender and delicate.', like: '織' },
   { k: '舗', r: 'ho', mean: 'shop; paving', line: 'hosou_k', hook: 'A building (舎) beside a field spread flat: a shop, and stones spread flat on a road, paving.', like: '捕' },
+  { k: '奨', r: 'shō', mean: 'to encourage', line: 'shoureishou_k', hook: 'A general (将) over big (大): a commander standing tall to urge others on, to encourage.', like: '将' },
+  { k: '遂', r: 'sui', mean: 'to accomplish', line: 'yaritogeru_k', hook: 'The moving road beside a charging boar: pushing straight on to the end, to accomplish.' },
+  { k: '狂', r: 'kyō', mean: 'crazy', line: 'kuruu_k', hook: 'A dog on the left beside king (王): a dog that thinks it is king, gone mad; 狂う, to go wrong.', like: '注' },
+  { k: '抽', r: 'chū', mean: 'to draw out', line: 'chuusen_k', hook: 'A hand on the left beside a reason (由): a hand reaching in to pull one out, to draw; in 抽選, a lottery.', like: '油' },
+  { k: '栽', r: 'sai', mean: 'to plant', line: 'bonsai_k', hook: 'Tree (木) inside a halberd’s shape: a tree trimmed and shaped by blades, planting; in 盆栽, bonsai.', like: '裁' },
+  { k: '玄', r: 'gen', mean: 'dark, deep', line: 'genkan_k', hook: 'A lid over a thread twisting down into the dark: deep and dark; in 玄関, the entrance hall.' },
+  { k: '虚', r: 'kyo', mean: 'empty', line: 'munashii_k', hook: 'A tiger’s head over a bare hill: the tiger has gone and the hill is empty, hollow.', like: '処' },
+  { k: '謙', r: 'ken', mean: 'humble', line: 'kenkyo_k', hook: 'Words (言) beside a hand holding two stalks together: speaking low and holding back, humble.', like: '兼' },
+  { k: '錦', r: 'nishiki', mean: 'brocade', line: 'nishiki_k', hook: 'Metal (金) beside white (白) over a hanging cloth: cloth woven with gold and silver thread, brocade.', like: '綿' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
