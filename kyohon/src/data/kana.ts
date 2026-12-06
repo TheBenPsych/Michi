@@ -2115,6 +2115,15 @@ export const KANJI: Kana[] = [
   { k: '迅', r: 'jin', mean: 'swift', line: 'jinsoku_k', hook: 'A road shape around ten (十) with a wing stroke: flying down the road, swift; 迅速.' },
   { k: '挫', r: 'za', mean: 'to crush', line: 'zasetsu_k', hook: 'Hand on the left beside two people sitting on the earth (土): pushed down hard, crushed; 挫折, a setback.', like: '座' },
   { k: '堪', r: 'kan', mean: 'to bear', line: 'taeru2_k', hook: 'Earth (土) beside a basket over a pair of lines: holding up a load of earth, to bear it; 堪える.' },
+  { k: '遍', r: 'hen', mean: 'everywhere, times', line: 'ippen_k', hook: 'A road shape around the right side of knit (編): a road that goes round and round, all over; 一遍, once.', like: '編' },
+  { k: '渇', r: 'katsu', mean: 'thirst', line: 'kawaku_k', hook: 'Water beside the right side of shout (喝): crying out for water, to be thirsty; 渇く.', like: '喝' },
+  { k: '赦', r: 'sha', mean: 'to pardon', line: 'yousha_k', hook: 'Red (赤) beside a striking hand: the hand that stops before it strikes, to pardon; 容赦, mercy.', like: '赤' },
+  { k: '伯', r: 'haku', mean: 'elder uncle', line: 'oji_k', hook: 'Person beside white (白): the white-haired elder of the family; 伯父, an uncle older than your parent.', like: '泊' },
+  { k: '享', r: 'kyō', mean: 'to receive', line: 'kyounen_k', hook: 'A tall building shape over child (子): what a house gives the child, to receive; 享年, the years a life received.', like: '郭' },
+  { k: '弔', r: 'chō', mean: 'to mourn', line: 'choumon_k', hook: 'A bow (弓) with a stroke straight through it: a bow laid down for the dead, to mourn; 弔問.', like: '弟' },
+  { k: '肖', r: 'shō', mean: 'likeness', line: 'shouzouga_k', hook: 'Small (小) over moon (月): a small copy of a body, a likeness; 肖像画, a portrait.', like: '消' },
+  { k: '尺', r: 'shaku', mean: 'measure', line: 'makijaku_k', hook: 'A body shape with one long leg stretched out: measuring by stretching, a measure; 巻き尺.', like: '尽' },
+  { k: '戯', r: 'gi', mean: 'to play', line: 'giga_k', hook: 'Empty (虚) beside a halberd: waving a weapon at nothing, play; 戯画, a funny picture.', like: '虚' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
