@@ -2232,6 +2232,15 @@ export const KANJI: Kana[] = [
   { k: '剥', r: 'haku', mean: 'to peel', line: 'hagasu_k', hook: 'The right side of record (録) beside a knife on the right: shaving off the surface, to peel; 剥がす.', like: '録' },
   { k: '隙', r: 'geki', mean: 'gap', line: 'sukima_k', hook: 'A hill on the left beside small (小) over sun (日) over small: a little light through a crack, a gap; 隙間.', like: '際' },
   { k: '塞', r: 'soku', mean: 'to block', line: 'fusagu_k', hook: 'Like cold (寒) with earth (土) at the bottom: earth packed into the cold cracks, to block; 塞ぐ.', like: '寒' },
+  { k: '詣', r: 'kei', mean: 'to visit a shrine', line: 'hatsumoude_k', hook: 'Words (言) beside delicious (旨): fine words offered at a shrine, a visit; 初詣.', like: '脂' },
+  { k: '壱', r: 'ichi', mean: 'one (formal)', line: 'ichiman_k', hook: 'Samurai (士) over a cover and a spoon shape: the formal one, written on money so nobody can turn it into ten; 壱万円.', like: '売' },
+  { k: '但', r: 'tan', mean: 'but, however', line: 'tadashi_k', hook: 'A person on the left beside dawn (旦): just one person at daybreak, only, but; 但し.', like: '担' },
+  { k: '稽', r: 'kei', mean: 'to think, to practise', line: 'keiko_k', hook: 'A grain shape beside a dog shape over delicious (旨): turning it over and over, practice; 稽古.', like: '稿' },
+  { k: '楷', r: 'kai', mean: 'block script', line: 'kaisho_k', hook: 'Tree (木) beside all (皆): every stroke standing straight like a row of trees, block script; 楷書.', like: '階' },
+  { k: '艶', r: 'en', mean: 'gloss, charm', line: 'tsuya_k', hook: 'Abundant (豊) beside colour (色): rich, deep colour, gloss; 艶.', like: '豊' },
+  { k: '遵', r: 'jun', mean: 'to obey', line: 'junshu_k', hook: 'Respect (尊) on a moving road: walking the way you respect, to obey; 遵守.', like: '尊' },
+  { k: '捗', r: 'choku', mean: 'to make progress', line: 'shinchoku_k', hook: 'A hand on the left beside walk (歩): work moving forward step by step, progress; 進捗.', like: '歩' },
+  { k: '頓', r: 'ton', mean: 'to arrange, suddenly', line: 'seiton_k', hook: 'A bent sprout beside the right side of about (頃): a head bowed over the desk, putting things in order; 整頓.', like: '頃' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
