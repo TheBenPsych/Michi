@@ -1845,6 +1845,15 @@ export const KANJI: Kana[] = [
   { k: '嘱', r: 'shoku', mean: 'to entrust', line: 'shokutaku_k2', hook: 'Mouth (口) beside belong (属): words that make someone belong to a task, to entrust; 嘱託.', like: '属' },
   { k: '盾', r: 'jun', mean: 'shield', line: 'ushirodate_k', hook: 'A hand over an eye (目) behind a cover: hiding behind something, a shield; 後ろ盾, a backer.' },
   { k: '酷', r: 'koku', mean: 'harsh', line: 'kokuhyou_k', hook: 'A wine jar beside tell (告): news too strong to swallow, harsh; 酷評, harsh criticism.', like: '告' },
+  { k: '刈', r: 'kari', mean: 'to mow', line: 'kusakari_k', hook: 'A cross-shaped cut beside a knife: cutting the grass down, to mow; 草刈り.' },
+  { k: '穫', r: 'kaku', mean: 'to harvest', line: 'shuukaku_k', hook: 'A grain plant on the left beside a hand catching a bird: gathering in the crop; 収穫, harvest.', like: '獲' },
+  { k: '茎', r: 'kei', mean: 'stem', line: 'kuki_k', hook: 'Grass over a straight line running down: the straight part of a plant, a stem.', like: '経' },
+  { k: '琴', r: 'kin', mean: 'koto', line: 'koto_k', hook: 'Two jewels side by side over now (今): a long instrument set with jewels, the koto.' },
+  { k: '碁', r: 'go', mean: 'go (game)', line: 'igo_k', hook: 'A grid over stone (石): stones placed on a grid one by one, the game of go; 囲碁.', like: '基' },
+  { k: '鼓', r: 'ko', mean: 'drum', line: 'taiko_k', hook: 'A drum on a stand beside a hand holding a stick: beating a drum; 太鼓.' },
+  { k: '酵', r: 'kō', mean: 'to ferment', line: 'hakkou_k', hook: 'A wine jar beside devotion (孝): yeast working quietly in the jar, to ferment; 発酵.', like: '孝' },
+  { k: '釜', r: 'kama', mean: 'iron pot', line: 'kamameshi_k', hook: 'Father (父) over metal (金): the heavy iron pot for rice; 釜めし.', like: '斧' },
+  { k: '凝', r: 'gyō', mean: 'to set hard', line: 'koru_k', hook: 'Ice on the left beside doubt (疑): thoughts frozen in place, stiff; 凝る, to be really into something.', like: '疑' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
