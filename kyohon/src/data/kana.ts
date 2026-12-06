@@ -1566,6 +1566,15 @@ export const KANJI: Kana[] = [
   { k: '哲', r: 'tetsu', mean: 'wisdom', line: 'tetsugaku_k', hook: 'Fold (折) over mouth (口): folding your words carefully before speaking, wisdom.', like: '折' },
   { k: '忠', r: 'chuu', mean: 'loyal, faithful', line: 'chuukoku_k', hook: 'Middle (中) over heart (心): a heart that stays centred, loyal.', like: '患' },
   { k: '徳', r: 'toku', mean: 'virtue', line: 'doutoku_k', hook: 'Walking steps beside a straight eye over heart (心): walking straight with your heart, virtue.', like: '聴' },
+  { k: '宝', r: 'hou', mean: 'treasure', line: 'takaramono_k', hook: 'Roof over a jewel (玉): a jewel kept safe under your roof, treasure.', like: '玉' },
+  { k: '趣', r: 'shu', mean: 'taste, interest', line: 'shumi_k', hook: 'Run (走) beside take (取): running off to take up what you love, your interests.', like: '取' },
+  { k: '賢', r: 'ken', mean: 'wise, clever', line: 'kashikoi_k', hook: 'An eye and a hand over shell money (貝): someone who handles money well, wise.', like: '堅' },
+  { k: '柄', r: 'hei', mean: 'handle, pattern, character', line: 'hitogara_k', hook: 'Tree (木) beside a frame with a person inside: a wooden handle, and the pattern of a person, their character.', like: '病' },
+  { k: '旬', r: 'shun', mean: 'season, ten days', line: 'shun_k', hook: 'Sun (日) wrapped in an arm: ten suns held together, the best ten days of a season.' },
+  { k: '舎', r: 'sha', mean: 'house, lodge', line: 'inaka_k', hook: 'A person under a roof over earth (土) and a mouth (口): a small house, a lodge.', like: '捨' },
+  { k: '俳', r: 'hai', mean: 'actor, haiku', line: 'haiku_k', hook: 'Person (人) beside not (非): a person who is not themselves, an actor; also haiku.', like: '非' },
+  { k: '句', r: 'ku', mean: 'phrase', line: 'monku_k', hook: 'An arm wrapped around a mouth (口): words wrapped up together, a phrase.', like: '旬' },
+  { k: '誤', r: 'go', mean: 'mistake', line: 'gokai_k', hook: 'Words (言) beside a mouth over a bent-over person: words that come out crooked, a mistake.', like: '語' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
