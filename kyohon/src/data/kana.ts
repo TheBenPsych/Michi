@@ -2358,6 +2358,16 @@ export const KANJI: Kana[] = [
   { k: '勃', r: 'botsu', mean: 'sudden, to burst out', line: 'boppatsu_k', hook: 'Power (力) on the right of a shape like 字 with a cross on top: power bursting out all at once; 勃発.', like: '効' },
   { k: '毀', r: 'ki', mean: 'to break, damage', line: 'meiyokison_k', hook: 'Mortar (臼) over earth (土) beside the right side of 投: striking and breaking; 毀損.', like: '殿' },
   { k: '弐', r: 'ni', mean: 'two (formal)', line: 'niman12_k', hook: 'Two (二) inside the shape of 式: the formal two written on money so nobody can change it; 弐万円.', like: '式' },
+  { k: '陪', r: 'bai', mean: 'to sit beside, attend', line: 'baishin_k', hook: 'The hill on the left side of 陸 beside the right side of 倍: sitting beside someone to help, to attend; 陪審, a jury.', like: '倍' },
+  { k: '拷', r: 'gō', mean: 'to beat', line: 'goumon_k', hook: 'A hand on the left beside think (考): a hand that beats someone to make them talk; 拷問, torture.', like: '考' },
+  { k: '錮', r: 'ko', mean: 'to shut in', line: 'kinko12_k', hook: 'Metal (金) beside hard (固): shut in hard behind metal; 禁錮, prison.', like: '固' },
+  { k: '泌', r: 'hitsu', mean: 'to seep out', line: 'hinyouki_k', hook: 'Water on the left beside surely (必): water that surely comes out, to seep; 泌尿器科.', like: '必' },
+  { k: '塡', r: 'ten', mean: 'to fill in', line: 'hoten_k', hook: 'Earth (土) beside true (真): earth packed in until it is true and level, to fill; 補塡.', like: '慎' },
+  { k: '淫', r: 'in', mean: 'too much, excess', line: 'inu_k', hook: 'Water on the left beside a hand over a shape like 王: water that keeps coming, too much; 淫雨, endless rain.', like: '浮' },
+  { k: '帥', r: 'sui', mean: 'commander', line: 'sousui_k', hook: 'The left side of 師 beside cloth (巾): the one who carries the army’s flag, a commander; 総帥.', like: '師' },
+  { k: '屯', r: 'ton', mean: 'to camp, station', line: 'chuutonchi_k', hook: 'Like 純 without its thread: a sprout pushing up through one line, soldiers camped in one place; 駐屯地.', like: '純' },
+  { k: '殉', r: 'jun', mean: 'to die for', line: 'junshoku_k', hook: 'The left side of 死 beside ten days (旬): to give your life for something; 殉職.', like: '旬' },
+  { k: '怨', r: 'en', mean: 'grudge', line: 'urami12_k', hook: 'Evening (夕) and a curled shape over heart (心): a heart curled up at night around a grudge; 怨み.', like: '怒' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
