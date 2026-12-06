@@ -2214,6 +2214,15 @@ export const KANJI: Kana[] = [
   { k: '罷', r: 'hi', mean: 'to quit, to dismiss', line: 'himen_k', hook: 'A net over ability (能): ability caught in a net and stopped, dismissal; 罷免.', like: '能' },
   { k: '劾', r: 'gai', mean: 'to charge, to accuse', line: 'dangai_k', hook: 'The right side of carve (刻) swapped for power (力): charges carved against the powerful, impeachment; 弾劾.', like: '刻' },
   { k: '堕', r: 'da', mean: 'to fall, to sink', line: 'daraku_k', hook: 'The left of follow (随) over earth (土): following the slope down to the dirt, to sink low; 堕落.', like: '随' },
+  { k: '蜜', r: 'mitsu', mean: 'honey, nectar', line: 'mitsu_k', hook: 'Secret (密) with insect (虫) where the mountain was: the sweet secret insects make, honey; 蜜.', like: '密' },
+  { k: '煎', r: 'sen', mean: 'to roast, to brew', line: 'sencha_k', hook: 'Before (前) over fire dots: leaves set over the fire before brewing, to roast; 煎茶.', like: '前' },
+  { k: '蓋', r: 'futa', mean: 'lid', line: 'futa_k', hook: 'Grass over leave (去) over a dish (皿): what you lift off the dish, a lid; 蓋.', like: '益' },
+  { k: '脊', r: 'seki', mean: 'spine', line: 'sekitsui_k', hook: 'A stack of ribs over flesh (月): the column of the back, the spine; 脊椎.', like: '背' },
+  { k: '肢', r: 'shi', mean: 'limb', line: 'kashi9_k', hook: 'Flesh (月) beside branch (支): the branches of the body, limbs; 下肢, the legs.', like: '枝' },
+  { k: '貼', r: 'chō', mean: 'to stick on', line: 'haru_k', hook: 'Shell (貝) beside fortune-telling (占): a paper charm pressed on, to stick on; 貼る.', like: '店' },
+  { k: '賂', r: 'ro', mean: 'bribe', line: 'wairo_k', hook: 'Shell (貝), money, beside each (各): money slipped to each person on the road, a bribe; 賄賂.', like: '路' },
+  { k: '叱', r: 'shitsu', mean: 'to scold', line: 'shikaru_k', hook: 'Mouth (口) beside a sharp hooked stroke: a sharp word from the mouth, to scold; 叱る.', like: '叫' },
+  { k: '諦', r: 'tei', mean: 'to give up', line: 'akirameru_k', hook: 'Words (言) beside emperor (帝): the last word that settles it, to give up; 諦める.', like: '締' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
