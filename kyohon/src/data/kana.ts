@@ -1980,6 +1980,15 @@ export const KANJI: Kana[] = [
   { k: '肯', r: 'kō', mean: 'to agree', line: 'kouteiteki_k', hook: 'Stop (止) over flesh (月): the body stops and nods, to agree; 肯定的.' },
   { k: '巧', r: 'kō', mean: 'skilful', line: 'takumi_k', hook: 'Craft (工) beside a bent, careful line: a skilled craftsman’s hand; 巧み.', like: '功' },
   { k: '麗', r: 'rei', mean: 'beautiful', line: 'karei_k', hook: 'A deer (鹿) with a pair of ornaments on its antlers: lovely and elegant; 華麗.', like: '鹿' },
+  { k: '巣', r: 'sō', mean: 'nest', line: 'sudachi_k', hook: 'Three little heads over a tree shape, as in fruit (果): chicks in a nest up in a tree; 巣立ち, leaving the nest.', like: '果' },
+  { k: '酬', r: 'shū', mean: 'to repay', line: 'houshuu_k', hook: 'The left side of sake (酒) beside state (州): pouring a drink back for someone, repaying; 報酬.', like: '州' },
+  { k: '尚', r: 'shō', mean: 'still more', line: 'naosara_k', hook: 'Small (小) over a window shape, as in usual (常): a little more than usual, all the more; 尚更.', like: '常' },
+  { k: '洞', r: 'dō', mean: 'cave', line: 'horaana_k', hook: 'Water beside same (同): a hollow where water has run the same way for ages, a cave; 洞穴.', like: '同' },
+  { k: '酔', r: 'sui', mean: 'drunk, sick', line: 'kurumayoi_k', hook: 'The left side of sake (酒) beside the right side of graduate (卒): drink until you are done, drunk; 車酔い, carsickness.', like: '卒' },
+  { k: '菌', r: 'kin', mean: 'germ', line: 'saikin_k', hook: 'Grass over a box of grain: tiny things that grow in damp grain, germs; 細菌.' },
+  { k: '砕', r: 'sai', mean: 'to smash', line: 'kudakeru_k', hook: 'Stone (石) beside the right side of graduate (卒): stone broken down to the end, to smash; 砕ける.', like: '酔' },
+  { k: '漠', r: 'baku', mean: 'vast, vague', line: 'bakuzen_k', hook: 'Water beside the right side of curtain (幕): water hidden behind a curtain of sand, a vast desert; 漠然, vague.', like: '幕' },
+  { k: '穏', r: 'on', mean: 'calm', line: 'odayaka_k', hook: 'A grain plant beside the right side of hide (隠): a quiet heart hidden in the fields, calm; 穏やか.', like: '隠' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
