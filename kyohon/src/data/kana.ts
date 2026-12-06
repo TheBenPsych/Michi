@@ -2331,6 +2331,15 @@ export const KANJI: Kana[] = [
   { k: '梗', r: 'kō', mean: 'blockage', line: 'shinkinkousoku_k', hook: 'Tree (木) beside again (更): a stiff branch blocking the way, a blockage; 心筋梗塞, a heart attack.', like: '便' },
   { k: '虞', r: 'gu', mean: 'risk, fear', line: 'osore_k', hook: 'The tiger top of 虎 over 呉: the fear of a tiger nearby, a risk; 虞.', like: '虚' },
   { k: '賜', r: 'shi', mean: 'to grant', line: 'tamawaru_k', hook: 'Money (貝) beside easy (易): riches given easily from above, a gift; 賜る.', like: '易' },
+  { k: '拉', r: 'ra', mean: 'to pull', line: 'raamen9_k', hook: 'A hand on the left beside stand (立): a hand pulling something up, to pull; 拉麺, the old way to write ramen, pulled noodles.', like: '位' },
+  { k: '倹', r: 'ken', mean: 'thrifty', line: 'kenyaku_k', hook: 'A person on the left beside the right of test (験): a person who checks every coin, thrifty; 倹約.', like: '険' },
+  { k: '厘', r: 'rin', mean: 'a tiny amount', line: 'ichibuichirin_k', hook: 'A cliff shape over village (里): a tiny unit, one hundredth; 一分一厘, not one bit off.', like: '里' },
+  { k: '彙', r: 'i', mean: 'collection', line: 'goi_k', hook: 'A lid shape over cover and fruit (果): many things gathered under one lid, a collection; 語彙.', like: '果' },
+  { k: '諧', r: 'kai', mean: 'harmony, wit', line: 'haikai_k', hook: 'Words (言) beside everyone (皆): words where everyone joins in, harmony and wit; 俳諧.', like: '階' },
+  { k: '緻', r: 'chi', mean: 'fine, close', line: 'chimitsu_k', hook: 'Thread (糸) beside send (致): threads sent close together, fine-grained; 緻密.', like: '致' },
+  { k: '勾', r: 'kō', mean: 'bent, slope', line: 'koubai_k', hook: 'A wrapping shape round a small hook, like 句 without its mouth: bent, sloping; 勾配.', like: '句' },
+  { k: '斥', r: 'seki', mean: 'to push away', line: 'shirizokeru_k', hook: 'Axe (斤) with one extra dot: an axe pushing something away, to reject; 斥ける.', like: '斤' },
+  { k: '頒', r: 'han', mean: 'to hand out', line: 'hanpu_k', hook: 'Divide (分) beside the head shape from 頭: dividing things out head by head, to hand out; 頒布.', like: '領' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
