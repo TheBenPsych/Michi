@@ -2106,6 +2106,15 @@ export const KANJI: Kana[] = [
   { k: '俺', r: 'ore', mean: 'I (rough)', line: 'ore_k', hook: 'Person beside big (大) over a box with a hooked tail: a big, rough way to say I; 俺.' },
   { k: '敢', r: 'kan', mean: 'daring', line: 'aete_k', hook: 'An ear-like shape over a hand, beside a striking hand: going in and striking anyway, daring; 敢えて.', like: '厳' },
   { k: '喝', r: 'katsu', mean: 'a shout', line: 'katsuoireru_k', hook: 'Mouth (口) beside the right side of arrowroot (葛): a sharp shout to wake someone up; 喝を入れる.', like: '葛' },
+  { k: '裸', r: 'hadaka', mean: 'naked', line: 'hadaka_k', hook: 'The clothing side beside fruit (果): fruit with its skin taken off, naked; 裸.', like: '果' },
+  { k: '槽', r: 'sō', mean: 'tank, tub', line: 'yokusou_k', hook: 'Tree (木) beside sergeant (曹): a big wooden box for water, a tub; 浴槽.', like: '曹' },
+  { k: '悠', r: 'yū', mean: 'leisurely', line: 'yuuyuu_k', hook: 'A person, a stroke and a striking hand over heart (心): a heart that takes all the time it likes; 悠々.', like: '修' },
+  { k: '朱', r: 'shu', mean: 'vermilion', line: 'shuiro_k', hook: 'A tree (木) with a hooked stroke on top and a bar through it: the red heart of a cut tree, vermilion; 朱色.', like: '未' },
+  { k: '拙', r: 'setsu', mean: 'clumsy', line: 'tsutanai_k', hook: 'Hand on the left beside go out (出): a hand that reaches out and fumbles, clumsy; 拙い.', like: '出' },
+  { k: '吟', r: 'gin', mean: 'to chant, to weigh up', line: 'ginmi_k', hook: 'Mouth (口) beside now (今): turning the words over in your mouth, again and now again, to weigh up; 吟味.', like: '含' },
+  { k: '迅', r: 'jin', mean: 'swift', line: 'jinsoku_k', hook: 'A road shape around ten (十) with a wing stroke: flying down the road, swift; 迅速.' },
+  { k: '挫', r: 'za', mean: 'to crush', line: 'zasetsu_k', hook: 'Hand on the left beside two people sitting on the earth (土): pushed down hard, crushed; 挫折, a setback.', like: '座' },
+  { k: '堪', r: 'kan', mean: 'to bear', line: 'taeru2_k', hook: 'Earth (土) beside a basket over a pair of lines: holding up a load of earth, to bear it; 堪える.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
