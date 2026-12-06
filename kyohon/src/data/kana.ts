@@ -2052,6 +2052,15 @@ export const KANJI: Kana[] = [
   { k: '飽', r: 'hō', mean: 'to tire of', line: 'akiru_k', hook: 'Eat (食) beside wrap (包): so much food it wraps round you, full and fed up; 飽きる.', like: '包' },
   { k: '閑', r: 'kan', mean: 'quiet, leisure', line: 'kanseina_k', hook: 'Gate (門) with a tree (木) inside: a quiet gateway with only a tree, peace and leisure; 閑静な.', like: '間' },
   { k: '詠', r: 'ei', mean: 'to compose a poem', line: 'yomu8_k', hook: 'Words (言) beside forever (永): words made to last forever, to compose a poem; 詠む.', like: '泳' },
+  { k: '醸', r: 'jō', mean: 'to brew', line: 'jouzou_k', hook: 'The left side of sake (酒) beside the right side of yield (譲): letting rice slowly give itself up to sake, to brew; 醸造.', like: '譲' },
+  { k: '傑', r: 'ketsu', mean: 'outstanding', line: 'kessaku_k', hook: 'Person beside two feet stepping over a tree (木): someone who rises above the rest, outstanding; 傑作, a masterpiece.' },
+  { k: '癖', r: 'heki', mean: 'habit', line: 'kuse_k', hook: 'A sickness shape over the right side of wall (壁): something stuck to you like a wall, a habit; 癖.', like: '壁' },
+  { k: '睦', r: 'boku', mean: 'friendly', line: 'shinboku_k', hook: 'Eye (目) beside the right side of land (陸): eyes meeting across the land, friendly; 親睦.', like: '陸' },
+  { k: '愉', r: 'yu', mean: 'cheerful', line: 'yukai_k', hook: 'Heart on the left beside the right side of transport (輸): a heart carried along happily, cheerful; 愉快.', like: '輸' },
+  { k: '塀', r: 'hei', mean: 'wall, fence', line: 'hei_k', hook: 'Earth (土) beside a roof shape over two lines side by side: earth built up in a long line, a wall; 塀.' },
+  { k: '朽', r: 'kyū', mean: 'to rot', line: 'kuchiru_k', hook: 'Tree (木) beside the bent shape from skill (巧): wood that has bent and gone soft, to rot; 朽ちる.', like: '巧' },
+  { k: '崇', r: 'sū', mean: 'to revere', line: 'suuhai_k', hook: 'Mountain (山) over religion (宗): a mountain held holy, to revere; 崇拝.', like: '宗' },
+  { k: '闇', r: 'an', mean: 'darkness', line: 'yami_k', hook: 'Gate (門) with sound (音) inside: behind the gate you can hear but not see, darkness; 闇.', like: '暗' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
