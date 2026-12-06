@@ -1611,6 +1611,15 @@ export const KANJI: Kana[] = [
   { k: '距', r: 'kyo', mean: 'distance', line: 'kyori_k', hook: 'Foot (足) beside huge (巨): one huge stride, distance.', like: '巨' },
   { k: '圏', r: 'ken', mean: 'range, sphere', line: 'kengai_k', hook: 'A box around roll (巻): an area fenced all round, a range.', like: '巻' },
   { k: '滅', r: 'metsu', mean: 'to destroy', line: 'metta_k', hook: 'Water beside a halberd over fire (火): water putting a fire out, to wipe out; in 滅多に, rarely.', like: '減' },
+  { k: '童', r: 'dō', mean: 'child', line: 'jidou_k', hook: 'Stand (立) over village (里): the little ones standing round the village, children.', like: '重' },
+  { k: '礎', r: 'so', mean: 'foundation stone', line: 'kiso_k', hook: 'Stone (石) beside a wood (林) over a foot: the stone a house stands on, a foundation.' },
+  { k: '脚', r: 'kyaku', mean: 'leg', line: 'ashi_k', hook: 'Flesh (月) beside step back (却): the part that steps back and forth, a leg; also a table’s leg.', like: '却' },
+  { k: '茂', r: 'mo', mean: 'to grow thick', line: 'shigeru_k', hook: 'Grass on top of a halberd: grass standing thick as a wall of spears, to grow thick.', like: '成' },
+  { k: '腐', r: 'fu', mean: 'to rot', line: 'kusaru_k', hook: 'Meat (肉) under a government office (府): meat left in the office too long, rotten.', like: '府' },
+  { k: '鎖', r: 'sa', mean: 'chain', line: 'kusari_k', hook: 'Metal (金) beside a small (小) shell (貝): little metal rings linked one by one, a chain.' },
+  { k: '励', r: 'rei', mean: 'to encourage', line: 'hagemasu_k', hook: 'Ten thousand (万) under a cliff, beside power (力): ten thousand times the strength, to cheer on.' },
+  { k: '耐', r: 'tai', mean: 'to endure', line: 'taeru_k', hook: 'A beard beside a gripping hand: clenching your jaw and holding on, to endure.', like: '需' },
+  { k: '瞬', r: 'shun', mean: 'blink, instant', line: 'isshun_k', hook: 'An eye (目) beside the top of dance (舞): an eyelid that dances shut, a blink, an instant.', like: '舞' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
