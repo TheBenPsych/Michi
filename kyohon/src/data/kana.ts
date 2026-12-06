@@ -2223,6 +2223,15 @@ export const KANJI: Kana[] = [
   { k: '賂', r: 'ro', mean: 'bribe', line: 'wairo_k', hook: 'Shell (貝), money, beside each (各): money slipped to each person on the road, a bribe; 賄賂.', like: '路' },
   { k: '叱', r: 'shitsu', mean: 'to scold', line: 'shikaru_k', hook: 'Mouth (口) beside a sharp hooked stroke: a sharp word from the mouth, to scold; 叱る.', like: '叫' },
   { k: '諦', r: 'tei', mean: 'to give up', line: 'akirameru_k', hook: 'Words (言) beside emperor (帝): the last word that settles it, to give up; 諦める.', like: '締' },
+  { k: '酎', r: 'chū', mean: 'strong liquor', line: 'shouchuu_k', hook: 'A sake jar shape beside inch (寸): strong spirits poured out an inch at a time; 焼酎, shochu.', like: '酌' },
+  { k: '宵', r: 'shō', mean: 'early evening', line: 'yoinokuchi_k', hook: 'Roof over likeness (肖): the first likeness of the moon over the roofs, early evening; 宵の口.', like: '消' },
+  { k: '戴', r: 'tai', mean: 'to receive humbly', line: 'choudai_k', hook: 'Shaped like load (載) with a different middle: a gift lifted up over the head, to receive humbly; 頂戴.', like: '載' },
+  { k: '憧', r: 'dō', mean: 'to long for', line: 'akogare_k', hook: 'Heart on the left beside child (童): a child’s heart reaching for something far off, longing; 憧れ.', like: '童' },
+  { k: '冥', r: 'mei', mean: 'dark, the underworld', line: 'meiousei_k', hook: 'A cover over sun (日) over six (六): the sun covered over, darkness; 冥王星, Pluto, the dark king’s star.', like: '冠' },
+  { k: '弧', r: 'ko', mean: 'arc', line: 'ko_k', hook: 'Bow (弓) beside a melon shape: a bent bow curved like a melon, an arc; 弧.', like: '孤' },
+  { k: '剥', r: 'haku', mean: 'to peel', line: 'hagasu_k', hook: 'The right side of record (録) beside a knife on the right: shaving off the surface, to peel; 剥がす.', like: '録' },
+  { k: '隙', r: 'geki', mean: 'gap', line: 'sukima_k', hook: 'A hill on the left beside small (小) over sun (日) over small: a little light through a crack, a gap; 隙間.', like: '際' },
+  { k: '塞', r: 'soku', mean: 'to block', line: 'fusagu_k', hook: 'Like cold (寒) with earth (土) at the bottom: earth packed into the cold cracks, to block; 塞ぐ.', like: '寒' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
