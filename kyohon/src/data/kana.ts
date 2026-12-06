@@ -1656,6 +1656,15 @@ export const KANJI: Kana[] = [
   { k: '暇', r: 'ka', mean: 'free time', line: 'hima_k', hook: 'Sun (日) beside the borrowed part of temporary (仮): borrowed days, free time.', like: '仮' },
   { k: '縁', r: 'en', mean: 'edge, fate', line: 'en_k', hook: 'Thread (糸) beside a wild pig: the edge thread that ties things together, a bond, fate.', like: '緑' },
   { k: '喫', r: 'kitsu', mean: 'to drink, to take in', line: 'kissaten_k', hook: 'Mouth (口) beside a carved tally over big (大): a mouth taking things in, to drink.' },
+  { k: '輩', r: 'hai', mean: 'fellow, generation', line: 'kouhai_k', hook: 'Not (非) over vehicle (車): carts lined up in a row, people of the same rank or year.', like: '輝' },
+  { k: '刷', r: 'satsu', mean: 'to print', line: 'insatsu_k', hook: 'A body bent over cloth beside a knife: wiping and pressing a block, to print.', like: '刺' },
+  { k: '黙', r: 'moku', mean: 'silent', line: 'damaru_k', hook: 'Black (黒) over a dog (犬): a black dog lying still in the dark, silent.', like: '黒' },
+  { k: '岳', r: 'gaku', mean: 'high mountain', line: 'sangaku_k', hook: 'Hill (丘) over mountain (山): mountain piled on hill, a high peak.', like: '丘' },
+  { k: '奇', r: 'ki', mean: 'strange', line: 'kiseki_k', hook: 'Big (大) over can (可): something so big you can hardly believe it, strange; 奇跡 is a miracle.', like: '寄' },
+  { k: '朗', r: 'rō', mean: 'bright, cheerful', line: 'hogaraka_k', hook: 'Good (良) beside moon (月): a good bright moon, clear and cheerful.', like: '郎' },
+  { k: '憶', r: 'oku', mean: 'to remember', line: 'kioku_k', hook: 'Heart beside idea (意): an idea kept in the heart, memory.', like: '億' },
+  { k: '卓', r: 'taku', mean: 'table', line: 'shokutaku_k', hook: 'Early (早) with a mark on top: a raised flat top, a table.', like: '早' },
+  { k: '溶', r: 'yō', mean: 'to melt', line: 'tokeru_k', hook: 'Water beside contain (容): something taken into water, to melt, to dissolve.', like: '容' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
