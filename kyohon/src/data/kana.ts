@@ -2142,6 +2142,15 @@ export const KANJI: Kana[] = [
   { k: '扶', r: 'fu', mean: 'to support', line: 'fuyou_k', hook: 'Hand on the left beside husband (夫): a hand that holds someone up, to support; 扶養.', like: '夫' },
   { k: '俸', r: 'hō', mean: 'salary', line: 'nenpou_k', hook: 'Person beside offer (奉): what is offered to a person for their work, a salary; 年俸.', like: '奉' },
   { k: '諮', r: 'shi', mean: 'to consult', line: 'shimon_k', hook: 'Words (言) beside next (次) over mouth (口): asking one mouth after the next, to consult; 諮問.', like: '資' },
+  { k: '隻', r: 'seki', mean: 'counter for ships', line: 'nisseki_k', hook: 'A bird shape over a hand shape: one bird held in one hand, a single one; ships are counted with it, 二隻.', like: '集' },
+  { k: '旋', r: 'sen', mean: 'to circle', line: 'senkai_k', hook: 'A flag shape beside a foot shape: a flag that turns as you walk round it, to circle; 旋回.', like: '旅' },
+  { k: '把', r: 'ha', mean: 'to grasp', line: 'haaku_k', hook: 'Hand on the left beside a coiled snake shape: grabbing hold tight, to grasp; 把握.', like: '肥' },
+  { k: '畿', r: 'ki', mean: 'area round the capital', line: 'kinki_k', hook: 'How many (幾) with a field (田) tucked inside: the fields round the old capital; 近畿.', like: '機' },
+  { k: '后', r: 'kō', mean: 'empress', line: 'kougou_k', hook: 'A bent cliff shape over mouth (口): the voice heard from on high, the empress; 皇后.', like: '石' },
+  { k: '陵', r: 'ryō', mean: 'imperial tomb, hill', line: 'goryou_k', hook: 'A hill shape on the left beside a tall mound shape: a great burial hill; 御陵.', like: '陸' },
+  { k: '轄', r: 'katsu', mean: 'to control', line: 'kankatsu_k', hook: 'Car (車) beside harm (害): the pin that keeps a cart from coming to harm, control; 管轄.', like: '割' },
+  { k: '枢', r: 'sū', mean: 'pivot, core', line: 'chuusuu_k', hook: 'Tree (木) beside district (区): the wooden pivot at the centre of the district, the core; 中枢.', like: '区' },
+  { k: '辱', r: 'joku', mean: 'humiliation', line: 'kutsujoku_k', hook: 'A shell-like shape over inch (寸): a hand pressing you down, humiliation; 屈辱.', like: '唇' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
