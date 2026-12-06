@@ -2196,6 +2196,15 @@ export const KANJI: Kana[] = [
   { k: '嚇', r: 'kaku', mean: 'to threaten', line: 'ikaku_k', hook: 'Mouth (口) beside two red (赤) shapes: a red-faced shout, to threaten; 威嚇.', like: '赤' },
   { k: '謹', r: 'kin', mean: 'respectful, careful', line: 'tsutsushinde_k', hook: 'Words (言) beside the left side of work hard (勤): words chosen with great care, respectfully; 謹んで.', like: '勤' },
   { k: '款', r: 'kan', mean: 'clause, article', line: 'yakkan_k', hook: 'A soldier shape over show (示) beside lack (欠): each point shown in a list, a clause; 約款.', like: '欠' },
+  { k: '坑', r: 'kō', mean: 'pit, shaft', line: 'koudou_k', hook: 'Earth (土) beside a tall neck shape: a narrow shaft cut deep into the earth, a pit; 坑道, a mine tunnel.', like: '抗' },
+  { k: '囚', r: 'shū', mean: 'prisoner', line: 'shuujin_k', hook: 'A person (人) shut inside a box: someone locked in, a prisoner; 囚人.', like: '因' },
+  { k: '鋳', r: 'chū', mean: 'to cast metal', line: 'chuuzou_k', hook: 'Metal (金) beside long life (寿): metal poured into a mould to last for ever, casting; 鋳造.', like: '寿' },
+  { k: '桟', r: 'san', mean: 'plank bridge', line: 'sanbashi_k', hook: 'Tree (木) beside the right side of shallow (浅): wooden planks laid over the shallows, a jetty; 桟橋.', like: '浅' },
+  { k: '叙', r: 'jo', mean: 'to describe', line: 'jojou_k', hook: 'Spare (余) beside a hand shape: laying out what you have, setting it down in words; 叙情, lyrical feeling.', like: '余' },
+  { k: '寡', r: 'ka', mean: 'few', line: 'kamoku_k', hook: 'Roof over a head shape over a blade shape: few people under one roof, and few words; 寡黙, quiet.', like: '寒' },
+  { k: '嬢', r: 'jō', mean: 'young woman', line: 'ojousan_k', hook: 'Woman (女) beside the right side of yield (譲): a polite young woman; お嬢さん.', like: '譲' },
+  { k: '庸', r: 'yō', mean: 'ordinary', line: 'bonyou_k', hook: 'A roof-like shape over a hand holding a pole over use (用): things for everyday use, ordinary; 凡庸, mediocre.', like: '康' },
+  { k: '惧', r: 'gu', mean: 'to fear', line: 'kigu_k', hook: 'Heart on the left beside tool (具): a heart gripped tight, fear; 危惧.', like: '具' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
