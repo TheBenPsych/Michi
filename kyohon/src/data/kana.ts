@@ -1674,6 +1674,15 @@ export const KANJI: Kana[] = [
   { k: '猛', r: 'mō', mean: 'fierce', line: 'mouretsu_k', hook: 'Animal beside a child (子) over a dish: a beast guarding its young and its food, fierce.' },
   { k: '烈', r: 'retsu', mean: 'violent', line: 'kyouretsu_k', hook: 'Row (列) over fire: rows of flames, violent and intense.', like: '列' },
   { k: '漏', r: 'rō', mean: 'to leak', line: 'amamori_k', hook: 'Water beside a roof over rain (雨): rain getting in under the roof, to leak.', like: '雨' },
+  { k: '竜', r: 'ryū', mean: 'dragon', line: 'kyouryuu_k', hook: 'Stand (立) over a long coiled body with a tail: a dragon rearing up.', like: '立' },
+  { k: '麻', r: 'asa', mean: 'hemp, linen', line: 'asa_k', hook: 'Two bundles of plants drying under a roof: hemp, made into linen.', like: '林' },
+  { k: '繁', r: 'han', mean: 'thriving', line: 'hanjou_k', hook: 'Every (毎) and a busy hand over thread (糸): threads multiplying everywhere, thriving.', like: '敏' },
+  { k: '摩', r: 'ma', mean: 'to rub', line: 'masatsu_k', hook: 'Hemp (麻) over a hand (手): rubbing fibres by hand, friction.', like: '麻' },
+  { k: '秩', r: 'chitsu', mean: 'order', line: 'chitsujo_k', hook: 'Grain beside lose (失): grain counted so none is lost, order.', like: '失' },
+  { k: '裂', r: 'retsu', mean: 'to split', line: 'bunretsu_k', hook: 'Row (列) over clothing (衣): cloth torn into strips, to split.', like: '烈' },
+  { k: '聖', r: 'sei', mean: 'holy', line: 'seichi_k', hook: 'Ear (耳) and mouth (口) over a king (王): one who hears and speaks for heaven, holy.', like: '望' },
+  { k: '仙', r: 'sen', mean: 'hermit', line: 'sennin_k', hook: 'A person beside a mountain (山): someone who lives up in the hills, a hermit sage.', like: '山' },
+  { k: '貫', r: 'kan', mean: 'to pierce', line: 'tsuranuku_k', hook: 'A cord threaded through a money shell (貝): to pierce right through.', like: '慣' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
