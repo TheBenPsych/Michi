@@ -1899,6 +1899,15 @@ export const KANJI: Kana[] = [
   { k: '羨', r: 'sen', mean: 'envy', line: 'urayamashii_k', hook: 'A sheep (羊) over a mouth watering: wishing you had what someone else has, envy; 羨ましい.' },
   { k: '慕', r: 'bo', mean: 'to adore', line: 'shitau_k', hook: 'Grass and sun over a heart at the bottom: a warm heart turned toward someone, to look up to; 慕う.', like: '墓' },
   { k: '瞳', r: 'dō', mean: 'pupil of the eye', line: 'hitomi_k', hook: 'Eye (目) beside child (童): the small dark child at the centre of the eye, the pupil; 瞳.', like: '童' },
+  { k: '煩', r: 'han', mean: 'annoying', line: 'urusai_k', hook: 'Fire beside a head: a hot, aching head, everything grating on you; 煩い, noisy and annoying.' },
+  { k: '嗜', r: 'shi', mean: 'to enjoy a little', line: 'tashinamu_k', hook: 'A mouth beside old (老) over sun: an old, wise mouth that enjoys just a little; 嗜む.' },
+  { k: '怠', r: 'tai', mean: 'to be lazy', line: 'namakeru_k', hook: 'A stand (台) over heart (心): a heart that just sits on its stand, to slack off; 怠ける.', like: '急' },
+  { k: '嗅', r: 'kyū', mean: 'to sniff', line: 'kagu_k', hook: 'A mouth beside a nose (自) over a big dog: sniffing like a dog; 嗅ぐ.' },
+  { k: '瞼', r: 'mabuta', mean: 'eyelid', line: 'mabuta_k', hook: 'Eye (目) beside the shape in check (検): the lid that checks the eye shut, the eyelid; 瞼.', like: '検' },
+  { k: '膜', r: 'maku', mean: 'membrane', line: 'komaku_k', hook: 'Flesh (月) beside the shape in curtain (幕): a thin curtain of flesh, a membrane; 鼓膜, the eardrum.', like: '幕' },
+  { k: '慨', r: 'gai', mean: 'deep feeling', line: 'kangai_k', hook: 'Heart on the left beside already (既): the heart full of what has already passed; 感慨.', like: '概' },
+  { k: '愁', r: 'shū', mean: 'sorrow', line: 'kyoushuu_k', hook: 'Autumn (秋) over heart (心): the quiet sad heart of autumn; 郷愁, nostalgia.', like: '秋' },
+  { k: '綻', r: 'tan', mean: 'to come apart', line: 'hokorobiru_k', hook: 'Thread (糸) beside settled (定): settled stitches coming loose, to come apart at the seams; 綻びる.', like: '定' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
