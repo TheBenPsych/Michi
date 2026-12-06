@@ -2349,10 +2349,32 @@ export const KANJI: Kana[] = [
   { k: '摯', r: 'shi', mean: 'earnest', line: 'shinshi12_k', hook: 'Hold on (執) over hand (手): holding on with both hands, earnest; 真摯.', like: '執' },
   { k: '苛', r: 'ka', mean: 'harsh', line: 'iradatsu_k', hook: 'Grass on top over can (可): grass that pricks, harsh, to torment; 苛立つ.', like: '可' },
   { k: '恣', r: 'shi', mean: 'selfish, as you please', line: 'shiiteki_k', hook: 'Next (次) over heart (心): the heart doing whatever it wants next, as you please; 恣意的.', like: '姿' },
+  { k: '逓', r: 'tei', mean: 'to relay, pass on', line: 'teishin_k', hook: 'The moving road from 送 carrying a small bent shape: passing things along in turn, to relay; 逓信, the old post.', like: '送' },
+  { k: '吏', r: 'ri', mean: 'official', line: 'kanri12_k', hook: 'One (一) over history (史): the person who writes the history down, an official; 官吏.', like: '史' },
+  { k: '租', r: 'so', mean: 'rice tax', line: 'sozei_k', hook: 'The grain on the left side of 私 beside 且: grain piled up and handed over, a rice tax; 租税.', like: '祖' },
+  { k: '嫡', r: 'chaku', mean: 'rightful heir', line: 'chakunan_k', hook: 'Woman (女) beside the right side of 適: the proper wife’s child, the rightful heir; 嫡男.', like: '適' },
+  { k: '嗣', r: 'shi', mean: 'to succeed, heir', line: 'koushi_k', hook: 'Mouth (口) and book (冊) beside officer (司): the family records carried on, an heir; 後嗣.', like: '司' },
+  { k: '附', r: 'fu', mean: 'to attach, give', line: 'kifu_k', hook: 'The hill on the left side of 陸 beside attach (付): to attach, to give; 寄附.', like: '付' },
+  { k: '勃', r: 'botsu', mean: 'sudden, to burst out', line: 'boppatsu_k', hook: 'Power (力) on the right of a shape like 字 with a cross on top: power bursting out all at once; 勃発.', like: '効' },
+  { k: '毀', r: 'ki', mean: 'to break, damage', line: 'meiyokison_k', hook: 'Mortar (臼) over earth (土) beside the right side of 投: striking and breaking; 毀損.', like: '殿' },
+  { k: '弐', r: 'ni', mean: 'two (formal)', line: 'niman12_k', hook: 'Two (二) inside the shape of 式: the formal two written on money so nobody can change it; 弐万円.', like: '式' },
+  { k: '陪', r: 'bai', mean: 'to sit beside, attend', line: 'baishin_k', hook: 'The hill on the left side of 陸 beside the right side of 倍: sitting beside someone to help, to attend; 陪審, a jury.', like: '倍' },
+  { k: '拷', r: 'gō', mean: 'to beat', line: 'goumon_k', hook: 'A hand on the left beside think (考): a hand that beats someone to make them talk; 拷問, torture.', like: '考' },
+  { k: '錮', r: 'ko', mean: 'to shut in', line: 'kinko12_k', hook: 'Metal (金) beside hard (固): shut in hard behind metal; 禁錮, prison.', like: '固' },
+  { k: '泌', r: 'hitsu', mean: 'to seep out', line: 'hinyouki_k', hook: 'Water on the left beside surely (必): water that surely comes out, to seep; 泌尿器科.', like: '必' },
+  { k: '塡', r: 'ten', mean: 'to fill in', line: 'hoten_k', hook: 'Earth (土) beside true (真): earth packed in until it is true and level, to fill; 補塡.', like: '慎' },
+  { k: '淫', r: 'in', mean: 'too much, excess', line: 'inu_k', hook: 'Water on the left beside a hand over a shape like 王: water that keeps coming, too much; 淫雨, endless rain.', like: '浮' },
+  { k: '帥', r: 'sui', mean: 'commander', line: 'sousui_k', hook: 'The left side of 師 beside cloth (巾): the one who carries the army’s flag, a commander; 総帥.', like: '師' },
+  { k: '屯', r: 'ton', mean: 'to camp, station', line: 'chuutonchi_k', hook: 'Like 純 without its thread: a sprout pushing up through one line, soldiers camped in one place; 駐屯地.', like: '純' },
+  { k: '殉', r: 'jun', mean: 'to die for', line: 'junshoku_k', hook: 'The left side of 死 beside ten days (旬): to give your life for something; 殉職.', like: '旬' },
+  { k: '怨', r: 'en', mean: 'grudge', line: 'urami12_k', hook: 'Evening (夕) and a curled shape over heart (心): a heart curled up at night around a grudge; 怨み.', like: '怒' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
-export const kanaOf = (k: string) => EVERYKANA.find((x) => x.k === k)!;
+const BY_K = new Map<string, Kana>();
+for (const x of EVERYKANA) if (!BY_K.has(x.k)) BY_K.set(x.k, x);
+/** Look up a letter or kanji. A map, not a scan: with 2,000+ kanji a linear find made every quiz card slow. */
+export const kanaOf = (k: string) => BY_K.get(k)!;
 export const ROW_NAMES = ['vowels', 'k row', 's row', 't row', 'n row', 'h row', 'm row', 'y row', 'r row', 'w row and n'];
 /** Is this letter katakana? (ー counts as katakana.) */
 export const isKata = (k: string) => /[ァ-ヶー]/.test(k);
