@@ -2,7 +2,7 @@
  * dictation of lines already met, and the sound lab (long vowels, small っ, ゅ/ゆ). All practice: nothing changes memory strength. */
 import { h, ic, clear } from './ui';
 import { show, runSession, Card } from './engine';
-import { S, slip } from './store';
+import { S, slip, save, today } from './store';
 import { L, STEP_ITEMS, where, GRAMMAR } from './data/content';
 import { hira } from './data/kana';
 import { tokenize, ruby, toKana } from './dict';
@@ -30,15 +30,33 @@ function diaryList() {
 }
 export function library() {
   show(top('Library', practiceHub), h('div', { class: 'pg' },
-    h('p', { class: 'p' }, 'Short stories written for each stage of the course, read aloud by Nanami and Keita. Read for the gist: tap any word you need, then two quick questions.'),
+    h('p', { class: 'p' }, 'Stories written for each stage of the course, from a few lines to a few pages, read aloud by Nanami and Keita. Read for the gist and tap any word you need. Tap “I’ve finished reading” to see your speed, then reread it in a few days to watch it climb.'),
+    speedCard(),
     h('button', { class: 'rowcard', onclick: radio }, h('span', { class: 'ib listen' }, ic('sound')), h('span', { class: 'tx' }, h('b', null, 'Shirube radio'), h('span', { class: 'hint' }, 'Everything you have finished, played back to back, hands-free'))),
     diaryDone().length ? h('p', { class: 'ey' }, 'Mika’s diary') : null, diaryDone().length ? diaryList() : null,
     h('p', { class: 'ey' }, 'Stories'),
     h('div', { class: 'list2 plist' }, ...TEXTS.map((t) => h('button', { class: 'li', disabled: !open(t.step), onclick: () => open(t.step) && readStory(t) },
-      h('span', { class: 'shw wide' }, open(t.step) ? ja(t.title) : h('span', null, t.en), h('span', { class: 'hint' }, open(t.step) ? t.en : `Opens at chapter ${chOf(t.step)}`)), open(t.step) ? ic('chev', 'ico') : h('span', { class: 'hint' }, 'Later'))))));
+      h('span', { class: 'shw wide' }, open(t.step) ? ja(t.title) : h('span', null, t.en), h('span', { class: 'hint' }, open(t.step) ? `${t.en} · ${jaLen(t)} characters${reads(t.id).length ? ` · read ${reads(t.id).length}×` : ''}` : `Opens at chapter ${chOf(t.step)}`)), open(t.step) ? ic('chev', 'ico') : h('span', { class: 'hint' }, 'Later'))))));
+}
+/* Reading speed and the reread ladder: each finished read is timed (characters a minute); the same story read again a few
+ * days later shows the speed climbing. Three reads of a story complete its ladder. */
+const jaLen = (t: Txt) => t.s.reduce((n, [j]) => n + j.replace(/[\s。、「」！？…・]/g, '').length, 0);
+const reads = (id: string) => S.reads[id] ?? [];
+const REREAD_DAYS = 2;
+/** Stories read once or twice, last read at least two days ago: due for a faster reread. */
+const rereadDue = () => TEXTS.filter((t) => { const r = reads(t.id); return r.length > 0 && r.length < 3 && today() - r[r.length - 1][0] >= REREAD_DAYS; });
+let timing: { id: string; at: number } | null = null;
+function speedCard() {
+  const all = Object.values(S.reads).flat();
+  if (!all.length) return null;
+  const last = all.reduce((a, b) => (b[0] >= a[0] ? b : a)), best = Math.max(...all.map((x) => x[1])), due = rereadDue();
+  return h('div', { class: 'card' }, h('b', null, `Reading speed: about ${last[1]} characters a minute`),
+    h('span', { class: 'hint' }, `Best ${best} · ${all.length} timed read${all.length === 1 ? '' : 's'}. Native readers manage 400 to 600; rereading the same story is the fastest way up.`),
+    ...(due.length ? [h('p', { class: 'ey' }, 'Ready to reread'), h('div', { class: 'chips' }, ...due.map((t) => h('button', { class: 'chip', onclick: () => readStory(t) }, ja(t.title), ` · read ${reads(t.id).length + 1} of 3`)))] : []));
 }
 export function readStory(t: Txt) {
-  const body = h('div', { class: 'pg rdpg' }), v = show(top(t.title, library), body);
+  const body = h('div', { class: 'pg rdpg' }), v = show(top(t.title, () => { timing = null; library(); }), body);
+  if (!timing || timing.id !== t.id || Date.now() - timing.at > 45 * 60000) timing = { id: t.id, at: Date.now() };
   let stop = false;
   const all = async () => { stop = false; for (let i = 0; i < t.s.length && !stop; i++) { await playClip(`lb_${t.id}_${i}`, t.voice); } };
   withDict(body, () => {
@@ -47,8 +65,25 @@ export function readStory(t: Txt) {
     textView(v, body, t.s.map((x) => x[0]), () => readStory(t), (i) => play(`lb_${t.id}_${i}`, t.voice));
     const en = h('div', { class: 'note', hidden: true }, ...t.s.map((x) => h('p', null, x[1])));
     body.append(h('button', { class: 'link c', onclick: () => { en.hidden = !en.hidden; } }, 'Show or hide the English'), en,
-      h('button', { class: 'btn', onclick: () => storyQs(t) }, 'Two quick questions'));
+      finishBtn(t), h('button', { class: 'btn ghost', onclick: () => storyQs(t) }, 'Quick questions'));
   });
+}
+/** "I've finished reading": time the read, save it, and show the speed and where this story is on its reread ladder. */
+function finishBtn(t: Txt) {
+  const out = h('div');
+  const b = h('button', { class: 'btn', onclick: () => {
+    if (!timing) return;
+    const secs = (Date.now() - timing.at) / 1000; timing = null; b.remove();
+    if (secs < 15) { out.append(h('p', { class: 'hint c' }, 'That was too quick to time. Next time read it through, then tap the button.')); return; }
+    const cpm = Math.round(jaLen(t) / (secs / 60)), prev = reads(t.id);
+    if (cpm > 1200) { out.append(h('p', { class: 'hint c' }, `That works out at ${cpm} characters a minute, faster than native readers, so it looks like a skim. Not saved.`)); return; }
+    S.reads[t.id] = [...prev, [today(), cpm]]; save();
+    const n = S.reads[t.id].length, before = prev.at(-1)?.[1];
+    out.append(h('div', { class: 'note' }, h('b', null, `About ${cpm} characters a minute`),
+      h('p', null, before ? (cpm > before ? `Faster than last time (${before}). That’s the reread effect: the words are becoming automatic.` : `Last time: ${before}. Speed varies; what counts is the trend.`) : 'Your first timed read of this story.'),
+      h('p', { class: 'hint' }, n >= 3 ? 'Reread ladder done for this story.' : `Read ${n} of 3. Come back in ${REREAD_DAYS} days and read it again, a little faster, without the English.`)));
+  } }, 'I’ve finished reading');
+  return h('div', null, b, out);
 }
 function storyQs(t: Txt) {
   const cards: Card[] = t.q.map(([q, opts, ok]) => ({
