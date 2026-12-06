@@ -1872,6 +1872,15 @@ export const KANJI: Kana[] = [
   { k: '藍', r: 'ai', mean: 'indigo', line: 'aizome_k', hook: 'Grass over a person looking into a bowl: the plant that turns the dye bowl deep blue, indigo; 藍染め.' },
   { k: '繕', r: 'zen', mean: 'to mend', line: 'tsukurou_k', hook: 'Thread (糸) beside good (善): making cloth good again with thread, to mend; 繕う.', like: '善' },
   { k: '墨', r: 'boku', mean: 'ink', line: 'suibokuga_k', hook: 'Black (黒) over earth (土): black earth ground with water, ink; 水墨画, ink painting.', like: '黒' },
+  { k: '繭', r: 'mayu', mean: 'cocoon', line: 'mayu_k2', hook: 'Grass over a frame holding thread (糸) and an insect (虫): the case a silkworm spins around itself, a cocoon; 繭.' },
+  { k: '紡', r: 'bō', mean: 'to spin', line: 'tsumugu_k', hook: 'Thread (糸) beside direction (方): drawing fibre out in one direction, to spin thread; 紡ぐ.', like: '防' },
+  { k: '桑', r: 'kuwa', mean: 'mulberry', line: 'kuwa_k', hook: 'Three hands over a tree (木): a tree picked bare by many hands to feed silkworms, the mulberry; 桑.' },
+  { k: '悼', r: 'tō', mean: 'to mourn', line: 'tsuitou_k', hook: 'Heart on the left beside a raised table (卓): a heart set high on the altar, to mourn; 追悼.', like: '卓' },
+  { k: '逝', r: 'sei', mean: 'to pass away', line: 'seikyo_k', hook: 'The road beside to break (折): to break away from the road of life, to pass away; 逝去.', like: '折' },
+  { k: '慈', r: 'ji', mean: 'tender love', line: 'itsukushimu_k', hook: 'Two small twists of thread over heart (心): a heart tied gently to others, tender love; 慈しむ, to cherish.' },
+  { k: '棟', r: 'tō', mean: 'building wing', line: 'higashitou_k', hook: 'Tree (木) beside east (東): the long main roof beam, and the building under it; 東棟, the east wing.', like: '東' },
+  { k: '廊', r: 'rō', mean: 'corridor', line: 'rouka_k', hook: 'A wide roof over a young man (郎): the covered way people walk along, a corridor; 廊下.', like: '郎' },
+  { k: '彫', r: 'chō', mean: 'to carve', line: 'choukoku_k', hook: 'Around (周) beside three chisel cuts: cutting all the way round, to carve; 彫刻, sculpture.', like: '周' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
