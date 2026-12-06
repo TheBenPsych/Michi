@@ -1908,6 +1908,15 @@ export const KANJI: Kana[] = [
   { k: '慨', r: 'gai', mean: 'deep feeling', line: 'kangai_k', hook: 'Heart on the left beside already (既): the heart full of what has already passed; 感慨.', like: '概' },
   { k: '愁', r: 'shū', mean: 'sorrow', line: 'kyoushuu_k', hook: 'Autumn (秋) over heart (心): the quiet sad heart of autumn; 郷愁, nostalgia.', like: '秋' },
   { k: '綻', r: 'tan', mean: 'to come apart', line: 'hokorobiru_k', hook: 'Thread (糸) beside settled (定): settled stitches coming loose, to come apart at the seams; 綻びる.', like: '定' },
+  { k: '尼', r: 'ni', mean: 'nun', line: 'amadera_k', hook: 'A bent body over a person kneeling low: a woman who has bowed out of the world, a nun; 尼寺.', like: '泥' },
+  { k: '篤', r: 'toku', mean: 'deep, sincere', line: 'atsui_k', hook: 'Bamboo over a horse (馬): a steady, trusty horse, deep and sincere; 篤い.' },
+  { k: '媛', r: 'hime', mean: 'princess', line: 'ehime_k', hook: 'Woman (女) beside a hand reaching to help: a fine young lady, a princess; 愛媛.', like: '援' },
+  { k: '傲', r: 'gō', mean: 'arrogant', line: 'gouman_k', hook: 'A person beside a proud figure strutting about: a person who looks down on others; 傲慢, arrogant.' },
+  { k: '侮', r: 'bu', mean: 'to look down on', line: 'anadoru_k', hook: 'A person beside every (毎): a person who looks down on everyone, to underestimate; 侮る.', like: '海' },
+  { k: '遜', r: 'son', mean: 'humble', line: 'kenson_k', hook: 'The road beside grandchild (孫): stepping back like a polite grandchild, humble; 謙遜.', like: '孫' },
+  { k: '踵', r: 'kakato', mean: 'heel', line: 'kakato_k', hook: 'Foot (足) beside heavy (重): the heavy back of the foot, the heel; 踵.', like: '腫' },
+  { k: '頰', r: 'hoo', mean: 'cheek', line: 'hoo_k', hook: 'A narrow pinched shape beside a head: the soft round side of the face, the cheek; 頰.' },
+  { k: '顎', r: 'ago', mean: 'jaw', line: 'ago_k', hook: 'Two mouths over a curved hinge, beside a head: the part of the face that opens wide, the jaw; 顎.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
