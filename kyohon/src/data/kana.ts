@@ -1962,6 +1962,15 @@ export const KANJI: Kana[] = [
   { k: '虐', r: 'gyaku', mean: 'cruel', line: 'gyakutai_k', hook: 'A tiger’s head over a clawing shape: claws used on the weak, cruelty; 虐待.', like: '虚' },
   { k: '媒', r: 'bai', mean: 'go-between', line: 'baikai_k', hook: 'Woman (女) beside the right side of plot (謀): the woman who plans a match, a go-between; now anything that carries something across, 媒介.', like: '謀' },
   { k: '貞', r: 'tei', mean: 'loyal, true', line: 'futekusareru_k', hook: 'A small mark over shell (貝): a true, loyal heart; 不貞腐れる, to sulk.' },
+  { k: '菓', r: 'ka', mean: 'sweets', line: 'wagashi_k', hook: 'Grass over fruit (果): sweets that were once made from fruit and plants; 和菓子.', like: '果' },
+  { k: '幾', r: 'iku', mean: 'how many', line: 'ikutsu_k', hook: 'Two tiny threads over a guard with a spear, as in machine (機): counting the threads, how many?; 幾つ.', like: '機' },
+  { k: '筒', r: 'tō', mean: 'tube', line: 'tsutsu_k', hook: 'Bamboo over same (同): bamboo that is the same all the way through, a tube; 筒.', like: '同' },
+  { k: '伺', r: 'shi', mean: 'to visit, to ask (humble)', line: 'ukagau_k', hook: 'Person beside manage (司): a person coming humbly to the manager, to call on or to ask; 伺う.', like: '司' },
+  { k: '召', r: 'shō', mean: 'to summon', line: 'meshiagaru_k', hook: 'Sword (刀) over mouth (口): a voice that calls with authority, to summon; 召し上がる, to eat (respectful).', like: '招' },
+  { k: '畜', r: 'chiku', mean: 'livestock', line: 'chikusan_k', hook: 'Dark (玄) over field (田): the dark shapes of animals kept in the field, livestock; 畜産.', like: '蓄' },
+  { k: '濯', r: 'taku', mean: 'to wash', line: 'sentakuki_k', hook: 'Water beside the right side of weekday (曜): water that the wings of a bird splash about, washing; 洗濯機.', like: '曜' },
+  { k: '滴', r: 'teki', mean: 'a drop', line: 'shitataru_k', hook: 'Water beside the right side of enemy (敵): one drop at a time; 滴る, to drip.', like: '敵' },
+  { k: '鈍', r: 'don', mean: 'dull', line: 'nibui_k', hook: 'Metal (金) beside a shape of a shoot just sprouting: a blade that has not grown sharp, dull; 鈍い.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
