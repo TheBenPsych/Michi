@@ -1971,6 +1971,15 @@ export const KANJI: Kana[] = [
   { k: '濯', r: 'taku', mean: 'to wash', line: 'sentakuki_k', hook: 'Water beside the right side of weekday (曜): water that the wings of a bird splash about, washing; 洗濯機.', like: '曜' },
   { k: '滴', r: 'teki', mean: 'a drop', line: 'shitataru_k', hook: 'Water beside the right side of enemy (敵): one drop at a time; 滴る, to drip.', like: '敵' },
   { k: '鈍', r: 'don', mean: 'dull', line: 'nibui_k', hook: 'Metal (金) beside a shape of a shoot just sprouting: a blade that has not grown sharp, dull; 鈍い.' },
+  { k: '睡', r: 'sui', mean: 'sleep', line: 'suimin_k', hook: 'Eye (目) beside a shape of something drooping down: eyelids drooping, sleep; 睡眠.' },
+  { k: '憎', r: 'zō', mean: 'to hate', line: 'nikumenai_k', hook: 'Heart beside the right side of increase (増): a feeling that keeps growing, hate; 憎めない, impossible to dislike.', like: '増' },
+  { k: '潔', r: 'ketsu', mean: 'pure, clean', line: 'seiketsu_k', hook: 'Water beside the top of pledge (契) over thread (糸): thread washed until it is pure; 清潔.', like: '契' },
+  { k: '眼', r: 'gan', mean: 'eye', line: 'manako_k', hook: 'Eye (目) beside the right side of root (根): the root of seeing, the eyeball; 眼.', like: '根' },
+  { k: '脂', r: 'shi', mean: 'fat, grease', line: 'aburakkoi_k', hook: 'Flesh (月) beside tasty (旨): the tasty part of the meat, fat; 脂っこい.', like: '指' },
+  { k: '臭', r: 'shū', mean: 'smell', line: 'kusai_k', hook: 'Self (自), drawn as a nose, over big (大): a big nose catching a smell; 臭い.' },
+  { k: '肯', r: 'kō', mean: 'to agree', line: 'kouteiteki_k', hook: 'Stop (止) over flesh (月): the body stops and nods, to agree; 肯定的.' },
+  { k: '巧', r: 'kō', mean: 'skilful', line: 'takumi_k', hook: 'Craft (工) beside a bent, careful line: a skilled craftsman’s hand; 巧み.', like: '功' },
+  { k: '麗', r: 'rei', mean: 'beautiful', line: 'karei_k', hook: 'A deer (鹿) with a pair of ornaments on its antlers: lovely and elegant; 華麗.', like: '鹿' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
