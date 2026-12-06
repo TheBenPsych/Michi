@@ -2241,6 +2241,15 @@ export const KANJI: Kana[] = [
   { k: '遵', r: 'jun', mean: 'to obey', line: 'junshu_k', hook: 'Respect (尊) on a moving road: walking the way you respect, to obey; 遵守.', like: '尊' },
   { k: '捗', r: 'choku', mean: 'to make progress', line: 'shinchoku_k', hook: 'A hand on the left beside walk (歩): work moving forward step by step, progress; 進捗.', like: '歩' },
   { k: '頓', r: 'ton', mean: 'to arrange, suddenly', line: 'seiton_k', hook: 'A bent sprout beside the right side of about (頃): a head bowed over the desk, putting things in order; 整頓.', like: '頃' },
+  { k: '麓', r: 'roku', mean: 'foot of a mountain', line: 'sanroku_k', hook: 'Woods (林) over deer (鹿): where the deer come down out of the woods, the foot of a mountain; 山麓.', like: '鹿' },
+  { k: '凄', r: 'sei', mean: 'chilling, tremendous', line: 'sugoi_k', hook: 'Two drops of ice beside wife (妻): a chill that makes you shiver, tremendous; 凄い.', like: '妻' },
+  { k: '爽', r: 'sō', mean: 'refreshing', line: 'sawayaka_k', hook: 'Big (大) with four small crosses: a wide space with the wind blowing through, refreshing; 爽やか.', like: '奏' },
+  { k: '曖', r: 'ai', mean: 'dim, vague', line: 'aimai_k', hook: 'Sun (日) beside love (愛): the sun behind a haze of love, unclear; 曖昧.', like: '愛' },
+  { k: '昧', r: 'mai', mean: 'dark, lost in', line: 'zanmai_k', hook: 'Sun (日) beside not yet (未): the sun not yet up, dim; 曖昧, and 三昧, lost in something.', like: '味' },
+  { k: '憬', r: 'kei', mean: 'to yearn', line: 'shoukei_k', hook: 'Heart on the left beside view (景): a heart drawn to a fine view, yearning; 憧憬.', like: '景' },
+  { k: '賦', r: 'fu', mean: 'to levy, instalment', line: 'geppu_k', hook: 'Shell (貝), money, beside military (武): money taken in by force, a levy, a payment; 月賦.', like: '武' },
+  { k: '箇', r: 'ka', mean: 'item, spot', line: 'kasho_k', hook: 'Bamboo on top over hard (固): a counter for hard little things, a spot; 箇所.', like: '個' },
+  { k: '桁', r: 'keta', mean: 'beam, digit', line: 'keta_k', hook: 'Tree (木) beside go (行): beams laid side by side in a row, a digit; 桁.', like: '行' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
