@@ -5,7 +5,8 @@ import json, re
 
 items = json.load(open("src/data/aboutme.json", encoding="utf8"))
 lines = json.load(open("src/data/lines.json", encoding="utf8"))
-lines = {k: v for k, v in lines.items() if not k.startswith("me_")}
+keys = {t["key"] for t in items}
+lines = {k: v for k, v in lines.items() if not (k.startswith("me_") and k[3:].rsplit("_", 1)[0] in keys)}
 
 def line(ja, en, voice):
     return {"ja": ja, "tts": ja, "en": en, "chunks": [[ja, ""]], "heard": [ja], "voices": [voice]}

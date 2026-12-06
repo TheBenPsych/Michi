@@ -11,7 +11,7 @@ import { shuffle, pick } from './cards';
 import { tabs, kanaChart } from './screens';
 import { VERBS, VFORMS, VForm, conj, vclassNote, ADJS, AFORMS, AForm, aconj, COUNTERS, Counter, numKana, DAYS, MONTHS, minKana, hourKana } from './conj';
 import CLINIC from './data/clinic.json';
-import { library, realSpeed, dictation, soundLab, readStory, talk } from './listen';
+import { library, realSpeed, dictation, soundLab, readStory, talk, dictogloss } from './listen';
 import LIB from './data/library.json';
 import REALIA from './data/realia.json';
 import SIT from './data/situations.json';
@@ -19,6 +19,7 @@ import { realDocs, seasons, docPage } from './realia';
 import { pitchMirror, situations, typing, runSit } from './speak';
 import { walkTalk } from './extras';
 import { realTalk } from './beyond';
+import { speakUp, SPEAKUP_CH } from './speakup';
 
 const ja = (t: string, cls = '') => h('span', { class: `jp ${cls}`, lang: 'ja' }, t);
 const top = (title: string, back: () => void) => h('div', { class: 'top' }, h('button', { class: 'x', 'aria-label': 'Back', onclick: back }, ic('back', '')), h('h2', null, title), h('span', { class: 'sp' }));
@@ -50,12 +51,14 @@ function toolList(): Tool[] {
     { id: 'docs', k: '票', name: 'Real documents', sub: 'Menus, receipts, timetables, signs and forms as you will meet them in Japan', at: minStep(REALIA.docs), go: realDocs },
     { id: 'library', k: '読', name: 'Library', sub: 'Short stories about Mika’s street, read aloud, with the dictionary under your finger', at: minStep(LIB.texts), go: library },
     { id: 'dictation', k: '書', name: 'Dictation', sub: 'Hear a sentence you have met and type it; see exactly what you missed', at: minStep(LIB.texts), go: dictation },
+    { id: 'gloss', k: '聴', name: 'Dictogloss', sub: 'Hear a short passage twice, write it from memory, compare with the original', at: minStep(LIB.texts), go: dictogloss },
     { id: 'sound', k: '音', name: 'Sound lab', sub: 'おばさん or おばあさん? きて or きって? Train your ear for the small differences', at: kanaStep('っ'), go: soundLab },
     { id: 'seasons', k: '季', name: 'Seasons in Japan', sub: 'What people are doing this month, and what they say', at: kanaStep('っ'), go: seasons },
     { id: 'situations', k: '話', name: 'Situations', sub: 'Konbini, restaurant, station, clinic: answer out loud and the conversation follows you', at: minStep(SIT as { step: number }[]), go: situations },
-    { id: 'speed', k: '速', name: 'Real-speed listening', sub: 'The same conversation: textbook, natural speed, then in a noisy café', at: minStep(LIB.listen), go: realSpeed },
+    { id: 'speed', k: '速', name: 'Real-speed listening', sub: 'Conversations at textbook speed, natural speed, in a café and on the phone; one story told four ways', at: minStep(LIB.listen), go: realSpeed },
     { id: 'typing', k: '入', name: 'Typing trainer', sub: 'Type Japanese the real way and pick the right kanji', at: kanjiStep(15), go: typing },
     { id: 'walk', k: '歩', name: 'Walk and talk', sub: 'Hands-free: a question, a pause to answer out loud, then an answer. For walks and chores', at: STEPS.indexOf(CHAPTERS[6].steps.at(-1)!), go: walkTalk },
+    { id: 'speakup', k: '語', name: 'Speak up', sub: 'Longer talking: rapid answers, open topics, retell a story, describe what you can’t name', at: STEPS.indexOf(CHAPTERS[SPEAKUP_CH - 1].steps.at(-1)!), go: speakUp },
     { id: 'realtalk', k: '会', name: 'Real talk', sub: 'Prepare for a language-exchange call or tutor: questions, your answers, partner cards, tutor sheet', at: STEPS.indexOf(CHAPTERS[29].steps.at(-1)!), go: realTalk },
     { id: 'keigo', k: '敬', name: 'Keigo ladder', sub: 'One sentence from casual to respectful and humble', at: gStep('keigo'), go: () => keigo() },
   ];
@@ -85,8 +88,8 @@ const rowOf = (k: string, name: string, sub: string, go: () => void, isNew = fal
 const GROUPS: [string, string, string[]][] = [
   ['Letters and writing', 'read', ['kana', 'typing']],
   ['Grammar and forms', 'read', ['gym', 'clinic', 'keigo']],
-  ['Listening', 'listen', ['sound', 'dictation', 'speed']],
-  ['Speaking', 'speak', ['situations', 'pitch', 'walk', 'realtalk']],
+  ['Listening', 'listen', ['sound', 'dictation', 'gloss', 'speed']],
+  ['Speaking', 'speak', ['situations', 'speakup', 'pitch', 'walk', 'realtalk']],
   ['Reading', 'good', ['library', 'docs', 'seasons']],
 ];
 export function practiceHub() {

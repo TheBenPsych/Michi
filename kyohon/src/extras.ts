@@ -79,15 +79,16 @@ export function radio() {
 }
 
 /* ---------- Walk and talk ---------- */
-interface Prompt { q: Clip; en: string; a: Clip | null; mine?: string }
-function prompts(): Prompt[] {
+export interface Prompt { q: Clip; en: string; a: Clip | null; mine?: string }
+/** Questions from finished conversations and About-you answers, shuffled. */
+export function prompts(n = 12): Prompt[] {
   const out: Prompt[] = [];
   for (const n of CHAPTERS.map((_, i) => i + 1).filter(chDone)) {
     const c = CONVO[String(n)]; if (!c) continue;
     c.turns.forEach((t, i) => { const j = t.o.findIndex((o) => !o[0].includes(SLOT)); out.push({ q: [lineId(n - 1, `${i}_p`), c.voice], en: t.p[1], a: j >= 0 ? [lineId(n - 1, `${i}_${j}_me`), other(c.voice)] : null }); });
   }
   for (const t of ABOUTME) if (answerOf(t)) { const i = t.o?.findIndex((o) => o[0] === S.me[t.key]) ?? -1; out.push({ q: [`me_${t.key}_q`, 'm'], en: t.q[1], a: i >= 0 ? [`me_${t.key}_${i}`, 'f'] : null, mine: answerOf(t)! }); }
-  return out.sort(() => Math.random() - 0.5).slice(0, 12);
+  return out.sort(() => Math.random() - 0.5).slice(0, n);
 }
 export function walkTalk() {
   const ps = prompts();
