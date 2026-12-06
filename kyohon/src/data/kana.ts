@@ -2007,6 +2007,15 @@ export const KANJI: Kana[] = [
   { k: '犠', r: 'gi', mean: 'sacrifice', line: 'gisei_k', hook: 'Ox (牛) beside justice (義): an ox given up for what is right, a sacrifice; 犠牲.', like: '義' },
   { k: '牲', r: 'sei', mean: 'offering', line: 'giseinisuru_k', hook: 'Ox (牛) beside life (生): a living ox given up, an offering; 犠牲にする.', like: '性' },
   { k: '疾', r: 'shitsu', mean: 'fast; illness', line: 'shissou_k', hook: 'A sickness shape over arrow (矢): something that flies at you like an arrow, fast; 疾走, a dash.', like: '病' },
+  { k: '晶', r: 'shō', mean: 'crystal', line: 'kesshou_k', hook: 'Three suns (日) stacked: light flashing from every face, a crystal; 雪の 結晶, a snowflake.', like: '品' },
+  { k: '伏', r: 'fuku', mean: 'to lie face down', line: 'fuseru_k', hook: 'Person beside dog (犬): lying low on the ground like a dog, face down; 伏せる.' },
+  { k: '潤', r: 'jun', mean: 'moist', line: 'uruoi_k', hook: 'Water beside a king (王) inside a gate (門): water kept safe inside, moist; 潤い.', like: '間' },
+  { k: '亭', r: 'tei', mean: 'inn, restaurant', line: 'ryoutei_k', hook: 'The top of capital (京) over a nail shape: a tall roof that stands firm, a fine restaurant; 料亭.', like: '停' },
+  { k: '佳', r: 'ka', mean: 'fine, good', line: 'kasaku_k', hook: 'Person beside two earths (土) stacked: someone on very solid ground, fine work; 佳作.', like: '住' },
+  { k: '奉', r: 'hō', mean: 'to offer, to serve', line: 'houshi_k', hook: 'Hands holding something up high, like the top of spring (春): offering it with respect; 奉仕, service.', like: '春' },
+  { k: '征', r: 'sei', mean: 'to set off, to conquer', line: 'ensei_k', hook: 'A going shape beside correct (正): marching off to put things right; 遠征, an away trip.', like: '正' },
+  { k: '剛', r: 'gō', mean: 'tough, strong', line: 'gouken_k', hook: 'Hill (岡) beside a knife: hard as a cliff, tough; 剛健.', like: '岡' },
+  { k: '俗', r: 'zoku', mean: 'custom, folk', line: 'minzoku_k', hook: 'Person beside valley (谷): the ways of people living in the valley, folk customs; 民俗.', like: '浴' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
