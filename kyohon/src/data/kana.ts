@@ -1458,6 +1458,15 @@ export const KANJI: Kana[] = [
   { k: '懸', r: 'ken', mean: 'to hang', line: 'isshoukenmei_k', hook: 'Prefecture (県) beside a thread over a heart (心): your whole heart hanging on a thread, with all you have.', like: '県' },
   { k: '拒', r: 'kyo', mean: 'to refuse', line: 'kyohi_k', hook: 'A hand beside huge (巨): a big hand held up to say no, to refuse.', like: '巨' },
   { k: '刑', r: 'kei', mean: 'punishment', line: 'keiji_k', hook: 'A frame beside a knife: the law’s hard edge, punishment.', like: '形' },
+  { k: '皇', r: 'kou', mean: 'emperor', line: 'kokyo_k', hook: 'White (白) over a king (王): the shining king, the emperor.', like: '王' },
+  { k: '邸', r: 'tei', mean: 'mansion', line: 'teitaku_k', hook: 'A low, solid base beside a town sign: a grand house that sits heavy on the ground, a mansion.', like: '低' },
+  { k: '廃', r: 'hai', mean: 'to abolish', line: 'haishi_k', hook: 'A roof over departure (発): a building everyone has left, to give up, to abolish.', like: '発' },
+  { k: '塁', r: 'rui', mean: 'base, fort', line: 'ichirui_k', hook: 'A field (田) piled on earth (土): earth heaped into a mound, a base.' },
+  { k: '償', r: 'shou', mean: 'to make amends', line: 'benshou_k', hook: 'A person beside a prize (賞): paying back what is owed, to make amends.', like: '賞' },
+  { k: '還', r: 'kan', mean: 'to return', line: 'seikan_k', hook: 'A road sign beside an eye over a robe: looking back down the road home, to return.', like: '遠' },
+  { k: '韓', r: 'kan', mean: 'Korea', line: 'kankoku_k', hook: 'Sunrise among the grass, as in morning (朝), beside a wrapped bundle: a name for Korea.', like: '朝' },
+  { k: '融', r: 'yuu', mean: 'to melt, to flow', line: 'kinyuu_k', hook: 'A cooking pot beside an insect (虫): steam spreading out like a swarm, to melt, to flow.', like: '触' },
+  { k: '殺', r: 'satsu', mean: 'to kill', line: 'satsujin_k', hook: 'A cross over a tree (木) beside a hand with a weapon: striking down, to kill.', like: '役' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
