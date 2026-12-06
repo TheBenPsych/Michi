@@ -2371,7 +2371,10 @@ export const KANJI: Kana[] = [
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
-export const kanaOf = (k: string) => EVERYKANA.find((x) => x.k === k)!;
+const BY_K = new Map<string, Kana>();
+for (const x of EVERYKANA) if (!BY_K.has(x.k)) BY_K.set(x.k, x);
+/** Look up a letter or kanji. A map, not a scan: with 2,000+ kanji a linear find made every quiz card slow. */
+export const kanaOf = (k: string) => BY_K.get(k)!;
 export const ROW_NAMES = ['vowels', 'k row', 's row', 't row', 'n row', 'h row', 'm row', 'y row', 'r row', 'w row and n'];
 /** Is this letter katakana? (ー counts as katakana.) */
 export const isKata = (k: string) => /[ァ-ヶー]/.test(k);
