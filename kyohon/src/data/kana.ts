@@ -1917,6 +1917,15 @@ export const KANJI: Kana[] = [
   { k: '踵', r: 'kakato', mean: 'heel', line: 'kakato_k', hook: 'Foot (足) beside heavy (重): the heavy back of the foot, the heel; 踵.', like: '腫' },
   { k: '頰', r: 'hoo', mean: 'cheek', line: 'hoo_k', hook: 'A narrow pinched shape beside a head: the soft round side of the face, the cheek; 頰.' },
   { k: '顎', r: 'ago', mean: 'jaw', line: 'ago_k', hook: 'Two mouths over a curved hinge, beside a head: the part of the face that opens wide, the jaw; 顎.' },
+  { k: '嫉', r: 'shitsu', mean: 'jealousy', line: 'shitto_k', hook: 'Woman (女) beside a sickness shape with an arrow inside: a feeling that eats at you like an illness, jealousy; 嫉妬.' },
+  { k: '妬', r: 'to', mean: 'to envy', line: 'netamu_k', hook: 'Woman (女) beside stone (石): a heart gone hard as stone with envy; 妬む.', like: '石' },
+  { k: '恨', r: 'kon', mean: 'to resent', line: 'uramu_k', hook: 'Heart on the left beside the root shape (as in 根): a grudge rooted deep in the heart, to resent; 恨む.', like: '根' },
+  { k: '腎', r: 'jin', mean: 'kidney', line: 'jinzou_k', hook: 'The top of wise (賢) over flesh (月): the wise organ that cleans the blood, the kidney; 腎臓.', like: '賢' },
+  { k: '痢', r: 'ri', mean: 'diarrhoea', line: 'geri_k', hook: 'A sickness shape around profit (利): the body losing what it took in; 下痢, diarrhoea.', like: '利' },
+  { k: '疹', r: 'shin', mean: 'rash', line: 'shisshin_k', hook: 'A sickness shape around little spots: red spots on the skin, a rash; 湿疹.' },
+  { k: '艦', r: 'kan', mean: 'warship', line: 'gunkanmaki_k', hook: 'A boat (舟) beside a figure looking down from high: a great ship keeping watch, a warship; 軍艦巻き, battleship sushi.', like: '監' },
+  { k: '騰', r: 'tō', mean: 'to rise', line: 'futtou_k', hook: 'A horse (馬) beside a rising shape: something leaping up like a horse, to boil up; 沸騰.' },
+  { k: '滋', r: 'ji', mean: 'nourishing', line: 'jiyou_k', hook: 'Water beside two twists of thread: water that feeds every little root, nourishing; 滋養.', like: '慈' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
