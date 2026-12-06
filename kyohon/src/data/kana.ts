@@ -1575,6 +1575,15 @@ export const KANJI: Kana[] = [
   { k: '俳', r: 'hai', mean: 'actor, haiku', line: 'haiku_k', hook: 'Person (人) beside not (非): a person who is not themselves, an actor; also haiku.', like: '非' },
   { k: '句', r: 'ku', mean: 'phrase', line: 'monku_k', hook: 'An arm wrapped around a mouth (口): words wrapped up together, a phrase.', like: '旬' },
   { k: '誤', r: 'go', mean: 'mistake', line: 'gokai_k', hook: 'Words (言) beside a mouth over a bent-over person: words that come out crooked, a mistake.', like: '語' },
+  { k: '剤', r: 'zai', mean: 'medicine, agent', line: 'senzai_k', hook: 'A neat, even row beside a knife: medicine cut into even doses, a chemical agent.', like: '済' },
+  { k: '斎', r: 'sai', mean: 'purify, study room', line: 'shosai_k', hook: 'The same neat, even row over a small altar: a clean room set apart, a study.', like: '剤' },
+  { k: '索', r: 'saku', mean: 'rope, to search', line: 'kensaku_k', hook: 'Ten (十) over a cover over thread (糸): following a thread through, to search.', like: '素' },
+  { k: '慰', r: 'i', mean: 'to comfort', line: 'nagusameru_k', hook: 'A hand pressing smooth over heart (心): smoothing out someone’s heart, to comfort.' },
+  { k: '即', r: 'soku', mean: 'at once, instant', line: 'sokuseki_k', hook: 'A full bowl beside a kneeling person: sitting straight down to eat, at once.', like: '既' },
+  { k: '旨', r: 'shi', mean: 'tasty, the gist', line: 'umai_k', hook: 'A spoon over sun (日): one spoonful says it all, tasty, the gist.', like: '指' },
+  { k: '賀', r: 'ga', mean: 'congratulations', line: 'nengajou_k', hook: 'Add (加) over shell money (貝): adding gifts for someone, congratulations.', like: '加' },
+  { k: '序', r: 'jo', mean: 'order, beginning', line: 'junjo_k', hook: 'A roof and wall around beforehand (予): setting things up in the house beforehand, in order.', like: '予' },
+  { k: '兆', r: 'chou', mean: 'sign, omen, trillion', line: 'kizashi_k', hook: 'Cracks spreading out on both sides, as on a heated shell: a sign of what’s coming; also a trillion.', like: '桃' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
