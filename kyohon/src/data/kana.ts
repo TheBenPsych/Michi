@@ -2268,6 +2268,15 @@ export const KANJI: Kana[] = [
   { k: '詮', r: 'sen', mean: 'to look into', line: 'sensaku_k', hook: 'Words (言) beside whole (全): asking about the whole thing, prying; 詮索.', like: '栓' },
   { k: '妄', r: 'mō', mean: 'reckless, wild', line: 'mousou_k', hook: 'Lost (亡) over woman (女): a mind lost in dreams, wild fancy; 妄想.', like: '忘' },
   { k: '戚', r: 'seki', mean: 'relative', line: 'shinseki_k', hook: 'Shaped like threaten (威) with a small bean inside: family close enough to worry about, relatives; 親戚.', like: '威' },
+  { k: '阜', r: 'fu', mean: 'mound, hill', line: 'gifu_k', hook: 'A hill drawn as stacked steps: a mound; used in 岐阜, Gifu.', like: '阪' },
+  { k: '餌', r: 'ji', mean: 'feed, bait', line: 'esa_k', hook: 'Eat (食) beside ear (耳): food held out to an animal that hears you call, feed; 餌.', like: '飼' },
+  { k: '窟', r: 'kutsu', mean: 'cave', line: 'doukutsu_k', hook: 'Hole (穴) over bend (屈): a hole you bend down to enter, a cave; 洞窟.', like: '掘' },
+  { k: '蚕', r: 'san', mean: 'silkworm', line: 'kaiko_k', hook: 'Heaven (天) over insect (虫): the insect that spins heavenly silk, a silkworm; 蚕.', like: '蛍' },
+  { k: '萎', r: 'i', mean: 'to wilt', line: 'shioreru_k', hook: 'Grass over entrust (委): plants left to look after themselves, wilting; 萎れる.', like: '委' },
+  { k: '僅', r: 'kin', mean: 'only a little', line: 'wazuka_k', hook: 'A person on the left beside the left part of diligent (勤): one person working alone gets only a little done; 僅か.', like: '勤' },
+  { k: '咽', r: 'in', mean: 'throat', line: 'intou_k', hook: 'Mouth (口) beside cause (因): where the mouth leads down, the throat; 咽頭.', like: '因' },
+  { k: '腺', r: 'sen', mean: 'gland', line: 'rinpasen_k', hook: 'Flesh (月) beside spring (泉): a little spring inside the body, a gland; リンパ腺.', like: '線' },
+  { k: '醒', r: 'sei', mean: 'to come awake', line: 'sameru_k', hook: 'The jar from drunk (酔) beside star (星): drunk till the stars come out, then waking clear; 醒める.', like: '星' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
