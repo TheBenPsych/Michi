@@ -1836,6 +1836,15 @@ export const KANJI: Kana[] = [
   { k: '磁', r: 'ji', mean: 'magnetic', line: 'jishaku_k', hook: 'Stone (石) beside two twisted threads: a stone that pulls things to it; 磁石, a magnet.' },
   { k: '粗', r: 'so', mean: 'coarse', line: 'arai_k', hook: 'Rice (米) beside a stacked pile: rice heaped up unpolished, coarse; 粗い.', like: '組' },
   { k: '塊', r: 'kai', mean: 'lump', line: 'katamari_k', hook: 'Earth (土) beside a ghost (鬼): a heavy, dark lump of earth; 塊.', like: '鬼' },
+  { k: '搾', r: 'saku', mean: 'to squeeze', line: 'chichishibori_k', hook: 'A hand on the left beside a narrow hole: pressing hard through a tight space, to squeeze; 乳搾り, milking.' },
+  { k: '斧', r: 'fu', mean: 'axe', line: 'ono_k', hook: 'Father (父) over a heavy blade: the tool father swings at the woodpile, an axe.', like: '父' },
+  { k: '栓', r: 'sen', mean: 'stopper', line: 'sennuki_k', hook: 'Tree (木) beside whole (全): a piece of wood that fills a hole completely, a stopper; 栓抜き.', like: '全' },
+  { k: '擬', r: 'gi', mean: 'to imitate', line: 'giongo_k', hook: 'A hand on the left beside doubt (疑): copying something you are not sure of, to imitate; 擬音語.', like: '疑' },
+  { k: '粛', r: 'shuku', mean: 'solemn', line: 'seishuku_k', hook: 'A hand holding a brush over a carefully drawn pattern: careful and solemn; 静粛, silence.' },
+  { k: '唆', r: 'sa', mean: 'to suggest', line: 'shisa_k', hook: 'Mouth (口) beside a figure walking slowly: whispering to nudge someone along, to suggest; 示唆.', like: '俊' },
+  { k: '嘱', r: 'shoku', mean: 'to entrust', line: 'shokutaku_k2', hook: 'Mouth (口) beside belong (属): words that make someone belong to a task, to entrust; 嘱託.', like: '属' },
+  { k: '盾', r: 'jun', mean: 'shield', line: 'ushirodate_k', hook: 'A hand over an eye (目) behind a cover: hiding behind something, a shield; 後ろ盾, a backer.' },
+  { k: '酷', r: 'koku', mean: 'harsh', line: 'kokuhyou_k', hook: 'A wine jar beside tell (告): news too strong to swallow, harsh; 酷評, harsh criticism.', like: '告' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
