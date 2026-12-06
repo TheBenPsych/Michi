@@ -10,6 +10,7 @@ import { playClip } from './audio';
 import { canListen, listenJa } from './speech';
 import { fit, SLOT } from './convo';
 import ABOUT from './data/aboutme.json';
+import { speakupCards } from './speakup';
 
 export interface About { key: string; ch: number; q: [string, string]; a?: string; hint?: string; e?: string; o?: [string, string][] }
 export const ABOUTME = ABOUT as unknown as About[];
@@ -156,6 +157,7 @@ export function meCards(ch: number): Card[] {
     } })));
     if (known.length >= 2) cards.push(...introCards(ch));
     if (ch >= 12 && known.length >= 3) cards.push(timerCard(ch));
+    cards.push(...speakupCards(ch));
   }
   return cards;
 }

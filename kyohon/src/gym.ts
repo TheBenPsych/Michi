@@ -19,6 +19,7 @@ import { realDocs, seasons, docPage } from './realia';
 import { pitchMirror, situations, typing, runSit } from './speak';
 import { walkTalk } from './extras';
 import { realTalk } from './beyond';
+import { speakUp, SPEAKUP_CH } from './speakup';
 
 const ja = (t: string, cls = '') => h('span', { class: `jp ${cls}`, lang: 'ja' }, t);
 const top = (title: string, back: () => void) => h('div', { class: 'top' }, h('button', { class: 'x', 'aria-label': 'Back', onclick: back }, ic('back', '')), h('h2', null, title), h('span', { class: 'sp' }));
@@ -56,6 +57,7 @@ function toolList(): Tool[] {
     { id: 'speed', k: '速', name: 'Real-speed listening', sub: 'The same conversation: textbook, natural speed, then in a noisy café', at: minStep(LIB.listen), go: realSpeed },
     { id: 'typing', k: '入', name: 'Typing trainer', sub: 'Type Japanese the real way and pick the right kanji', at: kanjiStep(15), go: typing },
     { id: 'walk', k: '歩', name: 'Walk and talk', sub: 'Hands-free: a question, a pause to answer out loud, then an answer. For walks and chores', at: STEPS.indexOf(CHAPTERS[6].steps.at(-1)!), go: walkTalk },
+    { id: 'speakup', k: '語', name: 'Speak up', sub: 'Longer talking: rapid answers, open topics, retell a story, describe what you can’t name', at: STEPS.indexOf(CHAPTERS[SPEAKUP_CH - 1].steps.at(-1)!), go: speakUp },
     { id: 'realtalk', k: '会', name: 'Real talk', sub: 'Prepare for a language-exchange call or tutor: questions, your answers, partner cards, tutor sheet', at: STEPS.indexOf(CHAPTERS[29].steps.at(-1)!), go: realTalk },
     { id: 'keigo', k: '敬', name: 'Keigo ladder', sub: 'One sentence from casual to respectful and humble', at: gStep('keigo'), go: () => keigo() },
   ];
@@ -86,7 +88,7 @@ const GROUPS: [string, string, string[]][] = [
   ['Letters and writing', 'read', ['kana', 'typing']],
   ['Grammar and forms', 'read', ['gym', 'clinic', 'keigo']],
   ['Listening', 'listen', ['sound', 'dictation', 'speed']],
-  ['Speaking', 'speak', ['situations', 'pitch', 'walk', 'realtalk']],
+  ['Speaking', 'speak', ['situations', 'speakup', 'pitch', 'walk', 'realtalk']],
   ['Reading', 'good', ['library', 'docs', 'seasons']],
 ];
 export function practiceHub() {

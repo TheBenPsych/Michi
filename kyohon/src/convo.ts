@@ -99,9 +99,36 @@ export function convoCards(ch: number): Card[] {
       run.footer('Next', run.next);
     },
   };
-  const out = [...turns, recap], ct = curveTurn(ch + 1, c.turns.length);
+  const out = [...turns, ...(ch + 1 >= SAY_MORE_CH ? [sayMore(ch, c, said)] : []), recap], ct = curveTurn(ch + 1, c.turns.length);
   if (ct >= 0) out.splice(ct, 0, curveball(ch, c, me));
   return [...out, ...swapCards(ch, c, me)];
+}
+
+/** From this chapter (1-based) on, every conversation asks for more after your last answer. */
+export const SAY_MORE_CH = 105;
+/** Say more: the other person asks you to go on; build your last answer into three or four sentences, out loud. */
+function sayMore(ch: number, c: Convo, said: [string, string, string | null][]): Card {
+  return {
+    tag: 'speak', practice: true,
+    build(run, body) {
+      const last = said.at(-1), secs = ch + 1 < 300 ? 30 : ch + 1 < 550 ? 45 : 60;
+      let left = secs, t = 0;
+      const big = h('div', { class: 'big c', style: { fontSize: '2.4rem', fontWeight: '600', fontVariantNumeric: 'tabular-nums' } }, `0:${String(secs).padStart(2, '0')}`);
+      const go = h('button', { class: 'btn' }, 'Start');
+      go.onclick = () => {
+        if (t) { clearInterval(t); t = 0; go.textContent = 'Done'; run.footer('Next', run.next); return; }
+        go.textContent = 'I’m done';
+        t = window.setInterval(() => { if (!big.isConnected) { clearInterval(t); return; } left--; big.textContent = `0:${String(Math.max(0, left)).padStart(2, '0')}`; if (left <= 0) { clearInterval(t); t = 0; go.textContent = 'Done'; run.footer('Next', run.next); } }, 1000);
+      };
+      const chips = ['いつ？', 'どこで？', 'だれと？', 'どうして？', 'どうだった？', 'これから？'];
+      body.append(h('div', { class: 'chat' }, ...(last ? [h('div', { class: 'bub r' }, ja(last[0].replace(SLOT, '…')), h('small', null, last[1]))] : []),
+        h('div', { class: 'bub l' }, ja(L.su_more.ja), h('small', null, L.su_more.en))),
+        h('p', { class: 'p' }, `Keep going for ${secs} seconds: add three or four sentences to your answer. Real conversations need more than one line.`),
+        h('div', { class: 'chips' }, ...chips.map((x) => h('span', { class: 'chip' }, ja(x)))), big, h('div', { class: 'row c' }, go));
+      playClip('su_more', c.voice);
+      run.footer('Skip', run.next);
+    },
+  };
 }
 
 /** The other person says their next line at real speed, with no text. Saying yes and hoping is the trap; ask again. */
