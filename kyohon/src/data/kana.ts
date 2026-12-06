@@ -2349,6 +2349,15 @@ export const KANJI: Kana[] = [
   { k: '摯', r: 'shi', mean: 'earnest', line: 'shinshi12_k', hook: 'Hold on (執) over hand (手): holding on with both hands, earnest; 真摯.', like: '執' },
   { k: '苛', r: 'ka', mean: 'harsh', line: 'iradatsu_k', hook: 'Grass on top over can (可): grass that pricks, harsh, to torment; 苛立つ.', like: '可' },
   { k: '恣', r: 'shi', mean: 'selfish, as you please', line: 'shiiteki_k', hook: 'Next (次) over heart (心): the heart doing whatever it wants next, as you please; 恣意的.', like: '姿' },
+  { k: '逓', r: 'tei', mean: 'to relay, pass on', line: 'teishin_k', hook: 'The moving road from 送 carrying a small bent shape: passing things along in turn, to relay; 逓信, the old post.', like: '送' },
+  { k: '吏', r: 'ri', mean: 'official', line: 'kanri12_k', hook: 'One (一) over history (史): the person who writes the history down, an official; 官吏.', like: '史' },
+  { k: '租', r: 'so', mean: 'rice tax', line: 'sozei_k', hook: 'The grain on the left side of 私 beside 且: grain piled up and handed over, a rice tax; 租税.', like: '祖' },
+  { k: '嫡', r: 'chaku', mean: 'rightful heir', line: 'chakunan_k', hook: 'Woman (女) beside the right side of 適: the proper wife’s child, the rightful heir; 嫡男.', like: '適' },
+  { k: '嗣', r: 'shi', mean: 'to succeed, heir', line: 'koushi_k', hook: 'Mouth (口) and book (冊) beside officer (司): the family records carried on, an heir; 後嗣.', like: '司' },
+  { k: '附', r: 'fu', mean: 'to attach, give', line: 'kifu_k', hook: 'The hill on the left side of 陸 beside attach (付): to attach, to give; 寄附.', like: '付' },
+  { k: '勃', r: 'botsu', mean: 'sudden, to burst out', line: 'boppatsu_k', hook: 'Power (力) on the right of a shape like 字 with a cross on top: power bursting out all at once; 勃発.', like: '効' },
+  { k: '毀', r: 'ki', mean: 'to break, damage', line: 'meiyokison_k', hook: 'Mortar (臼) over earth (土) beside the right side of 投: striking and breaking; 毀損.', like: '殿' },
+  { k: '弐', r: 'ni', mean: 'two (formal)', line: 'niman12_k', hook: 'Two (二) inside the shape of 式: the formal two written on money so nobody can change it; 弐万円.', like: '式' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
