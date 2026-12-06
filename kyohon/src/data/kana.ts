@@ -2151,6 +2151,15 @@ export const KANJI: Kana[] = [
   { k: '轄', r: 'katsu', mean: 'to control', line: 'kankatsu_k', hook: 'Car (車) beside harm (害): the pin that keeps a cart from coming to harm, control; 管轄.', like: '割' },
   { k: '枢', r: 'sū', mean: 'pivot, core', line: 'chuusuu_k', hook: 'Tree (木) beside district (区): the wooden pivot at the centre of the district, the core; 中枢.', like: '区' },
   { k: '辱', r: 'joku', mean: 'humiliation', line: 'kutsujoku_k', hook: 'A shell-like shape over inch (寸): a hand pressing you down, humiliation; 屈辱.', like: '唇' },
+  { k: '騎', r: 'ki', mean: 'to ride', line: 'kishu_k', hook: 'Horse (馬) beside strange (奇): someone balanced strangely high on a horse, a rider; 騎手.', like: '奇' },
+  { k: '矛', r: 'mu', mean: 'spear', line: 'mujun_k', hook: 'A hooked blade on a long shaft, a spear; 矛盾, spear against shield, a contradiction.', like: '予' },
+  { k: '挿', r: 'sō', mean: 'to insert', line: 'sasu2_k', hook: 'Hand on the left beside thousand (千) over a bowl shape: a hand pushing a stem into a bowl, to stick in; 挿す.', like: '押' },
+  { k: '尿', r: 'nyō', mean: 'urine', line: 'nyou_k', hook: 'A bent body shape over water (水): water that leaves the body, urine; 尿.', like: '尾' },
+  { k: '痕', r: 'kon', mean: 'mark, scar', line: 'ato2_k', hook: 'A sickbed shape around a root-like shape: what an illness or wound leaves behind, a scar; 痕.', like: '根' },
+  { k: '亜', r: 'a', mean: 'next, sub-', line: 'aen_k', hook: 'A frame with a cross inside, like the base of something bigger: second, next to; 亜鉛, zinc.', like: '悪' },
+  { k: '賭', r: 'to', mean: 'to bet', line: 'kake_k', hook: 'Shell (貝), old money, beside person (者): a person putting money on it, to bet; 賭け.', like: '著' },
+  { k: '卑', r: 'hi', mean: 'low, mean', line: 'iyashii_k', hook: 'A hand holding a ladle shape: the one who only serves, lowly, then mean; 卑しい.', like: '碑' },
+  { k: '糾', r: 'kyū', mean: 'to twist', line: 'funkyuu_k', hook: 'Thread (糸) beside a twisting shape: threads twisted together, tangled; 紛糾.', like: '叫' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
