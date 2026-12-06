@@ -2313,6 +2313,15 @@ export const KANJI: Kana[] = [
   { k: '禍', r: 'ka', mean: 'disaster', line: 'wazawai_k', hook: 'The altar on the left of god (神) beside the right of pass (過): what the gods let pass over us, disaster; 禍.', like: '過' },
   { k: '潰', r: 'kai', mean: 'to crush', line: 'tsubureru_k', hook: 'Water on the left beside precious (貴): a flood that crushes precious things, to crush; 潰れる.', like: '遺' },
   { k: '蔽', r: 'hei', mean: 'to cover', line: 'oou_k', hook: 'Grass over the top of worn-out (弊): laying grass over something worn, to cover; 蔽う.', like: '弊' },
+  { k: '乙', r: 'otsu', mean: 'second, B', line: 'kouotsu_k', hook: 'One bent stroke, always second after 甲: the second grade, B; 甲乙.', like: '己' },
+  { k: '丙', r: 'hei', mean: 'third, C', line: 'kouotsuhei_k', hook: 'One (一) over a frame with person (人) inside, like inside (内) with a lid: the third grade, C; 甲乙丙.', like: '内' },
+  { k: '衡', r: 'kō', mean: 'balance', line: 'kinkou_k', hook: 'Go (行) with horn (角) over big (大) inside: walking with a load balanced on a pole, balance; 均衡.', like: '衝' },
+  { k: '婆', r: 'ba', mean: 'old woman', line: 'sanba_k', hook: 'Wave (波) over woman (女): a woman with wrinkles like waves, an old woman; 産婆, a midwife.', like: '波' },
+  { k: '訃', r: 'fu', mean: 'news of a death', line: 'fuhou_k', hook: 'Words (言) beside the small stick shape from outside (外): words that come from outside with sad news, a death notice; 訃報.', like: '計' },
+  { k: '衷', r: 'chū', mean: 'inner feeling', line: 'chuushin_k', hook: 'Clothes (衣) with middle (中) inside: what is worn closest to the heart, true feeling; 衷心.', like: '哀' },
+  { k: '汎', r: 'han', mean: 'general, wide', line: 'hanyou_k', hook: 'Water on the left beside ordinary (凡): water spread wide over ordinary things, general; 汎用.', like: '帆' },
+  { k: '采', r: 'sai', mean: 'to pick, direct', line: 'saihai_k', hook: 'A hand over tree (木): a hand picking from a tree, choosing and directing; 采配.', like: '菜' },
+  { k: '逐', r: 'chiku', mean: 'to chase, one by one', line: 'chikuichi_k', hook: 'The road shape of 道 under the pig from 豚: chasing pigs down the road one by one; 逐一.', like: '遂' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
