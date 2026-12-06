@@ -1584,6 +1584,15 @@ export const KANJI: Kana[] = [
   { k: '賀', r: 'ga', mean: 'congratulations', line: 'nengajou_k', hook: 'Add (加) over shell money (貝): adding gifts for someone, congratulations.', like: '加' },
   { k: '序', r: 'jo', mean: 'order, beginning', line: 'junjo_k', hook: 'A roof and wall around beforehand (予): setting things up in the house beforehand, in order.', like: '予' },
   { k: '兆', r: 'chou', mean: 'sign, omen, trillion', line: 'kizashi_k', hook: 'Cracks spreading out on both sides, as on a heated shell: a sign of what’s coming; also a trillion.', like: '桃' },
+  { k: '飾', r: 'shoku', mean: 'to decorate', line: 'kazari_k', hook: 'Eat (食) beside a person draped in cloth: dressing up the table, to decorate.', like: '飯' },
+  { k: '尊', r: 'son', mean: 'respect, precious', line: 'sonkei_k', hook: 'Two drops over a wine jar, held up by a hand: offering your best wine, respect.', like: '導' },
+  { k: '僕', r: 'boku', mean: 'I (male), servant', line: 'boku_k', hook: 'Person (人) beside a servant loaded with things: a servant; now a casual word for I.', like: '業' },
+  { k: '幼', r: 'you', mean: 'very young', line: 'osananajimi_k', hook: 'A short, thin thread beside power (力): only a little strength yet, very young.' },
+  { k: '衣', r: 'i', mean: 'clothes', line: 'ishou_k', hook: 'A collar with two sleeves hanging down: a garment, clothes.', like: '表' },
+  { k: '黄', r: 'kou', mean: 'yellow', line: 'kiiro_k', hook: 'A field (田) under a lid, with two legs: a field of ripe grain, yellow.', like: '横' },
+  { k: '詩', r: 'shi', mean: 'poem', line: 'shi_k', hook: 'Words (言) beside temple (寺): words chanted as in a temple, a poem.', like: '持' },
+  { k: '敵', r: 'teki', mean: 'enemy, match', line: 'suteki_k', hook: 'An old stand beside a hand with a stick: the one you strike at, an enemy; in 素敵, lovely.', like: '適' },
+  { k: '雅', r: 'ga', mean: 'elegant', line: 'yuuga_k', hook: 'A tusk beside a short-tailed bird: a fine bird kept at court, elegant.', like: '推' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
