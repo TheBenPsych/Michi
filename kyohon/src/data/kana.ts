@@ -1593,6 +1593,15 @@ export const KANJI: Kana[] = [
   { k: '詩', r: 'shi', mean: 'poem', line: 'shi_k', hook: 'Words (言) beside temple (寺): words chanted as in a temple, a poem.', like: '持' },
   { k: '敵', r: 'teki', mean: 'enemy, match', line: 'suteki_k', hook: 'An old stand beside a hand with a stick: the one you strike at, an enemy; in 素敵, lovely.', like: '適' },
   { k: '雅', r: 'ga', mean: 'elegant', line: 'yuuga_k', hook: 'A tusk beside a short-tailed bird: a fine bird kept at court, elegant.', like: '推' },
+  { k: '脅', r: 'kyou', mean: 'to threaten', line: 'odokasu_k', hook: 'Three powers (力) over flesh (月): strength piled on top of a body, to threaten.', like: '協' },
+  { k: '頑', r: 'gan', mean: 'stubborn, firm', line: 'ganbaru_k', hook: 'Origin (元) beside a big head: a head that won’t move from where it started, stubborn; in 頑張る, to hang in there.', like: '願' },
+  { k: '罰', r: 'batsu', mean: 'punishment', line: 'batsu_k', hook: 'A net over words (言) and a knife: caught, told off and cut, punishment.', like: '罪' },
+  { k: '魅', r: 'mi', mean: 'charm', line: 'miryoku_k', hook: 'Ghost (鬼) beside not yet (未): a spirit you can’t quite catch, charm.', like: '鬼' },
+  { k: '孤', r: 'ko', mean: 'alone, orphan', line: 'kodoku_k', hook: 'Child (子) beside a hanging melon vine: a child left hanging on its own, alone.', like: '子' },
+  { k: '尽', r: 'jin', mean: 'to use up, to give your all', line: 'tsukusu_k', hook: 'A measuring shape over two last drops: pouring out every drop, to give your all.', like: '昼' },
+  { k: '液', r: 'eki', mean: 'liquid', line: 'ketsueki_k', hook: 'Water beside night (夜): water dripping through the night, liquid.', like: '夜' },
+  { k: '酸', r: 'san', mean: 'sour, acid', line: 'suppai_k', hook: 'A wine jar beside a person walking slowly: wine left too long, sour.', like: '酒' },
+  { k: '炎', r: 'en', mean: 'flame, inflammation', line: 'kounaien_k', hook: 'Fire (火) over fire (火): flames piled up, also an inflammation.', like: '談' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
