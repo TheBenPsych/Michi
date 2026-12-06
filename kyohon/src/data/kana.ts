@@ -1737,6 +1737,15 @@ export const KANJI: Kana[] = [
   { k: '毒', r: 'doku', mean: 'poison', line: 'dokukinoko_k', hook: 'Growing grass over a mother (母): something that grows inside and harms, poison.', like: '毎' },
   { k: '淡', r: 'tan', mean: 'pale, faint', line: 'awai_k', hook: 'Water beside two fires (炎): fire cooled by water, pale and faint.', like: '談' },
   { k: '浸', r: 'shin', mean: 'to soak', line: 'hitasu_k', hook: 'Water beside a hand with a broom: dipping things in water, to soak.', like: '侵' },
+  { k: '棒', r: 'bō', mean: 'stick, rod', line: 'tsupparibou_k', hook: 'Tree (木) beside two hands lifting a load: a length of wood carried in both hands, a stick.' },
+  { k: '胆', r: 'tan', mean: 'gall bladder; nerve', line: 'daitan_k', hook: 'Flesh (月) beside the sun rising over the horizon: the organ where courage wakes up, nerve.', like: '担' },
+  { k: '屈', r: 'kutsu', mean: 'to bend; dull', line: 'taikutsu_k', hook: 'A bent-over body over going out (出): bending low to squeeze out; in 退屈, bored.', like: '掘' },
+  { k: '駒', r: 'koma', mean: 'colt; shogi piece', line: 'koma_k', hook: 'Horse (馬) beside a phrase (句): a young horse, and the little pieces that move on a shogi board.', like: '駆' },
+  { k: '衰', r: 'sui', mean: 'to decline', line: 'otoroeru_k', hook: 'Clothes (衣) with a thin worn patch in the middle: clothes wearing out, to weaken.', like: '表' },
+  { k: '悟', r: 'go', mean: 'to realise', line: 'kakugo_k', hook: 'Heart beside five (五) over a mouth (口): the heart finally sees it and speaks, to realise; in 覚悟, resolve.', like: '語' },
+  { k: '径', r: 'kei', mean: 'path; diameter', line: 'chokkei_k', hook: 'A walking person on the left beside a hand over earth (土): a short straight path; in 直径, diameter.', like: '経' },
+  { k: '繊', r: 'sen', mean: 'fine, slender', line: 'sensai_k', hook: 'Thread (糸) beside a blade cutting thin shoots: threads cut very fine, slender and delicate.', like: '織' },
+  { k: '舗', r: 'ho', mean: 'shop; paving', line: 'hosou_k', hook: 'A building (舎) beside a field spread flat: a shop, and stones spread flat on a road, paving.', like: '捕' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
