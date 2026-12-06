@@ -1755,6 +1755,15 @@ export const KANJI: Kana[] = [
   { k: '虚', r: 'kyo', mean: 'empty', line: 'munashii_k', hook: 'A tiger’s head over a bare hill: the tiger has gone and the hill is empty, hollow.', like: '処' },
   { k: '謙', r: 'ken', mean: 'humble', line: 'kenkyo_k', hook: 'Words (言) beside a hand holding two stalks together: speaking low and holding back, humble.', like: '兼' },
   { k: '錦', r: 'nishiki', mean: 'brocade', line: 'nishiki_k', hook: 'Metal (金) beside white (白) over a hanging cloth: cloth woven with gold and silver thread, brocade.', like: '綿' },
+  { k: '啓', r: 'kei', mean: 'to open; to inform', line: 'haikei_k', hook: 'A door (戸), a hand and a mouth (口): opening the door to speak, to inform; 拝啓 opens a letter.' },
+  { k: '銘', r: 'mei', mean: 'inscription', line: 'kanmei_k', hook: 'Metal (金) beside name (名): a name cut into metal, an inscription; in 感銘, a deep impression.', like: '名' },
+  { k: '随', r: 'zui', mean: 'to follow', line: 'zuibun_k', hook: 'A hill on the left, then a road with a hand and flesh: following along the road, to follow; in 随分, quite.' },
+  { k: '鯉', r: 'koi', mean: 'carp', line: 'nishikigoi_k', hook: 'Fish (魚) beside a village (里): the fish every village pond keeps, a carp.', like: '鯨' },
+  { k: '丹', r: 'tan', mean: 'red; sincere', line: 'tannen_k', hook: 'A well frame with a red stone inside: red earth, and a true red heart; in 丹念, painstaking care.', like: '舟' },
+  { k: '培', r: 'bai', mean: 'to cultivate', line: 'saibai_k', hook: 'Earth (土) beside stand (立) over a mouth (口): earth heaped round the roots, to cultivate.', like: '倍' },
+  { k: '剰', r: 'jō', mean: 'surplus', line: 'kajou_k', hook: 'Ride (乗) beside a knife on the right: what rides over the top must be cut, surplus; in 過剰, too much.', like: '乗' },
+  { k: '旦', r: 'tan', mean: 'dawn', line: 'ittan_k', hook: 'The sun (日) over the line of the horizon: dawn; in 一旦, once, for now.', like: '担' },
+  { k: '哀', r: 'ai', mean: 'sorrow', line: 'aware_k', hook: 'A mouth (口) tucked inside clothes (衣): crying into your sleeve, sorrow.', like: '衰' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
