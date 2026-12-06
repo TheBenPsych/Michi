@@ -1764,6 +1764,15 @@ export const KANJI: Kana[] = [
   { k: '剰', r: 'jō', mean: 'surplus', line: 'kajou_k', hook: 'Ride (乗) beside a knife on the right: what rides over the top must be cut, surplus; in 過剰, too much.', like: '乗' },
   { k: '旦', r: 'tan', mean: 'dawn', line: 'ittan_k', hook: 'The sun (日) over the line of the horizon: dawn; in 一旦, once, for now.', like: '担' },
   { k: '哀', r: 'ai', mean: 'sorrow', line: 'aware_k', hook: 'A mouth (口) tucked inside clothes (衣): crying into your sleeve, sorrow.', like: '衰' },
+  { k: '遇', r: 'gū', mean: 'to meet; treatment', line: 'taiguu_k', hook: 'The moving road beside a long-tailed creature: meeting something by chance on the road, to meet; in 待遇, how you are treated.' },
+  { k: '謀', r: 'bō', mean: 'plot, scheme', line: 'mubou_k', hook: 'Words (言) beside sweet (甘) over a tree (木): sweet talk hiding a plan, a scheme; in 無謀, reckless, with no plan at all.' },
+  { k: '糧', r: 'ryō', mean: 'provisions', line: 'kate_k', hook: 'Rice (米) beside measure (量): rice measured out for the road, food and a means of living.', like: '量' },
+  { k: '妊', r: 'nin', mean: 'pregnant', line: 'ninpu_k', hook: 'Woman (女) beside a pole loaded in the middle: a woman carrying weight in her middle, pregnant.', like: '任' },
+  { k: '娠', r: 'shin', mean: 'pregnancy', line: 'ninshin_k', hook: 'Woman (女) beside a stirring shell: a child stirring inside, pregnancy.', like: '振' },
+  { k: '旭', r: 'asahi', mean: 'morning sun', line: 'asahi_k', hook: 'Nine (九) wrapped round the sun (日): the sun climbing high at dawn, the morning sun.', like: '旬' },
+  { k: '殖', r: 'shoku', mean: 'to multiply', line: 'hanshoku_k', hook: 'Bare bones on the left beside straight (直): new life growing straight up from the old, to multiply.', like: '植' },
+  { k: '緯', r: 'i', mean: 'cross threads; latitude', line: 'keii_k', hook: 'Thread (糸) beside feet walking round a wall: threads running side to side, latitude; in 経緯, how it all came about.' },
+  { k: '壌', r: 'jō', mean: 'soil', line: 'dojou_k', hook: 'Earth (土) beside a robe stuffed full: earth packed rich and full, soil.', like: '譲' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
