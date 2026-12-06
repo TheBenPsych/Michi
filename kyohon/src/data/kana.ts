@@ -2160,6 +2160,15 @@ export const KANJI: Kana[] = [
   { k: '賭', r: 'to', mean: 'to bet', line: 'kake_k', hook: 'Shell (貝), old money, beside person (者): a person putting money on it, to bet; 賭け.', like: '著' },
   { k: '卑', r: 'hi', mean: 'low, mean', line: 'iyashii_k', hook: 'A hand holding a ladle shape: the one who only serves, lowly, then mean; 卑しい.', like: '碑' },
   { k: '糾', r: 'kyū', mean: 'to twist', line: 'funkyuu_k', hook: 'Thread (糸) beside a twisting shape: threads twisted together, tangled; 紛糾.', like: '叫' },
+  { k: '栃', r: 'tochi', mean: 'horse chestnut', line: 'tochigi_k', hook: 'Tree (木) beside a cliff shape holding ten thousand (万): a great tree with countless nuts, the horse chestnut; 栃木.', like: '柄' },
+  { k: '那', r: 'na', mean: 'na (sound)', line: 'nasu_k', hook: 'A tied, hooked shape beside a village shape: an old sound used in names, na; 那須, a highland in 栃木.', like: '邦' },
+  { k: '硫', r: 'ryū', mean: 'sulfur', line: 'iou_k', hook: 'Stone (石) beside the right side of flow (流): stone that flows out of volcanoes, sulfur; 硫黄.', like: '流' },
+  { k: '伐', r: 'batsu', mean: 'to cut down', line: 'bassai_k', hook: 'Person beside a halberd shape: a person swinging a blade, to cut down; 伐採.', like: '代' },
+  { k: '椎', r: 'shii', mean: 'chinquapin tree', line: 'shii_k', hook: 'Tree (木) beside a bird shape: a tree full of birds, the chinquapin; 椎の木.', like: '推' },
+  { k: '甚', r: 'jin', mean: 'extremely', line: 'jindai_k', hook: 'Sweet (甘) over a box-like shape: a box with far too much sugar, extremely; 甚大, huge damage.', like: '甘' },
+  { k: '妖', r: 'yō', mean: 'bewitching', line: 'youkai_k', hook: 'Woman (女) beside a swaying shape: a strange, bewitching figure; 妖怪, a spirit.', like: '笑' },
+  { k: '奔', r: 'hon', mean: 'to run free', line: 'honpou_k', hook: 'Big (大) over many grass shapes: running wild across the fields; 奔放, free-spirited.', like: '奮' },
+  { k: '遷', r: 'sen', mean: 'to move, shift', line: 'sasen_k', hook: 'A road shape around a shape for lifting up: being picked up and moved along the road; 左遷, a move down.', like: '選' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
