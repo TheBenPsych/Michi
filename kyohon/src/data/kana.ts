@@ -2187,6 +2187,15 @@ export const KANJI: Kana[] = [
   { k: '矯', r: 'kyō', mean: 'to straighten', line: 'kyousei_k', hook: 'Arrow (矢) beside the right side of bridge (橋): bending a crooked arrow straight; 矯正.', like: '橋' },
   { k: '某', r: 'bō', mean: 'a certain', line: 'bousha_k', hook: 'Sweet (甘) over tree (木): a certain sweet tree, no name given, a certain one; 某社.', like: '甘' },
   { k: '漸', r: 'zen', mean: 'gradually', line: 'youyaku_k', hook: 'Water beside a cart (車) and an axe shape: water cutting stone bit by bit, gradually; 漸く, at last.', like: '新' },
+  { k: '臼', r: 'usu', mean: 'mortar, millstone', line: 'ishiusu_k', hook: 'A deep bowl shape with a split rim: a stone mortar for pounding and grinding; 石臼.', like: '旧' },
+  { k: '堆', r: 'tai', mean: 'to heap up', line: 'taihi_k', hook: 'Earth (土) beside a bird shape: earth piled where the birds gather, a heap; 堆肥, compost.', like: '推' },
+  { k: '牙', r: 'kiba', mean: 'tusk, fang', line: 'kiba_k', hook: 'A curved, hooked shape like a long tooth: a tusk or fang; 牙.', like: '芽' },
+  { k: '硝', r: 'shō', mean: 'saltpetre', line: 'shouen_k', hook: 'Stone (石) beside likeness (肖): a stone that burns down to nothing, gunpowder; 硝煙, gunpowder smoke.', like: '消' },
+  { k: '褐', r: 'katsu', mean: 'brown', line: 'kasshoku_k', hook: 'A clothing shape beside the right side of thirst (渇): rough, sun-dried cloth, brown; 褐色.', like: '渇' },
+  { k: '韻', r: 'in', mean: 'rhyme, echo', line: 'yoin_k', hook: 'Sound (音) beside member (員): sounds that belong together, an echo; 余韻, a lingering afterglow.', like: '員' },
+  { k: '嚇', r: 'kaku', mean: 'to threaten', line: 'ikaku_k', hook: 'Mouth (口) beside two red (赤) shapes: a red-faced shout, to threaten; 威嚇.', like: '赤' },
+  { k: '謹', r: 'kin', mean: 'respectful, careful', line: 'tsutsushinde_k', hook: 'Words (言) beside the left side of work hard (勤): words chosen with great care, respectfully; 謹んで.', like: '勤' },
+  { k: '款', r: 'kan', mean: 'clause, article', line: 'yakkan_k', hook: 'A soldier shape over show (示) beside lack (欠): each point shown in a list, a clause; 約款.', like: '欠' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
