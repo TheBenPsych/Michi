@@ -2178,6 +2178,15 @@ export const KANJI: Kana[] = [
   { k: '拐', r: 'kai', mean: 'to snatch away', line: 'yuukai_k', hook: 'Hand on the left beside a mouth over a blade shape: a hand that snatches someone away; 誘拐, kidnapping.', like: '別' },
   { k: '厄', r: 'yaku', mean: 'misfortune', line: 'yakkai_k', hook: 'A cliff shape over a crouching person: someone stuck under a cliff, bad luck; 厄介, a nuisance.', like: '危' },
   { k: '呂', r: 'ro', mean: 'backbone, ro', line: 'furoya_k', hook: 'Two mouth (口) shapes stacked and joined: linked bones, a backbone, and the ro of 風呂, a bath.', like: '宮' },
+  { k: '礁', r: 'shō', mean: 'reef', line: 'sangoshou_k', hook: 'Stone (石) beside scorch (焦): rocks baked by the sun just under the sea, a reef; サンゴ礁.', like: '焦' },
+  { k: '賊', r: 'zoku', mean: 'bandit', line: 'kaizoku_k', hook: 'Shell (貝), old money, beside a halberd shape with ten (十): armed men after money, bandits; 海賊, pirates.', like: '武' },
+  { k: '斗', r: 'to', mean: 'dipper', line: 'hokuto_k', hook: 'A ladle with a long handle, a dipper, and the dipper in the stars; 北斗, the Big Dipper.', like: '科' },
+  { k: '翁', r: 'ō', mean: 'old man', line: 'okina_k', hook: 'Public (公) over feathers (羽): white, feathery hair, a respected old man; 翁.', like: '羽' },
+  { k: '呪', r: 'ju', mean: 'curse', line: 'noroi_k', hook: 'Mouth (口) beside older brother (兄): words said over and over by an older voice, a spell or curse; 呪い.', like: '祝' },
+  { k: '楼', r: 'rō', mean: 'tower', line: 'roumon_k', hook: 'Tree (木) beside rice (米) over woman (女): a tall wooden building where rice is stored, a tower; 楼門.', like: '数' },
+  { k: '矯', r: 'kyō', mean: 'to straighten', line: 'kyousei_k', hook: 'Arrow (矢) beside the right side of bridge (橋): bending a crooked arrow straight; 矯正.', like: '橋' },
+  { k: '某', r: 'bō', mean: 'a certain', line: 'bousha_k', hook: 'Sweet (甘) over tree (木): a certain sweet tree, no name given, a certain one; 某社.', like: '甘' },
+  { k: '漸', r: 'zen', mean: 'gradually', line: 'youyaku_k', hook: 'Water beside a cart (車) and an axe shape: water cutting stone bit by bit, gradually; 漸く, at last.', like: '新' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
