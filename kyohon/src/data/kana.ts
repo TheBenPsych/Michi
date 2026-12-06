@@ -1431,6 +1431,15 @@ export const KANJI: Kana[] = [
   { k: '探', r: 'tan', mean: 'to search', line: 'sagashimono_k', hook: 'A hand reaching into a covered hole over a tree (木): feeling deep inside, to search.', like: '深' },
   { k: '尾', r: 'o', mean: 'tail', line: 'bikou_k', hook: 'A bending body over fur (毛): the fur hanging at the back, a tail.', like: '毛' },
   { k: '触', r: 'shoku', mean: 'to touch', line: 'sawaru_k', hook: 'A horn (角) beside an insect (虫): an insect’s feelers, to touch.', like: '角' },
+  { k: '盆', r: 'bon', mean: 'tray, the Bon festival', line: 'obon_k', hook: 'Divide (分) over a dish (皿): food shared out on a tray for the returning spirits, Bon.', like: '盛' },
+  { k: '墓', r: 'haka', mean: 'grave', line: 'ohaka_k', hook: 'Grass on top, the sun (日) and big (大) in the middle, earth (土) below: a mound in the grass at sunset, a grave.', like: '基' },
+  { k: '霊', r: 'rei', mean: 'spirit', line: 'reien_k', hook: 'Rain (雨) over a figure with arms spread: spirits that come down quietly like rain.', like: '雪' },
+  { k: '伴', r: 'han', mean: 'to go with', line: 'douhan_k', hook: 'A person beside half (半): your other half, who goes with you.', like: '半' },
+  { k: '養', r: 'you', mean: 'to nourish', line: 'kyuuyou_k', hook: 'A sheep over food (食): feeding the flock, to nourish, to build up strength.', like: '美' },
+  { k: '希', r: 'ki', mean: 'hope, rare', line: 'kibou_k', hook: 'Two crossed threads over cloth (布): a fine, rare cloth everyone hopes for.', like: '布' },
+  { k: '躍', r: 'yaku', mean: 'to leap', line: 'katsuyaku_k', hook: 'A foot (足) beside wings (羽) over a bird: feet that spring up like a bird, to leap.', like: '曜' },
+  { k: '繰', r: 'kuru', mean: 'to reel, to repeat', line: 'kurikaesu_k', hook: 'Thread (糸) beside three mouths (口) over a tree (木): winding thread round and round, to repeat.' },
+  { k: '恵', r: 'megumi', mean: 'blessing', line: 'megumi_k', hook: 'A full field (田) over a heart (心): a heart that shares its harvest, a blessing.', like: '思' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
