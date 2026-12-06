@@ -22,10 +22,39 @@ async function wake() {
   await Promise.race([c.resume().catch(() => {}), new Promise((r) => setTimeout(r, 400))]);
   return (c.state as string) === 'running';
 }
+/* Built apps keep each line's clips in one pack file (scripts/pack-voice.mjs), because an Android APK can hold
+ * at most 65,535 files. A pack is a 4-byte header length, a JSON header {"f": [offset, length], ...}, then the mp3s.
+ * The dev server has no packs, so a missing pack falls back to the single mp3. */
+const packs = new Map<string, Promise<{ head: Record<string, [number, number]>; data: ArrayBuffer } | null>>();
+function pack(id: string) {
+  let p = packs.get(id);
+  if (!p) {
+    p = fetch(`voice/${id}.pack`).then((r) => (r.ok ? r.arrayBuffer() : null)).then((b) => {
+      if (!b || b.byteLength < 4) return null;
+      const n = new DataView(b).getUint32(0, true);
+      return { head: JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), data: b.slice(4 + n) };
+    }).catch(() => null);
+    packs.set(id, p);
+    if (packs.size > 20) packs.delete(packs.keys().next().value!);
+  }
+  return p;
+}
+/** Fetch one clip file's bytes, from its line's pack when there is one. */
+export async function clipBytes(src: string): Promise<ArrayBuffer> {
+  const m = /^voice\/(.+)-((?:f|m)q?(?:-s)?)\.mp3$/.exec(src);
+  if (m) {
+    const pk = await pack(m[1]);
+    const at = pk?.head[m[2]];
+    if (at) return pk!.data.slice(at[0], at[0] + at[1]);
+  }
+  const r = await fetch(src);
+  if (!r.ok) throw new Error('missing clip');
+  return r.arrayBuffer();
+}
 function load(src: string): Promise<AudioBuffer | null> {
   let p = bufs.get(src);
   if (!p) {
-    p = fetch(src).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((b) => ac().decodeAudioData(b)).catch(() => null);
+    p = clipBytes(src).then((b) => ac().decodeAudioData(b)).catch(() => null);
     bufs.set(src, p);
     if (bufs.size > 60) bufs.delete(bufs.keys().next().value!); // keep memory small: forget the oldest clip
     p.then((b) => { if (!b) bufs.delete(src); });
