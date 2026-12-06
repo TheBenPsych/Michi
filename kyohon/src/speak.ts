@@ -6,7 +6,7 @@ import { S, knows, slip } from './store';
 import { L, GRAMMAR, STEP_ITEMS, where } from './data/content';
 import { hira, KANJI } from './data/kana';
 import { tokenize, ruby, wordsWith, word, reading, gloss, Entry } from './dict';
-import { playClip, stopAudio } from './audio';
+import { playClip, stopAudio, clipBytes } from './audio';
 import { canListen, listenJa } from './speech';
 import { pick, shuffle } from './cards';
 import { practiceHub } from './gym';
@@ -74,7 +74,7 @@ export function pitchMirror(id?: string) {
     const r = ok.reduce((s, [p, q]) => s + (p - ma) * (q - mb), 0) / Math.sqrt(ok.reduce((s, [p]) => s + (p - ma) ** 2, 0) * ok.reduce((s, [, q]) => s + (q - mb) ** 2, 0) + 1e-9);
     msg.textContent = ok.length < 8 ? 'That was very short or quiet. Try again a little louder.' : r > 0.6 ? 'Your rise and fall follows the native line closely.' : r > 0.25 ? 'Close in places. Compare where the lines go up and down, then try again.' : 'The shape is different. Listen for where the voice goes high and where it drops.';
   };
-  fetch(`voice/${lid}-${voice}.mp3`).then((r) => r.arrayBuffer()).then(decode).then((b) => { native = pitchTrack(b); draw(); }).catch(() => { msg.textContent = 'Could not read the recording.'; });
+  clipBytes(`voice/${lid}-${voice}.mp3`).then(decode).then((b) => { native = pitchTrack(b); draw(); }).catch(() => { msg.textContent = 'Could not read the recording.'; });
   const mic = h('button', { class: 'mic', 'aria-label': 'Record' }, ic('mic', ''));
   mic.onclick = async () => {
     try {

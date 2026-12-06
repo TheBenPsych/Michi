@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/pack-voice.mjs",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
