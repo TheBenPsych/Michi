@@ -2277,6 +2277,15 @@ export const KANJI: Kana[] = [
   { k: '咽', r: 'in', mean: 'throat', line: 'intou_k', hook: 'Mouth (口) beside cause (因): where the mouth leads down, the throat; 咽頭.', like: '因' },
   { k: '腺', r: 'sen', mean: 'gland', line: 'rinpasen_k', hook: 'Flesh (月) beside spring (泉): a little spring inside the body, a gland; リンパ腺.', like: '線' },
   { k: '醒', r: 'sei', mean: 'to come awake', line: 'sameru_k', hook: 'The jar from drunk (酔) beside star (星): drunk till the stars come out, then waking clear; 醒める.', like: '星' },
+  { k: '氾', r: 'han', mean: 'to spread, overflow', line: 'hanran_k', hook: 'Water on the left beside a body bent over: water spreading out wide, overflowing; 氾濫.', like: '犯' },
+  { k: '濫', r: 'ran', mean: 'to overflow, too much', line: 'ranyou_k', hook: 'Water on the left beside watch over (監): water spilling past anyone watching, too much; 濫用, misuse.', like: '監' },
+  { k: '柵', r: 'saku', mean: 'fence', line: 'saku_k', hook: 'Tree (木) beside volume (冊): wooden strips in a row like an old bound book, a fence; 柵.', like: '冊' },
+  { k: '宛', r: 'en', mean: 'addressed to', line: 'atena_k', hook: 'Roof over evening (夕) and a crouching shape: the roof you write on an envelope, addressed to; 宛名.', like: '腕' },
+  { k: '沙', r: 'sa', mean: 'sand, news', line: 'sata_k', hook: 'Water on the left beside few (少): water with little left in it, sand; 沙汰, news of someone.', like: '砂' },
+  { k: '汰', r: 'ta', mean: 'to wash through', line: 'gobusata_k', hook: 'Water on the left beside fat (太): water washing through, sifting; ご無沙汰.', like: '太' },
+  { k: '鬱', r: 'utsu', mean: 'gloom', line: 'yuuutsu_k', hook: 'The most crowded kanji you will meet, packed as tight as a heavy heart: gloom; 憂鬱.', like: '憂' },
+  { k: '玩', r: 'gan', mean: 'to play with', line: 'gangu_k', hook: 'King (王) beside origin (元): a precious thing turned over in the hand, to play with; 玩具.', like: '完' },
+  { k: '弄', r: 'rō', mean: 'to toy with', line: 'moteasobu_k', hook: 'King (王) over two hands: a jewel turned round and round in both hands, to toy with; 弄ぶ.', like: '弁' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
