@@ -1476,6 +1476,15 @@ export const KANJI: Kana[] = [
   { k: '暮', r: 'bo', mean: 'evening, to live', line: 'kurashi_k', hook: 'Grass with the sun (日) and big (大), over another sun: the sun sinking into the grass, evening, daily life.', like: '墓' },
   { k: '秒', r: 'byou', mean: 'second (of time)', line: 'ichibyou_k', hook: 'A grain plant beside few (少): the tiny tip of a grain, a second.', like: '少' },
   { k: '章', r: 'shou', mean: 'chapter', line: 'bunshou_k', hook: 'Stand (立) over early (早): the part that stands at the start, a chapter, a badge.', like: '早' },
+  { k: '徹', r: 'tetsu', mean: 'to go through', line: 'tetsuya_k', hook: 'A walking step beside raising a child (育) and a hand with a stick: seeing something through to the very end.', like: '徴' },
+  { k: '奥', r: 'oku', mean: 'the back, deep inside', line: 'oku_k', hook: 'A roof with rice (米) stored inside, over big (大): the rice kept at the very back of the house, deep inside.', like: '米' },
+  { k: '納', r: 'nou', mean: 'to put away, to pay', line: 'nattou_k', hook: 'Thread (糸) beside inside (内): putting goods inside the store, to put away, to pay in.', like: '内' },
+  { k: '携', r: 'kei', mean: 'to carry', line: 'keitai_k', hook: 'A hand beside a bird over a bent stroke: carrying a bird with you, to carry.', like: '進' },
+  { k: '充', r: 'juu', mean: 'to fill', line: 'juuden_k', hook: 'A child’s head over two legs: a child growing until full, to fill.', like: '育' },
+  { k: '端', r: 'tan', mean: 'edge, end', line: 'tanmatsu_k', hook: 'Stand (立) beside a plant sprouting at the edge: standing right at the end, the edge.', like: '立' },
+  { k: '譲', r: 'jou', mean: 'to give way', line: 'yuzuru_k', hook: 'Words (言) beside a robe stuffed full: politely offering what you have, to give way.' },
+  { k: '握', r: 'aku', mean: 'to grip', line: 'akushu_k', hook: 'A hand beside a house (屋): holding something tight inside your hand, to grip.', like: '屋' },
+  { k: '慎', r: 'shin', mean: 'careful', line: 'shinchou_k', hook: 'A heart beside truth (真): a careful, honest heart, prudent.', like: '真' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
