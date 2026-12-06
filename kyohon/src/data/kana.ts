@@ -1944,6 +1944,15 @@ export const KANJI: Kana[] = [
   { k: '虜', r: 'ryo', mean: 'captive', line: 'horyo_k', hook: 'A tiger’s head over man (男): a man caught in the tiger’s grip, a captive; 捕虜.', like: '慮' },
   { k: '尉', r: 'i', mean: 'officer', line: 'taii_k', hook: 'A body with a small fire beside an inch (寸): an officer who keeps everything in order down to the inch; 大尉.' },
   { k: '曹', r: 'sō', mean: 'sergeant', line: 'gunsou_k', hook: 'A wide frame of rows over the sun (日): the one who keeps the rows in line each day, a sergeant; 軍曹.' },
+  { k: '奴', r: 'do', mean: 'servant; guy', line: 'yatsu_k', hook: 'Woman (女) beside a grabbing hand: someone held to serve; today also a casual word for a guy, 奴.', like: '努' },
+  { k: '隷', r: 'rei', mean: 'slave', line: 'dorei_k', hook: 'A tall shape on the left beside a hand holding a tail: someone led by the hand, a slave; 奴隷.' },
+  { k: '蛮', r: 'ban', mean: 'barbarian', line: 'yaban_k', hook: 'The top of change (変) over an insect (虫): what one people once called strangers, barbarian; 野蛮.', like: '変' },
+  { k: '倫', r: 'rin', mean: 'ethics', line: 'rinri_k', hook: 'Person beside the right side of argue (論): the order between people, ethics; 倫理.', like: '論' },
+  { k: '廉', r: 'ren', mean: 'cheap; honest', line: 'renka_k', hook: 'A roof over both hands holding grain (兼): a plain house with fair prices, low cost; 廉価.', like: '兼' },
+  { k: '宰', r: 'sai', mean: 'to preside', line: 'shusai_k', hook: 'A roof over bitter (辛): the one under the roof who bears the hard work, the head who presides; 主宰.', like: '辛' },
+  { k: '頸', r: 'kei', mean: 'neck', line: 'keibu_k', hook: 'The right side of pass through (経) beside a big head: the stalk that holds up the head, the neck; 頸部.', like: '経' },
+  { k: '臀', r: 'den', mean: 'buttocks', line: 'denbu_k', hook: 'Hall (殿) over flesh (月): the seat of the body, the buttocks; 臀部.', like: '殿' },
+  { k: '痘', r: 'tō', mean: 'pox', line: 'suitou_k', hook: 'A sickness shape around bean (豆): spots like little beans on the skin; 水痘, chickenpox.', like: '豆' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
