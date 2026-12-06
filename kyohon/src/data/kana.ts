@@ -2205,6 +2205,15 @@ export const KANJI: Kana[] = [
   { k: '嬢', r: 'jō', mean: 'young woman', line: 'ojousan_k', hook: 'Woman (女) beside the right side of yield (譲): a polite young woman; お嬢さん.', like: '譲' },
   { k: '庸', r: 'yō', mean: 'ordinary', line: 'bonyou_k', hook: 'A roof-like shape over a hand holding a pole over use (用): things for everyday use, ordinary; 凡庸, mediocre.', like: '康' },
   { k: '惧', r: 'gu', mean: 'to fear', line: 'kigu_k', hook: 'Heart on the left beside tool (具): a heart gripped tight, fear; 危惧.', like: '具' },
+  { k: '藩', r: 'han', mean: 'feudal domain', line: 'hanshu_k', hook: 'Grass over water beside a turn (番): the fields and rivers a lord kept in good turn, a feudal domain; 藩主, the lord.', like: '番' },
+  { k: '儒', r: 'ju', mean: 'Confucian', line: 'jugaku_k', hook: 'A person on the left beside need (需): the scholar every lord needed, a Confucian; 儒学.', like: '需' },
+  { k: '棺', r: 'kan', mean: 'coffin', line: 'hitsugi_k', hook: 'Tree (木) beside official (官): a wooden box for a great official, a coffin; 棺.', like: '官' },
+  { k: '殴', r: 'ō', mean: 'to hit', line: 'naguru_k', hook: 'Ward (区) beside a hand swinging a stick: striking out, to hit; 殴る.', like: '欧' },
+  { k: '醜', r: 'shū', mean: 'ugly', line: 'minikui_k', hook: 'A sake jar shape beside demon (鬼): a drunken demon, ugly; 醜い.', like: '鬼' },
+  { k: '又', r: 'mata', mean: 'again, or', line: 'mataha_k', hook: 'A hand reaching out once more: again, or; 又は.', like: '友' },
+  { k: '罷', r: 'hi', mean: 'to quit, to dismiss', line: 'himen_k', hook: 'A net over ability (能): ability caught in a net and stopped, dismissal; 罷免.', like: '能' },
+  { k: '劾', r: 'gai', mean: 'to charge, to accuse', line: 'dangai_k', hook: 'The right side of carve (刻) swapped for power (力): charges carved against the powerful, impeachment; 弾劾.', like: '刻' },
+  { k: '堕', r: 'da', mean: 'to fall, to sink', line: 'daraku_k', hook: 'The left of follow (随) over earth (土): following the slope down to the dirt, to sink low; 堕落.', like: '随' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
