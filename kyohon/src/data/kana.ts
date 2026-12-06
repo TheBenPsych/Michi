@@ -2025,6 +2025,15 @@ export const KANJI: Kana[] = [
   { k: '峠', r: 'tōge', mean: 'mountain pass', line: 'touge_k', hook: 'Mountain (山) beside up (上) over down (下): where the road stops going up and starts going down, a pass; 峠.' },
   { k: '憩', r: 'kei', mean: 'rest', line: 'kyuukei_k', hook: 'Tongue (舌) and self (自) over heart (心): catching your breath at heart, a rest; 休憩.', like: '息' },
   { k: '眺', r: 'chō', mean: 'to gaze', line: 'nagame_k', hook: 'Eye (目) beside omen (兆): eyes reaching far ahead, to gaze; 眺め, a view.', like: '跳' },
+  { k: '偵', r: 'tei', mean: 'to spy out', line: 'tantei_k', hook: 'Person beside upright (貞): someone who stays upright and watches quietly, a detective; 探偵.', like: '貞' },
+  { k: '閲', r: 'etsu', mean: 'to look over', line: 'etsuran_k', hook: 'Gate (門) with the right side of explain (説) inside: going through the gate to look things over; 閲覧.', like: '説' },
+  { k: '娯', r: 'go', mean: 'amusement', line: 'goraku_k', hook: 'Woman (女) beside the right side of mistake (誤): something light and fun, amusement; 娯楽.', like: '誤' },
+  { k: '鍛', r: 'tan', mean: 'to forge, to train', line: 'kitaeru_k', hook: 'Metal (金) beside the right side of step (段): metal beaten step by step, to forge, to train; 鍛える.', like: '段' },
+  { k: '譜', r: 'fu', mean: 'musical score', line: 'gakufu_k', hook: 'Words (言) beside common (普): notes written so everyone can follow, a score; 楽譜.', like: '普' },
+  { k: '拳', r: 'ken', mean: 'fist', line: 'kobushi_k', hook: 'The top of ticket (券) over hand (手): a hand rolled up tight, a fist; 拳.', like: '券' },
+  { k: '癒', r: 'yu', mean: 'to heal', line: 'iyasu_k', hook: 'A sickness shape over the right side of transport (輸) and heart (心): carrying the pain away from the heart, to heal; 癒す.', like: '輸' },
+  { k: '循', r: 'jun', mean: 'to go round', line: 'junkan_k', hook: 'A going shape beside shield (盾): going round and round behind a shield, to circulate; 循環.', like: '盾' },
+  { k: '胴', r: 'dō', mean: 'torso', line: 'doutai_k', hook: 'The body shape (月) beside same (同): the part of the body that stays the same width, the torso; 胴体.', like: '同' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
