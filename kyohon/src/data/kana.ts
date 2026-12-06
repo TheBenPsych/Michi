@@ -2016,6 +2016,15 @@ export const KANJI: Kana[] = [
   { k: '征', r: 'sei', mean: 'to set off, to conquer', line: 'ensei_k', hook: 'A going shape beside correct (正): marching off to put things right; 遠征, an away trip.', like: '正' },
   { k: '剛', r: 'gō', mean: 'tough, strong', line: 'gouken_k', hook: 'Hill (岡) beside a knife: hard as a cliff, tough; 剛健.', like: '岡' },
   { k: '俗', r: 'zoku', mean: 'custom, folk', line: 'minzoku_k', hook: 'Person beside valley (谷): the ways of people living in the valley, folk customs; 民俗.', like: '浴' },
+  { k: '暦', r: 'reki', mean: 'calendar', line: 'koyomi_k', hook: 'A cliff over two trees (林) over sun (日): suns passing over the woods day after day, a calendar; 暦.', like: '歴' },
+  { k: '寧', r: 'nei', mean: 'careful, polite', line: 'teinei_k', hook: 'A roof over heart (心) and a dish (皿), over a nail shape: a calm, well-kept home, careful; 丁寧.', like: '丁' },
+  { k: '悦', r: 'etsu', mean: 'delight', line: 'gomanetsu_k', hook: 'Heart on the left beside the right side of explain (説): a heart that opens wide, delight; ご満悦.', like: '説' },
+  { k: '跳', r: 'chō', mean: 'to leap', line: 'haneru_k', hook: 'Foot (足) beside omen (兆): a foot springing up, to leap; 跳ねる.', like: '兆' },
+  { k: '澄', r: 'chō', mean: 'clear', line: 'sumu_k', hook: 'Water beside climb (登): water so clear you can see the stones to climb, clear; 澄む.', like: '登' },
+  { k: '垂', r: 'sui', mean: 'to hang down', line: 'tareru_k', hook: 'Long lines hanging down over earth (土): hanging down, dripping; 垂れる.' },
+  { k: '峠', r: 'tōge', mean: 'mountain pass', line: 'touge_k', hook: 'Mountain (山) beside up (上) over down (下): where the road stops going up and starts going down, a pass; 峠.' },
+  { k: '憩', r: 'kei', mean: 'rest', line: 'kyuukei_k', hook: 'Tongue (舌) and self (自) over heart (心): catching your breath at heart, a rest; 休憩.', like: '息' },
+  { k: '眺', r: 'chō', mean: 'to gaze', line: 'nagame_k', hook: 'Eye (目) beside omen (兆): eyes reaching far ahead, to gaze; 眺め, a view.', like: '跳' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
