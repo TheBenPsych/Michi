@@ -1485,6 +1485,15 @@ export const KANJI: Kana[] = [
   { k: '譲', r: 'jou', mean: 'to give way', line: 'yuzuru_k', hook: 'Words (言) beside a robe stuffed full: politely offering what you have, to give way.' },
   { k: '握', r: 'aku', mean: 'to grip', line: 'akushu_k', hook: 'A hand beside a house (屋): holding something tight inside your hand, to grip.', like: '屋' },
   { k: '慎', r: 'shin', mean: 'careful', line: 'shinchou_k', hook: 'A heart beside truth (真): a careful, honest heart, prudent.', like: '真' },
+  { k: '揮', r: 'ki', mean: 'to wave, to wield', line: 'hakki_k', hook: 'A hand beside army (軍): waving your hand to lead the army, to wield, to show what you can do.', like: '軍' },
+  { k: '獲', r: 'kaku', mean: 'to catch, to win', line: 'kakutoku_k', hook: 'A beast on the left, and grass over a bird held in a hand: game caught on the hunt, to win.' },
+  { k: '傾', r: 'kei', mean: 'to lean', line: 'keikou_k', hook: 'A person (人) beside a head tipped to one side: leaning over, a tendency.' },
+  { k: '購', r: 'kou', mean: 'to buy', line: 'kounyuu_k', hook: 'Shell money on the left beside a frame of stacked beams: paying for well-built goods, to buy.', like: '講' },
+  { k: '需', r: 'ju', mean: 'need, demand', line: 'juyou_k', hook: 'Rain (雨) over a long beard: waiting and needing rain, demand.', like: '雪' },
+  { k: '却', r: 'kyaku', mean: 'to step back, to return', line: 'henkyaku_k', hook: 'Leaving (去) beside a kneeling figure: stepping back, giving back.', like: '去' },
+  { k: '為', r: 'i', mean: 'to do, for the sake of', line: 'kawase_k', hook: 'A hand leading a big animal by the nose: putting it to work, to do.' },
+  { k: '替', r: 'tai', mean: 'to swap', line: 'ryougae_k', hook: 'Two husbands (夫) side by side over the sun (日): two people swapping places, to exchange.', like: '賛' },
+  { k: '挑', r: 'chou', mean: 'to challenge', line: 'chousen_k', hook: 'A hand beside cracks read as an omen: poking at fate, to challenge.', like: '桃' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
