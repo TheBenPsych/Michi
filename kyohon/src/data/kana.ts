@@ -1647,6 +1647,15 @@ export const KANJI: Kana[] = [
   { k: '蓄', r: 'chiku', mean: 'to store', line: 'takuwaeru_k', hook: 'Grass over a dark twist over a field (田): hay piled up in the barn, to store.' },
   { k: '軸', r: 'jiku', mean: 'axis', line: 'jiku_k', hook: 'Vehicle (車) beside reason (由): the rod a wheel turns on, an axis.', like: '車' },
   { k: '柳', r: 'ryū', mean: 'willow', line: 'yanagi_k', hook: 'Tree (木) beside two bowing figures: a tree whose branches bow to the water, a willow.' },
+  { k: '珍', r: 'chin', mean: 'rare', line: 'mezurashii_k', hook: 'A jewel (王) beside a head of long flowing hair: a jewel with fancy hair, rare and unusual.' },
+  { k: '狭', r: 'kyō', mean: 'narrow', line: 'semai_k', hook: 'An animal beside a man squeezed between two others: squeezed in tight, narrow.' },
+  { k: '穴', r: 'ketsu', mean: 'hole', line: 'ana_k', hook: 'A roof with two legs spread under it: the mouth of a cave, a hole.', like: '空' },
+  { k: '冒', r: 'bō', mean: 'to risk', line: 'bouken_k', hook: 'A hat pulled down over an eye (目): charging ahead half blind, to take a risk.', like: '最' },
+  { k: '勇', r: 'yū', mean: 'brave', line: 'yuuki_k', hook: 'A man under a heavy cover with strength (力) beneath: pushing up with all your strength, courage.', like: '男' },
+  { k: '尋', r: 'jin', mean: 'to ask', line: 'tazuneru_k', hook: 'A hand over work (工) and mouth (口) over an inch (寸): asking with hand and mouth, to inquire.' },
+  { k: '暇', r: 'ka', mean: 'free time', line: 'hima_k', hook: 'Sun (日) beside the borrowed part of temporary (仮): borrowed days, free time.', like: '仮' },
+  { k: '縁', r: 'en', mean: 'edge, fate', line: 'en_k', hook: 'Thread (糸) beside a wild pig: the edge thread that ties things together, a bond, fate.', like: '緑' },
+  { k: '喫', r: 'kitsu', mean: 'to drink, to take in', line: 'kissaten_k', hook: 'Mouth (口) beside a carved tally over big (大): a mouth taking things in, to drink.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
