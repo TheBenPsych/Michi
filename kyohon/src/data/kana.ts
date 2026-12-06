@@ -1359,6 +1359,15 @@ export const KANJI: Kana[] = [
   { k: '党', r: 'tou', mean: 'party, group', line: 'seitou_k', hook: 'Little sparks over a roof over a pair of legs: people gathered under one roof, a party.', like: '堂' },
   { k: '閣', r: 'kaku', mean: 'tower, cabinet', line: 'naikaku_k', hook: 'Each (各) inside a gate (門): a hall that each minister enters, a cabinet.', like: '格' },
   { k: '憲', r: 'ken', mean: 'law, constitution', line: 'kenpou_k', hook: 'A roof over a crossed frame, an eye and a heart (心): the rules held in a nation’s heart, a constitution.', like: '害' },
+  { k: '築', r: 'chiku', mean: 'to build', line: 'kenchiku_k', hook: 'Bamboo over craft (工) and wood (木): building a frame out of bamboo and timber, to construct.', like: '策' },
+  { k: '盛', r: 'mori', mean: 'to heap up, flourish', line: 'oomori_k', hook: 'Become (成) over a dish (皿): food piled high on a plate, heaped up.', like: '成' },
+  { k: '興', r: 'kyou', mean: 'interest, to rise', line: 'kyoumi_k', hook: 'Many hands lifting a frame with same (同) in the middle: raising something up together, interest.', like: '同' },
+  { k: '逆', r: 'gyaku', mean: 'reverse, opposite', line: 'gyaku_k', hook: 'A road beside a person upside down: going the wrong way, the reverse.' },
+  { k: '倒', r: 'tou', mean: 'to fall, topple', line: 'taosu_k', hook: 'A person beside an arrow that hits the ground and a sword: toppling over, to knock down.' },
+  { k: '障', r: 'shou', mean: 'obstacle', line: 'koshou_k', hook: 'A hill sign beside a stand with a sun and ten: a wall of earth in the way, an obstacle.' },
+  { k: '測', r: 'soku', mean: 'to measure', line: 'yosoku_k', hook: 'Water beside a rule (則): measuring the water by the rule, to measure.', like: '側' },
+  { k: '角', r: 'kado', mean: 'corner, horn', line: 'kado_k', hook: 'A striped horn with a point on top: an animal’s horn, a sharp corner.', like: '解' },
+  { k: '玉', r: 'tama', mean: 'ball, jewel', line: 'yukidama_k', hook: 'Three bars on a pole with a small dot of jade: a round jewel, a ball.', like: '国' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
