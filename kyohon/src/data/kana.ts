@@ -2034,6 +2034,15 @@ export const KANJI: Kana[] = [
   { k: '癒', r: 'yu', mean: 'to heal', line: 'iyasu_k', hook: 'A sickness shape over the right side of transport (輸) and heart (心): carrying the pain away from the heart, to heal; 癒す.', like: '輸' },
   { k: '循', r: 'jun', mean: 'to go round', line: 'junkan_k', hook: 'A going shape beside shield (盾): going round and round behind a shield, to circulate; 循環.', like: '盾' },
   { k: '胴', r: 'dō', mean: 'torso', line: 'doutai_k', hook: 'The body shape (月) beside same (同): the part of the body that stays the same width, the torso; 胴体.', like: '同' },
+  { k: '獣', r: 'jū', mean: 'beast', line: 'juui_k', hook: 'The top of single (単) over a mouth (口), beside dog (犬): a wild creature, a beast; 獣医, a vet.' },
+  { k: '鉢', r: 'hachi', mean: 'bowl, pot', line: 'uekibachi_k', hook: 'Metal (金) beside book (本): a heavy bowl or pot; 植木鉢, a flowerpot.' },
+  { k: '凡', r: 'bon', mean: 'ordinary', line: 'heibon_k', hook: 'The outside of wind (風) with only one dot inside: plain air, nothing special, ordinary; 平凡.', like: '風' },
+  { k: '赴', r: 'fu', mean: 'to set out for', line: 'funin_k', hook: 'Run (走) with a small stick shape: running off to a new post; 赴任.', like: '走' },
+  { k: '壮', r: 'sō', mean: 'grand, strong', line: 'soukoukai_k', hook: 'A board shape beside gentleman (士): a strong man standing tall, grand; 壮行会, a send-off.', like: '状' },
+  { k: '弥', r: 'ya', mean: 'more and more', line: 'yayoi_k', hook: 'Bow (弓) beside the right side of name (称): a bow drawn wider and wider, more and more; 弥生, the old name for March.' },
+  { k: '堤', r: 'tei', mean: 'embankment', line: 'teibou_k', hook: 'Earth (土) beside right-this (是): earth set firmly along the river, a bank; 堤防.', like: '是' },
+  { k: '暁', r: 'gyō', mean: 'dawn', line: 'akatsuki_k', hook: 'Sun (日) beside the right side of burn (焼): the sun burning at the edge of the sky, dawn; 暁.', like: '焼' },
+  { k: '唄', r: 'uta', mean: 'song', line: 'uta_k', hook: 'Mouth (口) beside shell (貝): a mouth making a sweet sound, a folk song; 唄.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
