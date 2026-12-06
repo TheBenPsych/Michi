@@ -1629,6 +1629,15 @@ export const KANJI: Kana[] = [
   { k: '噴', r: 'fun', mean: 'to spout', line: 'funsui_k', hook: 'Mouth (口) beside a top bursting with plants: something gushing out of a mouth, to spout.' },
   { k: '巡', r: 'jun', mean: 'to go round', line: 'meguru_k', hook: 'Flowing water (川) riding the road: water that keeps moving round, to go round, to tour.', like: '川' },
   { k: '彩', r: 'sai', mean: 'colour', line: 'irodori_k', hook: 'Pick (採 without the hand) beside three shining strokes: picked colours glowing, colour.', like: '採' },
+  { k: '干', r: 'kan', mean: 'to dry', line: 'hosu_k', hook: 'A pole with a crossbar stuck in the ground: a rack for hanging things out, to dry.', like: '千' },
+  { k: '溝', r: 'kō', mean: 'ditch, gutter', line: 'mizo_k', hook: 'Water beside the crossed timbers of build (構): a channel built to carry water, a ditch.', like: '構' },
+  { k: '錆', r: 'sei', mean: 'rust', line: 'sabiru_k', hook: 'Metal (金) beside blue (青): metal turning a dull colour in the rain, rust.', like: '清' },
+  { k: '誓', r: 'sei', mean: 'to vow', line: 'chikau_k', hook: 'Break (折) over words (言): words you would break yourself before breaking, a vow.', like: '哲' },
+  { k: '披', r: 'hi', mean: 'to open, to show', line: 'hirouen_k', hook: 'A hand beside skin (皮): a hand peeling things open, to show to everyone.', like: '彼' },
+  { k: '擦', r: 'satsu', mean: 'to rub', line: 'kutsuzure_k', hook: 'A hand beside observe (察): a hand feeling by rubbing, to rub.', like: '察' },
+  { k: '蛍', r: 'kei', mean: 'firefly', line: 'hotaru_k', hook: 'A little crown of light over insect (虫): a bug wearing a light, a firefly.', like: '営' },
+  { k: '紫', r: 'shi', mean: 'purple', line: 'murasaki_k', hook: 'Stop (止) and a spoon over thread (糸): thread dipped and left to soak, dyed purple.' },
+  { k: '寸', r: 'sun', mean: 'a tiny measure', line: 'sunzen_k', hook: 'A hand with a dot where the pulse is: one finger’s width, a tiny measure; 寸前 is just before.', like: '村' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
