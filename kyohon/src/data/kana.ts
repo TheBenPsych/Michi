@@ -2322,6 +2322,15 @@ export const KANJI: Kana[] = [
   { k: '汎', r: 'han', mean: 'general, wide', line: 'hanyou_k', hook: 'Water on the left beside ordinary (凡): water spread wide over ordinary things, general; 汎用.', like: '帆' },
   { k: '采', r: 'sai', mean: 'to pick, direct', line: 'saihai_k', hook: 'A hand over tree (木): a hand picking from a tree, choosing and directing; 采配.', like: '菜' },
   { k: '逐', r: 'chiku', mean: 'to chase, one by one', line: 'chikuichi_k', hook: 'The road shape of 道 under the pig from 豚: chasing pigs down the road one by one; 逐一.', like: '遂' },
+  { k: '刹', r: 'satsu', mean: 'temple', line: 'kosatsu_k', hook: 'The left of kill (殺) beside a blade on the right: in Buddhist words, a temple; 古刹, an old temple.', like: '殺' },
+  { k: '羅', r: 'ra', mean: 'silk net, row', line: 'rakan_k', hook: 'The net top of put (置) over thread (糸) beside the bird from 進: a fine silk net, things set out in a row; 羅漢.', like: '罪' },
+  { k: '倣', r: 'hō', mean: 'to imitate', line: 'narau9_k', hook: 'A person on the left beside release (放): a person who follows where another leads, to copy; 倣う.', like: '放' },
+  { k: '冶', r: 'ya', mean: 'to smelt', line: 'kaji_k', hook: 'The ice dots of cold (冷) beside platform (台): melting metal and cooling it again, smithing; 鍛冶.', like: '治' },
+  { k: '錬', r: 'ren', mean: 'to forge', line: 'tanren_k', hook: 'Metal (金) beside a shape like east (東): metal heated and beaten again and again, to forge; 鍛錬.', like: '練' },
+  { k: '斬', r: 'zan', mean: 'to cut down', line: 'kiru9_k', hook: 'Car (車) beside axe (斤): a heavy blade cutting straight through; 斬る.', like: '軒' },
+  { k: '梗', r: 'kō', mean: 'blockage', line: 'shinkinkousoku_k', hook: 'Tree (木) beside again (更): a stiff branch blocking the way, a blockage; 心筋梗塞, a heart attack.', like: '便' },
+  { k: '虞', r: 'gu', mean: 'risk, fear', line: 'osore_k', hook: 'The tiger top of 虎 over 呉: the fear of a tiger nearby, a risk; 虞.', like: '虚' },
+  { k: '賜', r: 'shi', mean: 'to grant', line: 'tamawaru_k', hook: 'Money (貝) beside easy (易): riches given easily from above, a gift; 賜る.', like: '易' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
