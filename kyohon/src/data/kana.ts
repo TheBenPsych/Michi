@@ -2286,6 +2286,15 @@ export const KANJI: Kana[] = [
   { k: '鬱', r: 'utsu', mean: 'gloom', line: 'yuuutsu_k', hook: 'The most crowded kanji you will meet, packed as tight as a heavy heart: gloom; 憂鬱.', like: '憂' },
   { k: '玩', r: 'gan', mean: 'to play with', line: 'gangu_k', hook: 'King (王) beside origin (元): a precious thing turned over in the hand, to play with; 玩具.', like: '完' },
   { k: '弄', r: 'rō', mean: 'to toy with', line: 'moteasobu_k', hook: 'King (王) over two hands: a jewel turned round and round in both hands, to toy with; 弄ぶ.', like: '弁' },
+  { k: '呉', r: 'go', mean: 'old China, kimono cloth', line: 'gofuku_k', hook: 'Mouth (口) over a figure tilting its head: an old name for China, and the cloth that came from there; 呉服.', like: '娯' },
+  { k: '瑠', r: 'ru', mean: 'lapis lazuli', line: 'ruri_k', hook: 'King (王) beside stay (留): a jewel whose deep blue stays for ever, lapis; 瑠璃.', like: '留' },
+  { k: '璃', r: 'ri', mean: 'lapis lazuli', line: 'ruriiro_k', hook: 'King (王) beside the right of leave (離): the second half of 瑠璃; 瑠璃色, lapis blue.', like: '離' },
+  { k: '塑', r: 'so', mean: 'to model in clay', line: 'sozou_k', hook: 'The new moon kanji over earth (土): earth shaped a little more each night, a clay model; 塑像.', like: '塾' },
+  { k: '捻', r: 'nen', mean: 'to twist', line: 'hineru_k', hook: 'A hand on the left beside thought (念): a hand turning a thought round and round, to twist; 捻る.', like: '念' },
+  { k: '巾', r: 'kin', mean: 'cloth', line: 'zoukin_k', hook: 'A cloth hanging down from a rod: a piece of cloth; 雑巾, a floor cloth.', like: '市' },
+  { k: '窒', r: 'chitsu', mean: 'to block, stifle', line: 'chissoku_k', hook: 'Hole (穴) over reach (至): a hole that reaches its end and is stopped up, stifling; 窒息.', like: '室' },
+  { k: '喩', r: 'yu', mean: 'metaphor', line: 'tatoeru_k', hook: 'Mouth (口) beside the right of carry (輸): words that carry a meaning from one thing to another, to liken; 喩える.', like: '輸' },
+  { k: '貪', r: 'don', mean: 'greedy', line: 'musaboru_k', hook: 'Now (今) over shell (貝): wanting money right now, greedy; 貪る.', like: '貧' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
