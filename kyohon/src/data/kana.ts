@@ -1530,6 +1530,15 @@ export const KANJI: Kana[] = [
   { k: '駆', r: 'ku', mean: 'to gallop, to run', line: 'kakeru_dash_k', hook: 'Horse (馬) beside ward (区): a horse galloping through the town, to dash.', like: '駅' },
   { k: '快', r: 'kai', mean: 'pleasant', line: 'kaiteki_k', hook: 'A heart beside the right side of decide (決): a heart that has made up its mind and feels free, pleasant.', like: '決' },
   { k: '荒', r: 'kou', mean: 'rough, wild', line: 'areru_k', hook: 'Grass over a dead (亡) river: wild land gone to weeds, rough.', like: '流' },
+  { k: '双', r: 'sou', mean: 'a pair', line: 'futago_k', hook: 'Two crossed hands side by side, the same shape twice: a matching pair, twins.', like: '友' },
+  { k: '純', r: 'jun', mean: 'pure, simple', line: 'tanjun_k', hook: 'Thread (糸) beside a sprout pushing up through the soil: plain, untouched thread, pure.' },
+  { k: '歓', r: 'kan', mean: 'joy, welcome', line: 'kangei_k', hook: 'A bird on a perch beside a wide-open, yawning mouth: calling out with joy, welcome.', like: '観' },
+  { k: '到', r: 'tou', mean: 'to arrive', line: 'touchaku_k', hook: 'Reach (至) beside a knife: cutting through to the end, to arrive.', like: '倒' },
+  { k: '既', r: 'ki', mean: 'already', line: 'sudeni_k', hook: 'A full bowl of food beside a person turning away: already eaten, already done.' },
+  { k: '仮', r: 'ka', mean: 'temporary', line: 'kari_k', hook: 'A person (人) beside against (反): someone standing in for the real one, temporary.', like: '反' },
+  { k: '免', r: 'men', mean: 'to be excused, licence', line: 'menkyo_k', hook: 'A person crouching to slip out of a tight spot: getting away, being let off, a licence.', like: '勉' },
+  { k: '埋', r: 'mai', mean: 'to bury, to fill', line: 'umeru_k', hook: 'Earth (土) beside a field with earth piled on it: covering it over, to bury, to fill in.', like: '理' },
+  { k: '微', r: 'bi', mean: 'tiny, faint', line: 'binetsu_k', hook: 'A walking step, a tiny mountain and a hand with a stick: something very small, faint.', like: '徴' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
