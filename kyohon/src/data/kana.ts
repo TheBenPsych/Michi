@@ -2124,6 +2124,15 @@ export const KANJI: Kana[] = [
   { k: '肖', r: 'shō', mean: 'likeness', line: 'shouzouga_k', hook: 'Small (小) over moon (月): a small copy of a body, a likeness; 肖像画, a portrait.', like: '消' },
   { k: '尺', r: 'shaku', mean: 'measure', line: 'makijaku_k', hook: 'A body shape with one long leg stretched out: measuring by stretching, a measure; 巻き尺.', like: '尽' },
   { k: '戯', r: 'gi', mean: 'to play', line: 'giga_k', hook: 'Empty (虚) beside a halberd: waving a weapon at nothing, play; 戯画, a funny picture.', like: '虚' },
+  { k: '忌', r: 'ki', mean: 'mourning, to avoid', line: 'kichuu_k', hook: 'Self (己) over heart (心): a heart turned in on itself, keeping away from others; 忌中, the time of mourning.', like: '記' },
+  { k: '恭', r: 'kyō', mean: 'respectful', line: 'uyauyashii_k', hook: 'Together (共) over a small heart shape: hands together and a quiet heart, respectful; 恭しい.', like: '共' },
+  { k: '叔', r: 'shuku', mean: 'younger uncle or aunt', line: 'oba2_k', hook: 'Above (上) over small (小), beside a hand shape: the smaller, younger side of the family; 叔母, an aunt younger than your parent.' },
+  { k: '肪', r: 'bō', mean: 'fat', line: 'shibou_k', hook: 'Moon (月) beside direction (方): flesh spreading in every direction, fat; 脂肪.', like: '防' },
+  { k: '摂', r: 'setsu', mean: 'to take in', line: 'sesshu_k', hook: 'Hand on the left beside ear (耳) over two small shapes: taking things in by hand and ear, to take in; 摂取.', like: '取' },
+  { k: '殻', r: 'kara', mean: 'shell', line: 'kara_k', hook: 'A samurai shape over a crown and a table, beside a hand with a stick: the hard outside you crack, a shell; 殻.' },
+  { k: '迭', r: 'tetsu', mean: 'to alternate', line: 'koutetsu2_k', hook: 'A road shape around lose (失): one loses their place on the road and another takes it, to swap; 更迭.', like: '鉄' },
+  { k: '猶', r: 'yū', mean: 'to delay', line: 'yuuyo_k', hook: 'An animal shape beside a wine jar with two horns: sniffing the jar and waiting, to put off; 猶予, a grace period.' },
+  { k: '宜', r: 'gi', mean: 'suitable', line: 'tekigi_k', hook: 'Roof over a stack on a base line: a house where everything is in its place, suitable; 適宜.', like: '宣' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
