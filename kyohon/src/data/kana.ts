@@ -1710,6 +1710,15 @@ export const KANJI: Kana[] = [
   { k: '雰', r: 'fun', mean: 'atmosphere', line: 'funiki_k', hook: 'Rain (雨) over divide (分): mist spreading through the air, atmosphere.', like: '雨' },
   { k: '拘', r: 'kō', mean: 'to cling to', line: 'kodawaru_k', hook: 'Hand beside a phrase (句): a hand holding on tight to one thing, to be fussy about it.', like: '句' },
   { k: '寛', r: 'kan', mean: 'generous', line: 'kandai_k', hook: 'A roof over grass and a looking eye (見): a wide house with room to look around, generous.', like: '見' },
+  { k: '曽', r: 'sō', mean: 'great- (generation)', line: 'sousobo_k', hook: 'Steam rising from a pot over a stove: something from long, long before; in 曽祖母, great-grandmother.', like: '増' },
+  { k: '覆', r: 'fuku', mean: 'to cover', line: 'ooi_k', hook: 'A lid over going back and forth: a cover laid over the top, to cover.', like: '複' },
+  { k: '芳', r: 'hō', mean: 'fragrant', line: 'kanbashii_k', hook: 'Grass over a direction (方): a scent drifting your way from the plants, fragrant.', like: '方' },
+  { k: '彰', r: 'shō', mean: 'to praise publicly', line: 'hyoushou_k', hook: 'A clear chapter (章) beside three bright strokes: making someone’s deeds shine, to honour.', like: '章' },
+  { k: '概', r: 'gai', mean: 'outline', line: 'gaiyou_k', hook: 'Tree (木) beside a full bowl levelled off: the rough shape of things, an outline.' },
+  { k: '没', r: 'botsu', mean: 'to sink', line: 'bottou_k', hook: 'Water beside a hand holding a tool: sinking under; in 没頭, sinking your head into work.', like: '投' },
+  { k: '簿', r: 'bo', mean: 'record book', line: 'kakeibo_k', hook: 'Bamboo (竹) over thin, spread-out water: thin bamboo strips for writing down, a record book.', like: '薄' },
+  { k: '偏', r: 'hen', mean: 'leaning, biased', line: 'katayoru_k', hook: 'A person beside a door with a flat board: someone always standing on one side, leaning.', like: '編' },
+  { k: '懲', r: 'chō', mean: 'to punish, learn a lesson', line: 'koriru_k', hook: 'Sign (徴) over heart (心): a mark left on the heart, a lesson learned.', like: '徴' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
