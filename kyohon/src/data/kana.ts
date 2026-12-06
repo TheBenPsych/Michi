@@ -1449,6 +1449,15 @@ export const KANJI: Kana[] = [
   { k: '著', r: 'cho', mean: 'to write, notable', line: 'chosha_k', hook: 'Grass over a person (者): a name that stands out like new grass, an author.', like: '者' },
   { k: '掲', r: 'kei', mean: 'to put up', line: 'keijiban_k', hook: 'A hand beside the sun over a person calling out: holding something up high for all to see, to post.', like: '揚' },
   { k: '項', r: 'kou', mean: 'item', line: 'koumoku_k', hook: 'Craft (工) beside a big head shape: each heading on a list, an item.', like: '頂' },
+  { k: '籍', r: 'seki', mean: 'register, books', line: 'shoseki_k', hook: 'Bamboo (竹) over a plough beside long ago (昔): bamboo slips that kept old records, a register.', like: '昔' },
+  { k: '盤', r: 'ban', mean: 'board, disc', line: 'enban_k', hook: 'General (般) over a dish (皿): a big, flat dish, a board, a disc.', like: '般' },
+  { k: '致', r: 'chi', mean: 'to bring about', line: 'itchi_k', hook: 'A bird diving to the ground beside a hand with a stick: pushing something until it arrives, to bring about.' },
+  { k: '伊', r: 'i', mean: '(in names) Izu, Italy', line: 'izu_k', hook: 'A person beside a hand holding a rod: an old name sign, used in place names like Izu.' },
+  { k: '崎', r: 'saki', mean: 'cape', line: 'kawasaki_k', hook: 'A mountain (山) beside a big odd shape: land that juts out into the sea, a cape.', like: '寄' },
+  { k: '枠', r: 'waku', mean: 'frame', line: 'madowaku_k', hook: 'A tree (木) beside nine (九) over ten (十): wood cut and fitted together, a frame.' },
+  { k: '懸', r: 'ken', mean: 'to hang', line: 'isshoukenmei_k', hook: 'Prefecture (県) beside a thread over a heart (心): your whole heart hanging on a thread, with all you have.', like: '県' },
+  { k: '拒', r: 'kyo', mean: 'to refuse', line: 'kyohi_k', hook: 'A hand beside huge (巨): a big hand held up to say no, to refuse.', like: '巨' },
+  { k: '刑', r: 'kei', mean: 'punishment', line: 'keiji_k', hook: 'A frame beside a knife: the law’s hard edge, punishment.', like: '形' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
