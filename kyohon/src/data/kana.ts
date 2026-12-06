@@ -1773,6 +1773,15 @@ export const KANJI: Kana[] = [
   { k: '殖', r: 'shoku', mean: 'to multiply', line: 'hanshoku_k', hook: 'Bare bones on the left beside straight (直): new life growing straight up from the old, to multiply.', like: '植' },
   { k: '緯', r: 'i', mean: 'cross threads; latitude', line: 'keii_k', hook: 'Thread (糸) beside feet walking round a wall: threads running side to side, latitude; in 経緯, how it all came about.' },
   { k: '壌', r: 'jō', mean: 'soil', line: 'dojou_k', hook: 'Earth (土) beside a robe stuffed full: earth packed rich and full, soil.', like: '譲' },
+  { k: '紋', r: 'mon', mean: 'crest, pattern', line: 'montsuki_k', hook: 'Thread (糸) beside writing (文): a pattern woven into thread, a family crest.', like: '絞' },
+  { k: '酌', r: 'shaku', mean: 'to pour (sake)', line: 'oshaku_k', hook: 'A sake jar on the left beside a little ladle: ladling sake out for someone, to pour.' },
+  { k: '巫', r: 'fu', mean: 'shrine maiden', line: 'miko_k', hook: 'Two people dancing between heaven and earth: one who dances for the gods, a shrine maiden.' },
+  { k: '賓', r: 'hin', mean: 'guest', line: 'raihin_k', hook: 'A roof over a person and a shell (貝): someone valued under your roof, a guest.', like: '貧' },
+  { k: '詞', r: 'shi', mean: 'words, lyrics', line: 'kashi_k', hook: 'Words (言) beside the one in charge (司): words put in order, lyrics.', like: '司' },
+  { k: '紳', r: 'shin', mean: 'gentleman', line: 'shinshi_k', hook: 'Thread (糸) beside say (申): the sash a man of standing wore, a gentleman.', like: '伸' },
+  { k: '姫', r: 'hime', mean: 'princess', line: 'ohimesama_k', hook: 'Woman (女) beside a soft round face: a noble girl, a princess.', like: '臣' },
+  { k: '鯛', r: 'tai', mean: 'sea bream', line: 'taimeshi_k', hook: 'Fish (魚) beside around (周): the fish passed all around at celebrations, sea bream.', like: '調' },
+  { k: '紺', r: 'kon', mean: 'navy blue', line: 'konniro_k', hook: 'Thread (糸) beside sweet (甘): thread left deep in the dye pot, dark navy blue.', like: '甘' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
