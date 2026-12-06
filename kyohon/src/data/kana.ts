@@ -2295,6 +2295,15 @@ export const KANJI: Kana[] = [
   { k: '窒', r: 'chitsu', mean: 'to block, stifle', line: 'chissoku_k', hook: 'Hole (穴) over reach (至): a hole that reaches its end and is stopped up, stifling; 窒息.', like: '室' },
   { k: '喩', r: 'yu', mean: 'metaphor', line: 'tatoeru_k', hook: 'Mouth (口) beside the right of carry (輸): words that carry a meaning from one thing to another, to liken; 喩える.', like: '輸' },
   { k: '貪', r: 'don', mean: 'greedy', line: 'musaboru_k', hook: 'Now (今) over shell (貝): wanting money right now, greedy; 貪る.', like: '貧' },
+  { k: '遡', r: 'so', mean: 'to go upstream', line: 'sakanoboru_k', hook: 'The road shape of 道 under the new moon kanji from 塑: walking back to where things began, to go upstream; 遡る.', like: '塑' },
+  { k: '踪', r: 'sō', mean: 'traces, footprints', line: 'shissou9_k', hook: 'Foot (足) beside religion (宗): the footprints a person leaves behind, traces; 失踪, a disappearance.', like: '宗' },
+  { k: '畏', r: 'i', mean: 'awe', line: 'kashikomaru_k', hook: 'Field (田) over a figure in a long robe: a small person before something great, awe; 畏まる.', like: '思' },
+  { k: '伎', r: 'ki', mean: 'performer', line: 'kabuki_k', hook: 'A person on the left beside branch (支): a person with a branch of skill, a performer; 歌舞伎.', like: '技' },
+  { k: '貌', r: 'bō', mean: 'look, appearance', line: 'henbou_k', hook: 'A crouching beast on the left beside white (白) on legs: the outside look of a creature; 変貌.', like: '猫' },
+  { k: '瞭', r: 'ryō', mean: 'clear', line: 'ichimokuryouzen_k', hook: 'Eye (目) beside the right of colleague (僚): clear to the eye; 一目瞭然.', like: '僚' },
+  { k: '璧', r: 'heki', mean: 'flawless jewel', line: 'kanpeki_k', hook: 'Jewel (玉) under the top of wall (壁): a round jewel without a flaw, perfect; 完璧.', like: '壁' },
+  { k: '慄', r: 'ritsu', mean: 'to shudder', line: 'senritsu_k', hook: 'Heart on the left beside chestnut (栗): a heart as prickly as a chestnut shell, shuddering; 戦慄.', like: '栗' },
+  { k: '乞', r: 'kotsu', mean: 'to beg', line: 'kou_k', hook: 'A bent figure under a breath line, like 気 with nothing inside: someone bowing low to ask, to beg; 乞う.', like: '気' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
