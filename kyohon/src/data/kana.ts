@@ -1404,6 +1404,15 @@ export const KANJI: Kana[] = [
   { k: '徒', r: 'to', mean: 'on foot, pupil', line: 'seito_k', hook: 'A going sign beside run (走): going along on foot, a follower, a pupil.', like: '走' },
   { k: '等', r: 'tou', mean: 'equal, class', line: 'byoudou_k', hook: 'Bamboo over a temple (寺): bamboo slips laid out in even rows, equal, a grade.', like: '待' },
   { k: '博', r: 'haku', mean: 'wide, learned', line: 'hakubutsukan_k', hook: 'Ten (十) beside a hand spreading a field wide: knowledge spread far, learned.' },
+  { k: '像', r: 'zou', mean: 'image, statue', line: 'souzou_k', hook: 'A person beside an elephant (象): a person drawing the shape of an elephant, an image.', like: '象' },
+  { k: '更', r: 'kou', mean: 'anew, to change', line: 'henkou_k', hook: 'One line over a box with a stroke crossing it: the old day written over, to change anew.', like: '便' },
+  { k: '載', r: 'sai', mean: 'to load, to publish', line: 'noseru_k', hook: 'A cart (車) under a spear with soil on top: loading things onto a cart, to carry, to print.', like: '戦' },
+  { k: '弾', r: 'dan', mean: 'to pluck, bullet', line: 'hiku_k', hook: 'A bow (弓) beside single (単): plucking a single string, to play, a bullet.', like: '単' },
+  { k: '功', r: 'kou', mean: 'achievement', line: 'seikou_k', hook: 'Craft (工) and strength (力): skill plus effort, an achievement.', like: '工' },
+  { k: '刊', r: 'kan', mean: 'to publish', line: 'yuukan_k', hook: 'A dry stick beside a knife: carving the printing block, to publish.' },
+  { k: '房', r: 'bou', mean: 'room, cluster', line: 'reibou_k', hook: 'A door (戸) over a direction (方): the room off to one side; cooling a room.', like: '戸' },
+  { k: '択', r: 'taku', mean: 'to choose', line: 'sentaku_k', hook: 'A hand beside a measuring stick: picking one out by hand, to choose.', like: '沢' },
+  { k: '徴', r: 'chou', mean: 'sign, mark', line: 'tokuchou_k', hook: 'A going sign around a mountain (山) over a king (王) beside a striking hand: a mark that stands out, a sign.' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
