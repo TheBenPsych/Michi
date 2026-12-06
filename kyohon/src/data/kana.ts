@@ -1422,6 +1422,15 @@ export const KANJI: Kana[] = [
   { k: '庁', r: 'chou', mean: 'government office', line: 'kankouchou_k', hook: 'A sloping roof over a nail (丁): a building with a roof, a government office.', like: '丁' },
   { k: '拠', r: 'kyo', mean: 'base, grounds', line: 'kyoten_k', hook: 'A hand beside a stool with a person resting on it: something to hold on to, a base.' },
   { k: '抑', r: 'yoku', mean: 'to hold down', line: 'osaeru_k', hook: 'A hand beside a person bowing low: pressing down with the hand, to hold back.', like: '迎' },
+  { k: '列', r: 'retsu', mean: 'row, line', line: 'gyouretsu_k', hook: 'A bare bone beside a knife: meat cut into pieces laid in a row, a line.', like: '例' },
+  { k: '坂', r: 'saka', mean: 'slope', line: 'sakamichi_k', hook: 'Earth (土) beside against (反): ground that pushes back against your feet, a slope.', like: '板' },
+  { k: '巨', r: 'kyo', mean: 'huge', line: 'kyodai_k', hook: 'A carpenter’s square with a big handle: a giant measuring tool, huge.' },
+  { k: '欲', r: 'yoku', mean: 'desire', line: 'shokuyoku_k', hook: 'A valley (谷) beside a wide-open mouth: an empty valley you long to fill, desire.', like: '浴' },
+  { k: '息', r: 'iki', mean: 'breath', line: 'tameiki_k', hook: 'The self (自) over a heart (心): the breath that rises from the heart.', like: '自' },
+  { k: '互', r: 'go', mean: 'mutual', line: 'otagai_k', hook: 'Two lines with hooks between them that lock together: fitting into each other, mutual.', like: '五' },
+  { k: '探', r: 'tan', mean: 'to search', line: 'sagashimono_k', hook: 'A hand reaching into a covered hole over a tree (木): feeling deep inside, to search.', like: '深' },
+  { k: '尾', r: 'o', mean: 'tail', line: 'bikou_k', hook: 'A bending body over fur (毛): the fur hanging at the back, a tail.', like: '毛' },
+  { k: '触', r: 'shoku', mean: 'to touch', line: 'sawaru_k', hook: 'A horn (角) beside an insect (虫): an insect’s feelers, to touch.', like: '角' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
