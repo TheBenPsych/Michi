@@ -2070,6 +2070,15 @@ export const KANJI: Kana[] = [
   { k: '刃', r: 'ha', mean: 'blade', line: 'hamono_k', hook: 'Sword (刀) with one extra stroke on its edge: the sharp part, the blade; 刃物.', like: '刀' },
   { k: '忍', r: 'nin', mean: 'to endure, stealth', line: 'ninja_k', hook: 'Blade (刃) over heart (心): holding a blade over your heart and not flinching, to endure; 忍者.', like: '認' },
   { k: '凶', r: 'kyō', mean: 'bad luck', line: 'daikyou_k', hook: 'An open box with a cross inside it: something gone wrong, bad luck; 大凶.', like: '区' },
+  { k: '昆', r: 'kon', mean: 'insect, many', line: 'konchuu_k', hook: 'Sun (日) over compare (比): creatures you can only tell apart in the sunlight, side by side; 昆虫, insects.', like: '混' },
+  { k: '尻', r: 'shiri', mean: 'bottom', line: 'shiri_k', hook: 'A bent body shape over nine (九): the part you sit on, your bottom; 尻.', like: '尾' },
+  { k: '掌', r: 'tenohira', mean: 'palm', line: 'tenohira_k', hook: 'The top of hall (堂) over hand (手): the flat, open part of the hand, the palm; 掌.', like: '堂' },
+  { k: '寮', r: 'ryō', mean: 'dormitory', line: 'ryou_k', hook: 'Roof over a big bonfire shape over sun (日) and small (小): a roof where many sleep round the fire, a dorm; 寮.', like: '僚' },
+  { k: '窮', r: 'kyū', mean: 'cramped, stuck', line: 'kyuukutsu_k', hook: 'Hole (穴) over a body (身) bent like a bow (弓): squeezed into a hole, cramped; 窮屈.', like: '究' },
+  { k: '縛', r: 'baku', mean: 'to tie up', line: 'shibaru_k', hook: 'Thread (糸) beside the right side of doctorate (博): thread wound round and round, to tie up; 縛る.', like: '博' },
+  { k: '洪', r: 'kō', mean: 'flood', line: 'kouzui_k', hook: 'Water beside together (共): all the water coming at once, a flood; 洪水.', like: '供' },
+  { k: '如', r: 'jo', mean: 'like, as', line: 'totsujo_k', hook: 'Woman (女) beside mouth (口): saying it just as it is, like; 突如, all of a sudden.', like: '好' },
+  { k: '盲', r: 'mō', mean: 'blind', line: 'mouten_k', hook: 'Gone (亡) over eye (目): an eye that sees nothing, blind; 盲点, a blind spot.', like: '忘' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
