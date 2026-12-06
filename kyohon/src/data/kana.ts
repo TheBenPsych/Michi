@@ -2088,6 +2088,15 @@ export const KANJI: Kana[] = [
   { k: '獄', r: 'goku', mean: 'prison', line: 'jigoku_k', hook: 'An animal shape and dog (犬) on either side of words (言): words guarded by dogs, a prison; 地獄, hell.' },
   { k: '飢', r: 'ki', mean: 'to starve', line: 'ueru_k', hook: 'Food (食) beside a little empty table: nothing on the table, to starve; 飢える.', like: '飯' },
   { k: '餓', r: 'ga', mean: 'hunger', line: 'gaki_k', hook: 'Food (食) beside I (我): I need food, starving; 餓鬼, a hungry ghost.', like: '飢' },
+  { k: '覇', r: 'ha', mean: 'supremacy', line: 'seiha_k', hook: 'A lid shape over leather (革) beside moon (月): the one in armour who rules by moonlight, supremacy; 制覇.' },
+  { k: '呈', r: 'tei', mean: 'to present', line: 'zoutei_k', hook: 'Mouth (口) over king (王): offering words up to the king, to present; 贈呈.', like: '程' },
+  { k: '勲', r: 'kun', mean: 'merit', line: 'kunshou_k', hook: 'Heavy (重) over fire dots, beside power (力): a heavy deed done with fire and power, merit; 勲章.', like: '動' },
+  { k: '墜', r: 'tsui', mean: 'to crash', line: 'tsuiraku_k', hook: 'Troop (隊) over earth (土): a whole troop falling to the ground, to crash; 墜落.', like: '隊' },
+  { k: '陥', r: 'kan', mean: 'to fall into, flaw', line: 'kekkan_k', hook: 'A hill side beside a person over a pit: falling into a hole, a flaw; 欠陥.', like: '陶' },
+  { k: '累', r: 'rui', mean: 'to pile up', line: 'ruikei_k', hook: 'Field (田) over thread (糸): threads wound on, layer on layer, to pile up; 累計.' },
+  { k: '郭', r: 'kaku', mean: 'enclosure', line: 'joukaku_k', hook: 'A tall building shape over child (子), beside the village side: the walls round a town; 城郭.', like: '郷' },
+  { k: '葛', r: 'kuzu', mean: 'arrowroot', line: 'kuzu_k', hook: 'Grass over sun (日) over a bent shape holding a person: a vine creeping over everything in the sun, arrowroot; 葛.' },
+  { k: '岐', r: 'ki', mean: 'to branch', line: 'bunki_k', hook: 'Mountain (山) beside branch (支): where a mountain road splits, to branch; 分岐.', like: '枝' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
