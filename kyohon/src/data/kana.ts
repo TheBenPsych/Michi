@@ -1503,6 +1503,15 @@ export const KANJI: Kana[] = [
   { k: '促', r: 'soku', mean: 'to urge', line: 'unagasu_k', hook: 'A person (人) beside a foot (足): one person nudging another’s feet along, to urge.', like: '足' },
   { k: '控', r: 'kou', mean: 'to hold back', line: 'hikaeru_k', hook: 'A hand beside empty sky (空): a hand held back in the air, to refrain.', like: '空' },
   { k: '樹', r: 'ju', mean: 'tree', line: 'jumoku_k', hook: 'Tree (木) beside a drum on a stand and a hand: a tree standing tall and upright, a living tree.' },
+  { k: '緒', r: 'sho', mean: 'cord, together', line: 'issho_k', hook: 'Thread (糸) beside a person (者): the cord that ties people together, together.', like: '著' },
+  { k: '称', r: 'shou', mean: 'to call, a title', line: 'keishou_k', hook: 'A rice plant on the left beside a little balance: weighing something up and giving it a name, to call.' },
+  { k: '析', r: 'seki', mean: 'to split, to analyse', line: 'bunseki_k', hook: 'Tree (木) beside an axe: splitting wood open to see inside, to analyse.', like: '折' },
+  { k: '併', r: 'hei', mean: 'to combine', line: 'gappei_k', hook: 'A person (人) beside two figures standing side by side: putting things together, to combine.', like: '並' },
+  { k: '紛', r: 'fun', mean: 'tangled, to lose', line: 'funshitsu_k', hook: 'Thread (糸) beside divide (分): threads split and tangled, mixed up and lost.', like: '粉' },
+  { k: '律', r: 'ritsu', mean: 'rule, law', line: 'kiritsu_k', hook: 'A walking step beside a hand holding a brush: rules written down for people to follow, law.', like: '建' },
+  { k: '浦', r: 'ura', mean: 'inlet, shore', line: 'miura_k', hook: 'Water beside a wide field with paths: where the sea comes into the land, an inlet, a shore.', like: '補' },
+  { k: '射', r: 'sha', mean: 'to shoot', line: 'hizashi_k', hook: 'Body (身) beside a small hand: drawing a bow with your whole body, to shoot, rays shooting down.', like: '謝' },
+  { k: '至', r: 'shi', mean: 'to reach', line: 'itarutokoro_k', hook: 'A bird swooping down to the ground (土): arriving, reaching the end.', like: '室' },
 ];
 export const ALL: Kana[] = ROWS.flat();
 export const EVERYKANA: Kana[] = [...ALL, ...MARKED.flat(), ...SMALL, ...COMBOS, ...KALL, ...KMARKED.flat(), ...KSMALL, ...KCOMBOS, LONG, ...KSMALLV, ...KEXTRA, ...KANJI];
