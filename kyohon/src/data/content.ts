@@ -260,6 +260,7 @@ export type Scene = 'morning' | 'day' | 'evening' | 'gift' | 'excuse' | 'house' 
   | 'flags12' | 'earmuffs12' | 'whale12' | 'loupe12' | 'bouquet12' | 'fan12' | 'kanji711' | 'kanji712' | 'kanji713'
   | 'postbox12' | 'stamp12' | 'comb12' | 'hoe12' | 'screen12' | 'contract12' | 'kanji714' | 'kanji715' | 'kanji716'
   | 'court12' | 'scales12' | 'puddle12' | 'bottle12' | 'shogi12' | 'oden12' | 'kanji717' | 'kanji718' | 'kanji719'
+  | 'weddingsakura12' | 'camera12' | 'blanket12' | 'certificate12' | 'kanji720'
   | 'cafe' | 'cocoa' | 'kiwi' | 'icecream' | 'ski' | 'sauce' | 'yum' | 'cakesign' | 'menu' | 'pointing';
 
 export interface Phrase { id: string; scene: Scene; when: string; cue: string }
@@ -620,6 +621,7 @@ const WORDS_C: Word[] = [
   { id: 'hata12', scene: 'flags12', step: 3886 }, { id: 'mimiate12', scene: 'earmuffs12', step: 3887 }, { id: 'kujira12', scene: 'whale12', step: 3890 }, { id: 'mushimegane12', scene: 'loupe12', step: 3891 }, { id: 'hanataba12', scene: 'bouquet12', step: 3894 }, { id: 'sensu12', scene: 'fan12', step: 3895 },
   { id: 'posuto12', scene: 'postbox12', step: 3902 }, { id: 'kitte12', scene: 'stamp12', step: 3903 }, { id: 'kushi12', scene: 'comb12', step: 3906 }, { id: 'kuwa12', scene: 'hoe12', step: 3907 }, { id: 'gamen12', scene: 'screen12', step: 3910 }, { id: 'keiyakusho12', scene: 'contract12', step: 3911 },
   { id: 'saibansho12', scene: 'court12', step: 3918 }, { id: 'tenbin12', scene: 'scales12', step: 3919 }, { id: 'mizutamari12', scene: 'puddle12', step: 3922 }, { id: 'suitou12', scene: 'bottle12', step: 3923 }, { id: 'shougiban12', scene: 'shogi12', step: 3926 }, { id: 'oden12', scene: 'oden12', step: 3927 },
+  { id: 'kinenshashin12', scene: 'camera12', step: 3934 }, { id: 'hizakake12', scene: 'blanket12', step: 3935 },
 ];
 export const WORDS: Word[] = [...WORDS_A, ...WORDS_B, ...WORDS_C];
 export const word = (id: string) => WORDS.find((w) => w.id === id)!;
@@ -6513,6 +6515,14 @@ GRAMMAR.push(
     note: 'ほふほふ is eating soft hot food, breathing out to cool it in your mouth: おでんを ほふほふ.',
     more: 'Oden radish, a baked potato, a meat bun on a cold day.',
     examples: ['s_hofuhofu_taberu', 's_hofuhofu_oden', 's_hofuhofu_imo', 's_hofuhofu_atsui'] },
+  { id: 'pashapasha', title: 'Click after click · ぱしゃぱしゃ', pattern: 'ぱしゃぱしゃ [撮る / 遊ぶ]',
+    note: 'ぱしゃぱしゃ is a run of small clicks or splashes, one after another: カメラが ぱしゃぱしゃ.',
+    more: 'Wedding photos, a child in the bath, hands in a pond.',
+    examples: ['s_pashapasha_toru', 's_pashapasha_kamera', 's_pashapasha_mizu', 's_pashapasha_asobu'] },
+  { id: 'nenne', title: 'Night-night · ねんね', pattern: 'ねんね する',
+    note: 'ねんね is the word adults use with small children for sleep: もう ねんね しようね.',
+    more: 'A toddler at bedtime, a baby asleep in your arms.',
+    examples: ['s_nenne_suru', 's_nenne_shiyou', 's_nenne_shita', 's_nenne_dakko'] },
 );
 export const grammar = (id: string) => GRAMMAR.find((g) => g.id === id)!;
 
@@ -19274,6 +19284,32 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Your turn', sub: 'Build it and say it', mins: 9, can: 'You can talk about meeting someone’s family', story: 'Mr Mori wrote about meeting Ms Ono’s father.', next: 'Next: the check for chapters 973 to 975.',
         kana: K747, items: [], scene: 'talk', tags: ['speak'] },
       { title: 'The big check', sub: 'A test on chapters 973 to 975', mins: 12, can: '', next: '', story: 'Scales, a water bottle and oden.',
+        kana: K747, items: [], scene: 'test', tags: ['read', 'listen'] },
+    ] },
+  { title: 'The wedding', can: 'say click after click and night-night, and follow a wedding speech', cover: 'weddingsakura12',
+    story: 'April, year twelve. The cherry trees are out, and Mr Mori and Ms Ono marry at a small shrine. Kenji gives the speech.',
+    sign: { scene: 'weddingsakura12', title: 'You can read this', text: '結婚式 is a wedding, and 記念写真 is the photo to remember it by.' },
+    steps: [
+      { title: 'The photos', sub: 'ぱしゃぱしゃ, 記念写真', mins: 11, can: 'You can say cameras click away', story: '“ぱしゃぱしゃ 撮って!” Ms Fujita, to everyone.', next: 'Next: night-night.',
+        kana: K747, items: ['w:kinenshashin12', 'g:pashapasha'], scene: 'camera12', tags: ['listen', 'speak'] },
+      { title: 'The blanket', sub: 'ねんね, ひざかけ', mins: 11, can: 'You can say a small child has gone to sleep', story: '“もう ねんね した.” Aya, with Haru in her arms.', next: 'Next: Kenji’s speech.',
+        kana: K747, items: ['w:hizakake12', 'g:nenne'], scene: 'blanket12', tags: ['listen', 'speak'] },
+      { title: 'The speech', sub: 'Kenji’s speech, read and heard', mins: 11, can: 'You can follow a short wedding speech', story: 'Kenji stood up with a sheet of paper and did not look at it once. A few years ago, he said, Mr Mori was a quiet new hire who could not drink. Now he is at the heart of the team, and works earnestly every day. And Ms Ono knows his good points better than anyone. Ms Fujita cried into her napkin. Ms Ono’s father nodded once.', next: 'Next: the party, then the chapter check.',
+        kana: K747, items: [], scene: 'weddingsakura12', tags: ['read', 'listen'] },
+      { title: 'Put it together', sub: 'The party and the chapter check', mins: 9, can: '', next: '', story: 'Under the cherry trees, Yuta asked Kenji how many kanji he knew. Kenji said, not as many as you will.',
+        kana: K747, items: [], scene: 'camera12', tags: ['speak', 'listen'] },
+    ] },
+  { title: 'The final review', can: 'read, hear and say what the whole course has taught', cover: 'certificate12',
+    story: 'Yuta starts junior high school, and you reach the end of the course: all the kana, all 2,136 jōyō kanji, and the grammar from your first です to now. Nothing new, one last look back.',
+    sign: { scene: 'kanji720', title: 'You can read this', text: '修了証 is a certificate of completion. You have earned it.' },
+    steps: [
+      { title: 'Read it', sub: 'The wedding and the whole road', mins: 9, can: 'You can read about a wedding', story: 'A speech, a camera and a sleeping child.', next: 'Next: the same by ear.',
+        kana: K747, items: [], scene: 'message', tags: ['read'] },
+      { title: 'Listen', sub: 'The last story by ear', mins: 8, can: 'You can follow a wedding speech by ear', story: 'Mika told Fumi about the wedding.', next: 'Next: your turn.',
+        kana: K747, items: [], scene: 'phone', tags: ['listen'] },
+      { title: 'Your turn', sub: 'Build it and say it', mins: 9, can: 'You can talk about a happy day', story: 'Yuta wrote about the wedding for his new class.', next: 'Next: the final test.',
+        kana: K747, items: [], scene: 'talk', tags: ['speak'] },
+      { title: 'The final test', sub: 'Kanji, words and grammar from the whole course', mins: 15, can: '', next: '', story: 'Every kanji, every word, every pattern. Take your time.',
         kana: K747, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
 ];
