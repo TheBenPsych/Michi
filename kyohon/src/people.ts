@@ -20,6 +20,8 @@ export const CAST: Record<string, Look> = {
   ryo: { skin: '#DFA97C', hair: '#C26A2E', top: '#E2553C', bot: '#2F3E66', shoe: '#F4F1EA', hs: 'spike', acc: '' },
   shimizu: { skin: '#F3D0AE', hair: '#26201C', top: '#2F6F7A', bot: '#2F6F7A', shoe: '#1F1B18', hs: 'bob', acc: 'suit2' },
   hayashi: { skin: '#E9BE98', hair: '#B9B2A6', top: '#6B7A5A', bot: '#4A4A55', shoe: '#3A2A22', hs: 'part', acc: 'glasses' },
+  groom: { skin: '#E6BB92', hair: '#2B2520', top: '#1F1B18', bot: '#6E6A66', shoe: '#F4F1EA', hs: 'part', acc: 'kimono' },
+  bride: { skin: '#F3D0AE', hair: '#1F1B18', top: '#FFFDF8', bot: '#FFFDF8', shoe: '#F4F1EA', hs: 'bun', acc: 'kimono' },
   worker: { skin: '#D9A77C', hair: '#1F1B18', top: '#2F8F5B', bot: '#2E3038', shoe: '#2B2520', hs: 'part', acc: 'apron' },
 };
 export type Expr = 'smile' | 'neutral' | 'puzzled' | 'talk';
