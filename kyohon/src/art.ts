@@ -5216,10 +5216,10 @@ for (const [k, [who, fs]] of Object.entries(COVER_CAST)) {
     .replace('</g><rect class="grain"', `</g><g class="pc">${figs}</g><rect class="grain"`);
 }
 
-export function ill(scene: Scene, cls = ''): HTMLElement {
+export function ill(scene?: Scene, cls = ''): HTMLElement {
   const d = document.createElement('div');
-  d.className = `ill ${cls}`.trim();
-  d.innerHTML = SCENES[scene];
+  d.className = `ill ${cls}${scene && SCENES[scene] ? '' : ' nopic'}`.trim();
+  d.innerHTML = scene ? SCENES[scene] ?? '' : '';
   return d;
 }
 

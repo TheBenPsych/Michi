@@ -183,8 +183,10 @@ export const meetWord = (id: string, n?: [number, number]): Card => ({
   learn: `w:${id}`,
   build(run, body) {
     if (n) body.append(h('p', { class: 'hint c' }, `New word ${n[0]} of ${n[1]}${[...L[id].ja].every(knows) ? ', made from letters you know' : ''}`));
-    const all = [...L[id].ja].every(knows);
-    body.append(ill(word(id).scene), all ? h('div', { class: 'kbig jp two', lang: 'ja' }, L[id].ja) : rl(id), h('p', { class: 'p c' }, h('b', null, L[id].en)), audioRow(id),
+    const all = [...L[id].ja].every(knows), sc = word(id).scene, kj = L[id].tts.replace(/[。、]/g, '');
+    // A word-bank word has no picture: show its kanji spelling once every kanji in it is taught.
+    const kanji = !sc && kj !== L[id].ja && [...kj].some(isKanji) && [...kj].every((c) => !isKanji(c) || knows(c)) ? h('p', { class: 'p c jp', lang: 'ja' }, kj) : null;
+    body.append(sc ? ill(sc) : h('p', { class: 'ey c' }, 'Word bank'), all ? h('div', { class: 'kbig jp two', lang: 'ja' }, L[id].ja) : rl(id), ...(kanji ? [kanji] : []), h('p', { class: 'p c' }, h('b', null, L[id].en)), audioRow(id),
       h('p', { class: 'hint c' }, 'Listen, then say it aloud.'));
     sayLine(id); meet(`w:${id}`);
     run.footer('I said it', run.next);
@@ -192,9 +194,12 @@ export const meetWord = (id: string, n?: [number, number]): Card => ({
 });
 /** Practice, not a test: hear a word or read it, then pick its picture. Misses come back, but nothing is recorded. */
 export const pickPic = (id: string, pool: string[], by: 'hear' | 'read', graded = false): Card => {
-  const opts: Opt[] = [{ scene: word(id).scene, small: L[id].en, ok: true }, ...pick(pool.filter((x) => x !== id), 2).map((x) => ({ scene: word(x).scene, small: L[x].en }))];
-  return { ...choose({ tag: by === 'hear' ? 'listen' : 'read', prompt: `${graded ? '' : 'Practice. '}${by === 'hear' ? 'Listen, then pick the picture.' : 'Read the word, then pick the picture.'}`, audio: by === 'hear' ? () => sayLine(id) : undefined,
-    big: by === 'read' && [...L[id].ja].every(knows) ? L[id].ja : undefined, pre: by === 'read' && ![...L[id].ja].every(knows) ? () => rl(id) : undefined, cols: opts.length === 2 ? 2 : 3, opts,
+  const others = pick(pool.filter((x) => x !== id && L[x].en !== L[id].en), 2), pics = [id, ...others].every((x) => word(x)?.scene);
+  // Picture choices when every word has a picture; otherwise the meanings, as text.
+  const opts: Opt[] = pics ? [{ scene: word(id).scene, small: L[id].en, ok: true }, ...others.map((x) => ({ scene: word(x).scene, small: L[x].en }))]
+    : [{ label: L[id].en, ok: true }, ...others.map((x) => ({ label: L[x].en }))];
+  return { ...choose({ tag: by === 'hear' ? 'listen' : 'read', prompt: `${graded ? '' : 'Practice. '}${by === 'hear' ? 'Listen, then pick the ' : 'Read the word, then pick the '}${pics ? 'picture.' : 'meaning.'}`, audio: by === 'hear' ? () => sayLine(id) : undefined,
+    big: by === 'read' && [...L[id].ja].every(knows) ? L[id].ja : undefined, pre: by === 'read' && ![...L[id].ja].every(knows) ? () => rl(id) : undefined, cols: pics ? (opts.length === 2 ? 2 : 3) : 1, opts,
     ok: `Correct. ${L[id].ja} · ${L[id].en}`, no: `${L[id].ja} means ${L[id].en}.` }), learn: `w:${id}`, practice: true };
 };
 
@@ -382,7 +387,7 @@ export function quizFor(item: string): Card | null {
   const [kind, id] = item.split(':');
   if (kind === 'k') return /^[ゃゅょっ]$/.test(id) ? null : Math.random() < 0.5 ? recallSound(id) : recallLetter(id);
   if (kind === 'w') {
-    if ([...L[id].ja].every(knows)) return spell(id, Math.random() < 0.5 ? 'pic' : 'audio');
+    if ([...L[id].ja].every(knows)) return spell(id, word(id)?.scene && Math.random() < 0.5 ? 'pic' : 'audio');
     const pool = WORDS.map((w) => w.id).filter((x) => S.items[`w:${x}`]);
     return pool.length >= 3 ? pickPic(id, pool, 'hear', true) : null;
   }

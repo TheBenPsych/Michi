@@ -629,3 +629,4 @@ small.who{color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-sp
 .shiru-row{display:flex;align-items:center;gap:14px}
 .shiru-row .shiru{flex:none}
 .welshiru{margin:8px auto 0}
+.ill.nopic{display:none}

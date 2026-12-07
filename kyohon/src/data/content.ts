@@ -1,4 +1,5 @@
 import LINES from './lines.json';
+import VOCAB from './vocab.json';
 import type { Tag } from '../engine';
 export interface Line { ja: string; tts: string; en: string; chunks: string[][]; heard: string[]; voices: string[] }
 export const L = LINES as Record<string, Line>;
@@ -288,7 +289,8 @@ export const PHRASES: Phrase[] = [
 export const phrase = (id: string) => PHRASES.find((p) => p.id === id)!;
 
 /** step is the course-wide step number (1-based) that introduces the word. mixed: has letters not taught yet, so it is always shown with romaji and never spelled. */
-export interface Word { id: string; scene: Scene; step: number; mixed?: boolean }
+/** A word: its line in lines.json, its picture (core words; the extra word bank has none) and the 1-based step that teaches it. */
+export interface Word { id: string; scene?: Scene; step: number; mixed?: boolean }
 const WORDS_A: Word[] = [
   { id: 'ie', scene: 'house', step: 2 }, { id: 'ao', scene: 'blue', step: 2 },
   { id: 'eki', scene: 'station', step: 4 }, { id: 'kao', scene: 'face', step: 4 }, { id: 'aka', scene: 'red', step: 4 }, { id: 'ike', scene: 'pond', step: 4 },
@@ -623,7 +625,10 @@ const WORDS_C: Word[] = [
   { id: 'saibansho12', scene: 'court12', step: 3918 }, { id: 'tenbin12', scene: 'scales12', step: 3919 }, { id: 'mizutamari12', scene: 'puddle12', step: 3922 }, { id: 'oden12', scene: 'oden12', step: 3927 },
   { id: 'hizakake12', scene: 'blanket12', step: 3935 },
 ];
-export const WORDS: Word[] = [...WORDS_A, ...WORDS_B, ...WORDS_C];
+/** The word bank (src/data/vocab.json): everyday N5/N4 words the chapters use or need, taught a few at a time at the start of a
+ * step (src/vocab.ts). They have no picture; the study card shows the word, its kanji once taught, the meaning and the voice. */
+const WORDS_V: Word[] = (VOCAB as { id: string; at: number }[]).map((v) => ({ id: v.id, step: v.at + 1 }));
+export const WORDS: Word[] = [...WORDS_A, ...WORDS_B, ...WORDS_C, ...WORDS_V];
 export const word = (id: string) => WORDS.find((w) => w.id === id)!;
 
 /** A grammar point: a short note, and example sentences (line ids) used for study, practice and tests. */
@@ -19324,6 +19329,8 @@ for (const [ch, ids] of Object.entries(TALK_TEACH)) CHAPTERS[+ch].steps.at(-1)!.
 
 /** All steps of the course in order. S.step counts finished steps across chapters. */
 export const STEPS: Step[] = CHAPTERS.flatMap((c) => c.steps);
+for (const v of VOCAB as { id: string; at: number }[]) STEPS[v.at].items.unshift(`w:${v.id}`);
+for (const s of new Set((VOCAB as { at: number }[]).map((v) => v.at))) STEPS[s].mins += Math.ceil((VOCAB as { at: number }[]).filter((v) => v.at === s).length * 0.7);
 export const STEP_KANA = STEPS.map((s) => s.kana);
 export const STEP_ITEMS = STEPS.map((s) => s.items);
 /** Which chapter a course-wide step belongs to, its place in that chapter, and the chapter's first step. */

@@ -7,7 +7,7 @@ import { romajiOk } from '../src/cards';
 import { judge } from '../src/pad';
 import { grade, dueItems, S, today, recall, applyFadeCheck, fadeSample, strength, needsRescue, confuse, away } from '../src/store';
 
-const CLIPS = import.meta.glob('../public/voice/*.mp3', { query: '?url' });
+const CLIPS = import.meta.glob('../public/voice/*.ogg', { query: '?url' });
 const KCLIPS = Object.keys(import.meta.glob('../public/kana/*.mp3', { query: '?url' }));
 const FIX = ' is missing. Record it: cd kyohon && python3 scripts/voice.py';
 
@@ -35,7 +35,7 @@ describe('pacing: nothing is shown before it is taught', () => {
 describe('content is complete', () => {
   it('every line has a normal and a real slow recording', () => {
     const have = new Set(Object.keys(CLIPS)), missing: string[] = [];
-    for (const [id, l] of Object.entries(L)) for (const v of l.voices) for (const s of ['', '-s']) if (!have.has(`../public/voice/${id}-${v}${s}.mp3`)) missing.push(`voice/${id}-${v}${s}.mp3`);
+    for (const [id, l] of Object.entries(L)) for (const v of l.voices) for (const s of ['', '-s']) if (!have.has(`../public/voice/${id}-${v}${s}.ogg`)) missing.push(`voice/${id}-${v}${s}.ogg`);
     expect(missing, `missing recordings${FIX}`).toEqual([]);
   });
   it('every kana has a normal and a real slow recording, and every kanji a recorded line', () => {
@@ -54,7 +54,7 @@ describe('content is complete', () => {
   });
   it('every word, phrase, step and chapter has its drawing', async () => {
     const { SCENES } = await import('../src/art');
-    const used = [...WORDS.map((w) => w.scene), ...PHRASES.map((p) => p.scene), ...STEPS.map((s) => s.scene), ...CHAPTERS.flatMap((c) => [c.cover, ...(c.sign ? [c.sign.scene] : [])])];
+    const used = [...WORDS.flatMap((w) => (w.scene ? [w.scene] : [])), ...PHRASES.map((p) => p.scene), ...STEPS.map((s) => s.scene), ...CHAPTERS.flatMap((c) => [c.cover, ...(c.sign ? [c.sign.scene] : [])])];
     for (const sc of used) expect(SCENES[sc], sc).toMatch(/^<svg/);
   });
   it('chapters map onto steps', () => {
@@ -200,6 +200,6 @@ describe('desktop: progress file and kana recordings', () => {
         expect(clips, `${k.k}: ${f}`).toContain(`../public/kana/${f}`);
       }
     }
-    for (const k of KANJI) { expect(L[k.line!], `${k.k} has a voice line`).toBeTruthy(); expect(Object.keys(CLIPS)).toContain(`../public/voice/${k.line}-${L[k.line!].voices.includes('f') ? 'f' : L[k.line!].voices[0]}.mp3`); }
+    for (const k of KANJI) { expect(L[k.line!], `${k.k} has a voice line`).toBeTruthy(); expect(Object.keys(CLIPS)).toContain(`../public/voice/${k.line}-${L[k.line!].voices.includes('f') ? 'f' : L[k.line!].voices[0]}.ogg`); }
   });
 });

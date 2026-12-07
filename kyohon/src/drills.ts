@@ -333,7 +333,7 @@ export const translateBack = (id: string, pool: string[], tier: Tier, item?: str
 /* ---------- 7. Picture talk: describe a picture out loud; the app listens for the key words ---------- */
 /** Words in a line that the learner has met by step n, with a picture. */
 export const keyWords = (id: string, n: number) => uniq(L[id].chunks.map((c) => strip(c[0]))
-  .map((k) => WORDS.find((w) => w.step - 1 <= n && strip(L[w.id].ja) === k)?.id).filter((x): x is string => !!x)).slice(0, 2);
+  .map((k) => WORDS.find((w) => w.scene && w.step - 1 <= n && strip(L[w.id].ja) === k)?.id).filter((x): x is string => !!x)).slice(0, 2);
 export const pictureTalk = (ids: string[], n: number, tier: Tier): Card => ({
   tag: 'speak', practice: true, drill: 'picture',
   build(run, body) {

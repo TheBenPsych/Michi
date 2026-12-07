@@ -23,8 +23,9 @@ async function wake() {
   return (c.state as string) === 'running';
 }
 /* Built apps keep each line's clips in one pack file (scripts/pack-voice.mjs), because an Android APK can hold
- * at most 65,535 files. A pack is a 4-byte header length, a JSON header {"f": [offset, length], ...}, then the mp3s.
- * The dev server has no packs, so a missing pack falls back to the single mp3. */
+ * at most 65,535 files. A pack is a 4-byte header length, a JSON header {"f": [offset, length], ...}, then the clips.
+ * Line clips are Ogg Opus (half the size of the old mp3s); kana clips are mp3. The dev server has no packs, so a
+ * missing pack falls back to the single file. */
 const packs = new Map<string, Promise<{ head: Record<string, [number, number]>; data: ArrayBuffer } | null>>();
 function pack(id: string) {
   let p = packs.get(id);
@@ -41,7 +42,7 @@ function pack(id: string) {
 }
 /** Fetch one clip file's bytes, from its line's pack when there is one. */
 export async function clipBytes(src: string): Promise<ArrayBuffer> {
-  const m = /^voice\/(.+)-((?:f|m)q?(?:-s)?)\.mp3$/.exec(src);
+  const m = /^voice\/(.+)-((?:f|m)q?(?:-s)?)\.ogg$/.exec(src);
   if (m) {
     const pk = await pack(m[1]);
     const at = pk?.head[m[2]];
@@ -103,10 +104,10 @@ async function play(src: string): Promise<boolean> {
  * which changes how the voice sounds). Every line has both; scripts/voice.py records them and a test checks they exist. */
 export async function sayLine(id: string, kind: 'f' | 'm' = 'f', slow = false): Promise<void> {
   const voice = L[id].voices.includes(kind) ? kind : L[id].voices[0];
-  await play(`voice/${id}-${voice}${slow ? '-s' : ''}.mp3`);
+  await play(`voice/${id}-${voice}${slow ? '-s' : ''}.ogg`);
 }
 /** Play any recorded clip by line id and voice file suffix (f, m, fq, mq). */
-export const playClip = (id: string, voice: string, slow = false) => play(`voice/${id}-${voice}${slow ? '-s' : ''}.mp3`);
+export const playClip = (id: string, voice: string, slow = false) => play(`voice/${id}-${voice}${slow ? '-s' : ''}.ogg`);
 /** Say one kana, from a recording by Nanami (normal or real slow). Recorded from katakana, so は is "ha" and へ is "he",
  * not the particles "wa" and "e". Katakana sound exactly like hiragana, so they share the recordings. */
 export async function sayKana(k: string, slow = false) {
