@@ -261,7 +261,7 @@ export type Scene = 'morning' | 'day' | 'evening' | 'gift' | 'excuse' | 'house' 
   | 'postbox12' | 'stamp12' | 'comb12' | 'hoe12' | 'screen12' | 'contract12' | 'kanji714' | 'kanji715' | 'kanji716'
   | 'court12' | 'scales12' | 'puddle12' | 'bottle12' | 'shogi12' | 'oden12' | 'kanji717' | 'kanji718' | 'kanji719'
   | 'weddingsakura12' | 'camera12' | 'blanket12' | 'certificate12' | 'kanji720'
-  | 'cafe' | 'cocoa' | 'kiwi' | 'icecream' | 'ski' | 'sauce' | 'yum' | 'cakesign' | 'menu' | 'pointing';
+  | 'cafe' | 'cocoa' | 'kiwi' | 'icecream' | 'ski' | 'sauce' | 'yum' | 'cakesign' | 'menu' | 'pointing' | 'kennel_c' | 'bamboodeco_c' | 'idphoto_c' | 'conductor_c' | 'windchime_c' | 'headband_c' | 'jackolantern_c' | 'bdaycake_c' | 'redleaves_c' | 'brook_c' | 'richramen_c' | 'mirrorcake_c' | 'brushwriting_c' | 'ogremask_c' | 'bpmonitor_c' | 'diamondcake_c' | 'contactbook_c' | 'welcomeparty_c' | 'carpstreamer_c' | 'indoorlaundry_c' | 'weddingcake_c' | 'insectcage_c' | 'aircon_c' | 'researchposter_c' | 'foxtail_c' | 'ramunebottle_c' | 'trailhead_c' | 'spiderlily_c' | 'drillbook_c' | 'newsletter_c' | 'partypopper_c' | 'shredder_c' | 'crown_c' | 'sakeflask_c' | 'sardine_c' | 'whisk_c' | 'woodbox_c' | 'kusudama_c' | 'calculator_c' | 'engawa_c' | 'microscope_c' | 'stepladder_c' | 'sketchbook_c' | 'wildgreens_c' | 'movingsoba_c' | 'screentone_c' | 'letterpaper_c' | 'dipnet_c' | 'energydrink_c' | 'monthlymag_c' | 'babybuggy_c' | 'magnets_c' | 'teacherdesk_c' | 'gardenhoe_c' | 'gunbaifan_c' | 'redpen_c' | 'bikeparking_c' | 'ironsand_c' | 'peapods_c' | 'bakingtray_c' | 'nukabed_c' | 'happicoat_c' | 'wreath_c' | 'statue_c' | 'watahood_c' | 'guitarpick_c' | 'racket_c' | 'powdermedicine_c' | 'donationbox_c' | 'iceskates_c' | 'syringe_c' | 'sushimat_c' | 'spotlight_c' | 'prioseat_c' | 'schooluniform_c' | 'ivdrip_c' | 'displaycase_c' | 'neckpillow_c' | 'certificate_c' | 'petcarrier_c' | 'cowshed_c' | 'babymobile_c' | 'headlamp_c' | 'blackcurtain_c' | 'kidsapron_c' | 'scarecrow_c' | 'whiteboard_c' | 'foldingscreen_c' | 'noboriflag_c' | 'lookout_c' | 'sakebarrel_c' | 'oldbench_c' | 'handtruck_c' | 'beetle_c' | 'taikosticks_c' | 'ricecake_c' | 'bonlantern_c' | 'drone_c' | 'stonewall_c' | 'karaokeroom_c' | 'reunionhall_c' | 'incense_c' | 'escaperoom_c' | 'dairycow_c' | 'shrinegate11_c' | 'glasscase9_c' | 'anvil9_c' | 'flags12_c' | 'postbox12_c' | 'screen12_c' | 'court12_c';
 
 export interface Phrase { id: string; scene: Scene; when: string; cue: string }
 export const PHRASES: Phrase[] = [
@@ -14424,7 +14424,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'Telling Fumi and the chapter check', mins: 9, can: '', next: '', story: 'Fumi listened, then said one word: “Go.” Then she asked if Seoul has good okra.',
         kana: K467, items: [], scene: 'chatting', tags: ['speak', 'listen'] },
     ] },
-  { title: 'Mame arrives', can: 'say a mess and munching, and read 駆, 快 and 荒', cover: 'kennel',
+  { title: 'Mame arrives', can: 'say a mess and munching, and read 駆, 快 and 荒', cover: 'kennel_c',
     story: 'The puppy from the village arrives at Grandma Fumi’s house in Osaka.',
     sign: { scene: 'kanji440', title: 'You can read this', text: '駆ける is to dash, 快適 is comfortable, and 荒れる is to get wrecked.' },
     steps: [
@@ -14450,7 +14450,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'The big check', sub: 'A test on chapters 601 to 603', mins: 12, can: '', next: '', story: 'A raincoat, a phone call and a kennel.',
         kana: K468, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
-  { title: 'Tanabata class', can: 'say faintly and blank, and read 双, 純 and 歓', cover: 'bamboodeco',
+  { title: 'Tanabata class', can: 'say faintly and blank, and read 双, 純 and 歓', cover: 'bamboodeco_c',
     story: 'July, year four. Twin sisters from Vietnam join Mika’s Saturday class, just in time for Tanabata.',
     sign: { scene: 'kanji441', title: 'You can read this', text: '双子 is twins, 単純 is simple, and 歓迎 is a welcome.' },
     steps: [
@@ -14476,7 +14476,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'The last evening and the chapter check', mins: 9, can: '', next: '', story: 'Lin gave Mika a key ring for the new flat. “So you have a key to Seoul too.”',
         kana: K470, items: [], scene: 'keyring', tags: ['speak', 'listen'] },
     ] },
-  { title: 'Kenji’s licence', can: 'say wobbly and streaming, and read 免, 埋 and 微', cover: 'idphoto',
+  { title: 'Kenji’s licence', can: 'say wobbly and streaming, and read 免, 埋 and 微', cover: 'idphoto_c',
     story: 'Kenji has to renew his driving licence on the hottest day of the year.',
     sign: { scene: 'kanji443', title: 'You can read this', text: '免許 is a licence, 埋める is to fill in, and 微熱 is a slight fever.' },
     steps: [
@@ -14502,7 +14502,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'The big check', sub: 'A test on chapters 605 to 607', mins: 12, can: '', next: '', story: 'A wish strip, a key ring and an ice pillow.',
         kana: K471, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
-  { title: 'The class concert', can: 'say by leaps and bounds and a glance, and read 唱, 勧 and 是', cover: 'conductor',
+  { title: 'The class concert', can: 'say by leaps and bounds and a glance, and read 唱, 勧 and 是', cover: 'conductor_c',
     story: 'August, year four. Mika’s Saturday class sings at the town centre’s summer show.',
     sign: { scene: 'kanji444', title: 'You can read this', text: '合唱 is choir singing, 勧める is to recommend, and 是非 is by all means.' },
     steps: [
@@ -14528,7 +14528,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'The morning after and the chapter check', mins: 9, can: '', next: '', story: 'In the morning Kenji checked the emergency bag. The biscuits in it were from year one.',
         kana: K473, items: [], scene: 'firstaidbox', tags: ['speak', 'listen'] },
     ] },
-  { title: 'Obon in Osaka', can: 'say slowly creeping and gulping, and read 滞, 翌 and 孝', cover: 'windchime',
+  { title: 'Obon in Osaka', can: 'say slowly creeping and gulping, and read 滞, 翌 and 孝', cover: 'windchime_c',
     story: 'Mika and Kenji spend Obon week at Grandma Fumi’s house. It is Lin’s last week in Japan.',
     sign: { scene: 'kanji446', title: 'You can read this', text: '滞在 is a stay, 翌日 is the next day, and 親孝行 is being good to your parents.' },
     steps: [
@@ -14567,7 +14567,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'Dinner and the chapter check', mins: 9, can: '', next: '', story: 'Mika and Kenji went out for tteokbokki. It was good, but not the same without Lin. Then a parcel came: Korean seaweed and a note. “Come in October.”',
         kana: K475, items: [], scene: 'tteokbokki', tags: ['speak', 'listen'] },
     ] },
-  { title: 'Sports day', can: 'say packed and fuming, and read 綱, 堅 and 威', cover: 'headband',
+  { title: 'Sports day', can: 'say packed and fuming, and read 綱, 堅 and 威', cover: 'headband_c',
     story: 'Yuta’s school sports day. Kenji takes a day off to cheer.',
     sign: { scene: 'kanji448', title: 'You can read this', text: '綱引き is tug of war, 堅実 is steady, and 威張る is to show off.' },
     steps: [
@@ -14632,7 +14632,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'The last night and the chapter check', mins: 9, can: '', next: '', story: 'On the last night, Lin said Seoul feels like home now. Mika was glad, and a little sad.',
         kana: K479, items: [], scene: 'pancake', tags: ['speak', 'listen'] },
     ] },
-  { title: 'Halloween', can: 'say bit by bit and dragging on, and read 哲, 忠 and 徳', cover: 'jackolantern',
+  { title: 'Halloween', can: 'say bit by bit and dragging on, and read 哲, 忠 and 徳', cover: 'jackolantern_c',
     story: 'The end of October. Aya wants to go out in costume.',
     sign: { scene: 'kanji452', title: 'You can read this', text: '哲学 is philosophy, 忠告 is advice, and 道徳 is morals.' },
     steps: [
@@ -14658,7 +14658,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'The big check', sub: 'A test on chapters 617 to 619', mins: 12, can: '', next: '', story: 'A guidebook, a pancake and a pumpkin.',
         kana: K480, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
-  { title: 'Kenji’s birthday', can: 'say sip by sip and plump, and read 宝, 趣 and 賢', cover: 'bdaycake',
+  { title: 'Kenji’s birthday', can: 'say sip by sip and plump, and read 宝, 趣 and 賢', cover: 'bdaycake_c',
     story: 'November, year four. Kenji turns thirty-one.',
     sign: { scene: 'kanji453', title: 'You can read this', text: '宝物 is a treasure, 趣味 is a hobby, and 賢い is clever.' },
     steps: [
@@ -14671,7 +14671,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'The first letter and the chapter check', mins: 9, can: '', next: '', story: 'Kenji’s first letter had three blots of ink. Fumi wrote back in a week: “Your handwriting is worse than your cooking.”',
         kana: K481, items: [], scene: 'fountainpen', tags: ['speak', 'listen'] },
     ] },
-  { title: 'Autumn leaves in Kyoto', can: 'say soft and melting and crumbling, and read 柄, 旬 and 舎', cover: 'redleaves',
+  { title: 'Autumn leaves in Kyoto', can: 'say soft and melting and crumbling, and read 柄, 旬 and 舎', cover: 'redleaves_c',
     story: 'A weekend in Kyoto for the autumn leaves, with Aya.',
     sign: { scene: 'kanji454', title: 'You can read this', text: '人柄 is a person’s character, 旬 is in season, and 田舎 is the countryside.' },
     steps: [
@@ -14684,7 +14684,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'The bus home and the chapter check', mins: 9, can: '', next: '', story: 'On the bus home Aya dozed off with a red leaf in her hair. Nobody told her.',
         kana: K482, items: [], scene: 'redleaves', tags: ['speak', 'listen'] },
     ] },
-  { title: 'The haiku class', can: 'say trickling and smooth, and read 俳, 句 and 誤', cover: 'brook',
+  { title: 'The haiku class', can: 'say trickling and smooth, and read 俳, 句 and 誤', cover: 'brook_c',
     story: 'Mika’s Saturday class goes to a park to write haiku.',
     sign: { scene: 'kanji455', title: 'You can read this', text: '俳句 is haiku, 文句 is a complaint, and 誤解 is a misunderstanding.' },
     steps: [
@@ -14723,7 +14723,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'The clean flat and the chapter check', mins: 9, can: '', next: '', story: 'By evening the flat shone. Kenji promised to eat at the table from now on.',
         kana: K484, items: [], scene: 'cloth', tags: ['speak', 'listen'] },
     ] },
-  { title: 'The year-end party', can: 'say rich and tense, and read 慰, 即 and 旨', cover: 'richramen',
+  { title: 'The year-end party', can: 'say rich and tense, and read 慰, 即 and 旨', cover: 'richramen_c',
     story: 'Kenji’s company holds its first year-end party since the merger.',
     sign: { scene: 'kanji457', title: 'You can read this', text: '慰める is to comfort, 即席 is off the cuff, and 旨い is tasty.' },
     steps: [
@@ -14762,7 +14762,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'The big check', sub: 'A test on chapters 625 to 627', mins: 12, can: '', next: '', story: 'A duster, a ramen bowl and a bath full of yuzu.',
         kana: K486, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
-  { title: 'New Year at Grandma’s', can: 'say wolfing it down and messy, and read 飾, 尊 and 僕', cover: 'mirrorcake',
+  { title: 'New Year at Grandma’s', can: 'say wolfing it down and messy, and read 飾, 尊 and 僕', cover: 'mirrorcake_c',
     story: 'January, year five. Mika and Kenji spend New Year at Fumi’s house in Osaka.',
     sign: { scene: 'kanji459', title: 'You can read this', text: '飾り is a decoration, 尊敬 is respect, and 僕 is a casual “I”.' },
     steps: [
@@ -14788,7 +14788,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'The walk home and the chapter check', mins: 9, can: '', next: '', story: 'On the walk home Ryō bought a daruma and painted in one eye. He wouldn’t say what he wished for.',
         kana: K488, items: [], scene: 'daruma', tags: ['speak', 'listen'] },
     ] },
-  { title: 'First calligraphy', can: 'say a flash and rough, and read 詩, 敵 and 雅', cover: 'brushwriting',
+  { title: 'First calligraphy', can: 'say a flash and rough, and read 詩, 敵 and 雅', cover: 'brushwriting_c',
     story: 'Back in Tokyo, Mika’s Saturday class starts the year with brush and ink.',
     sign: { scene: 'kanji461', title: 'You can read this', text: '詩 is a poem, 素敵 is lovely, and 優雅 is elegant.' },
     steps: [
@@ -14814,7 +14814,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'The big check', sub: 'A test on chapters 629 to 631', mins: 12, can: '', next: '', story: 'A rice-cake stack, a daruma and an inkstone.',
         kana: K489, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
-  { title: 'Setsubun', can: 'say munching and popping open, and read 脅, 頑 and 罰', cover: 'ogremask',
+  { title: 'Setsubun', can: 'say munching and popping open, and read 脅, 頑 and 罰', cover: 'ogremask_c',
     story: 'February, year five. Yuta comes over to throw beans at the ogre.',
     sign: { scene: 'kanji462', title: 'You can read this', text: '脅かす is to scare, 頑張る is to do your best, and 罰 is a forfeit.' },
     steps: [
@@ -14840,7 +14840,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'Fumi’s verdict and the chapter check', mins: 9, can: '', next: '', story: 'Fumi phoned Mika the same night. “That boy’s been smiling at the wall for two hours.”',
         kana: K491, items: [], scene: 'penguin', tags: ['speak', 'listen'] },
     ] },
-  { title: 'The health check', can: 'say really tight and baggy, and read 液, 酸 and 炎', cover: 'bpmonitor',
+  { title: 'The health check', can: 'say really tight and baggy, and read 液, 酸 and 炎', cover: 'bpmonitor_c',
     story: 'Kenji’s yearly health check at work.',
     sign: { scene: 'kanji464', title: 'You can read this', text: '血液 is blood, 酸っぱい is sour, and 口内炎 is a mouth ulcer.' },
     steps: [
@@ -14866,7 +14866,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'The big check', sub: 'A test on chapters 633 to 635', mins: 12, can: '', next: '', story: 'A bean box, a penguin and a pickled plum.',
         kana: K492, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
-  { title: 'The Doll Festival', can: 'say glossy and creased, and read 殿, 臣 and 敷', cover: 'diamondcake',
+  { title: 'The Doll Festival', can: 'say glossy and creased, and read 殿, 臣 and 敷', cover: 'diamondcake_c',
     story: 'March, year five. The twins bring their family’s dolls to Mika’s class for the Doll Festival.',
     sign: { scene: 'kanji465', title: 'You can read this', text: '殿様 is a lord, 大臣 is a minister, and 敷く is to spread out.' },
     steps: [
@@ -14918,7 +14918,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'The big check', sub: 'A test on chapters 637 to 639', mins: 12, can: '', next: '', story: 'A diamond cake, a sparrow and a selfie stick.',
         kana: K495, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
-  { title: 'Yuta’s new class', can: 'say rock hard and pounding, and read 童, 礎 and 脚', cover: 'contactbook',
+  { title: 'Yuta’s new class', can: 'say rock hard and pounding, and read 童, 礎 and 脚', cover: 'contactbook_c',
     story: 'April, year five. Yuta moves up a year and starts in a new class with a new teacher.',
     sign: { scene: 'kanji468', title: 'You can read this', text: '児童 are pupils, 基礎 are the basics, and 脚 is a leg.' },
     steps: [
@@ -14944,7 +14944,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'Dinner and the chapter check', mins: 9, can: '', next: '', story: 'Fumi said the garden hadn’t looked this good since Grandpa was alive. Then she gave Mame the leftover fish.',
         kana: K497, items: [], scene: 'wateringcan', tags: ['speak', 'listen'] },
     ] },
-  { title: 'The new hire', can: 'say fussing over and itchy, and read 励, 耐 and 瞬', cover: 'welcomeparty',
+  { title: 'The new hire', can: 'say fussing over and itchy, and read 励, 耐 and 瞬', cover: 'welcomeparty_c',
     story: 'A new graduate, Hiroto, joins Kenji’s team, just as the pollen season peaks.',
     sign: { scene: 'kanji470', title: 'You can read this', text: '励ます is to encourage, 耐える is to endure, and 一瞬 is an instant.' },
     steps: [
@@ -14983,7 +14983,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'The sunset and the chapter check', mins: 9, can: '', next: '', story: 'They ate clam soup as the sun went down over the water. Kenji said it was worth the boots.',
         kana: K499, items: [], scene: 'clams', tags: ['speak', 'listen'] },
     ] },
-  { title: 'Children’s Day', can: 'say itching to and wobbly, and read 輝, 誇 and 縦', cover: 'carpstreamer',
+  { title: 'Children’s Day', can: 'say itching to and wobbly, and read 輝, 誇 and 縦', cover: 'carpstreamer_c',
     story: 'On Children’s Day, Yuta invites Mika and Kenji to see the carp streamer he made at school.',
     sign: { scene: 'kanji472', title: 'You can read this', text: '輝く is to shine, 誇り is pride, and 縦 is vertical.' },
     steps: [
@@ -15022,7 +15022,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'The big check', sub: 'A test on chapters 645 to 647', mins: 12, can: '', next: '', story: 'A clam, a carp and a butterfly.',
         kana: K501, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
-  { title: 'The rainy season', can: 'say big splashes and sloshing, and read 干, 溝 and 錆', cover: 'indoorlaundry',
+  { title: 'The rainy season', can: 'say big splashes and sloshing, and read 干, 溝 and 錆', cover: 'indoorlaundry_c',
     story: 'June, year five. The rainy season arrives, and Kenji finally gets to wear his new boots.',
     sign: { scene: 'kanji474', title: 'You can read this', text: '干す is to hang out to dry, 溝 is a ditch or gutter, and 錆びる is to rust.' },
     steps: [
@@ -15035,7 +15035,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'Sunday and the chapter check', mins: 9, can: '', next: '', story: 'Kenji cleared the gutter in the rain, oiled the chain and came in soaked and proud.',
         kana: K502, items: [], scene: 'clothespeg', tags: ['speak', 'listen'] },
     ] },
-  { title: 'Takuya’s wedding', can: 'say patting and chattering, and read 誓, 披 and 擦', cover: 'weddingcake',
+  { title: 'Takuya’s wedding', can: 'say patting and chattering, and read 誓, 披 and 擦', cover: 'weddingcake_c',
     story: 'Kenji’s university friend Takuya gets married, and Mika and Kenji are invited.',
     sign: { scene: 'kanji475', title: 'You can read this', text: '誓う is to vow, 披露宴 is a wedding reception, and 靴擦れ is a blister from your shoes.' },
     steps: [
@@ -15048,7 +15048,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'The bouquet toss and the chapter check', mins: 9, can: '', next: '', story: 'The bouquet flew over everyone and landed in the cake. The bride laughed so hard she cried.',
         kana: K503, items: [], scene: 'bouquet', tags: ['speak', 'listen'] },
     ] },
-  { title: 'Fireflies', can: 'say flickering and bobbing, and read 蛍, 紫 and 寸', cover: 'insectcage',
+  { title: 'Fireflies', can: 'say flickering and bobbing, and read 蛍, 紫 and 寸', cover: 'insectcage_c',
     story: 'Fumi invites everyone to her home village in Nara to see the fireflies by the river.',
     sign: { scene: 'kanji476', title: 'You can read this', text: '蛍 is a firefly, 紫 is purple, and 寸前 is just before.' },
     steps: [
@@ -15087,7 +15087,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'The booking and the chapter check', mins: 9, can: '', next: '', story: 'The travel agent said one island has more cats than people. Kenji booked two nights there.',
         kana: K505, items: [], scene: 'strawhat', tags: ['speak', 'listen'] },
     ] },
-  { title: 'The hot office', can: 'say ice-cold and slowly seeping, and read 扇, 椅 and 丈', cover: 'aircon',
+  { title: 'The hot office', can: 'say ice-cold and slowly seeping, and read 扇, 椅 and 丈', cover: 'aircon_c',
     story: 'The air conditioning on Kenji’s floor breaks in the middle of a heatwave.',
     sign: { scene: 'kanji478', title: 'You can read this', text: '扇子 is a folding fan, 椅子 is a chair, and 大丈夫 is all right.' },
     steps: [
@@ -15100,7 +15100,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'Lunch and the chapter check', mins: 9, can: '', next: '', story: 'At lunch the whole team moved into the cold meeting room and ate chilled noodles together. Ms Fujita called it a meeting.',
         kana: K506, items: [], scene: 'chilledramen', tags: ['speak', 'listen'] },
     ] },
-  { title: 'Yuta’s summer project', can: 'say dotted and dry, and read 蓄, 軸 and 柳', cover: 'researchposter',
+  { title: 'Yuta’s summer project', can: 'say dotted and dry, and read 蓄, 軸 and 柳', cover: 'researchposter_c',
     story: 'Yuta’s school summer project is “Why is summer hot?”, and he asks Kenji for help.',
     sign: { scene: 'kanji479', title: 'You can read this', text: '蓄える is to store up, 軸 is an axis, and 柳 is a willow.' },
     steps: [
@@ -15126,7 +15126,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'The big check', sub: 'A test on chapters 653 to 655', mins: 12, can: '', next: '', story: 'A ferry, a fan and a globe.',
         kana: K507, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
-  { title: 'The cat island', can: 'say just a tiny bit and squeezed tight, and read 珍, 狭 and 穴', cover: 'foxtail',
+  { title: 'The cat island', can: 'say just a tiny bit and squeezed tight, and read 珍, 狭 and 穴', cover: 'foxtail_c',
     story: 'August, year five. Mika and Kenji take the ferry to the island with more cats than people.',
     sign: { scene: 'kanji480', title: 'You can read this', text: '珍しい is rare, 狭い is narrow, and 穴 is a hole.' },
     steps: [
@@ -15152,7 +15152,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'The lighthouse and the chapter check', mins: 9, can: '', next: '', story: 'From the lighthouse they could see six islands. The fisherman had given them two oranges. They were the best oranges of their lives.',
         kana: K509, items: [], scene: 'uphill', tags: ['speak', 'listen'] },
     ] },
-  { title: 'The last night', can: 'say deeply moved and sniffling, and read 暇, 縁 and 喫', cover: 'ramunebottle',
+  { title: 'The last night', can: 'say deeply moved and sniffling, and read 暇, 縁 and 喫', cover: 'ramunebottle_c',
     story: 'On their last night, Mika and Kenji sit on the inn’s veranda with Mrs Ōno.',
     sign: { scene: 'kanji482', title: 'You can read this', text: '暇 is free time, 縁 is a bond or fate, and 喫茶店 is a café.' },
     steps: [
@@ -15191,7 +15191,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'The recycling and the chapter check', mins: 9, can: '', next: '', story: 'They used the spare copies as scrap paper for a year. Ms Fujita wrote her shopping lists on them.',
         kana: K511, items: [], scene: 'stapler', tags: ['speak', 'listen'] },
     ] },
-  { title: 'The mountain', can: 'say striding and tottering, and read 岳, 奇 and 朗', cover: 'trailhead',
+  { title: 'The mountain', can: 'say striding and tottering, and read 岳, 奇 and 朗', cover: 'trailhead_c',
     story: 'Aya talks Mika into climbing a peak in the mountains of Nagano.',
     sign: { scene: 'kanji484', title: 'You can read this', text: '山岳 is mountains, 奇跡 is a miracle, and 朗らか is cheerful.' },
     steps: [
@@ -15204,7 +15204,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'The way down and the chapter check', mins: 9, can: '', next: '', story: 'The old climber passed them on the way down, too. Aya asked his secret. “Climb slowly for sixty years,” he said.',
         kana: K512, items: [], scene: 'trekkingpole', tags: ['speak', 'listen'] },
     ] },
-  { title: 'The autumn equinox', can: 'say winding and mumbling, and read 憶, 卓 and 溶', cover: 'spiderlily',
+  { title: 'The autumn equinox', can: 'say winding and mumbling, and read 憶, 卓 and 溶', cover: 'spiderlily_c',
     story: 'For the autumn equinox, Mika and Kenji go to Osaka to visit Grandpa’s grave with Fumi.',
     sign: { scene: 'kanji485', title: 'You can read this', text: '記憶 is memory, 食卓 is the dining table, and 溶ける is to melt.' },
     steps: [
@@ -15230,7 +15230,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'The big check', sub: 'A test on chapters 661 to 663', mins: 12, can: '', next: '', story: 'A stapler, a trekking pole and a plate of ohagi.',
         kana: K513, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
-  { title: 'Yuta’s cram school', can: 'say crestfallen and nagging, and read 塾, 慢 and 唯', cover: 'drillbook',
+  { title: 'Yuta’s cram school', can: 'say crestfallen and nagging, and read 塾, 慢 and 唯', cover: 'drillbook_c',
     story: 'October, year five. Yuta’s mother signs him up for cram school twice a week.',
     sign: { scene: 'kanji486', title: 'You can read this', text: '塾 is a cram school, 我慢 is putting up with things, and 唯一 is the only one.' },
     steps: [
@@ -15243,7 +15243,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'Kenji’s idea and the chapter check', mins: 9, can: '', next: '', story: 'Kenji turned the drills into a race against the kitchen timer. Yuta won every time, and forgot to be sad.',
         kana: K514, items: [], scene: 'arithmetic', tags: ['speak', 'listen'] },
     ] },
-  { title: 'Mika’s article', can: 'say clapping and tapping, and read 稿, 拍 and 隔', cover: 'newsletter',
+  { title: 'Mika’s article', can: 'say clapping and tapping, and read 稿, 拍 and 隔', cover: 'newsletter_c',
     story: 'The town newsletter asks Mika to write about her Saturday Japanese class.',
     sign: { scene: 'kanji487', title: 'You can read this', text: '原稿 is a draft, 拍手 is applause, and 隔週 is every other week.' },
     steps: [
@@ -15282,7 +15282,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'The big check', sub: 'A test on chapters 665 to 667', mins: 12, can: '', next: '', story: 'A drill book, a laptop and an acorn.',
         kana: K516, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
-  { title: 'Kenji turns thirty-two', can: 'say full of life and squashed flat, and read 竜, 麻 and 繁', cover: 'partypopper',
+  { title: 'Kenji turns thirty-two', can: 'say full of life and squashed flat, and read 竜, 麻 and 繁', cover: 'partypopper_c',
     story: 'November, year five. Kenji’s birthday falls on a Saturday this year.',
     sign: { scene: 'kanji489', title: 'You can read this', text: '恐竜 is a dinosaur, 麻 is linen, and 繁盛 is a business doing a roaring trade.' },
     steps: [
@@ -15295,7 +15295,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'The cake and the chapter check', mins: 9, can: '', next: '', story: 'Ryō brought a cake from Osaka, but it got squashed flat on the crowded train. Kenji said it was the best cake he had ever had.',
         kana: K517, items: [], scene: 'partypopper', tags: ['speak', 'listen'] },
     ] },
-  { title: 'Friction at the office', can: 'say a stir and swinging hard, and read 摩, 秩 and 裂', cover: 'shredder',
+  { title: 'Friction at the office', can: 'say a stir and swinging hard, and read 摩, 秩 and 裂', cover: 'shredder_c',
     story: 'An important contract goes missing at Kenji’s office.',
     sign: { scene: 'kanji490', title: 'You can read this', text: '摩擦 is friction, 秩序 is order, and 分裂 is a split.' },
     steps: [
@@ -15347,7 +15347,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'Tea at Kazuko’s and the chapter check', mins: 9, can: '', next: '', story: 'Kazuko made tea and told stories about her husband, who once fell asleep at their own wedding. By the end, all three of them were laughing through tears.',
         kana: K520, items: [], scene: 'prayerbeads', tags: ['speak', 'listen'] },
     ] },
-  { title: 'Yuta’s Christmas play', can: 'say shuddering and laughing out loud, and read 帝, 砲 and 襲', cover: 'crown',
+  { title: 'Yuta’s Christmas play', can: 'say shuddering and laughing out loud, and read 帝, 砲 and 襲', cover: 'crown_c',
     story: 'Yuta’s class puts on a play for the parents, and Yuta has the biggest part.',
     sign: { scene: 'kanji493', title: 'You can read this', text: '皇帝 is an emperor, 大砲 is a cannon, and 襲う is to attack.' },
     steps: [
@@ -15412,7 +15412,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'Mika on the slope and the chapter check', mins: 9, can: '', next: '', story: 'Mika had never skied. She went down the beginners’ slope nervously, very slowly, all morning. By the afternoon she was faster than Kenji.',
         kana: K524, items: [], scene: 'skilift', tags: ['speak', 'listen'] },
     ] },
-  { title: 'The New Year party', can: 'say bubbling and sharp pain, and read 懇, 閥 and 阻', cover: 'sakeflask',
+  { title: 'The New Year party', can: 'say bubbling and sharp pain, and read 懇, 閥 and 阻', cover: 'sakeflask_c',
     story: 'Kenji has to organise the New Year party for both halves of the merged company.',
     sign: { scene: 'kanji497', title: 'You can read this', text: '懇親会 is a get-together party, 派閥 is a clique, and 阻止 is stopping something.' },
     steps: [
@@ -15438,7 +15438,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'The big check', sub: 'A test on chapters 677 to 679', mins: 12, can: '', next: '', story: 'A gas stove, a gondola and a floor cushion.',
         kana: K525, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
-  { title: 'Setsubun downstairs', can: 'say sizzling and plodding, and read 棋, 恒 and 炭', cover: 'sardine',
+  { title: 'Setsubun downstairs', can: 'say sizzling and plodding, and read 棋, 恒 and 炭', cover: 'sardine_c',
     story: 'February, year six. The Ishiis invite Mika and Kenji down for Setsubun.',
     sign: { scene: 'kanji498', title: 'You can read this', text: '将棋 is Japanese chess, 恒例 is a yearly custom, and 炭火 is a charcoal fire.' },
     steps: [
@@ -15464,7 +15464,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'The bout and the chapter check', mins: 9, can: '', next: '', story: 'The big boy pushed. Yuta held firm, stepped aside, and the big boy fell with a thud. Afterwards the two of them shook hands and shared a can of hot cocoa.',
         kana: K527, items: [], scene: 'sumoring', tags: ['speak', 'listen'] },
     ] },
-  { title: 'Kenji’s chocolate', can: 'say gooey and a warm smile, and read 雰, 拘 and 寛', cover: 'whisk',
+  { title: 'Kenji’s chocolate', can: 'say gooey and a warm smile, and read 雰, 拘 and 寛', cover: 'whisk_c',
     story: 'This Valentine’s Day, Kenji wants to make the chocolate himself.',
     sign: { scene: 'kanji500', title: 'You can read this', text: '雰囲気 is atmosphere, 拘る is to be fussy about something, and 寛大 is generous.' },
     steps: [
@@ -15490,7 +15490,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'The big check', sub: 'A test on chapters 681 to 683', mins: 12, can: '', next: '', story: 'Holly, a sumo ring and a cacao pod.',
         kana: K528, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
-  { title: 'Great-grandmother’s dolls', can: 'say plump and a little sting, and read 曽, 覆 and 芳', cover: 'woodbox',
+  { title: 'Great-grandmother’s dolls', can: 'say plump and a little sting, and read 曽, 覆 and 芳', cover: 'woodbox_c',
     story: 'March, year six. A heavy parcel arrives from Fumi in Osaka.',
     sign: { scene: 'kanji501', title: 'You can read this', text: '曽祖母 is a great-grandmother, 覆い is a cover, and 芳しい is fragrant.' },
     steps: [
@@ -15503,7 +15503,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'The Saturday class and the chapter check', mins: 9, can: '', next: '', story: 'Mika mended a torn sleeve and pricked her finger. She set the dolls out for her Saturday class. Mr Sato said his sisters had the same ones, seventy years ago.',
         kana: K529, items: [], scene: 'wrapcloth', tags: ['speak', 'listen'] },
     ] },
-  { title: 'The team award', can: 'say blinking in surprise and sulking, and read 彰, 概 and 没', cover: 'kusudama',
+  { title: 'The team award', can: 'say blinking in surprise and sulking, and read 彰, 概 and 没', cover: 'kusudama_c',
     story: 'The company president visits Kenji’s floor with a trophy.',
     sign: { scene: 'kanji502', title: 'You can read this', text: '表彰 is an official commendation, 概要 is a summary, and 没頭 is total absorption.' },
     steps: [
@@ -15516,7 +15516,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'Mr Kubo and the chapter check', mins: 9, can: '', next: '', story: 'Mr Kubo sat sulking, because his name wasn’t called. Then Ms Fujita said, “And the person who found the missing contract,” and pulled the string on the paper ball. He smiled for the rest of the day.',
         kana: K530, items: [], scene: 'kusudama', tags: ['speak', 'listen'] },
     ] },
-  { title: 'The household accounts', can: 'say rigid and a light knock, and read 簿, 偏 and 懲', cover: 'calculator',
+  { title: 'The household accounts', can: 'say rigid and a light knock, and read 簿, 偏 and 懲', cover: 'calculator_c',
     story: 'Mika and Kenji want to save for a house of their own.',
     sign: { scene: 'kanji503', title: 'You can read this', text: '家計簿 is a household account book, 偏る is to lean to one side, and 懲りる is to learn your lesson.' },
     steps: [
@@ -15542,7 +15542,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'The big check', sub: 'A test on chapters 685 to 687', mins: 12, can: '', next: '', story: 'A furoshiki, a paper ball and a calculator.',
         kana: K531, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
-  { title: 'House hunting', can: 'say brand new and a hard bonk, and read 須, 絞 and 炉', cover: 'engawa',
+  { title: 'House hunting', can: 'say brand new and a hard bonk, and read 須, 絞 and 炉', cover: 'engawa_c',
     story: 'April, year six. Mika and Kenji spend their weekends looking at houses.',
     sign: { scene: 'kanji504', title: 'You can read this', text: '必須 is a must, 絞る is to narrow down, and 暖炉 is a fireplace.' },
     steps: [
@@ -15568,7 +15568,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'The proposal and the chapter check', mins: 9, can: '', next: '', story: 'Ryō proposed under the cherry trees at Osaka Castle. When he knelt, his trousers split. Then he joked that the ring cost more than his car. Sakura was annoyed for one second, then laughed and said yes.',
         kana: K533, items: [], scene: 'diamondring', tags: ['speak', 'listen'] },
     ] },
-  { title: 'Yuta’s science trip', can: 'say wobbly and splashing, and read 浄, 胞 and 鉱', cover: 'microscope',
+  { title: 'Yuta’s science trip', can: 'say wobbly and splashing, and read 浄, 胞 and 鉱', cover: 'microscope_c',
     story: 'Yuta starts fifth grade with a new science teacher who loves trips.',
     sign: { scene: 'kanji506', title: 'You can read this', text: '浄水場 is a water purification plant, 細胞 is a cell, and 鉱石 is ore.' },
     steps: [
@@ -15594,7 +15594,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'The big check', sub: 'A test on chapters 689 to 691', mins: 12, can: '', next: '', story: 'A veranda, a shop window and a water tank.',
         kana: K534, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
-  { title: 'Painting the old house', can: 'say soaked through and worn out, and read 塗, 軒 and 陰', cover: 'stepladder',
+  { title: 'Painting the old house', can: 'say soaked through and worn out, and read 塗, 軒 and 陰', cover: 'stepladder_c',
     story: 'May, year six. Mika and Kenji choose the old house with the veranda.',
     sign: { scene: 'kanji507', title: 'You can read this', text: '塗る is to paint, 軒下 is under the eaves, and 日陰 is shade.' },
     steps: [
@@ -15607,7 +15607,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'The helpers and the chapter check', mins: 9, can: '', next: '', story: 'The house is only ten minutes from the flat, along the same river. On the last day the Ishiis walked over with rice balls and cold tea. Kenji fell asleep on the veranda with paint in his hair.',
         kana: K535, items: [], scene: 'paintbrush', tags: ['speak', 'listen'] },
     ] },
-  { title: 'Kenji’s manga', can: 'say popping up and soft and floppy, and read 漫, 熟 and 悔', cover: 'sketchbook',
+  { title: 'Kenji’s manga', can: 'say popping up and soft and floppy, and read 漫, 熟 and 悔', cover: 'sketchbook_c',
     story: 'Packing up the flat, Kenji finds a box from his school days.',
     sign: { scene: 'kanji508', title: 'You can read this', text: '漫画 is manga, 半熟 is soft-boiled, and 後悔 is regret.' },
     steps: [
@@ -15620,7 +15620,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'The first reader and the chapter check', mins: 9, can: '', next: '', story: 'Kenji showed the first eight pages to Yuta. Yuta read them twice, laughed at the yolk joke, and asked when the next chapter was coming.',
         kana: K536, items: [], scene: 'sketchbook', tags: ['speak', 'listen'] },
     ] },
-  { title: 'The class hike', can: 'say bumpy and crisp, and read 毒, 淡 and 浸', cover: 'wildgreens',
+  { title: 'The class hike', can: 'say bumpy and crisp, and read 毒, 淡 and 浸', cover: 'wildgreens_c',
     story: 'Mika’s Saturday class goes on a hike in the hills west of Tokyo.',
     sign: { scene: 'kanji509', title: 'You can read this', text: '毒きのこ is a poisonous mushroom, 淡い is pale, and 浸す is to soak.' },
     steps: [
@@ -15659,7 +15659,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'The first night and the chapter check', mins: 9, can: '', next: '', story: 'An old box from the damp cupboard gave way, and Kenji’s manga notebooks slid across the hall. By night the beds were up, and the swallows were asleep under the eaves.',
         kana: K538, items: [], scene: 'luggagetag', tags: ['speak', 'listen'] },
     ] },
-  { title: 'The housewarming', can: 'say snap and spoil, and read 駒, 衰 and 悟', cover: 'movingsoba',
+  { title: 'The housewarming', can: 'say snap and spoil, and read 駒, 衰 and 悟', cover: 'movingsoba_c',
     story: 'The first Sunday in the new house. Fumi comes up from Osaka, and the Ishiis walk over from the flat.',
     sign: { scene: 'kanji511', title: 'You can read this', text: '駒 is a shogi piece, 衰える is to weaken, and 覚悟 is resolve.' },
     steps: [
@@ -15698,7 +15698,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'The big check', sub: 'A test on chapters 697 to 699', mins: 12, can: '', next: '', story: 'Bubble wrap, a shogi board and a ruler.',
         kana: K540, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
-  { title: 'The manga contest', can: 'say stare and it clicks, and read 奨, 遂 and 狂', cover: 'screentone',
+  { title: 'The manga contest', can: 'say stare and it clicks, and read 奨, 遂 and 狂', cover: 'screentone_c',
     story: 'July, year six. Kenji enters Hanjuku Man in a magazine contest for new artists.',
     sign: { scene: 'kanji513', title: 'You can read this', text: '奨励賞 is an encouragement prize, やり遂げる is to see it through, and 狂う is to go wrong.' },
     steps: [
@@ -15750,7 +15750,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'The big check', sub: 'A test on chapters 701 to 703', mins: 12, can: '', next: '', story: 'Screentone, a yo-yo and a gift cord.',
         kana: K543, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
-  { title: 'Obon in Nara', can: 'say bleary and stop dead, and read 啓, 銘 and 随', cover: 'letterpaper',
+  { title: 'Obon in Nara', can: 'say bleary and stop dead, and read 啓, 銘 and 随', cover: 'letterpaper_c',
     story: 'August, year six. Obon in Fumi’s home village in Nara.',
     sign: { scene: 'kanji516', title: 'You can read this', text: '拝啓 opens a letter, 感銘 is a deep impression, and 随分 is quite.' },
     steps: [
@@ -15763,7 +15763,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'The welcome fire and the chapter check', mins: 9, can: '', next: '', story: 'They washed the family grave with the ladle and lit the welcome fire at the gate. Fumi said the girl in the letter still laughs too loudly.',
         kana: K544, items: [], scene: 'waterladle', tags: ['speak', 'listen'] },
     ] },
-  { title: 'Yuta’s summer project', can: 'say flapping and popping up, and read 鯉, 丹 and 培', cover: 'dipnet',
+  { title: 'Yuta’s summer project', can: 'say flapping and popping up, and read 鯉, 丹 and 培', cover: 'dipnet_c',
     story: 'Yuta spends the rest of the week in the village with a notebook and a net.',
     sign: { scene: 'kanji517', title: 'You can read this', text: '錦鯉 is a coloured carp, 丹念 is painstaking care, and 栽培 is growing plants.' },
     steps: [
@@ -15776,7 +15776,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'The notebook and the chapter check', mins: 9, can: '', next: '', story: 'By Friday the notebook was full: fish, frogs, carp and twelve morning glory flowers. The neighbour gave Yuta a carp-shaped wind chime to take home.',
         kana: K545, items: [], scene: 'morningglory', tags: ['speak', 'listen'] },
     ] },
-  { title: 'Kenji’s first serial', can: 'say stuck in and nodding off, and read 剰, 旦 and 哀', cover: 'energydrink',
+  { title: 'Kenji’s first serial', can: 'say stuck in and nodding off, and read 剰, 旦 and 哀', cover: 'energydrink_c',
     story: 'Back in Tokyo, the magazine asks Kenji for four short episodes of Hanjuku Man.',
     sign: { scene: 'kanji518', title: 'You can read this', text: '過剰 is too much, 一旦 is for now, and 哀れ is pitiful.' },
     steps: [
@@ -15802,7 +15802,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'The big check', sub: 'A test on chapters 705 to 707', mins: 12, can: '', next: '', story: 'A ladle, morning glories and energy drinks.',
         kana: K546, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
-  { title: 'An offer from the magazine', can: 'say talk on and on and sit small and neat, and read 遇, 謀 and 糧', cover: 'monthlymag',
+  { title: 'An offer from the magazine', can: 'say talk on and on and sit small and neat, and read 遇, 謀 and 糧', cover: 'monthlymag_c',
     story: 'September, year six. The magazine offers Kenji a monthly series.',
     sign: { scene: 'kanji519', title: 'You can read this', text: '待遇 is pay and conditions, 無謀 is reckless, and 糧 is a means of living.' },
     steps: [
@@ -15815,7 +15815,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'The deal and the chapter check', mins: 9, can: '', next: '', story: 'The editor agreed to twelve pages a month. Kenji bought a new idea notebook and filled half of it on the train home.',
         kana: K547, items: [], scene: 'ideabook', tags: ['speak', 'listen'] },
     ] },
-  { title: 'Ms Fujita’s news', can: 'say plump and easygoing, and read 妊, 娠 and 旭', cover: 'babybuggy',
+  { title: 'Ms Fujita’s news', can: 'say plump and easygoing, and read 妊, 娠 and 旭', cover: 'babybuggy_c',
     story: 'Kenji’s boss has news for the team.',
     sign: { scene: 'kanji520', title: 'You can read this', text: '妊婦 is a pregnant woman, 妊娠 is pregnancy, and 旭 is the morning sun.' },
     steps: [
@@ -16023,7 +16023,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'The visit and the chapter check', mins: 9, can: '', next: '', story: 'Kenji and Mika visited with mandarins. The baby gripped Kenji’s finger and would not let go, and Kenji said he could stay like that all day.',
         kana: K559, items: [], scene: 'babybottle', tags: ['speak', 'listen'] },
     ] },
-  { title: 'Kenji takes the lead', can: 'say barging in and slowly welling, and read 据, 軌 and 妨', cover: 'magnets',
+  { title: 'Kenji takes the lead', can: 'say barging in and slowly welling, and read 据, 軌 and 妨', cover: 'magnets_c',
     story: 'Kenji’s first month as team leader.',
     sign: { scene: 'kanji532', title: 'You can read this', text: '据える is to set in place, 軌道 is a track, and 妨げる is to hinder.' },
     steps: [
@@ -16075,7 +16075,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'Fumi at home and the chapter check', mins: 9, can: '', next: '', story: 'By evening Fumi was home in her sling, telling Mame off for stealing a mandarin. “You came all this way for a sprain,” she said, and squeezed Mika’s hand with her good one.',
         kana: K562, items: [], scene: 'icepack', tags: ['speak', 'listen'] },
     ] },
-  { title: 'The class speeches', can: 'say lightly and mumbling, and read 壇, 欄 and 涯', cover: 'teacherdesk',
+  { title: 'The class speeches', can: 'say lightly and mumbling, and read 壇, 欄 and 涯', cover: 'teacherdesk_c',
     story: 'Mika’s Saturday class gives its end-of-term speeches.',
     sign: { scene: 'kanji535', title: 'You can read this', text: '壇上 is on the stage, 記入欄 is a box to fill in, and 生涯 is a lifetime.' },
     steps: [
@@ -16088,7 +16088,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'The last speech and the chapter check', mins: 9, can: '', next: '', story: 'The youngest student mumbled through his speech, then looked up and said the last line loud and clear. The whole room clapped, and Mika had to look out of the window for a moment.',
         kana: K563, items: [], scene: 'teacherdesk', tags: ['speak', 'listen'] },
     ] },
-  { title: 'The vegetable patch', can: 'say bubbling and patting, and read 肥, 濁 and 拓', cover: 'gardenhoe',
+  { title: 'The vegetable patch', can: 'say bubbling and patting, and read 肥, 濁 and 拓', cover: 'gardenhoe_c',
     story: 'Kenji decides the garden needs vegetables.',
     sign: { scene: 'kanji536', title: 'You can read this', text: '肥料 is fertiliser, 濁る is to become muddy, and 開拓 is opening up new land.' },
     steps: [
@@ -16114,7 +16114,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'The big check', sub: 'A test on chapters 729 to 731', mins: 12, can: '', next: '', story: 'An ice pack, name tags and seeds.',
         kana: K564, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
-  { title: 'Spring sumo in Osaka', can: 'say heavy steps and a sudden drop, and read 俵, 逸 and 泰', cover: 'gunbaifan',
+  { title: 'Spring sumo in Osaka', can: 'say heavy steps and a sudden drop, and read 俵, 逸 and 泰', cover: 'gunbaifan_c',
     story: 'March, year seven. Fumi has sumo tickets for the spring holidays.',
     sign: { scene: 'kanji537', title: 'You can read this', text: '土俵 is the sumo ring, 逸材 is a rare talent, and 泰然 is calm and composed.' },
     steps: [
@@ -16127,7 +16127,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'Stew after the bouts and the chapter check', mins: 9, can: '', next: '', story: 'Afterwards they ate sumo stew near the hall. Yuta announced he would be a wrestler too, then fell asleep on Fumi’s shoulder before dessert.',
         kana: K565, items: [], scene: 'chankopot', tags: ['speak', 'listen'] },
     ] },
-  { title: 'A difficult client', can: 'say a flash of anger and stuck all over, and read 諾, 浪 and 捉', cover: 'redpen',
+  { title: 'A difficult client', can: 'say a flash of anger and stuck all over, and read 諾, 浪 and 捉', cover: 'redpen_c',
     story: 'Kenji’s team gets its first hard client.',
     sign: { scene: 'kanji538', title: 'You can read this', text: '承諾 is consent, 浪費 is waste, and 捉える is to grasp.' },
     steps: [
@@ -16140,7 +16140,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'Friday night and the chapter check', mins: 9, can: '', next: '', story: 'Hiroto stapled the final copy with great ceremony. Mr Kubo said nothing, but left a box of cakes on the team’s table.',
         kana: K566, items: [], scene: 'staplerdesk', tags: ['speak', 'listen'] },
     ] },
-  { title: 'Yuta’s bicycle', can: 'say crushed and all alone, and read 窃, 遭 and 惨', cover: 'bikeparking',
+  { title: 'Yuta’s bicycle', can: 'say crushed and all alone, and read 窃, 遭 and 惨', cover: 'bikeparking_c',
     story: 'Yuta’s new bicycle disappears from the station.',
     sign: { scene: 'kanji539', title: 'You can read this', text: '窃盗 is theft, 遭う is to meet with trouble, and 惨め is miserable.' },
     steps: [
@@ -16192,7 +16192,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'Kenji reads the survey and the chapter check', mins: 9, can: '', next: '', story: 'Kenji read the survey out to the whole team and laughed the loudest. Then he promised one joke a day, maximum. By Wednesday he had used up Friday’s.',
         kana: K569, items: [], scene: 'paperclips', tags: ['speak', 'listen'] },
     ] },
-  { title: 'Yuta’s magnet', can: 'say stuck fast and gritty, and read 磁, 粗 and 塊', cover: 'ironsand',
+  { title: 'Yuta’s magnet', can: 'say stuck fast and gritty, and read 磁, 粗 and 塊', cover: 'ironsand_c',
     story: 'Yuta starts sixth grade with a science project.',
     sign: { scene: 'kanji542', title: 'You can read this', text: '磁石 is a magnet, 粗い is coarse, and 塊 is a lump.' },
     steps: [
@@ -16270,7 +16270,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'The big check', sub: 'A test on chapters 741 to 743', mins: 12, can: '', next: '', story: 'Milk bottles, a blackboard and an autograph board.',
         kana: K573, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
-  { title: 'The first harvest', can: 'say snapping and one drop, and read 刈, 穫 and 茎', cover: 'peapods',
+  { title: 'The first harvest', can: 'say snapping and one drop, and read 刈, 穫 and 茎', cover: 'peapods_c',
     story: 'June, year seven. Kenji’s vegetable patch is ready.',
     sign: { scene: 'kanji546', title: 'You can read this', text: '草刈り is weeding, 収穫 is harvest, and 茎 is a stem.' },
     steps: [
@@ -16296,7 +16296,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'Going home and the chapter check', mins: 9, can: '', next: '', story: 'Hanako the tortoise walked them to the door, very slowly. Mr Ishii said Yuta could come for go every Sunday, as long as he brought his drumsticks.',
         kana: K575, items: [], scene: 'drumsticks', tags: ['speak', 'listen'] },
     ] },
-  { title: 'Kenji’s bread', can: 'say puffing up and hot and stuffy, and read 酵, 釜 and 凝', cover: 'bakingtray',
+  { title: 'Kenji’s bread', can: 'say puffing up and hot and stuffy, and read 酵, 釜 and 凝', cover: 'bakingtray_c',
     story: 'Rain every day, so Kenji finds an indoor hobby.',
     sign: { scene: 'kanji548', title: 'You can read this', text: '発酵 is fermentation, 釜めし is rice cooked in a pot, and 凝る is to be really into something.' },
     steps: [
@@ -16348,7 +16348,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'The beach and the chapter check', mins: 9, can: '', next: '', story: 'Kenji tested the water with one toe and said it was lovely. Then Yuta pulled him in.',
         kana: K578, items: [], scene: 'anchor', tags: ['speak', 'listen'] },
     ] },
-  { title: 'Fumi’s pickles', can: 'say a sharp sting and gone soft, and read 漬, 酢 and 湧', cover: 'nukabed',
+  { title: 'Fumi’s pickles', can: 'say a sharp sting and gone soft, and read 漬, 酢 and 湧', cover: 'nukabed_c',
     story: 'Two nights at Fumi’s house in Osaka on the way home.',
     sign: { scene: 'kanji551', title: 'You can read this', text: '漬け物 is pickles, 酢 is vinegar, and 湧き水 is spring water.' },
     steps: [
@@ -16374,7 +16374,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'The big check', sub: 'A test on chapters 749 to 751', mins: 12, can: '', next: '', story: 'A seagull, an anchor and a bran bed.',
         kana: K579, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
-  { title: 'The festival drums', can: 'say a deep boom and heave-ho, and read 魂, 裾 and 紐', cover: 'happicoat',
+  { title: 'The festival drums', can: 'say a deep boom and heave-ho, and read 魂, 裾 and 紐', cover: 'happicoat_c',
     story: 'August, year seven. Yuta’s first taiko performance.',
     sign: { scene: 'kanji552', title: 'You can read this', text: '魂 is the soul, 裾 is a hem, and 紐 is a string.' },
     steps: [
@@ -16439,7 +16439,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'The gift shop and the chapter check', mins: 9, can: '', next: '', story: 'Mika bought a silk scarf for Fumi. Yuta wanted to take a silkworm home, and was given a postcard of one instead.',
         kana: K583, items: [], scene: 'silkworm', tags: ['speak', 'listen'] },
     ] },
-  { title: 'Goodbye to Kiyo', can: 'say deeply moved and hushed, and read 悼, 逝 and 慈', cover: 'wreath',
+  { title: 'Goodbye to Kiyo', can: 'say deeply moved and hushed, and read 悼, 逝 and 慈', cover: 'wreath_c',
     story: 'Fumi’s oldest friend from the village has died, aged ninety-two.',
     sign: { scene: 'kanji556', title: 'You can read this', text: '追悼 is mourning, 逝去 is passing away, and 慈しむ is to cherish.' },
     steps: [
@@ -16452,7 +16452,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'The train home and the chapter check', mins: 9, can: '', next: '', story: 'On the train home Fumi told Mika about the summer she and Kiyo were nine and stole a whole watermelon. She laughed until she cried.',
         kana: K584, items: [], scene: 'memorialtablet', tags: ['speak', 'listen'] },
     ] },
-  { title: 'The new building', can: 'say padding along and wide open, and read 棟, 廊 and 彫', cover: 'statue',
+  { title: 'The new building', can: 'say padding along and wide open, and read 棟, 廊 and 彫', cover: 'statue_c',
     story: 'Kenji’s team moves into the new wing at work.',
     sign: { scene: 'kanji557', title: 'You can read this', text: '東棟 is the east wing, 廊下 is a corridor, and 彫刻 is sculpture.' },
     steps: [
@@ -16491,7 +16491,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'Night by the fire and the chapter check', mins: 9, can: '', next: '', story: 'They roasted the chestnuts and one exploded. Yuta said it was the best night of the year, and fell asleep mid-sentence.',
         kana: K586, items: [], scene: 'marshmallow', tags: ['speak', 'listen'] },
     ] },
-  { title: 'Mrs Oda’s wedding', can: 'say graceful and slow and quiet, and read 姻, 袴 and 祥', cover: 'watahood',
+  { title: 'Mrs Oda’s wedding', can: 'say graceful and slow and quiet, and read 姻, 袴 and 祥', cover: 'watahood_c',
     story: 'Mika’s oldest student, Mrs Oda, is getting married at seventy-four.',
     sign: { scene: 'kanji559', title: 'You can read this', text: '婚姻届 is a marriage registration, 袴 are hakama trousers, and 吉祥 is a good omen.' },
     steps: [
@@ -16504,7 +16504,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'The speech and the chapter check', mins: 9, can: '', next: '', story: 'Mika was asked to give a speech. She said she had taught them sound words, and clearly also something else. Everyone laughed, and Mrs Oda cried.',
         kana: K587, items: [], scene: 'hairpin', tags: ['speak', 'listen'] },
     ] },
-  { title: 'Strings and sandwiches', can: 'say a big strum and crisp and quick, and read 弦, 挟 and 斤', cover: 'guitarpick',
+  { title: 'Strings and sandwiches', can: 'say a big strum and crisp and quick, and read 弦, 挟 and 斤', cover: 'guitarpick_c',
     story: 'Yuta has a new hobby, and Kenji has an old one.',
     sign: { scene: 'kanji560', title: 'You can read this', text: '弦 is a string, 挟む is to sandwich, and 一斤 is one loaf.' },
     steps: [
@@ -16530,7 +16530,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'The big check', sub: 'A test on chapters 761 to 763', mins: 12, can: '', next: '', story: 'A lantern, a hairpin and a bread knife.',
         kana: K588, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
-  { title: 'Kenji’s elbow', can: 'say throbbing and a sudden twinge, and read 肘, 脇 and 腫', cover: 'racket',
+  { title: 'Kenji’s elbow', can: 'say throbbing and a sudden twinge, and read 肘, 脇 and 腫', cover: 'racket_c',
     story: 'November, year seven. Kenji joins the office badminton club.',
     sign: { scene: 'kanji561', title: 'You can read this', text: '肘 is the elbow, 脇 is the side under the arm, and 腫れる is to swell.' },
     steps: [
@@ -16595,7 +16595,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'The walk home and the chapter check', mins: 9, can: '', next: '', story: 'A guest from the client’s office got very drunk and sang the whole way to the station. Ms Sakai recorded it and promised to delete it. She has not.',
         kana: K592, items: [], scene: 'handtowel', tags: ['speak', 'listen'] },
     ] },
-  { title: 'Mika’s cold', can: 'say a hacking cough and a little sneeze, and read 嗅, 瞼 and 膜', cover: 'powdermedicine',
+  { title: 'Mika’s cold', can: 'say a hacking cough and a little sneeze, and read 嗅, 瞼 and 膜', cover: 'powdermedicine_c',
     story: 'Mika catches a cold in the busiest week of the year.',
     sign: { scene: 'kanji565', title: 'You can read this', text: '嗅ぐ is to smell, 瞼 is an eyelid, and 鼓膜 is the eardrum.' },
     steps: [
@@ -16634,7 +16634,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'The big check', sub: 'A test on chapters 769 to 771', mins: 12, can: '', next: '', story: 'A beer mug, a packet of medicine and a sewing box.',
         kana: K594, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
-  { title: 'New Year at the convent', can: 'say a deep toll and two claps, and read 尼, 篤 and 媛', cover: 'donationbox',
+  { title: 'New Year at the convent', can: 'say a deep toll and two claps, and read 尼, 篤 and 媛', cover: 'donationbox_c',
     story: 'January, year eight. New Year in Osaka with Fumi.',
     sign: { scene: 'kanji567', title: 'You can read this', text: '尼寺 is a convent temple, 篤い is deep and sincere, and 愛媛 is a prefecture in Shikoku.' },
     steps: [
@@ -16660,7 +16660,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'The coffee and the chapter check', mins: 9, can: '', next: '', story: 'Mr Kubo watched the whole thing and said nothing. Later Kenji found him smiling at the shredder.',
         kana: K596, items: [], scene: 'clipboard', tags: ['speak', 'listen'] },
     ] },
-  { title: 'On the ice', can: 'say jerky and a smooth swish, and read 踵, 頰 and 顎', cover: 'iceskates',
+  { title: 'On the ice', can: 'say jerky and a smooth swish, and read 踵, 頰 and 顎', cover: 'iceskates_c',
     story: 'Yuta and Mika go ice skating with the taiko group.',
     sign: { scene: 'kanji569', title: 'You can read this', text: '踵 is the heel, 頰 is the cheek, and 顎 is the jaw.' },
     steps: [
@@ -16699,7 +16699,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'Home and the chapter check', mins: 9, can: '', next: '', story: 'At home Mika gave him a chocolate she had made herself, shaped a little like a heart. Yuta came home with three and would not say who from.',
         kana: K598, items: [], scene: 'wrappingpaper', tags: ['speak', 'listen'] },
     ] },
-  { title: 'The health check', can: 'say a little prick and a heart jump, and read 腎, 痢 and 疹', cover: 'syringe',
+  { title: 'The health check', can: 'say a little prick and a heart jump, and read 腎, 痢 and 疹', cover: 'syringe_c',
     story: 'Kenji’s yearly company health check.',
     sign: { scene: 'kanji571', title: 'You can read this', text: '腎臓 is the kidney, 下痢 is diarrhoea, and 湿疹 is a rash.' },
     steps: [
@@ -16712,7 +16712,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'The results and the chapter check', mins: 9, can: '', next: '', story: 'Kenji put the results on the fridge like a school report. Mika said the bread and the badminton had been worth it.',
         kana: K599, items: [], scene: 'checkupform', tags: ['speak', 'listen'] },
     ] },
-  { title: 'Sushi for Mika', can: 'say clinging close and bouncing back, and read 艦, 騰 and 滋', cover: 'sushimat',
+  { title: 'Sushi for Mika', can: 'say clinging close and bouncing back, and read 艦, 騰 and 滋', cover: 'sushimat_c',
     story: 'Kenji and Yuta make a birthday dinner for Mika.',
     sign: { scene: 'kanji572', title: 'You can read this', text: '軍艦巻き is battleship sushi, 沸騰 is boiling, and 滋養 is nourishment.' },
     steps: [
@@ -16738,7 +16738,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'The big check', sub: 'A test on chapters 777 to 779', mins: 12, can: '', next: '', story: 'A box of chocolates, a syringe and a rolling mat.',
         kana: K600, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
-  { title: 'The farewell play', can: 'say a sudden gleam and flustered, and read 陛, 妃 and 廷', cover: 'spotlight',
+  { title: 'The farewell play', can: 'say a sudden gleam and flustered, and read 陛, 妃 and 廷', cover: 'spotlight_c',
     story: 'March, year eight. Yuta’s last month of primary school.',
     sign: { scene: 'kanji573', title: 'You can read this', text: '陛下 is Your Majesty, 王妃 is a queen, and 宮廷 is a royal court.' },
     steps: [
@@ -16751,7 +16751,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'The play and the chapter check', mins: 9, can: '', next: '', story: 'On the night, Yuta forgot his one line and went red. The queen whispered it to him, and the whole hall laughed and clapped.',
         kana: K601, items: [], scene: 'papercrown', tags: ['speak', 'listen'] },
     ] },
-  { title: 'On the train', can: 'say a chill and plonked down, and read 嘲, 罵 and 蔑', cover: 'prioseat',
+  { title: 'On the train', can: 'say a chill and plonked down, and read 嘲, 罵 and 蔑', cover: 'prioseat_c',
     story: 'Kenji, on the train home from work.',
     sign: { scene: 'kanji574', title: 'You can read this', text: '嘲笑 is a sneer, 罵声 is angry shouting, and 軽蔑 is contempt.' },
     steps: [
@@ -16790,7 +16790,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'The big check', sub: 'A test on chapters 781 to 783', mins: 12, can: '', next: '', story: 'A paper crown, a priority seat and an ultrasound photo.',
         kana: K603, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
-  { title: 'Middle school', can: 'say properly and a mutter, and read 惰, 悶 and 憤', cover: 'schooluniform',
+  { title: 'Middle school', can: 'say properly and a mutter, and read 惰, 悶 and 憤', cover: 'schooluniform_c',
     story: 'April, year eight. Yuta starts middle school.',
     sign: { scene: 'kanji576', title: 'You can read this', text: '怠惰 is laziness, 悶々 is brooding, and 憤慨 is indignation.' },
     steps: [
@@ -16803,7 +16803,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'The choice and the chapter check', mins: 9, can: '', next: '', story: 'He chose taiko, because Daichi had told him the club needed loud people. By Friday he said the strict teacher was actually funny.',
         kana: K604, items: [], scene: 'studentcard', tags: ['speak', 'listen'] },
     ] },
-  { title: 'Mr Kubo in hospital', can: 'say thin and faint and popping off, and read 癌, 瘍 and 髄', cover: 'ivdrip',
+  { title: 'Mr Kubo in hospital', can: 'say thin and faint and popping off, and read 癌, 瘍 and 髄', cover: 'ivdrip_c',
     story: 'Mr Kubo, Kenji’s old mentor, has an operation.',
     sign: { scene: 'kanji577', title: 'You can read this', text: '癌 is cancer, 腫瘍 is a tumour, and 骨髄 is bone marrow.' },
     steps: [
@@ -16842,7 +16842,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'The big check', sub: 'A test on chapters 785 to 787', mins: 12, can: '', next: '', story: 'A uniform, a drip and a bundle of letters.',
         kana: K606, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
-  { title: 'The history museum', can: 'say a long close look and tap tap, and read 奴, 隷 and 蛮', cover: 'displaycase',
+  { title: 'The history museum', can: 'say a long close look and tap tap, and read 奴, 隷 and 蛮', cover: 'displaycase_c',
     story: 'May, year eight. Golden Week and Yuta’s history homework.',
     sign: { scene: 'kanji579', title: 'You can read this', text: '奴 is a casual word for a guy, 奴隷 is a slave, and 野蛮 is barbaric.' },
     steps: [
@@ -16868,7 +16868,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'The last case and the chapter check', mins: 9, can: '', next: '', story: 'The last case was about a client’s gift. Mr Iwata woke up and gave the best answer in the room, and Mr Kubo told him to sleep more often.',
         kana: K608, items: [], scene: 'papercup', tags: ['speak', 'listen'] },
     ] },
-  { title: 'Aya’s aches', can: 'say toddling and cheep cheep, and read 頸, 臀 and 痘', cover: 'neckpillow',
+  { title: 'Aya’s aches', can: 'say toddling and cheep cheep, and read 頸, 臀 and 痘', cover: 'neckpillow_c',
     story: 'Mika takes Aya to the clinic and a baby shop.',
     sign: { scene: 'kanji581', title: 'You can read this', text: '頸部 is the neck, 臀部 is the buttocks, and 水痘 is chickenpox.' },
     steps: [
@@ -16907,7 +16907,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'The big fish and the chapter check', mins: 9, can: '', next: '', story: 'Kenji caught nothing all morning. Then his rod bent right over, and he pulled up a boot. Yuta caught three fish and gave one to Kenji so he would not be sad.',
         kana: K610, items: [], scene: 'fishhook', tags: ['speak', 'listen'] },
     ] },
-  { title: 'The taiko contest', can: 'say a hard hit and a deep thud, and read 准, 仁 and 靖', cover: 'certificate',
+  { title: 'The taiko contest', can: 'say a hard hit and a deep thud, and read 准, 仁 and 靖', cover: 'certificate_c',
     story: 'Yuta’s first contest with the taiko club.',
     sign: { scene: 'kanji583', title: 'You can read this', text: '准優勝 is runner-up, 仁王立ち is standing tall like a temple guardian, and 靖子 is a name.' },
     steps: [
@@ -16920,7 +16920,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'The ride home and the chapter check', mins: 9, can: '', next: '', story: 'On the bus Yuta held the certificate the whole way. He said next year they would hit harder, and Daichi said next year he would be gone, so it was up to Yuta.',
         kana: K611, items: [], scene: 'foldingfan', tags: ['speak', 'listen'] },
     ] },
-  { title: 'The stray dog', can: 'say a whimper and yapping, and read 虐, 媒 and 貞', cover: 'petcarrier',
+  { title: 'The stray dog', can: 'say a whimper and yapping, and read 虐, 媒 and 貞', cover: 'petcarrier_c',
     story: 'Yuta finds a small dog by the river in the rain.',
     sign: { scene: 'kanji584', title: 'You can read this', text: '虐待 is cruelty, 媒介 is carrying a disease, and 不貞腐れる is to sulk.' },
     steps: [
@@ -16959,7 +16959,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'Home and the chapter check', mins: 9, can: '', next: '', story: 'At home Yuta pushed the jelly out of its bamboo tube and it wobbled onto the plate. Kenji ate his in one bite and asked if there were more.',
         kana: K613, items: [], scene: 'sweetpick', tags: ['speak', 'listen'] },
     ] },
-  { title: 'The farm visit', can: 'say lumbering and a warm rush, and read 伺, 召 and 畜', cover: 'cowshed',
+  { title: 'The farm visit', can: 'say lumbering and a warm rush, and read 伺, 召 and 畜', cover: 'cowshed_c',
     story: 'Kenji and Mr Iwata visit a new client, a cattle farm in the hills.',
     sign: { scene: 'kanji586', title: 'You can read this', text: '伺う is to visit humbly, 召し上がる is to eat (respectful), and 畜産 is livestock farming.' },
     steps: [
@@ -16998,7 +16998,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'The big check', sub: 'A test on chapters 797 to 799', mins: 12, can: '', next: '', story: 'A sweet pick, a cowshed and a washing pole.',
         kana: K615, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
-  { title: 'Aya’s baby', can: 'say a newborn’s cry and snuffling, and read 睡, 憎 and 潔', cover: 'babymobile',
+  { title: 'Aya’s baby', can: 'say a newborn’s cry and snuffling, and read 睡, 憎 and 潔', cover: 'babymobile_c',
     story: 'August, year eight. Aya’s baby arrives.',
     sign: { scene: 'kanji588', title: 'You can read this', text: '睡眠 is sleep, 憎めない is impossible to dislike, and 清潔 is clean.' },
     steps: [
@@ -17063,7 +17063,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'The last goodbye and the chapter check', mins: 9, can: '', next: '', story: 'At the lift, Mr Kubo patted Kenji’s shoulder and said, “Not bad, leader,” the same words as on Kenji’s first week as leader. Then the doors closed and Kenji had to go and stand by the window for a while.',
         kana: K619, items: [], scene: 'photoframe', tags: ['speak', 'listen'] },
     ] },
-  { title: 'The school trip', can: 'say rumbling along and a plink, and read 洞, 酔 and 菌', cover: 'headlamp',
+  { title: 'The school trip', can: 'say rumbling along and a plink, and read 洞, 酔 and 菌', cover: 'headlamp_c',
     story: 'Yuta’s first middle school trip, to a limestone cave.',
     sign: { scene: 'kanji592', title: 'You can read this', text: '洞穴 is a cave, 車酔い is carsickness, and 細菌 is bacteria.' },
     steps: [
@@ -17128,7 +17128,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'Three months later and the chapter check', mins: 9, can: '', next: '', story: 'An envelope came with the exact amount and a short note. Mr Goto had a job in a hotel kitchen. Kenji tore up the loan note in front of Mika, which she said was the most dramatic thing he had done all year.',
         kana: K623, items: [], scene: 'loannote', tags: ['speak', 'listen'] },
     ] },
-  { title: 'The haunted house', can: 'say ghost music and a scream, and read 幻, 喚 and 塚', cover: 'blackcurtain',
+  { title: 'The haunted house', can: 'say ghost music and a scream, and read 幻, 喚 and 塚', cover: 'blackcurtain_c',
     story: 'Yuta’s class makes a haunted house for the school festival.',
     sign: { scene: 'kanji596', title: 'You can read this', text: '幻 is an illusion, 喚く is to yell, and 塚 is a mound.' },
     steps: [
@@ -17154,7 +17154,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'The big check', sub: 'A test on chapters 809 to 811', mins: 12, can: '', next: '', story: 'A race bib, a budget book and a black curtain.',
         kana: K624, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
-  { title: 'Work experience', can: 'say squealing and scurrying, and read 稚, 践 and 架', cover: 'kidsapron',
+  { title: 'Work experience', can: 'say squealing and scurrying, and read 稚, 践 and 架', cover: 'kidsapron_c',
     story: 'November, year eight. Yuta spends three days working at a kindergarten.',
     sign: { scene: 'kanji597', title: 'You can read this', text: '幼稚園 is a kindergarten, 実践 is putting into practice, and 架ける is to build across.' },
     steps: [
@@ -17167,7 +17167,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'The last day and the chapter check', mins: 9, can: '', next: '', story: 'On the last day a small girl gave Yuta a drawing of him in his yellow apron. He stuck it on his bedroom wall and said nothing about it to anyone.',
         kana: K625, items: [], scene: 'kidsapron', tags: ['speak', 'listen'] },
     ] },
-  { title: 'Fumi’s home village', can: 'say empty and a blank look, and read 疎, 仰 and 鎮', cover: 'scarecrow',
+  { title: 'Fumi’s home village', can: 'say empty and a blank look, and read 疎, 仰 and 鎮', cover: 'scarecrow_c',
     story: 'Fumi takes the family to the mountain village where she was born.',
     sign: { scene: 'kanji598', title: 'You can read this', text: '過疎 is a village losing its people, 仰ぐ is to look up at, and 鎮める is to calm.' },
     steps: [
@@ -17180,7 +17180,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'The scarecrows and the chapter check', mins: 9, can: '', next: '', story: 'There were more scarecrows than people, each one dressed as someone who had moved away. Fumi found one in her own old coat and laughed until she cried.',
         kana: K626, items: [], scene: 'scarecrow', tags: ['speak', 'listen'] },
     ] },
-  { title: 'A rush job', can: 'say in a flap and flapping, and read 犠, 牲 and 疾', cover: 'whiteboard',
+  { title: 'A rush job', can: 'say in a flap and flapping, and read 犠, 牲 and 疾', cover: 'whiteboard_c',
     story: 'A client moves Kenji’s deadline a week earlier.',
     sign: { scene: 'kanji599', title: 'You can read this', text: '犠牲 is a sacrifice, 犠牲にする is to sacrifice, and 疾走 is a dash.' },
     steps: [
@@ -17219,7 +17219,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'The sled and the chapter check', mins: 9, can: '', next: '', story: 'Mr Ishii found an old sled in his shed. Yuta said he was too old for it, then went down the hill eleven times.',
         kana: K628, items: [], scene: 'sled', tags: ['speak', 'listen'] },
     ] },
-  { title: 'The year-end party', can: 'say in big gulps and aloof, and read 亭, 佳 and 奉', cover: 'foldingscreen',
+  { title: 'The year-end party', can: 'say in big gulps and aloof, and read 亭, 佳 and 奉', cover: 'foldingscreen_c',
     story: 'Kenji’s department has its year-end party at a fine old restaurant.',
     sign: { scene: 'kanji601', title: 'You can read this', text: '料亭 is a fine Japanese restaurant, 佳作 is an honourable mention, and 奉仕 is service.' },
     steps: [
@@ -17232,7 +17232,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'Mr Mori and the chapter check', mins: 9, can: '', next: '', story: 'The new hire, Mr Mori, sat aloof all evening. At the end he quietly told Kenji he could not drink and had been too shy to say so. Kenji ordered him a hot tea and told him next year they would sit together.',
         kana: K629, items: [], scene: 'traytable', tags: ['speak', 'listen'] },
     ] },
-  { title: 'The away trip', can: 'say a big boom and spot on, and read 征, 剛 and 俗', cover: 'noboriflag',
+  { title: 'The away trip', can: 'say a big boom and spot on, and read 征, 剛 and 俗', cover: 'noboriflag_c',
     story: 'Yuta’s taiko club plays at a festival in another town.',
     sign: { scene: 'kanji602', title: 'You can read this', text: '遠征 is an away trip, 剛健 is sturdy and strong, and 民俗 is folk customs.' },
     steps: [
@@ -17284,7 +17284,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'Hot chocolate and the chapter check', mins: 9, can: '', next: '', story: 'Kenji slipped four times and held the rail for the rest of the hour. Mika skated slowly beside him and said it was the most romantic thing they had done in years.',
         kana: K632, items: [], scene: 'icerink', tags: ['speak', 'listen'] },
     ] },
-  { title: 'The mountain pass', can: 'say a slurp and in a daze, and read 峠, 憩 and 眺', cover: 'lookout',
+  { title: 'The mountain pass', can: 'say a slurp and in a daze, and read 峠, 憩 and 眺', cover: 'lookout_c',
     story: 'Kenji and Mr Ishii walk up to an old mountain pass.',
     sign: { scene: 'kanji605', title: 'You can read this', text: '峠 is a mountain pass, 休憩 is a rest, and 眺め is a view.' },
     steps: [
@@ -17466,7 +17466,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'The big check', sub: 'A test on chapters 833 to 835', mins: 12, can: '', next: '', story: 'A ladder, a brush and a brush pen.',
         kana: K642, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
-  { title: 'The sake brewery', can: 'say a strong whiff and briskly, and read 醸, 傑 and 癖', cover: 'sakebarrel',
+  { title: 'The sake brewery', can: 'say a strong whiff and briskly, and read 醸, 傑 and 癖', cover: 'sakebarrel_c',
     story: 'May, year nine. In Golden Week the family takes Fumi to an old sake brewery.',
     sign: { scene: 'kanji615', title: 'You can read this', text: '醸造 is brewing, 傑作 is a masterpiece, and 癖 is a habit.' },
     steps: [
@@ -17492,7 +17492,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'The promise and the chapter check', mins: 9, can: '', next: '', story: 'Daichi made Yuta promise not to tell anyone. Yuta kept the promise for two whole days, then told Mika, who told nobody but Kenji.',
         kana: K644, items: [], scene: 'lovecharm', tags: ['speak', 'listen'] },
     ] },
-  { title: 'The shrine bench', can: 'say creaking and gliding, and read 朽, 崇 and 闇', cover: 'oldbench',
+  { title: 'The shrine bench', can: 'say creaking and gliding, and read 朽, 崇 and 闇', cover: 'oldbench_c',
     story: 'Mr Ishii and Yuta make a new bench for the little shrine down the road.',
     sign: { scene: 'kanji617', title: 'You can read this', text: '朽ちる is to rot, 崇拝 is reverence, and 闇 is darkness.' },
     steps: [
@@ -17518,7 +17518,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'The big check', sub: 'A test on chapters 837 to 839', mins: 12, can: '', next: '', story: 'A sake barrel, a love letter and a bench.',
         kana: K645, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
-  { title: 'Moving floors', can: 'say rummaging and heavy, and read 搬, 訂 and 傍', cover: 'handtruck',
+  { title: 'Moving floors', can: 'say rummaging and heavy, and read 搬, 訂 and 傍', cover: 'handtruck_c',
     story: 'June, year nine. Kenji’s team moves to the floor above.',
     sign: { scene: 'kanji618', title: 'You can read this', text: '運搬 is carrying, 訂正 is a correction, and 傍線 is an underline.' },
     steps: [
@@ -17570,7 +17570,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'The big check', sub: 'A test on chapters 841 to 843', mins: 12, can: '', next: '', story: 'A hand truck, a necklace and a scroll.',
         kana: K648, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
-  { title: 'Beetle season', can: 'say buzzing and wriggling, and read 昆, 尻 and 掌', cover: 'beetle',
+  { title: 'Beetle season', can: 'say buzzing and wriggling, and read 昆, 尻 and 掌', cover: 'beetle_c',
     story: 'July, year nine. Mr Ishii takes Yuta beetle hunting at dawn.',
     sign: { scene: 'kanji621', title: 'You can read this', text: '昆虫 are insects, 尻 is your bottom, and 掌 is the palm of your hand.' },
     steps: [
@@ -17583,7 +17583,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'Letting it go and the chapter check', mins: 9, can: '', next: '', story: 'Yuta kept the beetle for one day, then took it back to the same tree. Mr Ishii said that was what his wife used to do.',
         kana: K649, items: [], scene: 'bugcage', tags: ['speak', 'listen'] },
     ] },
-  { title: 'Taiko camp', can: 'say packed tight and squeaking, and read 寮, 窮 and 縛', cover: 'taikosticks',
+  { title: 'Taiko camp', can: 'say packed tight and squeaking, and read 寮, 窮 and 縛', cover: 'taikosticks_c',
     story: 'Yuta and Daichi go to the taiko club’s summer camp in the hills.',
     sign: { scene: 'kanji622', title: 'You can read this', text: '寮 is a dormitory, 窮屈 is cramped, and 縛る is to tie up.' },
     steps: [
@@ -17622,7 +17622,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'The big check', sub: 'A test on chapters 845 to 847', mins: 12, can: '', next: '', story: 'A beetle, a bunk bed and a pair of rain boots.',
         kana: K651, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
-  { title: 'Haru turns one', can: 'say small and neat and grumbling, and read 愚, 痴 and 疫', cover: 'ricecake',
+  { title: 'Haru turns one', can: 'say small and neat and grumbling, and read 愚, 痴 and 疫', cover: 'ricecake_c',
     story: 'August, year nine. Mika and Yuta visit Aya for Haru’s first birthday.',
     sign: { scene: 'kanji624', title: 'You can read this', text: '愚か is foolish, 愚痴 is grumbling, and 免疫 is immunity.' },
     steps: [
@@ -17648,7 +17648,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'The smell and the chapter check', mins: 9, can: '', next: '', story: 'Kenji got to the office at nine smelling of fish. Mr Mori opened every window and said nothing at all.',
         kana: K653, items: [], scene: 'auction', tags: ['speak', 'listen'] },
     ] },
-  { title: 'Obon at the temple', can: 'say the shivers and goggle-eyed, and read 獄, 飢 and 餓', cover: 'bonlantern',
+  { title: 'Obon at the temple', can: 'say the shivers and goggle-eyed, and read 獄, 飢 and 餓', cover: 'bonlantern_c',
     story: 'For Obon, Fumi takes the family to her old temple in Osaka.',
     sign: { scene: 'kanji626', title: 'You can read this', text: '地獄 is hell, 飢える is to starve, and 餓鬼 is a hungry ghost.' },
     steps: [
@@ -17687,7 +17687,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'The ride home and the chapter check', mins: 9, can: '', next: '', story: 'On the way home Yuta fell asleep in the car with his headband still on. Kenji drove twice round the block so as not to wake him.',
         kana: K655, items: [], scene: 'sportsband', tags: ['speak', 'listen'] },
     ] },
-  { title: 'The drone demo', can: 'say whirring and crash, and read 墜, 陥 and 累', cover: 'drone',
+  { title: 'The drone demo', can: 'say whirring and crash, and read 墜, 陥 and 累', cover: 'drone_c',
     story: 'Kenji’s team shows a farm client a drone that checks the fields.',
     sign: { scene: 'kanji628', title: 'You can read this', text: '墜落 is a crash, 欠陥 is a flaw, and 累計 is a running total.' },
     steps: [
@@ -17700,7 +17700,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'The farmer’s answer and the chapter check', mins: 9, can: '', next: '', story: 'The farmer laughed and said his tractor broke down at every show too. He signed the contract anyway, and gave Mr Mori a cabbage.',
         kana: K656, items: [], scene: 'controller', tags: ['speak', 'listen'] },
     ] },
-  { title: 'The castle town', can: 'say winding and gooey, and read 郭, 葛 and 岐', cover: 'stonewall',
+  { title: 'The castle town', can: 'say winding and gooey, and read 郭, 葛 and 岐', cover: 'stonewall_c',
     story: 'Kenji and Mika take a weekend away, just the two of them, in an old castle town.',
     sign: { scene: 'kanji629', title: 'You can read this', text: '城郭 are castle walls, 葛 is arrowroot, and 分岐 is a fork in the road.' },
     steps: [
@@ -17752,7 +17752,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'The report and the chapter check', mins: 9, can: '', next: '', story: 'Yuta drew the scales for his report. The teacher pinned it on the wall, next to a drawing of a frog that nobody wanted to look at.',
         kana: K659, items: [], scene: 'tweezers', tags: ['speak', 'listen'] },
     ] },
-  { title: 'Karaoke night', can: 'say dry and hoarse and wild cheering, and read 俺, 敢 and 喝', cover: 'karaokeroom',
+  { title: 'Karaoke night', can: 'say dry and hoarse and wild cheering, and read 俺, 敢 and 喝', cover: 'karaokeroom_c',
     story: 'Kenji’s team goes to karaoke, and Mr Mori is asked to sing.',
     sign: { scene: 'kanji632', title: 'You can read this', text: '俺 is a rough I, 敢えて is daring to, and 喝を入れる is to fire someone up.' },
     steps: [
@@ -17830,7 +17830,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'The big check', sub: 'A test on chapters 861 to 863', mins: 12, can: '', next: '', story: 'A bath, a bowl and a box of sweets.',
         kana: K663, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
-  { title: 'The reunion', can: 'say guffawing and ahh, and read 遍, 渇 and 赦', cover: 'reunionhall',
+  { title: 'The reunion', can: 'say guffawing and ahh, and read 遍, 渇 and 赦', cover: 'reunionhall_c',
     story: 'December, year nine. Kenji goes to his university reunion.',
     sign: { scene: 'kanji636', title: 'You can read this', text: '一遍 is once, 渇く is to be thirsty, and 容赦 is mercy.' },
     steps: [
@@ -17843,7 +17843,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'The train home and the chapter check', mins: 9, can: '', next: '', story: 'Kenji caught the last train with a sore throat from laughing. Mika had left the hall light on and a glass of water on the table.',
         kana: K664, items: [], scene: 'frothymug', tags: ['speak', 'listen'] },
     ] },
-  { title: 'Uncle Shigeru', can: 'say downcast and a single drop, and read 伯, 享 and 弔', cover: 'incense',
+  { title: 'Uncle Shigeru', can: 'say downcast and a single drop, and read 伯, 享 and 弔', cover: 'incense_c',
     story: 'Kenji’s old uncle dies, and the family goes to pay their respects.',
     sign: { scene: 'kanji637', title: 'You can read this', text: '伯父 is an elder uncle, 享年 is age at death, and 弔問 is a condolence visit.' },
     steps: [
@@ -17934,7 +17934,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'The big check', sub: 'A test on chapters 869 to 871', mins: 12, can: '', next: '', story: 'A postcard, a scale and a business card.',
         kana: K669, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
-  { title: 'The escape room', can: 'say a click and a jolt of fright, and read 謎, 幽 and 遮', cover: 'escaperoom',
+  { title: 'The escape room', can: 'say a click and a jolt of fright, and read 謎, 幽 and 遮', cover: 'escaperoom_c',
     story: 'February, year ten. Kenji takes Yuta and two friends to an escape room.',
     sign: { scene: 'kanji642', title: 'You can read this', text: '謎 is a riddle, 幽霊 is a ghost, and 遮る is to block.' },
     steps: [
@@ -17947,7 +17947,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'The ghost and the chapter check', mins: 9, can: '', next: '', story: 'On the way home the boys argued about who the 幽霊 was. Kenji said nothing. He had seen the shoes under the sheet. They were Mr Mori’s.',
         kana: K670, items: [], scene: 'flashlight', tags: ['speak', 'listen'] },
     ] },
-  { title: 'Milk and matcha', can: 'say thick and creamy and soft and chewy, and read 酪, 抹 and 頃', cover: 'dairycow',
+  { title: 'Milk and matcha', can: 'say thick and creamy and soft and chewy, and read 酪, 抹 and 頃', cover: 'dairycow_c',
     story: 'Mika, Aya and baby Haru visit a dairy farm outside town.',
     sign: { scene: 'kanji643', title: 'You can read this', text: '酪農 is dairy farming, 抹茶 is powdered green tea, and 近頃 is these days.' },
     steps: [
@@ -18506,7 +18506,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'The big check', sub: 'A test on chapters 913 to 915', mins: 12, can: '', next: '', story: 'A highball, Santa and a roll of tape.',
         kana: K702, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
-  { title: 'New Year at the shrine', can: 'say rustling and sharp and clear, and read 詣, 壱 and 但', cover: 'shrinegate11',
+  { title: 'New Year at the shrine', can: 'say rustling and sharp and clear, and read 詣, 壱 and 但', cover: 'shrinegate11_c',
     story: 'January, year eleven. Fumi comes from Osaka for the New Year.',
     sign: { scene: 'kanji675', title: 'You can read this', text: '初詣 is the first shrine visit of the year, 壱万円 is ten thousand yen written formally, and 但し means however.' },
     steps: [
@@ -18922,7 +18922,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'The big check', sub: 'A test on chapters 945 to 947', mins: 12, can: '', next: '', story: 'A swimsuit, a face-paint chart and a ring.',
         kana: K726, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
-  { title: 'The museum', can: 'say fidgeting and a quick glance, and read 璽, 詔 and 勅', cover: 'glasscase9',
+  { title: 'The museum', can: 'say fidgeting and a quick glance, and read 璽, 詔 and 勅', cover: 'glasscase9_c',
     story: 'September, year eleven. Yuta’s class goes to the national museum.',
     sign: { scene: 'kanji699', title: 'You can read this', text: '御璽 is the imperial seal, 詔書 is an imperial edict, and 勅語 is an imperial rescript.' },
     steps: [
@@ -19039,7 +19039,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'The gift and the chapter check', mins: 9, can: '', next: '', story: 'On the way out Fumi bought Yuta a little stone monk for his desk. It was laughing.',
         kana: K733, items: [], scene: 'stonesteps9', tags: ['speak', 'listen'] },
     ] },
-  { title: 'The blacksmith', can: 'say hammering and a sizzle, and read 冶, 錬 and 斬', cover: 'anvil9',
+  { title: 'The blacksmith', can: 'say hammering and a sizzle, and read 冶, 錬 and 斬', cover: 'anvil9_c',
     story: 'Mr Ishii takes his grandfather’s chisels to an old blacksmith to have them sharpened. Kenji and Yuta go with him.',
     sign: { scene: 'kanji706', title: 'You can read this', text: '鍛冶 is blacksmithing, 鍛錬 is training, and 斬る is to cut down.' },
     steps: [
@@ -19130,7 +19130,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'The big check', sub: 'A test on chapters 961 to 963', mins: 12, can: '', next: '', story: 'A soup spoon, a haiku and a wheelchair.',
         kana: K738, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
-  { title: 'The palace greeting', can: 'say floating softly and stinging cold, and read 謁, 朕 and 侯', cover: 'flags12',
+  { title: 'The palace greeting', can: 'say floating softly and stinging cold, and read 謁, 朕 and 侯', cover: 'flags12_c',
     story: 'January, year twelve. On the second of January, Kenji’s family joins the crowd at the palace New Year greeting.',
     sign: { scene: 'kanji711', title: 'You can read this', text: '謁見 is an audience, 朕 is the old royal we, and 王侯 is kings and lords.' },
     steps: [
@@ -19182,7 +19182,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'The big check', sub: 'A test on chapters 965 to 967', mins: 12, can: '', next: '', story: 'Earmuffs, a magnifying glass and a bouquet.',
         kana: K741, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
-  { title: 'The postal museum', can: 'say a clunk and a whistling wind, and read 逓, 吏 and 租', cover: 'postbox12',
+  { title: 'The postal museum', can: 'say a clunk and a whistling wind, and read 逓, 吏 and 租', cover: 'postbox12_c',
     story: 'February, year twelve. On a windy Sunday, Kenji takes Yuta to the postal museum to look at old stamps.',
     sign: { scene: 'kanji714', title: 'You can read this', text: '逓信 is the old post, 官吏 is an official, and 租税 is taxes.' },
     steps: [
@@ -19208,7 +19208,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'Put it together', sub: 'Tea and the chapter check', mins: 9, can: '', next: '', story: 'Kenji could not say anything for a while. Mr Ishii poured the tea and said he planned to live a long time yet.',
         kana: K743, items: [], scene: 'hoe12', tags: ['speak', 'listen'] },
     ] },
-  { title: 'The rumour', can: 'say so-so and appearing suddenly, and read 勃, 毀 and 弐', cover: 'screen12',
+  { title: 'The rumour', can: 'say so-so and appearing suddenly, and read 勃, 毀 and 弐', cover: 'screen12_c',
     story: 'A post online says Kenji’s company cheats its customers. It is not true.',
     sign: { scene: 'kanji716', title: 'You can read this', text: '勃発 is a sudden outbreak, 毀損 is damage, and 弐万円 is twenty thousand yen.' },
     steps: [
@@ -19234,7 +19234,7 @@ export const CHAPTERS: Chapter[] = [
       { title: 'The big check', sub: 'A test on chapters 969 to 971', mins: 12, can: '', next: '', story: 'A stamp, a comb and a screen.',
         kana: K744, items: [], scene: 'test', tags: ['read', 'listen'] },
     ] },
-  { title: 'The courthouse', can: 'say a beep and a click, and read 陪, 拷 and 錮', cover: 'court12',
+  { title: 'The courthouse', can: 'say a beep and a click, and read 陪, 拷 and 錮', cover: 'court12_c',
     story: 'March, year twelve. For their last school trip, Yuta’s class visits the courthouse and holds a practice trial.',
     sign: { scene: 'kanji717', title: 'You can read this', text: '陪審 is a jury, 拷問 is torture, and 禁錮 is prison.' },
     steps: [

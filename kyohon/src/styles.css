@@ -610,6 +610,8 @@ small.who{color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-sp
 .ill .pc>*:not(text){filter:url(#pcut)}
 .ill .grain{mix-blend-mode:multiply;pointer-events:none}
 :root.simplepics .ill .pc>*{filter:none}:root.simplepics .ill .grain{display:none}
+/* Japanese text inside pictures follows the one app-wide Japanese font setting (--jp) instead of the name written in the drawing. */
+.ill text[font-family^="BIZ"]{font-family:var(--jp)}
 [data-theme="dark"] .ill .grain{opacity:.22}
 .motion .ill .pbob{animation:pbob 2.8s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
 @keyframes pbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px) scaleY(1.01)}}
