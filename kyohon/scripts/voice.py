@@ -71,7 +71,7 @@ def finish(src, out, tempo=None):
     enc = ["-c:a", "libopus", "-b:a", "32k", "-application", "audio"] if out.endswith(".ogg") else ["-ar", "24000", "-b:a", "64k"]
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-af", af, "-ac", "1", *enc, out], check=True)
 
-SEM = asyncio.Semaphore(6)
+SEM = asyncio.Semaphore(int(os.environ.get("VOICE_JOBS", "6")))  # more at once when recording a lot
 async def tts(text, voice, rate, pitch, out):
     async with SEM:
         for attempt in range(5):
@@ -105,7 +105,8 @@ async def record(name, outdir, text, alt, kind, man, report):
         d = dist(raw, raw2)
         if d > 3.0:
             raw, used = raw2, alt; report.append(f"{name}: {text} was read another way (diff {d:.1f}); using {alt}")
-            if text.rstrip("。") not in ("何",):  # 何 is なに or なん depending on what follows: leave it to the voice in sentences
+            # Word-bank words (v_) are not reused in sentences, and a short kanji word swapped into every sentence breaks longer words (生 in 学生).
+            if text.rstrip("。") not in ("何",) and not name.startswith("v_"):  # 何 is なに or なん depending on what follows: leave it to the voice in sentences
                 READINGS[text.rstrip("。")] = alt.rstrip("。")
     rawS = await tts(used, voice, rs, pitch, f"{TMP}/{name}.s.mp3")
     finish(raw, out)
@@ -148,8 +149,8 @@ async def main():
         text = "オ" if k == "を" else kata(k)  # を is said "o"
         jobs.append(record(n, "public/kana", f"{text}。", None, "k", man, report))
     async def run(jobs):
-        for i in range(0, len(jobs), 40):
-            await asyncio.gather(*jobs[i:i + 40]); json.dump(man, open(MANIFEST, "w"), ensure_ascii=False, indent=0, sort_keys=True)
+        for i in range(0, len(jobs), 120):
+            await asyncio.gather(*jobs[i:i + 120]); json.dump(man, open(MANIFEST, "w"), ensure_ascii=False, indent=0, sort_keys=True)
     await run(jobs)
     json.dump(READINGS, open(READ_FILE, "w", encoding="utf8"), ensure_ascii=False, indent=0, sort_keys=True)
     await run([record(n, "public/voice", fix_readings(say(l["tts"])), None, v, man, report) for n, l, v in later])

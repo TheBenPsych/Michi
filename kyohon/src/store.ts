@@ -1,4 +1,5 @@
 /** Everything the app remembers, kept on the phone only (localStorage). */
+import LIGHT_IDS from './data/light.json';
 import { kanaOf } from './data/kana';
 export interface Item {
   /** Memory strength in days: roughly how long until the chance of recalling it drops to 90%. */
@@ -123,12 +124,16 @@ export function importState(text: string): boolean {
 const newItem = (now: number): Item => ({ s: 1, last: now, due: now + 1, seen: 0, wrong: 0, box: 0 });
 export const knows = (k: string) => S.kana.includes(k);
 export function learnKana(ks: string[]) { for (const k of ks) { if (!S.kana.includes(k)) S.kana.push(k); S.items[`k:${k}`] ||= newItem(today()); } save(); }
-export function meet(id: string) { S.items[id] ||= newItem(today()); save(); }
+/** Sound words taught late in the course (src/data/light.json, from chapter 605): studied and practised in their lesson,
+ * but not tested and not brought back in review, so the review time goes to everyday words instead. */
+export const LIGHT = new Set<string>((LIGHT_IDS as string[]).map((id) => `g:${id}`));
+export function meet(id: string) { if (LIGHT.has(id)) return; S.items[id] ||= newItem(today()); save(); }
 
 /** Chance (0 to 1) that the item is still remembered today. Strength s is the day count where it falls to 90%. */
 export function recall(it: Item, now = today()) { return Math.pow(0.9, Math.max(0, now - it.last) / Math.max(0.5, it.s)); }
 /** Record a first-try answer. Each item keeps its own strength: easy items space out faster, and a slip after a long gap only steps back a little. */
 export function grade(id: string, ok: boolean, now = today()) {
+  if (LIGHT.has(id)) return;
   const it = (S.items[id] ||= newItem(now));
   const r = recall(it, now);
   it.seen++;
