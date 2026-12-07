@@ -18517,7 +18517,7 @@ function chapter667(n: number): Card[] {
 const IKIIKI = ['s_ikiiki_kao', 's_ikiiki_hataraku', 's_ikiiki_kodomo', 's_ikiiki_hana'], PECHANKO = ['s_pechanko_keeki', 's_pechanko_kan', 's_pechanko_kaban', 's_pechanko_onaka'];
 const ZAWATTO = ['s_zawatto_heya', 's_zawatto_kyoushitsu', 's_zawatto_senaka', 's_zawatto_ki'], BUNBUN = ['s_bunbun_kubi', 's_bunbun_hachi', 's_bunbun_ude', 's_bunbun_te'];
 const HIIHII = ['s_hiihii_iu', 's_hiihii_kaidan', 's_hiihii_karai', 's_hiihii_shigoto'], SHINSHIN = ['s_shinshin_hieru', 's_shinshin_yuki', 's_shinshin_yoru', 's_shinshin_ashi'];
-const J489 = [...'竜麻繁'], J490 = [...'摩秩裂'], J491 = [...'聖仙貫'], WB166 = ['kurakkaa', 'epuron', 'shuredda', 'hochikisu', 'keeburukaa', 'risu'];
+const J489 = [...'竜麻繁'], J490 = [...'摩秩裂'], J491 = [...'聖仙貫'], WB166 = ['kurakkaa', 'epuron', 'shuredda', 'hocchikisu', 'keeburukaa', 'risu'];
 function chapter668(n: number, base: string[]): Card[] {
   if (n === 0) return gStep(['kurakkaa'], ['donguri'], 'ikiiki', IKIIKI, [
     practise(choose({ tag: 'read', item: 'g:ikiiki', cols: 1, prompt: 'A face FULL OF LIFE: ＿した かお', opts: [{ jp: 'いきいき', ok: true }, { jp: 'ぺちゃんこ' }, { jp: 'ひいひい' }], ok: 'Correct. いきいき.', no: 'Full of life: いきいき.' })),
@@ -18545,7 +18545,7 @@ function chapter669(n: number, base: string[]): Card[] {
     practise(choose({ tag: 'read', item: 'g:zawatto', cols: 1, prompt: 'A MURMUR went round the room: へやが ＿ した', opts: [{ jp: 'ざわっと', ok: true }, { jp: 'しんしんと' }, { jp: 'いきいき' }], ok: 'Correct. ざわっと.', no: 'A sudden stir: ざわっと.' })),
     choose({ tag: 'read', item: 'g:zawatto', cols: 1, prompt: 'せなかが ざわっと した means…', opts: [{ jp: 'A shiver ran down my back', ok: true }, { jp: 'My back hurt' }], ok: 'Correct.', no: 'A shiver ran down my back.' })],
     sayIt({ id: 's_zawatto_kyoushitsu', cue: 'When the teacher announced a test, say the classroom stirred.', scene: 'friends', text: true, item: 'g:zawatto' }));
-  if (n === 1) return gStep(['hochikisu'], ['shuredda'], 'bunbun', BUNBUN, [
+  if (n === 1) return gStep([], [], 'bunbun', BUNBUN, [
     practise(choose({ tag: 'read', item: 'g:bunbun', cols: 1, prompt: 'To SHAKE your head HARD: くびを ＿ ふる', opts: [{ jp: 'ぶんぶん', ok: true }, { jp: 'ぺちゃんこ' }, { jp: 'ざわっと' }], ok: 'Correct. ぶんぶん.', no: 'Swinging hard: ぶんぶん.' })),
     choose({ tag: 'read', item: 'g:bunbun', cols: 1, prompt: 'はちが ぶんぶん とぶ means bees…', opts: [{ jp: 'Buzz around', ok: true }, { jp: 'Sleep' }], ok: 'Correct.', no: 'Buzz around.' })],
     sayIt({ id: 's_bunbun_ude', cue: 'Before a swim, say you swing your arms round and round.', scene: 'friends', text: true, item: 'g:bunbun' }));
@@ -18556,14 +18556,14 @@ function chapter669(n: number, base: string[]): Card[] {
     dialogue('At the office.', [['Kenji', 'm', 's_zawatto_heya'], ['Mika', 'f', 's_bunbun_kubi'], ['Kenji', 'm', 's_bunbun_te'], ['Mika', 'f', 's_zawatto_senaka']]),
     ...shuffle<Card>([
       recallSound(pick(J490, 1)[0]), recallLetter(pick(J490, 1)[0]), writeKana(pick(J490, 1)[0], 'free'),
-      spell('shuredda', 'audio'), spell('hochikisu', 'pic'), spell('masatsu_k', 'audio'),
+      spell('shuredda', 'audio'), spell('hocchikisu', 'pic'), spell('masatsu_k', 'audio'),
       buildLine(pick(ZAWATTO, 1)[0], ZAWATTO, 'g:zawatto'), meaningOf(pick(BUNBUN, 1)[0], BUNBUN, 'g:bunbun'), buildLine(pick(BUNBUN, 1)[0], BUNBUN, 'g:bunbun'),
     ]),
     sayIt({ id: 's_bunbun_hachi', cue: 'Last one: in the garden in spring, say the bees are buzzing around.', scene: 'friends', text: true, item: 'g:bunbun' }),
   ];
 }
 function chapter670(n: number, base: string[]): Card[] {
-  if (n === 0) return gStep(['keeburukaa'], ['hochikisu'], 'hiihii', HIIHII, [
+  if (n === 0) return gStep(['keeburukaa'], ['shuredda'], 'hiihii', HIIHII, [
     practise(choose({ tag: 'read', item: 'g:hiihii', cols: 1, prompt: 'GASPING on the stairs: かいだんで ＿', opts: [{ jp: 'ひいひい', ok: true }, { jp: 'しんしんと' }, { jp: 'ざわっと' }], ok: 'Correct. ひいひい.', no: 'Gasping: ひいひい.' })),
     choose({ tag: 'read', item: 'g:hiihii', cols: 1, prompt: 'しごとで ひいひい いって いる means…', opts: [{ jp: 'Swamped with work', ok: true }, { jp: 'Bored at work' }], ok: 'Correct.', no: 'Swamped with work.' })],
     sayIt({ id: 's_hiihii_karai', cue: 'At a curry shop, say you are gasping, it is so spicy.', scene: 'friends', text: true, item: 'g:hiihii' }));
