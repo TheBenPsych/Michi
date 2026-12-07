@@ -1,0 +1,5524 @@
+[
+{
+"at": 63,
+"id": "ru_hoomu",
+"w": "hoomu"
+},
+{
+"at": 65,
+"id": "ru_taoru",
+"w": "taoru"
+},
+{
+"at": 281,
+"id": "ru_firumu",
+"w": "firumu"
+},
+{
+"at": 282,
+"id": "ru_ueitaa",
+"w": "ueitaa"
+},
+{
+"at": 358,
+"id": "ru_isogimasu",
+"w": "isogimasu"
+},
+{
+"at": 379,
+"id": "ru_youfuku",
+"w": "youfuku"
+},
+{
+"at": 417,
+"id": "ru_nusumimasu",
+"w": "nusumimasu"
+},
+{
+"at": 595,
+"id": "ru_shitagaimasu",
+"w": "shitagaimasu"
+},
+{
+"at": 642,
+"id": "ru_jouhou",
+"w": "jouhou"
+},
+{
+"at": 689,
+"id": "ru_shinsen",
+"w": "shinsen"
+},
+{
+"at": 690,
+"id": "ru_taijuu",
+"w": "taijuu"
+},
+{
+"at": 709,
+"id": "ru_kouzui",
+"w": "kouzui"
+},
+{
+"at": 821,
+"id": "ru_kaiten",
+"w": "kaiten"
+},
+{
+"at": 826,
+"id": "ru_shimin",
+"w": "shimin"
+},
+{
+"at": 854,
+"id": "ru_rihabiri",
+"w": "rihabiri"
+},
+{
+"at": 969,
+"id": "ru_hayari",
+"w": "hayari"
+},
+{
+"at": 1010,
+"id": "ru_kyakuhon",
+"w": "kyakuhon"
+},
+{
+"at": 1014,
+"id": "ru_gakufu",
+"w": "gakufu"
+},
+{
+"at": 1026,
+"id": "ru_shuukaku",
+"w": "shuukaku"
+},
+{
+"at": 1030,
+"id": "ru_kaisuiyoku",
+"w": "kaisuiyoku"
+},
+{
+"at": 1042,
+"id": "ru_takuhaibin",
+"w": "takuhaibin"
+},
+{
+"at": 1082,
+"id": "ru_risaikuru",
+"w": "risaikuru"
+},
+{
+"at": 1109,
+"id": "ru_tozan",
+"w": "tozan"
+},
+{
+"at": 1114,
+"id": "ru_teikiken",
+"w": "teikiken"
+},
+{
+"at": 1126,
+"id": "ru_gomibukuro",
+"w": "gomibukuro"
+},
+{
+"at": 1153,
+"id": "ru_okashizukuri",
+"w": "okashizukuri"
+},
+{
+"at": 1154,
+"id": "ru_keiryou",
+"w": "keiryou"
+},
+{
+"at": 1174,
+"id": "ru_yougan",
+"w": "yougan"
+},
+{
+"at": 1194,
+"id": "ru_kasatate",
+"w": "kasatate"
+},
+{
+"at": 1218,
+"id": "ru_nokogiri",
+"w": "nokogiri"
+},
+{
+"at": 1222,
+"id": "ru_pettobotoru",
+"w": "pettobotoru"
+},
+{
+"at": 1242,
+"id": "ru_juunan",
+"w": "juunan"
+},
+{
+"at": 1265,
+"id": "ru_sukecchi",
+"w": "sukecchi"
+},
+{
+"at": 1269,
+"id": "ru_shiruetto",
+"w": "shiruetto"
+},
+{
+"at": 1270,
+"id": "ru_nigaoe",
+"w": "nigaoe"
+},
+{
+"at": 1297,
+"id": "ru_ruaa",
+"w": "ruaa"
+},
+{
+"at": 1298,
+"id": "ru_kuuraabokkusu",
+"w": "kuuraabokkusu"
+},
+{
+"at": 1313,
+"id": "ru_ryukku",
+"w": "ryukku"
+},
+{
+"at": 1330,
+"id": "ru_bouhatei",
+"w": "bouhatei"
+},
+{
+"at": 1333,
+"id": "ru_oreoresagi",
+"w": "oreoresagi"
+},
+{
+"at": 1334,
+"id": "ru_furikomi",
+"w": "furikomi"
+},
+{
+"at": 1337,
+"id": "ru_rokuro",
+"w": "rokuro"
+},
+{
+"at": 1361,
+"id": "ru_ishigaki",
+"w": "ishigaki"
+},
+{
+"at": 1362,
+"id": "ru_tenshukaku",
+"w": "tenshukaku"
+},
+{
+"at": 1365,
+"id": "ru_saisen",
+"w": "saisen"
+},
+{
+"at": 1377,
+"id": "ru_shikasenbei",
+"w": "shikasenbei"
+},
+{
+"at": 1386,
+"id": "ru_danro",
+"w": "danro"
+},
+{
+"at": 1430,
+"id": "ru_senbazuru",
+"w": "senbazuru"
+},
+{
+"at": 1434,
+"id": "ru_kakejiku",
+"w": "kakejiku"
+},
+{
+"at": 1461,
+"id": "ru_kateisaien",
+"w": "kateisaien"
+},
+{
+"at": 1462,
+"id": "ru_hiryou",
+"w": "hiryou"
+},
+{
+"at": 1466,
+"id": "ru_kazamuki",
+"w": "kazamuki"
+},
+{
+"at": 1478,
+"id": "ru_amayadori",
+"w": "amayadori"
+},
+{
+"at": 1482,
+"id": "ru_aze",
+"w": "aze"
+},
+{
+"at": 1493,
+"id": "ru_rirekisho",
+"w": "rirekisho"
+},
+{
+"at": 1494,
+"id": "ru_shiboudouki",
+"w": "shiboudouki"
+},
+{
+"at": 1497,
+"id": "ru_ouendan",
+"w": "ouendan"
+},
+{
+"at": 1505,
+"id": "ru_goshuugi",
+"w": "goshuugi"
+},
+{
+"at": 1506,
+"id": "ru_hikidemono",
+"w": "hikidemono"
+},
+{
+"at": 1513,
+"id": "ru_keitodama",
+"w": "keitodama"
+},
+{
+"at": 1514,
+"id": "ru_amibou",
+"w": "amibou"
+},
+{
+"at": 1522,
+"id": "ru_toshikoshisoba",
+"w": "toshikoshisoba"
+},
+{
+"at": 1529,
+"id": "ru_shiikuin",
+"w": "shiikuin"
+},
+{
+"at": 1530,
+"id": "ru_esayari",
+"w": "esayari"
+},
+{
+"at": 1538,
+"id": "ru_tanmono",
+"w": "tanmono"
+},
+{
+"at": 1541,
+"id": "ru_chichishibori",
+"w": "chichishibori"
+},
+{
+"at": 1542,
+"id": "ru_ushigoya",
+"w": "ushigoya"
+},
+{
+"at": 1553,
+"id": "ru_teien",
+"w": "teien"
+},
+{
+"at": 1558,
+"id": "ru_ninkimono",
+"w": "ninkimono"
+},
+{
+"at": 1573,
+"id": "ru_hogoken",
+"w": "hogoken"
+},
+{
+"at": 1578,
+"id": "ru_kuidaore",
+"w": "kuidaore"
+},
+{
+"at": 1589,
+"id": "ru_saikuringu",
+"w": "saikuringu"
+},
+{
+"at": 1590,
+"id": "ru_kashijitensha",
+"w": "kashijitensha"
+},
+{
+"at": 1594,
+"id": "ru_shashinkan",
+"w": "shashinkan"
+},
+{
+"at": 1601,
+"id": "ru_matsubazue",
+"w": "matsubazue"
+},
+{
+"at": 1602,
+"id": "ru_rentogen",
+"w": "rentogen"
+},
+{
+"at": 1617,
+"id": "ru_hijouguchi",
+"w": "hijouguchi"
+},
+{
+"at": 1618,
+"id": "ru_bousaizukin",
+"w": "bousaizukin"
+},
+{
+"at": 1622,
+"id": "ru_seiriken",
+"w": "seiriken"
+},
+{
+"at": 1625,
+"id": "ru_touhyoujo",
+"w": "touhyoujo"
+},
+{
+"at": 1633,
+"id": "ru_kontena",
+"w": "kontena"
+},
+{
+"at": 1634,
+"id": "ru_akarenga",
+"w": "akarenga"
+},
+{
+"at": 1638,
+"id": "ru_chiimumei",
+"w": "chiimumei"
+},
+{
+"at": 1650,
+"id": "ru_intaahon",
+"w": "intaahon"
+},
+{
+"at": 1653,
+"id": "ru_temiyage",
+"w": "temiyage"
+},
+{
+"at": 1666,
+"id": "ru_nyuushashiki",
+"w": "nyuushashiki"
+},
+{
+"at": 1670,
+"id": "ru_shuniku",
+"w": "shuniku"
+},
+{
+"at": 1681,
+"id": "ru_rosenzu",
+"w": "rosenzu"
+},
+{
+"at": 1690,
+"id": "ru_nefuda",
+"w": "nefuda"
+},
+{
+"at": 1697,
+"id": "ru_purojekutaa",
+"w": "purojekutaa"
+},
+{
+"at": 1698,
+"id": "ru_gijiroku",
+"w": "gijiroku"
+},
+{
+"at": 1701,
+"id": "ru_rejaashiito",
+"w": "rejaashiito"
+},
+{
+"at": 1706,
+"id": "ru_hangaa",
+"w": "hangaa"
+},
+{
+"at": 1717,
+"id": "ru_maiku",
+"w": "maiku"
+},
+{
+"at": 1718,
+"id": "ru_iyahon",
+"w": "iyahon"
+},
+{
+"at": 1733,
+"id": "ru_shiteiseki",
+"w": "shiteiseki"
+},
+{
+"at": 1749,
+"id": "ru_osaisen",
+"w": "osaisen"
+},
+{
+"at": 1794,
+"id": "ru_suitou",
+"w": "suitou"
+},
+{
+"at": 1798,
+"id": "ru_insatsu",
+"w": "insatsu"
+},
+{
+"at": 1802,
+"id": "ru_mondaishuu",
+"w": "mondaishuu"
+},
+{
+"at": 1810,
+"id": "ru_kinenhin",
+"w": "kinenhin"
+},
+{
+"at": 1813,
+"id": "ru_gomidashi",
+"w": "gomidashi"
+},
+{
+"at": 1814,
+"id": "ru_hyousatsu",
+"w": "hyousatsu"
+},
+{
+"at": 1817,
+"id": "ru_taijuukei",
+"w": "taijuukei"
+},
+{
+"at": 1826,
+"id": "ru_kyuusuijo",
+"w": "kyuusuijo"
+},
+{
+"at": 1833,
+"id": "ru_uchiwa",
+"w": "uchiwa"
+},
+{
+"at": 1841,
+"id": "ru_taionkei",
+"w": "taionkei"
+},
+{
+"at": 1846,
+"id": "ru_kikizake",
+"w": "kikizake"
+},
+{
+"at": 1849,
+"id": "ru_inemuri",
+"w": "inemuri"
+},
+{
+"at": 1857,
+"id": "ru_zaseki",
+"w": "zaseki"
+},
+{
+"at": 1858,
+"id": "ru_sunahama",
+"w": "sunahama"
+},
+{
+"at": 1862,
+"id": "ru_nettaigyo",
+"w": "nettaigyo"
+},
+{
+"at": 1873,
+"id": "ru_fuyouhin",
+"w": "fuyouhin"
+},
+{
+"at": 1874,
+"id": "ru_shuunou",
+"w": "shuunou"
+},
+{
+"at": 1882,
+"id": "ru_chuukei",
+"w": "chuukei"
+},
+{
+"at": 1897,
+"id": "ru_daisha",
+"w": "daisha"
+},
+{
+"at": 1913,
+"id": "ru_yukimatsuri",
+"w": "yukimatsuri"
+},
+{
+"at": 1925,
+"id": "ru_omutsu",
+"w": "omutsu"
+},
+{
+"at": 1930,
+"id": "ru_teruterubouzu",
+"w": "teruterubouzu"
+},
+{
+"at": 1938,
+"id": "ru_supaisu",
+"w": "supaisu"
+},
+{
+"at": 1945,
+"id": "ru_sotsugyou_arubamu",
+"w": "sotsugyou_arubamu"
+},
+{
+"at": 1969,
+"id": "ru_shoushin",
+"w": "shoushin"
+},
+{
+"at": 1970,
+"id": "ru_katagaki",
+"w": "katagaki"
+},
+{
+"at": 1973,
+"id": "ru_pasuwaado",
+"w": "pasuwaado"
+},
+{
+"at": 1985,
+"id": "ru_puroteiin",
+"w": "puroteiin"
+},
+{
+"at": 1986,
+"id": "ru_manpokei",
+"w": "manpokei"
+},
+{
+"at": 1990,
+"id": "ru_shiokagen",
+"w": "shiokagen"
+},
+{
+"at": 1994,
+"id": "ru_rejume",
+"w": "rejume"
+},
+{
+"at": 2001,
+"id": "ru_jigokumeguri",
+"w": "jigokumeguri"
+},
+{
+"at": 2021,
+"id": "ru_goukakutsuuchi",
+"w": "goukakutsuuchi"
+},
+{
+"at": 2025,
+"id": "ru_tasuuketsu",
+"w": "tasuuketsu"
+},
+{
+"at": 2054,
+"id": "ru_kariage",
+"w": "kariage"
+},
+{
+"at": 2058,
+"id": "ru_hikitsugi",
+"w": "hikitsugi"
+},
+{
+"at": 2069,
+"id": "ru_ririku",
+"w": "ririku"
+},
+{
+"at": 2073,
+"id": "ru_toudan",
+"w": "toudan"
+},
+{
+"at": 2090,
+"id": "ru_googuru",
+"w": "googuru"
+},
+{
+"at": 2114,
+"id": "ru_koromogae",
+"w": "koromogae"
+},
+{
+"at": 2121,
+"id": "ru_zatsuon",
+"w": "zatsuon"
+},
+{
+"at": 2130,
+"id": "ru_uedingudoresu",
+"w": "uedingudoresu"
+},
+{
+"at": 2137,
+"id": "ru_doujitsuuyaku",
+"w": "doujitsuuyaku"
+},
+{
+"at": 2154,
+"id": "ru_kaiken",
+"w": "kaiken"
+},
+{
+"at": 2177,
+"id": "ru_kadomatsu",
+"w": "kadomatsu"
+},
+{
+"at": 2198,
+"id": "ru_kaitouyoushi",
+"w": "kaitouyoushi"
+},
+{
+"at": 2213,
+"id": "ru_shikenkan",
+"w": "shikenkan"
+},
+{
+"at": 2218,
+"id": "ru_taishoku",
+"w": "taishoku"
+},
+{
+"at": 2230,
+"id": "ru_mendan",
+"w": "mendan"
+},
+{
+"at": 2234,
+"id": "ru_kyoukasho",
+"w": "kyoukasho"
+},
+{
+"at": 2257,
+"id": "ru_amagappa",
+"w": "amagappa"
+},
+{
+"at": 2290,
+"id": "ru_mukaebi",
+"w": "mukaebi"
+},
+{
+"at": 2293,
+"id": "ru_yagura",
+"w": "yagura"
+},
+{
+"at": 2314,
+"id": "ru_shichirin",
+"w": "shichirin"
+},
+{
+"at": 2345,
+"id": "ru_bibinba",
+"w": "bibinba"
+},
+{
+"at": 2353,
+"id": "ru_jukenhyou",
+"w": "jukenhyou"
+},
+{
+"at": 2354,
+"id": "ru_kairo_pack",
+"w": "kairo_pack"
+},
+{
+"at": 2358,
+"id": "ru_tsurikawa",
+"w": "tsurikawa"
+},
+{
+"at": 2361,
+"id": "ru_ribon",
+"w": "ribon"
+},
+{
+"at": 2377,
+"id": "ru_tesuri",
+"w": "tesuri"
+},
+{
+"at": 2389,
+"id": "ru_rappingu",
+"w": "rappingu"
+},
+{
+"at": 2394,
+"id": "ru_suutsukeesu",
+"w": "suutsukeesu"
+},
+{
+"at": 2401,
+"id": "ru_gamuteepu",
+"w": "gamuteepu"
+},
+{
+"at": 2405,
+"id": "ru_matto",
+"w": "matto"
+},
+{
+"at": 2418,
+"id": "ru_nafuda",
+"w": "nafuda"
+},
+{
+"at": 2434,
+"id": "ru_kyattofuudo",
+"w": "kyattofuudo"
+},
+{
+"at": 2438,
+"id": "ru_supaiku",
+"w": "supaiku"
+},
+{
+"at": 2449,
+"id": "ru_reinkooto",
+"w": "reinkooto"
+},
+{
+"at": 2450,
+"id": "ru_amagumo",
+"w": "amagumo"
+},
+{
+"at": 2453,
+"id": "ru_sukauto",
+"w": "sukauto"
+},
+{
+"at": 2457,
+"id": "ru_riido",
+"w": "riido"
+},
+{
+"at": 2466,
+"id": "ru_sasakazari",
+"w": "sasakazari"
+},
+{
+"at": 2469,
+"id": "ru_kuukoubasu",
+"w": "kuukoubasu"
+},
+{
+"at": 2481,
+"id": "ru_shikisha",
+"w": "shikisha"
+},
+{
+"at": 2486,
+"id": "ru_kyuukyuubako",
+"w": "kyuukyuubako"
+},
+{
+"at": 2497,
+"id": "ru_kankokunori",
+"w": "kankokunori"
+},
+{
+"at": 2513,
+"id": "ru_gaidobukku",
+"w": "gaidobukku"
+},
+{
+"at": 2522,
+"id": "ru_jakkuoranta",
+"w": "jakkuoranta"
+},
+{
+"at": 2529,
+"id": "ru_baasudeekeeki",
+"w": "baasudeekeeki"
+},
+{
+"at": 2538,
+"id": "ru_koishi",
+"w": "koishi"
+},
+{
+"at": 2545,
+"id": "ru_hataki",
+"w": "hataki"
+},
+{
+"at": 2546,
+"id": "ru_zoukin",
+"w": "zoukin"
+},
+{
+"at": 2549,
+"id": "ru_tonkotsuraamen",
+"w": "tonkotsuraamen"
+},
+{
+"at": 2550,
+"id": "ru_kakuteru",
+"w": "kakuteru"
+},
+{
+"at": 2561,
+"id": "ru_kagamimochi",
+"w": "kagamimochi"
+},
+{
+"at": 2565,
+"id": "ru_hamaya",
+"w": "hamaya"
+},
+{
+"at": 2569,
+"id": "ru_suzuri",
+"w": "suzuri"
+},
+{
+"at": 2578,
+"id": "ru_onimen",
+"w": "onimen"
+},
+{
+"at": 2585,
+"id": "ru_ketsuatsukei",
+"w": "ketsuatsukei"
+},
+{
+"at": 2598,
+"id": "ru_torinosu",
+"w": "torinosu"
+},
+{
+"at": 2601,
+"id": "ru_hanamidango",
+"w": "hanamidango"
+},
+{
+"at": 2602,
+"id": "ru_jidoribou",
+"w": "jidoribou"
+},
+{
+"at": 2609,
+"id": "ru_renrakuchou",
+"w": "renrakuchou"
+},
+{
+"at": 2613,
+"id": "ru_zassou",
+"w": "zassou"
+},
+{
+"at": 2614,
+"id": "ru_jouro",
+"w": "jouro"
+},
+{
+"at": 2634,
+"id": "ru_chouchou",
+"w": "chouchou"
+},
+{
+"at": 2642,
+"id": "ru_sentakubasami",
+"w": "sentakubasami"
+},
+{
+"at": 2645,
+"id": "ru_uedingukeeki",
+"w": "uedingukeeki"
+},
+{
+"at": 2650,
+"id": "ru_mushikago",
+"w": "mushikago"
+},
+{
+"at": 2666,
+"id": "ru_chikyuugi",
+"w": "chikyuugi"
+},
+{
+"at": 2673,
+"id": "ru_nekojarashi",
+"w": "nekojarashi"
+},
+{
+"at": 2677,
+"id": "ru_rentasaikuru",
+"w": "rentasaikuru"
+},
+{
+"at": 2678,
+"id": "ru_noborizaka",
+"w": "noborizaka"
+},
+{
+"at": 2693,
+"id": "ru_sutokku",
+"w": "sutokku"
+},
+{
+"at": 2694,
+"id": "ru_tozanguchi",
+"w": "tozanguchi"
+},
+{
+"at": 2698,
+"id": "ru_higanbana",
+"w": "higanbana"
+},
+{
+"at": 2710,
+"id": "ru_nootopasokon",
+"w": "nootopasokon"
+},
+{
+"at": 2721,
+"id": "ru_kurakkaa",
+"w": "kurakkaa"
+},
+{
+"at": 2722,
+"id": "ru_epuron",
+"w": "epuron"
+},
+{
+"at": 2737,
+"id": "ru_juzu",
+"w": "juzu"
+},
+{
+"at": 2738,
+"id": "ru_mofuku",
+"w": "mofuku"
+},
+{
+"at": 2741,
+"id": "ru_oukan",
+"w": "oukan"
+},
+{
+"at": 2742,
+"id": "ru_kasutanetto",
+"w": "kasutanetto"
+},
+{
+"at": 2754,
+"id": "ru_konro",
+"w": "konro"
+},
+{
+"at": 2758,
+"id": "ru_rifuto",
+"w": "rifuto"
+},
+{
+"at": 2761,
+"id": "ru_tokkuri",
+"w": "tokkuri"
+},
+{
+"at": 2762,
+"id": "ru_zabuton",
+"w": "zabuton"
+},
+{
+"at": 2770,
+"id": "ru_hiiragi",
+"w": "hiiragi"
+},
+{
+"at": 2774,
+"id": "ru_dohyou",
+"w": "dohyou"
+},
+{
+"at": 2778,
+"id": "ru_awadateki",
+"w": "awadateki"
+},
+{
+"at": 2785,
+"id": "ru_furoshiki",
+"w": "furoshiki"
+},
+{
+"at": 2786,
+"id": "ru_kirihako",
+"w": "kirihako"
+},
+{
+"at": 2794,
+"id": "ru_dentaku",
+"w": "dentaku"
+},
+{
+"at": 2805,
+"id": "ru_shoowindou",
+"w": "shoowindou"
+},
+{
+"at": 2806,
+"id": "ru_daiyamondo",
+"w": "daiyamondo"
+},
+{
+"at": 2810,
+"id": "ru_suisou",
+"w": "suisou"
+},
+{
+"at": 2818,
+"id": "ru_kyatatsu",
+"w": "kyatatsu"
+},
+{
+"at": 2821,
+"id": "ru_gapen",
+"w": "gapen"
+},
+{
+"at": 2822,
+"id": "ru_sukecchibukku",
+"w": "sukecchibukku"
+},
+{
+"at": 2825,
+"id": "ru_sansai",
+"w": "sansai"
+},
+{
+"at": 2833,
+"id": "ru_puchipuchi",
+"w": "puchipuchi"
+},
+{
+"at": 2834,
+"id": "ru_nifuda",
+"w": "nifuda"
+},
+{
+"at": 2837,
+"id": "ru_hikkoshisoba",
+"w": "hikkoshisoba"
+},
+{
+"at": 2838,
+"id": "ru_shougiban",
+"w": "shougiban"
+},
+{
+"at": 2842,
+"id": "ru_monosashi",
+"w": "monosashi"
+},
+{
+"at": 2849,
+"id": "ru_sukuriintoon",
+"w": "sukuriintoon"
+},
+{
+"at": 2853,
+"id": "ru_wataame",
+"w": "wataame"
+},
+{
+"at": 2854,
+"id": "ru_yooyoo",
+"w": "yooyoo"
+},
+{
+"at": 2857,
+"id": "ru_mizuhiki",
+"w": "mizuhiki"
+},
+{
+"at": 2858,
+"id": "ru_sekijihyou",
+"w": "sekijihyou"
+},
+{
+"at": 2865,
+"id": "ru_binsen",
+"w": "binsen"
+},
+{
+"at": 2866,
+"id": "ru_hishaku",
+"w": "hishaku"
+},
+{
+"at": 2869,
+"id": "ru_asagao",
+"w": "asagao"
+},
+{
+"at": 2870,
+"id": "ru_tamoami",
+"w": "tamoami"
+},
+{
+"at": 2873,
+"id": "ru_eiyoudorinku",
+"w": "eiyoudorinku"
+},
+{
+"at": 2874,
+"id": "ru_aimasuku",
+"w": "aimasuku"
+},
+{
+"at": 2881,
+"id": "ru_netachou",
+"w": "netachou"
+},
+{
+"at": 2882,
+"id": "ru_gekkanshi",
+"w": "gekkanshi"
+},
+{
+"at": 2885,
+"id": "ru_boshitechou",
+"w": "boshitechou"
+},
+{
+"at": 2890,
+"id": "ru_sukoppu",
+"w": "sukoppu"
+},
+{
+"at": 2897,
+"id": "ru_sakazuki",
+"w": "sakazuki"
+},
+{
+"at": 2901,
+"id": "ru_kyandoru",
+"w": "kyandoru"
+},
+{
+"at": 2906,
+"id": "ru_shachihoko",
+"w": "shachihoko"
+},
+{
+"at": 2913,
+"id": "ru_meishiire",
+"w": "meishiire"
+},
+{
+"at": 2918,
+"id": "ru_puroguramu",
+"w": "puroguramu"
+},
+{
+"at": 2921,
+"id": "ru_senteibasami",
+"w": "senteibasami"
+},
+{
+"at": 2922,
+"id": "ru_nekutaipin",
+"w": "nekutaipin"
+},
+{
+"at": 2929,
+"id": "ru_fakkusu",
+"w": "fakkusu"
+},
+{
+"at": 2930,
+"id": "ru_deskuraito",
+"w": "deskuraito"
+},
+{
+"at": 2933,
+"id": "ru_eiwajiten",
+"w": "eiwajiten"
+},
+{
+"at": 2934,
+"id": "ru_fukidashi",
+"w": "fukidashi"
+},
+{
+"at": 2945,
+"id": "ru_bebiibeddo",
+"w": "bebiibeddo"
+},
+{
+"at": 2946,
+"id": "ru_honyuubin",
+"w": "honyuubin"
+},
+{
+"at": 2949,
+"id": "ru_kaitenisu",
+"w": "kaitenisu"
+},
+{
+"at": 2953,
+"id": "ru_kanjiki",
+"w": "kanjiki"
+},
+{
+"at": 2954,
+"id": "ru_irori",
+"w": "irori"
+},
+{
+"at": 2961,
+"id": "ru_sankakukin",
+"w": "sankakukin"
+},
+{
+"at": 2962,
+"id": "ru_kooribukuro",
+"w": "kooribukuro"
+},
+{
+"at": 2965,
+"id": "ru_kyoutaku",
+"w": "kyoutaku"
+},
+{
+"at": 2966,
+"id": "ru_meifuda",
+"w": "meifuda"
+},
+{
+"at": 2977,
+"id": "ru_gunbai",
+"w": "gunbai"
+},
+{
+"at": 2978,
+"id": "ru_chankonabe",
+"w": "chankonabe"
+},
+{
+"at": 2985,
+"id": "ru_chuurinjou",
+"w": "chuurinjou"
+},
+{
+"at": 2993,
+"id": "ru_jinrikisha",
+"w": "jinrikisha"
+},
+{
+"at": 2997,
+"id": "ru_kurippu",
+"w": "kurippu"
+},
+{
+"at": 2998,
+"id": "ru_shiori",
+"w": "shiori"
+},
+{
+"at": 3002,
+"id": "ru_mushimegane",
+"w": "mushimegane"
+},
+{
+"at": 3009,
+"id": "ru_gyuunyuubin",
+"w": "gyuunyuubin"
+},
+{
+"at": 3013,
+"id": "ru_hyoushigi",
+"w": "hyoushigi"
+},
+{
+"at": 3014,
+"id": "ru_kokubanfuki",
+"w": "kokubanfuki"
+},
+{
+"at": 3017,
+"id": "ru_shikishi",
+"w": "shikishi"
+},
+{
+"at": 3018,
+"id": "ru_yunomi",
+"w": "yunomi"
+},
+{
+"at": 3029,
+"id": "ru_goban",
+"w": "goban"
+},
+{
+"at": 3033,
+"id": "ru_tenpan",
+"w": "tenpan"
+},
+{
+"at": 3034,
+"id": "ru_menbou",
+"w": "menbou"
+},
+{
+"at": 3041,
+"id": "ru_kanchousen",
+"w": "kanchousen"
+},
+{
+"at": 3045,
+"id": "ru_bui",
+"w": "bui"
+},
+{
+"at": 3050,
+"id": "ru_nukadoko",
+"w": "nukadoko"
+},
+{
+"at": 3065,
+"id": "ru_hagire",
+"w": "hagire"
+},
+{
+"at": 3066,
+"id": "ru_fudeoki",
+"w": "fudeoki"
+},
+{
+"at": 3074,
+"id": "ru_itoguruma",
+"w": "itoguruma"
+},
+{
+"at": 3078,
+"id": "ru_hanawa",
+"w": "hanawa"
+},
+{
+"at": 3082,
+"id": "ru_sekizou",
+"w": "sekizou"
+},
+{
+"at": 3089,
+"id": "ru_mashumaro",
+"w": "mashumaro"
+},
+{
+"at": 3090,
+"id": "ru_rantan",
+"w": "rantan"
+},
+{
+"at": 3093,
+"id": "ru_watabooshi",
+"w": "watabooshi"
+},
+{
+"at": 3094,
+"id": "ru_kanzashi",
+"w": "kanzashi"
+},
+{
+"at": 3097,
+"id": "ru_pikku",
+"w": "pikku"
+},
+{
+"at": 3098,
+"id": "ru_pankiri",
+"w": "pankiri"
+},
+{
+"at": 3105,
+"id": "ru_raketto",
+"w": "raketto"
+},
+{
+"at": 3106,
+"id": "ru_shatoru",
+"w": "shatoru"
+},
+{
+"at": 3110,
+"id": "ru_pointaa",
+"w": "pointaa"
+},
+{
+"at": 3121,
+"id": "ru_jokki",
+"w": "jokki"
+},
+{
+"at": 3122,
+"id": "ru_oshibori",
+"w": "oshibori"
+},
+{
+"at": 3125,
+"id": "ru_konagusuri",
+"w": "konagusuri"
+},
+{
+"at": 3126,
+"id": "ru_kanpou",
+"w": "kanpou"
+},
+{
+"at": 3129,
+"id": "ru_haribako",
+"w": "haribako"
+},
+{
+"at": 3137,
+"id": "ru_saisenbako",
+"w": "saisenbako"
+},
+{
+"at": 3138,
+"id": "ru_zenzai",
+"w": "zenzai"
+},
+{
+"at": 3142,
+"id": "ru_kurippuboodo",
+"w": "kurippuboodo"
+},
+{
+"at": 3145,
+"id": "ru_sukeetogutsu",
+"w": "sukeetogutsu"
+},
+{
+"at": 3154,
+"id": "ru_housoushi",
+"w": "housoushi"
+},
+{
+"at": 3158,
+"id": "ru_chuushaki",
+"w": "chuushaki"
+},
+{
+"at": 3161,
+"id": "ru_makisu",
+"w": "makisu"
+},
+{
+"at": 3162,
+"id": "ru_shamoji",
+"w": "shamoji"
+},
+{
+"at": 3169,
+"id": "ru_supottoraito",
+"w": "supottoraito"
+},
+{
+"at": 3173,
+"id": "ru_yuusenseki",
+"w": "yuusenseki"
+},
+{
+"at": 3174,
+"id": "ru_amidana",
+"w": "amidana"
+},
+{
+"at": 3177,
+"id": "ru_ekoo",
+"w": "ekoo"
+},
+{
+"at": 3178,
+"id": "ru_bebiifuku",
+"w": "bebiifuku"
+},
+{
+"at": 3186,
+"id": "ru_gakuseishou",
+"w": "gakuseishou"
+},
+{
+"at": 3189,
+"id": "ru_tenteki",
+"w": "tenteki"
+},
+{
+"at": 3194,
+"id": "ru_tegaminotaba",
+"w": "tegaminotaba"
+},
+{
+"at": 3202,
+"id": "ru_tenjikeesu",
+"w": "tenjikeesu"
+},
+{
+"at": 3205,
+"id": "ru_kenshuushiryou",
+"w": "kenshuushiryou"
+},
+{
+"at": 3206,
+"id": "ru_kamikoppu",
+"w": "kamikoppu"
+},
+{
+"at": 3209,
+"id": "ru_kubimakura",
+"w": "kubimakura"
+},
+{
+"at": 3218,
+"id": "ru_tsuribari",
+"w": "tsuribari"
+},
+{
+"at": 3221,
+"id": "ru_hyoushoujou",
+"w": "hyoushoujou"
+},
+{
+"at": 3225,
+"id": "ru_pettokyarii",
+"w": "pettokyarii"
+},
+{
+"at": 3226,
+"id": "ru_esazara",
+"w": "esazara"
+},
+{
+"at": 3233,
+"id": "ru_kuromoji",
+"w": "kuromoji"
+},
+{
+"at": 3234,
+"id": "ru_mizuyoukan",
+"w": "mizuyoukan"
+},
+{
+"at": 3237,
+"id": "ru_bokusou",
+"w": "bokusou"
+},
+{
+"at": 3238,
+"id": "ru_gyuusha",
+"w": "gyuusha"
+},
+{
+"at": 3242,
+"id": "ru_monohoshizao",
+"w": "monohoshizao"
+},
+{
+"at": 3249,
+"id": "ru_bebiibasu",
+"w": "bebiibasu"
+},
+{
+"at": 3250,
+"id": "ru_mobiiru",
+"w": "mobiiru"
+},
+{
+"at": 3257,
+"id": "ru_hyoukashiito",
+"w": "hyoukashiito"
+},
+{
+"at": 3258,
+"id": "ru_shoruibako",
+"w": "shoruibako"
+},
+{
+"at": 3265,
+"id": "ru_shashintate",
+"w": "shashintate"
+},
+{
+"at": 3269,
+"id": "ru_heddoraito",
+"w": "heddoraito"
+},
+{
+"at": 3270,
+"id": "ru_echikettobukuro",
+"w": "echikettobukuro"
+},
+{
+"at": 3273,
+"id": "ru_donou",
+"w": "donou"
+},
+{
+"at": 3274,
+"id": "ru_poritanku",
+"w": "poritanku"
+},
+{
+"at": 3281,
+"id": "ru_zekken",
+"w": "zekken"
+},
+{
+"at": 3282,
+"id": "ru_undougutsu",
+"w": "undougutsu"
+},
+{
+"at": 3285,
+"id": "ru_kakeibo8",
+"w": "kakeibo8"
+},
+{
+"at": 3286,
+"id": "ru_shakuyousho",
+"w": "shakuyousho"
+},
+{
+"at": 3289,
+"id": "ru_nyuujouken",
+"w": "nyuujouken"
+},
+{
+"at": 3290,
+"id": "ru_kurokaaten",
+"w": "kurokaaten"
+},
+{
+"at": 3302,
+"id": "ru_tetsubin",
+"w": "tetsubin"
+},
+{
+"at": 3314,
+"id": "ru_yukimichi",
+"w": "yukimichi"
+},
+{
+"at": 3317,
+"id": "ru_byoubu",
+"w": "byoubu"
+},
+{
+"at": 3318,
+"id": "ru_ozen",
+"w": "ozen"
+},
+{
+"at": 3321,
+"id": "ru_noboribata",
+"w": "noboribata"
+},
+{
+"at": 3330,
+"id": "ru_iwaibashi",
+"w": "iwaibashi"
+},
+{
+"at": 3333,
+"id": "ru_sukeetorinku",
+"w": "sukeetorinku"
+},
+{
+"at": 3334,
+"id": "ru_mimiate",
+"w": "mimiate"
+},
+{
+"at": 3337,
+"id": "ru_tenboudai",
+"w": "tenboudai"
+},
+{
+"at": 3338,
+"id": "ru_mahoubin",
+"w": "mahoubin"
+},
+{
+"at": 3345,
+"id": "ru_suirishousetsu",
+"w": "suirishousetsu"
+},
+{
+"at": 3349,
+"id": "ru_sutoppuwocchi",
+"w": "sutoppuwocchi"
+},
+{
+"at": 3353,
+"id": "ru_korusetto",
+"w": "korusetto"
+},
+{
+"at": 3361,
+"id": "ru_erizabesukaraa",
+"w": "erizabesukaraa"
+},
+{
+"at": 3369,
+"id": "ru_bonbori",
+"w": "bonbori"
+},
+{
+"at": 3370,
+"id": "ru_sakurayu",
+"w": "sakurayu"
+},
+{
+"at": 3378,
+"id": "ru_mejaa8",
+"w": "mejaa8"
+},
+{
+"at": 3385,
+"id": "ru_fudepen",
+"w": "fudepen"
+},
+{
+"at": 3386,
+"id": "ru_saijiki",
+"w": "saijiki"
+},
+{
+"at": 3393,
+"id": "ru_sakadaru",
+"w": "sakadaru"
+},
+{
+"at": 3394,
+"id": "ru_sugidama",
+"w": "sugidama"
+},
+{
+"at": 3413,
+"id": "ru_nekkuresu8",
+"w": "nekkuresu8"
+},
+{
+"at": 3429,
+"id": "ru_nidanbeddo",
+"w": "nidanbeddo"
+},
+{
+"at": 3441,
+"id": "ru_isshoumochi",
+"w": "isshoumochi"
+},
+{
+"at": 3442,
+"id": "ru_oshaburi8",
+"w": "oshaburi8"
+},
+{
+"at": 3449,
+"id": "ru_emakimono",
+"w": "emakimono"
+},
+{
+"at": 3462,
+"id": "ru_rimokon8",
+"w": "rimokon8"
+},
+{
+"at": 3474,
+"id": "ru_orenjibesuto",
+"w": "orenjibesuto"
+},
+{
+"at": 3477,
+"id": "ru_shaaree",
+"w": "shaaree"
+},
+{
+"at": 3478,
+"id": "ru_pinsetto",
+"w": "pinsetto"
+},
+{
+"at": 3481,
+"id": "ru_karaokebokkusu",
+"w": "karaokebokkusu"
+},
+{
+"at": 3497,
+"id": "ru_kureemu",
+"w": "kureemu"
+},
+{
+"at": 3498,
+"id": "ru_kashiori",
+"w": "kashiori"
+},
+{
+"at": 3513,
+"id": "ru_makijaku8",
+"w": "makijaku8"
+},
+{
+"at": 3521,
+"id": "ru_mochuuhagaki",
+"w": "mochuuhagaki"
+},
+{
+"at": 3529,
+"id": "ru_jirei",
+"w": "jirei"
+},
+{
+"at": 3537,
+"id": "ru_dasshutsugeemu",
+"w": "dasshutsugeemu"
+},
+{
+"at": 3541,
+"id": "ru_nyuugyuu",
+"w": "nyuugyuu"
+},
+{
+"at": 3542,
+"id": "ru_chasen9",
+"w": "chasen9"
+},
+{
+"at": 3545,
+"id": "ru_shinkokusho9",
+"w": "shinkokusho9"
+},
+{
+"at": 3558,
+"id": "ru_goshuin9",
+"w": "goshuin9"
+},
+{
+"at": 3570,
+"id": "ru_yumiya9",
+"w": "yumiya9"
+},
+{
+"at": 3577,
+"id": "ru_chokinbako9",
+"w": "chokinbako9"
+},
+{
+"at": 3589,
+"id": "ru_chensoo",
+"w": "chensoo"
+},
+{
+"at": 3590,
+"id": "ru_genboku",
+"w": "genboku"
+},
+{
+"at": 3605,
+"id": "ru_ochoko9",
+"w": "ochoko9"
+},
+{
+"at": 3606,
+"id": "ru_yakitori9",
+"w": "yakitori9"
+},
+{
+"at": 3650,
+"id": "ru_koban9",
+"w": "koban9"
+},
+{
+"at": 3682,
+"id": "ru_suubako9",
+"w": "suubako9"
+},
+{
+"at": 3690,
+"id": "ru_shouhinken9",
+"w": "shouhinken9"
+},
+{
+"at": 3721,
+"id": "ru_nippou9",
+"w": "nippou9"
+},
+{
+"at": 3722,
+"id": "ru_shoruidana9",
+"w": "shoruidana9"
+},
+{
+"at": 3733,
+"id": "ru_honmei9",
+"w": "honmei9"
+},
+{
+"at": 3750,
+"id": "ru_tanemaki9",
+"w": "tanemaki9"
+},
+{
+"at": 3753,
+"id": "ru_kareeraisu9",
+"w": "kareeraisu9"
+},
+{
+"at": 3769,
+"id": "ru_kyuutoushitsu9",
+"w": "kyuutoushitsu9"
+},
+{
+"at": 3781,
+"id": "ru_kuwanoha9",
+"w": "kuwanoha9"
+},
+{
+"at": 3793,
+"id": "ru_dote9",
+"w": "dote9"
+},
+{
+"at": 3825,
+"id": "ru_gasshuku9",
+"w": "gasshuku9"
+},
+{
+"at": 3826,
+"id": "ru_mizugi9",
+"w": "mizugi9"
+},
+{
+"at": 3829,
+"id": "ru_hanamichi9",
+"w": "hanamichi9"
+},
+{
+"at": 3834,
+"id": "ru_yakatabune9",
+"w": "yakatabune9"
+},
+{
+"at": 3841,
+"id": "ru_garasukeesu9",
+"w": "garasukeesu9"
+},
+{
+"at": 3842,
+"id": "ru_onseigaido9",
+"w": "onseigaido9"
+},
+{
+"at": 3845,
+"id": "ru_kuyakusho9",
+"w": "kuyakusho9"
+},
+{
+"at": 3846,
+"id": "ru_konintodoke9",
+"w": "konintodoke9"
+},
+{
+"at": 3861,
+"id": "ru_shirokuroshashin9",
+"w": "shirokuroshashin9"
+},
+{
+"at": 3881,
+"id": "ru_kyuukyuusha9",
+"w": "kyuukyuusha9"
+},
+{
+"at": 3882,
+"id": "ru_kudamonokago9",
+"w": "kudamonokago9"
+},
+{
+"at": 3898,
+"id": "ru_kurumaisu9",
+"w": "kurumaisu9"
+},
+{
+"at": 3937,
+"id": "ru_saibansho12",
+"w": "saibansho12"
+},
+{
+"at": 3938,
+"id": "ru_tenbin12",
+"w": "tenbin12"
+},
+{
+"at": 106,
+"id": "rp0",
+"ws": [
+"enpitsu",
+"gozen",
+"kiwi",
+"hiitaa"
+],
+"q": "What did Mika have in her bag?",
+"a": "Pencils and a kiwi",
+"no": [
+"A towel and gum",
+"A CD and a fork"
+]
+},
+{
+"at": 111,
+"id": "rp1",
+"ws": [
+"hoomu",
+"taoru",
+"meron",
+"gamu"
+],
+"q": "Where did they wait for Kenji?",
+"a": "On the platform",
+"no": [
+"At the café",
+"At school"
+]
+},
+{
+"at": 204,
+"id": "rp2",
+"ws": [
+"dezaato",
+"kayoubi",
+"mokuyoubi",
+"magarimasu"
+],
+"q": "When is Japanese class?",
+"a": "Tuesdays and Thursdays",
+"no": [
+"Mondays and Fridays",
+"Only Sundays"
+]
+},
+{
+"at": 324,
+"id": "rp3",
+"ws": [
+"kaishain",
+"tisshu",
+"shiidii",
+"firumu"
+],
+"q": "What did the father forget?",
+"a": "The tissues",
+"no": [
+"The film",
+"The CD"
+]
+},
+{
+"at": 328,
+"id": "rp4",
+"ws": [
+"fooku",
+"ueitaa",
+"chekkuin",
+"jettokoosutaa"
+],
+"q": "What will they do tomorrow?",
+"a": "Ride the roller coaster",
+"no": [
+"Check in",
+"Go to a restaurant"
+]
+},
+{
+"at": 420,
+"id": "rp5",
+"ws": [
+"uookingu",
+"isogimasu",
+"shujin",
+"youfuku"
+],
+"q": "Why did he put on the wrong clothes?",
+"a": "He was in a hurry",
+"no": [
+"It was dark",
+"He was sick"
+]
+},
+{
+"at": 524,
+"id": "rp6",
+"ws": [
+"nusumimasu",
+"ninjin",
+"piiman",
+"genin"
+],
+"q": "What was stolen?",
+"a": "Carrots and green peppers",
+"no": [
+"A bicycle",
+"Money"
+]
+},
+{
+"at": 612,
+"id": "rp7",
+"ws": [
+"shurui",
+"waribiki",
+"odorokimasu",
+"mirai"
+],
+"q": "Why was the speaker surprised?",
+"a": "There was a discount",
+"no": [
+"The shop was closed",
+"There was no bread"
+]
+},
+{
+"at": 644,
+"id": "rp8",
+"ws": [
+"yogoremasu",
+"shitagaimasu",
+"gijutsu",
+"kokyou"
+],
+"q": "What is Kenji's hometown famous for?",
+"a": "Pottery",
+"no": [
+"Fish",
+"Snow"
+]
+},
+{
+"at": 704,
+"id": "rp9",
+"ws": [
+"keizai",
+"jouhou",
+"tsuukin",
+"tenrankai"
+],
+"q": "What did they find yesterday?",
+"a": "Information about an exhibition",
+"no": [
+"A lost wallet",
+"A new job"
+]
+},
+{
+"at": 732,
+"id": "rp10",
+"ws": [
+"sakuhin",
+"takarakuji",
+"shinsen",
+"taijuu"
+],
+"q": "What did Aya buy?",
+"a": "A work of art",
+"no": [
+"A car",
+"A house"
+]
+},
+{
+"at": 756,
+"id": "rp11",
+"ws": [
+"meibutsu",
+"mochimono",
+"kouzui",
+"ichibu"
+],
+"q": "What happened to part of the town?",
+"a": "It flooded",
+"no": [
+"It burned",
+"It got snow"
+]
+},
+{
+"at": 860,
+"id": "rp12",
+"ws": [
+"kinshu",
+"kesshin",
+"ronbun",
+"gyuunyuu"
+],
+"q": "What does the father drink now?",
+"a": "Milk",
+"no": [
+"Beer",
+"Coffee"
+]
+},
+{
+"at": 884,
+"id": "rp13",
+"ws": [
+"kaiten",
+"shikin",
+"shimin",
+"gerende"
+],
+"q": "How was the money collected?",
+"a": "From citizens’ donations",
+"no": [
+"From a bank",
+"From the city"
+]
+},
+{
+"at": 908,
+"id": "rp14",
+"ws": [
+"kossetsu",
+"rihabiri",
+"kyanseru",
+"tannin"
+],
+"q": "Who came to visit Yuta?",
+"a": "His homeroom teacher",
+"no": [
+"His coach",
+"His doctor"
+]
+},
+{
+"at": 956,
+"id": "rp15",
+"ws": [
+"shitsuren",
+"genkou",
+"kairanban",
+"kaikaku"
+],
+"q": "What did Aya keep doing?",
+"a": "Writing her manuscript",
+"no": [
+"Crying",
+"Sleeping"
+]
+},
+{
+"at": 976,
+"id": "rp16",
+"ws": [
+"kaigo",
+"mushiba",
+"biyouin",
+"imechen"
+],
+"q": "Where did the mother get a makeover?",
+"a": "At the hair salon",
+"no": [
+"At the dentist",
+"At home"
+]
+},
+{
+"at": 1008,
+"id": "rp17",
+"ws": [
+"nizukuri",
+"souon",
+"harigami",
+"ichiyazuke"
+],
+"q": "How are they preparing for tomorrow's test?",
+"a": "Cramming overnight",
+"no": [
+"Not at all",
+"With a teacher"
+]
+},
+{
+"at": 1020,
+"id": "rp18",
+"ws": [
+"hayari",
+"zutsuu",
+"onsengai",
+"yukemuri"
+],
+"q": "Why do many people have headaches?",
+"a": "A cold is going round",
+"no": [
+"It is too hot",
+"The steam"
+]
+},
+{
+"at": 1036,
+"id": "rp19",
+"ws": [
+"kesshousen",
+"sapootaa",
+"koban",
+"tounan"
+],
+"q": "Why were there many police?",
+"a": "There had been a theft",
+"no": [
+"A fire",
+"A parade"
+]
+},
+{
+"at": 1056,
+"id": "rp20",
+"ws": [
+"kakuteishinkoku",
+"neage",
+"kyakuhon",
+"ensoukai"
+],
+"q": "What is next month?",
+"a": "A recital",
+"no": [
+"A tax return",
+"A play"
+]
+},
+{
+"at": 1072,
+"id": "rp21",
+"ws": [
+"gakufu",
+"koten",
+"shuukaku",
+"kaisuiyoku"
+],
+"q": "What do they do in autumn?",
+"a": "Help with the rice harvest",
+"no": [
+"Go swimming",
+"Visit an exhibition"
+]
+},
+{
+"at": 1084,
+"id": "rp22",
+"ws": [
+"shoutaijou",
+"hiroen",
+"kozutsumi",
+"takuhaibin"
+],
+"q": "How will they send the gift?",
+"a": "By home delivery",
+"no": [
+"By hand",
+"By post office counter"
+]
+},
+{
+"at": 1108,
+"id": "rp23",
+"ws": [
+"unkyuu",
+"tsuuchou",
+"choushinki",
+"hinanjo"
+],
+"q": "What did they take to the shelter?",
+"a": "A bankbook",
+"no": [
+"A stethoscope",
+"A cat"
+]
+},
+{
+"at": 1132,
+"id": "rp24",
+"ws": [
+"ekisutora",
+"rokechi",
+"risaikuru",
+"fudousan"
+],
+"q": "What did Aya do?",
+"a": "Appeared as an extra",
+"no": [
+"Sold a house",
+"Wrote the drama"
+]
+},
+{
+"at": 1148,
+"id": "rp25",
+"ws": [
+"madori",
+"teiden",
+"shuppin",
+"nabepaatii"
+],
+"q": "What is the problem with the new flat?",
+"a": "Many power cuts",
+"no": [
+"It is small",
+"It is far"
+]
+},
+{
+"at": 1164,
+"id": "rp26",
+"ws": [
+"tozan",
+"teikiken",
+"rotenburo",
+"hoshizora"
+],
+"q": "What did they look at in the bath?",
+"a": "The starry sky",
+"no": [
+"The sea",
+"Fireworks"
+]
+},
+{
+"at": 1184,
+"id": "rp27",
+"ws": [
+"gomibukuro",
+"gasshou",
+"sukiijou",
+"yukidaruma"
+],
+"q": "What did they do at night?",
+"a": "Sang together",
+"no": [
+"Skied",
+"Built a snowman"
+]
+},
+{
+"at": 1204,
+"id": "rp28",
+"ws": [
+"okashizukuri",
+"keiryou",
+"kikakusho",
+"umizuri"
+],
+"q": "What is Kenji writing?",
+"a": "A sea fishing proposal",
+"no": [
+"A recipe",
+"A letter"
+]
+},
+{
+"at": 1228,
+"id": "rp29",
+"ws": [
+"kazan",
+"yougan",
+"shayousha",
+"youtsuu"
+],
+"q": "What happened after walking?",
+"a": "Their back hurt",
+"no": [
+"They got lost",
+"It rained"
+]
+},
+{
+"at": 1248,
+"id": "rp30",
+"ws": [
+"keiko",
+"kasatate",
+"kadan",
+"mishin"
+],
+"q": "What did they forget?",
+"a": "An umbrella",
+"no": [
+"A bag",
+"Flowers"
+]
+},
+{
+"at": 1264,
+"id": "rp31",
+"ws": [
+"zashiki",
+"nokogiri",
+"akikan",
+"pettobotoru"
+],
+"q": "What was the carpenter sorting?",
+"a": "Cans and plastic bottles",
+"no": [
+"Wood",
+"Paper"
+]
+},
+{
+"at": 1296,
+"id": "rp32",
+"ws": [
+"tsuribashi",
+"keshouhin",
+"juunan",
+"kaisatsu"
+],
+"q": "Where did they rest?",
+"a": "At a cosmetics shop",
+"no": [
+"On the bridge",
+"At the station"
+]
+},
+{
+"at": 1312,
+"id": "rp33",
+"ws": [
+"kinenshashin",
+"sukecchi",
+"enogu",
+"shiruetto"
+],
+"q": "What did they sketch?",
+"a": "The mountain’s silhouette",
+"no": [
+"A friend",
+"A flower"
+]
+},
+{
+"at": 1324,
+"id": "rp34",
+"ws": [
+"nigaoe",
+"sairen",
+"shoukaki",
+"donabe"
+],
+"q": "What did they use?",
+"a": "A fire extinguisher",
+"no": [
+"A bucket",
+"A clay pot"
+]
+},
+{
+"at": 1332,
+"id": "rp35",
+"ws": [
+"seiro",
+"shippu",
+"higaitodoke",
+"bouhankamera"
+],
+"q": "What did they file with the police?",
+"a": "A crime report",
+"no": [
+"A tax return",
+"A lost item form"
+]
+},
+{
+"at": 1344,
+"id": "rp36",
+"ws": [
+"ruaa",
+"kuuraabokkusu",
+"kakashi",
+"inekari"
+],
+"q": "What did they do after the harvest?",
+"a": "Went fishing",
+"no": [
+"Went shopping",
+"Slept"
+]
+},
+{
+"at": 1372,
+"id": "rp37",
+"ws": [
+"baryuumu",
+"ryukku",
+"kumasuzu",
+"kaigara"
+],
+"q": "What did they put on the backpack?",
+"a": "A bear bell",
+"no": [
+"A seashell",
+"A ribbon"
+]
+},
+{
+"at": 1380,
+"id": "rp38",
+"ws": [
+"bouhatei",
+"oreoresagi",
+"furikomi",
+"rokuro"
+],
+"q": "Did he make the transfer?",
+"a": "No",
+"no": [
+"Yes",
+"Half of it"
+]
+},
+{
+"at": 1392,
+"id": "rp39",
+"ws": [
+"nendo",
+"kagiya",
+"nodoame",
+"masuku"
+],
+"q": "Who did they call?",
+"a": "A locksmith",
+"no": [
+"A doctor",
+"A friend"
+]
+},
+{
+"at": 1408,
+"id": "rp40",
+"ws": [
+"raifujaketto",
+"ishigaki",
+"tenshukaku",
+"saisen"
+],
+"q": "What did they wear on the boat?",
+"a": "Life jackets",
+"no": [
+"Raincoats",
+"Hats"
+]
+},
+{
+"at": 1424,
+"id": "rp41",
+"ws": [
+"omamori",
+"mushiyoke",
+"shikasenbei",
+"kaiseki"
+],
+"q": "What did they eat at night?",
+"a": "A kaiseki meal",
+"no": [
+"Deer crackers",
+"Ramen"
+]
+},
+{
+"at": 1444,
+"id": "rp42",
+"ws": [
+"umeshu",
+"danro",
+"kowagari",
+"noren"
+],
+"q": "Why did Kenji stay inside?",
+"a": "He is a scaredy-cat",
+"no": [
+"He was tired",
+"It was raining"
+]
+},
+{
+"at": 1456,
+"id": "rp43",
+"ws": [
+"makuranage",
+"yozakura",
+"bonsai",
+"keito"
+],
+"q": "What did they do on the trip night?",
+"a": "Had a pillow fight",
+"no": [
+"Watched a film",
+"Went swimming"
+]
+},
+{
+"at": 1472,
+"id": "rp44",
+"ws": [
+"kobuta",
+"burando",
+"origami",
+"senbazuru"
+],
+"q": "What do they want more than a designer bag?",
+"a": "A piglet soft toy",
+"no": [
+"Origami",
+"A watch"
+]
+},
+{
+"at": 1492,
+"id": "rp45",
+"ws": [
+"kakejiku",
+"battingusentaa",
+"puranetariumu",
+"bouenkyou"
+],
+"q": "What is on the hanging scroll?",
+"a": "The moon",
+"no": [
+"A star",
+"A bat"
+]
+},
+{
+"at": 1504,
+"id": "rp46",
+"ws": [
+"kaedama",
+"renge",
+"kateisaien",
+"hiryou"
+],
+"q": "What did they do at home?",
+"a": "Fertilised the garden",
+"no": [
+"Cooked ramen",
+"Slept"
+]
+},
+{
+"at": 1524,
+"id": "rp47",
+"ws": [
+"kazamuki",
+"niwakaame",
+"amayadori",
+"aze"
+],
+"q": "Where did they shelter?",
+"a": "In a hut",
+"no": [
+"Under a tree",
+"In a car"
+]
+},
+{
+"at": 1540,
+"id": "rp48",
+"ws": [
+"kubiwa",
+"rirekisho",
+"shiboudouki",
+"ouendan"
+],
+"q": "What club were they in at high school?",
+"a": "The cheering squad",
+"no": [
+"The baseball team",
+"The choir"
+]
+},
+{
+"at": 1552,
+"id": "rp49",
+"ws": [
+"kachiwari",
+"goshuugi",
+"hikidemono",
+"kudamonogari"
+],
+"q": "What was the wedding favour?",
+"a": "A fruit-picking ticket",
+"no": [
+"A plate",
+"Sweets"
+]
+},
+{
+"at": 1564,
+"id": "rp50",
+"ws": [
+"keitodama",
+"amibou",
+"joyanokane",
+"toshikoshisoba"
+],
+"q": "What did they listen to?",
+"a": "The temple bell",
+"no": [
+"Music",
+"Fireworks"
+]
+},
+{
+"at": 1572,
+"id": "rp51",
+"ws": [
+"shitateya",
+"sunpou",
+"shiikuin",
+"esayari"
+],
+"q": "Where did they watch feeding time?",
+"a": "At the zoo",
+"no": [
+"At the farm",
+"At the tailor"
+]
+},
+{
+"at": 1584,
+"id": "rp52",
+"ws": [
+"hataori",
+"tanmono",
+"chichishibori",
+"ushigoya"
+],
+"q": "What does the aunt make?",
+"a": "Kimono cloth",
+"no": [
+"Cheese",
+"Milk"
+]
+},
+{
+"at": 1600,
+"id": "rp53",
+"ws": [
+"hinaningyou",
+"amazake",
+"teien",
+"ninkimono"
+],
+"q": "Who is the crowd favourite in the garden?",
+"a": "The cat",
+"no": [
+"The dolls",
+"Grandma"
+]
+},
+{
+"at": 1616,
+"id": "rp54",
+"ws": [
+"unkai",
+"jiyuuseki",
+"hogoken",
+"inugoya"
+],
+"q": "What is at home?",
+"a": "A dog kennel",
+"no": [
+"A cat bed",
+"A garden"
+]
+},
+{
+"at": 1632,
+"id": "rp55",
+"ws": [
+"kuidaore",
+"taiin",
+"saikuringu",
+"kashijitensha"
+],
+"q": "What did they do the next day?",
+"a": "Went cycling",
+"no": [
+"Went home",
+"Went to hospital"
+]
+},
+{
+"at": 1648,
+"id": "rp56",
+"ws": [
+"shashinkan",
+"matsubazue",
+"rentogen",
+"baton"
+],
+"q": "How did they go home?",
+"a": "On crutches",
+"no": [
+"By taxi",
+"On a bike"
+]
+},
+{
+"at": 1660,
+"id": "rp57",
+"ws": [
+"tamaire",
+"soubetsukai",
+"nakanaori",
+"hijouguchi"
+],
+"q": "What did the two who fought do?",
+"a": "Made up",
+"no": [
+"Left early",
+"Fought again"
+]
+},
+{
+"at": 1668,
+"id": "rp58",
+"ws": [
+"bousaizukin",
+"seiriken",
+"touhyoujo",
+"enzetsu"
+],
+"q": "What did they wear at the drill?",
+"a": "Padded hoods",
+"no": [
+"Helmets",
+"Masks"
+]
+},
+{
+"at": 1684,
+"id": "rp59",
+"ws": [
+"kontena",
+"akarenga",
+"chiimumei",
+"hakama"
+],
+"q": "What will they wear to graduation?",
+"a": "Pleated trousers",
+"no": [
+"A suit",
+"A dress"
+]
+},
+{
+"at": 1700,
+"id": "rp60",
+"ws": [
+"intaahon",
+"temiyage",
+"sukiyaki",
+"shuukatsu"
+],
+"q": "What was dinner?",
+"a": "Sukiyaki",
+"no": [
+"Sushi",
+"Curry"
+]
+},
+{
+"at": 1716,
+"id": "rp61",
+"ws": [
+"nyuushashiki",
+"hankoya",
+"shuniku",
+"doripu"
+],
+"q": "Where did they get a seal made?",
+"a": "At a seal shop",
+"no": [
+"At the office",
+"Online"
+]
+},
+{
+"at": 1732,
+"id": "rp62",
+"ws": [
+"rateaato",
+"rosenzu",
+"norikae",
+"posutokaado"
+],
+"q": "What did they buy?",
+"a": "A postcard",
+"no": [
+"A map",
+"A ticket"
+]
+},
+{
+"at": 1744,
+"id": "rp63",
+"ws": [
+"nefuda",
+"purojekutaa",
+"gijiroku",
+"rejaashiito"
+],
+"q": "Who wrote the minutes?",
+"a": "The speaker",
+"no": [
+"Kenji",
+"The boss"
+]
+},
+{
+"at": 1756,
+"id": "rp64",
+"ws": [
+"norimaki",
+"hangaa",
+"yukikaki",
+"sutoobu"
+],
+"q": "What was lunch?",
+"a": "Sushi rolls",
+"no": [
+"Ramen",
+"Bread"
+]
+},
+{
+"at": 1776,
+"id": "rp65",
+"ws": [
+"maiku",
+"iyahon",
+"burushiito",
+"shiteiseki"
+],
+"q": "What did they lay at the fireworks spot?",
+"a": "A blue tarp",
+"no": [
+"A picnic table",
+"A towel"
+]
+},
+{
+"at": 1792,
+"id": "rp66",
+"ws": [
+"konbea",
+"shishoku",
+"uketsuke",
+"osaisen"
+],
+"q": "What could they do at the factory?",
+"a": "Try free samples",
+"no": [
+"Make sweets",
+"Drive"
+]
+},
+{
+"at": 1824,
+"id": "rp67",
+"ws": [
+"setsuyaku",
+"yakoubasu",
+"mezamashi",
+"tsuribune"
+],
+"q": "Why did they take the night bus?",
+"a": "To save money",
+"no": [
+"It was faster",
+"No trains"
+]
+},
+{
+"at": 1840,
+"id": "rp68",
+"ws": [
+"tsuuchihyou",
+"kusakari",
+"suitou",
+"hyoushi"
+],
+"q": "What did they help with?",
+"a": "Cutting grass",
+"no": [
+"Cleaning a car",
+"Cooking"
+]
+},
+{
+"at": 1852,
+"id": "rp69",
+"ws": [
+"insatsu",
+"mondaishuu",
+"yosegaki",
+"kinenhin"
+],
+"q": "What did they print?",
+"a": "A message card",
+"no": [
+"A test",
+"A poster"
+]
+},
+{
+"at": 1860,
+"id": "rp70",
+"ws": [
+"gomidashi",
+"hyousatsu",
+"taijuukei",
+"shinchou"
+],
+"q": "What is broken?",
+"a": "The scales and height machine",
+"no": [
+"The nameplate",
+"The door"
+]
+},
+{
+"at": 1876,
+"id": "rp71",
+"ws": [
+"kyuusuijo",
+"nomiichi",
+"houchou",
+"uchiwa"
+],
+"q": "What did they buy at the flea market?",
+"a": "A knife and a paper fan",
+"no": [
+"Shoes",
+"Water"
+]
+},
+{
+"at": 1888,
+"id": "rp72",
+"ws": [
+"uriage",
+"taionkei",
+"sakagura",
+"kikizake"
+],
+"q": "How are this year’s sales?",
+"a": "Good",
+"no": [
+"Bad",
+"Same as last year"
+]
+},
+{
+"at": 1900,
+"id": "rp73",
+"ws": [
+"inemuri",
+"chourei",
+"zaseki",
+"sunahama"
+],
+"q": "Where did they lie down?",
+"a": "On the sandy beach",
+"no": [
+"In the train",
+"At the office"
+]
+},
+{
+"at": 1916,
+"id": "rp74",
+"ws": [
+"shunokeru",
+"nettaigyo",
+"fuyouhin",
+"shuunou"
+],
+"q": "Why did they throw things away?",
+"a": "No storage space",
+"no": [
+"They were broken",
+"They were moving"
+]
+},
+{
+"at": 1932,
+"id": "rp75",
+"ws": [
+"hoissuru",
+"sutajio",
+"chuukei"
+],
+"q": "What happened when the whistle blew?",
+"a": "Everyone stood up",
+"no": [
+"Everyone left",
+"The TV broke"
+]
+},
+{
+"at": 1956,
+"id": "rp76",
+"ws": [
+"korokke",
+"daisha",
+"yosan",
+"yukimatsuri"
+],
+"q": "Why was lunch croquettes?",
+"a": "The budget is small",
+"no": [
+"It was cold",
+"Everyone likes them"
+]
+},
+{
+"at": 1980,
+"id": "rp77",
+"ws": [
+"sakuramochi",
+"omutsu",
+"teruterubouzu",
+"senpuuki"
+],
+"q": "What was the snack?",
+"a": "Sakura rice cakes",
+"no": [
+"Ice cream",
+"Crackers"
+]
+},
+{
+"at": 1988,
+"id": "rp78",
+"ws": [
+"supaisu",
+"bashotori",
+"sotsugyou_arubamu",
+"nijikai"
+],
+"q": "What did they look at?",
+"a": "The yearbook",
+"no": [
+"A map",
+"A menu"
+]
+},
+{
+"at": 2000,
+"id": "rp79",
+"ws": [
+"amado",
+"hijoushoku",
+"kakomon",
+"fusen"
+],
+"q": "What did they check before the typhoon?",
+"a": "The emergency food",
+"no": [
+"The car",
+"The TV"
+]
+},
+{
+"at": 2016,
+"id": "rp80",
+"ws": [
+"mitsumori",
+"shoushin",
+"katagaki",
+"pasuwaado"
+],
+"q": "Why was Kenji stuck?",
+"a": "He forgot his password",
+"no": [
+"His computer broke",
+"He was late"
+]
+},
+{
+"at": 2028,
+"id": "rp81",
+"ws": [
+"juuden",
+"jidoukan",
+"puroteiin",
+"manpokei"
+],
+"q": "What did they charge?",
+"a": "Their phone",
+"no": [
+"A car",
+"A camera"
+]
+},
+{
+"at": 2044,
+"id": "rp82",
+"ws": [
+"ryourikyoushitsu",
+"shiokagen",
+"rejume",
+"jigokumeguri"
+],
+"q": "What is difficult?",
+"a": "Getting the saltiness right",
+"no": [
+"Cutting",
+"Reading the handout"
+]
+},
+{
+"at": 2060,
+"id": "rp83",
+"ws": [
+"ryoushuusho",
+"bingo",
+"keihin",
+"otoshidama"
+],
+"q": "What did they win at bingo?",
+"a": "A prize",
+"no": [
+"Money",
+"Nothing"
+]
+},
+{
+"at": 2076,
+"id": "rp84",
+"ws": [
+"goukakutsuuchi",
+"ninteisho",
+"tasuuketsu",
+"shinnyuushain"
+],
+"q": "How was the leader chosen?",
+"a": "By majority vote",
+"no": [
+"By the boss",
+"By age"
+]
+},
+{
+"at": 2084,
+"id": "rp85",
+"ws": [
+"kenshuu",
+"kyoushuujo",
+"karimenkyo",
+"tenugui"
+],
+"q": "What did they get?",
+"a": "A learner’s permit",
+"no": [
+"A new car",
+"A job"
+]
+},
+{
+"at": 2096,
+"id": "rp86",
+"ws": [
+"jizake",
+"nabi",
+"saabisueria",
+"maegami"
+],
+"q": "Where did they buy sake?",
+"a": "At the motorway services",
+"no": [
+"At the station",
+"At a bar"
+]
+},
+{
+"at": 2108,
+"id": "rp87",
+"ws": [
+"kariage",
+"tenshoku",
+"hikitsugi",
+"kaiyaku"
+],
+"q": "What did he cancel?",
+"a": "His phone contract",
+"no": [
+"His flat",
+"His gym"
+]
+},
+{
+"at": 2116,
+"id": "rp88",
+"ws": [
+"shinkyo",
+"ririku",
+"kinaishoku",
+"toudan"
+],
+"q": "How was the in-flight meal?",
+"a": "Good",
+"no": [
+"Bad",
+"Cold"
+]
+},
+{
+"at": 2128,
+"id": "rp89",
+"ws": [
+"kanpe",
+"kansaiben",
+"tsukkomi",
+"udedokei"
+],
+"q": "What time was it?",
+"a": "Ten o’clock",
+"no": [
+"Nine o’clock",
+"Midnight"
+]
+},
+{
+"at": 2144,
+"id": "rp90",
+"ws": [
+"suieitaikai",
+"googuru",
+"nebiki",
+"shomei"
+],
+"q": "What did they buy?",
+"a": "Goggles",
+"no": [
+"A swimsuit",
+"A towel"
+]
+},
+{
+"at": 2160,
+"id": "rp91",
+"ws": [
+"hassou",
+"kurigohan",
+"koromogae",
+"bikkuribako"
+],
+"q": "What did they send the nephew?",
+"a": "A jack-in-the-box",
+"no": [
+"Chestnut rice",
+"Clothes"
+]
+},
+{
+"at": 2180,
+"id": "rp92",
+"ws": [
+"zatsuon",
+"uedingudoresu",
+"saiketsu",
+"doujitsuuyaku"
+],
+"q": "What is the sister choosing?",
+"a": "A wedding dress",
+"no": [
+"A hospital",
+"A meeting room"
+]
+},
+{
+"at": 2196,
+"id": "rp93",
+"ws": [
+"jimaku",
+"popukoon",
+"sokuhou",
+"kaiken"
+],
+"q": "What came to their phone?",
+"a": "A news flash",
+"no": [
+"A call from Mika",
+"A photo"
+]
+},
+{
+"at": 2208,
+"id": "rp94",
+"ws": [
+"heiten",
+"jouren",
+"handoru",
+"koon"
+],
+"q": "What happened to the shop?",
+"a": "It closed down",
+"no": [
+"It moved",
+"It got bigger"
+]
+},
+{
+"at": 2220,
+"id": "rp95",
+"ws": [
+"tsurara",
+"yukigassen",
+"kadomatsu",
+"nengajou"
+],
+"q": "What are the children doing?",
+"a": "Having a snowball fight",
+"no": [
+"Writing cards",
+"Sleeping"
+]
+},
+{
+"at": 2240,
+"id": "rp96",
+"ws": [
+"gyouretsu",
+"renzu",
+"mamemaki",
+"mogishiken"
+],
+"q": "What was at the shrine?",
+"a": "A long queue",
+"no": [
+"An ogre",
+"A camera shop"
+]
+},
+{
+"at": 2256,
+"id": "rp97",
+"ws": [
+"kaitouyoushi",
+"girichoko",
+"okaeshi",
+"shikenkan"
+],
+"q": "What did they get next month?",
+"a": "Return gifts",
+"no": [
+"Exam results",
+"Chocolate"
+]
+},
+{
+"at": 2272,
+"id": "rp98",
+"ws": [
+"teinen",
+"taishoku",
+"juutai",
+"mendan"
+],
+"q": "Why were they late?",
+"a": "A traffic jam",
+"no": [
+"They overslept",
+"The train stopped"
+]
+},
+{
+"at": 2288,
+"id": "rp99",
+"ws": [
+"haruyasumi",
+"kyoukasho",
+"kankouchi",
+"ankooru"
+],
+"q": "What was still in the bag?",
+"a": "A textbook",
+"no": [
+"A camera",
+"Lunch"
+]
+},
+{
+"at": 2308,
+"id": "rp100",
+"ws": [
+"denkidai",
+"amagappa",
+"ishidan",
+"saiyou"
+],
+"q": "Why can they pay the bill?",
+"a": "They got the job",
+"no": [
+"They won money",
+"Prices fell"
+]
+},
+{
+"at": 2336,
+"id": "rp101",
+"ws": [
+"natsubate",
+"hamusutaa",
+"mukaebi",
+"yagura"
+],
+"q": "Who has no energy?",
+"a": "The hamster",
+"no": [
+"The tower",
+"Grandma"
+]
+},
+{
+"at": 2348,
+"id": "rp102",
+"ws": [
+"semi",
+"soumen",
+"kappa"
+],
+"q": "What was lunch?",
+"a": "Cold thin noodles",
+"no": [
+"Hot soup",
+"Rice"
+]
+},
+{
+"at": 2368,
+"id": "rp103",
+"ws": [
+"susuki",
+"shichirin",
+"himono",
+"ashiyu"
+],
+"q": "How did they warm up?",
+"a": "In a foot bath",
+"no": [
+"By the fire",
+"With tea"
+]
+},
+{
+"at": 2388,
+"id": "rp104",
+"ws": [
+"kabocha",
+"chanchanko",
+"bibinba",
+"kimuchi"
+],
+"q": "What was dessert?",
+"a": "Pumpkin pudding",
+"no": [
+"Kimchi",
+"Ice cream"
+]
+},
+{
+"at": 2404,
+"id": "rp105",
+"ws": [
+"jukenhyou",
+"kairo_pack",
+"tsurikawa",
+"ribon"
+],
+"q": "What did they hold on the train?",
+"a": "A strap",
+"no": [
+"A ribbon",
+"A ticket"
+]
+},
+{
+"at": 2416,
+"id": "rp106",
+"ws": [
+"hatsuhinode",
+"moufu",
+"keesu",
+"keeburu"
+],
+"q": "Why did they go up the mountain?",
+"a": "To see the first sunrise",
+"no": [
+"To ski",
+"To camp"
+]
+},
+{
+"at": 2428,
+"id": "rp107",
+"ws": [
+"tesuri",
+"nikuman",
+"tsuuchi",
+"shanpan"
+],
+"q": "What did they buy?",
+"a": "Champagne and meat buns",
+"no": [
+"A cake",
+"Flowers"
+]
+},
+{
+"at": 2444,
+"id": "rp108",
+"ws": [
+"rappingu",
+"tezukuri_choko",
+"suutsukeesu",
+"gamuteepu"
+],
+"q": "What did they wrap?",
+"a": "Homemade chocolate",
+"no": [
+"A suitcase",
+"A book"
+]
+},
+{
+"at": 2464,
+"id": "rp109",
+"ws": [
+"matto",
+"nonarukooru",
+"nafuda",
+"hikidashi"
+],
+"q": "What is in the drawer?",
+"a": "Sweets",
+"no": [
+"Name tags",
+"Beer"
+]
+},
+{
+"at": 2480,
+"id": "rp110",
+"ws": [
+"amido",
+"kyattofuudo",
+"yunifoomu",
+"supaiku"
+],
+"q": "What did they give the cat?",
+"a": "Cat food",
+"no": [
+"Milk",
+"Fish"
+]
+},
+{
+"at": 2496,
+"id": "rp111",
+"ws": [
+"reinkooto",
+"amagumo",
+"sukauto",
+"oshaberi"
+],
+"q": "What did they chat about?",
+"a": "Being headhunted",
+"no": [
+"The weather",
+"A film"
+]
+},
+{
+"at": 2508,
+"id": "rp112",
+"ws": [
+"riido",
+"tanzaku",
+"sasakazari"
+],
+"q": "What did they write on the strip?",
+"a": "A wish",
+"no": [
+"Their name",
+"A poem"
+]
+},
+{
+"at": 2516,
+"id": "rp113",
+"ws": [
+"kuukoubasu",
+"kiihorudaa",
+"shoumeishashin",
+"koorimakura"
+],
+"q": "What did they buy as a souvenir?",
+"a": "A key ring",
+"no": [
+"Photos",
+"A pillow"
+]
+},
+{
+"at": 2532,
+"id": "rp114",
+"ws": [
+"shikisha",
+"hijoubukuro",
+"kyuukyuubako",
+"fuurin"
+],
+"q": "What did they put in the emergency bag?",
+"a": "A first-aid box",
+"no": [
+"A wind chime",
+"A TV"
+]
+},
+{
+"at": 2544,
+"id": "rp115",
+"ws": [
+"senkouhanabi",
+"kankokunori",
+"toppokki",
+"hachimaki"
+],
+"q": "What did they do at night?",
+"a": "Sparklers",
+"no": [
+"A race",
+"Karaoke"
+]
+},
+{
+"at": 2556,
+"id": "rp116",
+"ws": [
+"pankui",
+"mangetsu",
+"tsukimidango",
+"gaidobukku"
+],
+"q": "Who came first?",
+"a": "Yuta",
+"no": [
+"Kenji",
+"Mika"
+]
+},
+{
+"at": 2572,
+"id": "rp117",
+"ws": [
+"ryougae",
+"reimen",
+"jakkuoranta",
+"baasudeekeeki"
+],
+"q": "What did they eat at the airport?",
+"a": "Cold noodles",
+"no": [
+"Cake",
+"Pumpkin soup"
+]
+},
+{
+"at": 2588,
+"id": "rp118",
+"ws": [
+"mannenhitsu",
+"yudoufu",
+"koishi",
+"hataki"
+],
+"q": "What was lunch?",
+"a": "Simmered tofu",
+"no": [
+"Ramen",
+"Sushi"
+]
+},
+{
+"at": 2604,
+"id": "rp119",
+"ws": [
+"zoukin",
+"tonkotsuraamen",
+"kakuteru",
+"kagamimochi"
+],
+"q": "What did they drink?",
+"a": "Cocktails",
+"no": [
+"Sake",
+"Tea"
+]
+},
+{
+"at": 2624,
+"id": "rp120",
+"ws": [
+"hamaya",
+"suzuri",
+"onimen",
+"pengin"
+],
+"q": "What did they see at the aquarium?",
+"a": "Penguins",
+"no": [
+"Ogres",
+"Arrows"
+]
+},
+{
+"at": 2636,
+"id": "rp121",
+"ws": [
+"ketsuatsukei",
+"umeboshi",
+"hishimochi",
+"chirashizushi"
+],
+"q": "What does Grandma eat?",
+"a": "A pickled plum",
+"no": [
+"Sushi",
+"Rice cake"
+]
+},
+{
+"at": 2652,
+"id": "rp122",
+"ws": [
+"torinosu",
+"hanamidango",
+"jidoribou",
+"renrakuchou"
+],
+"q": "What was in the tree?",
+"a": "A bird’s nest",
+"no": [
+"A cat",
+"A kite"
+]
+},
+{
+"at": 2660,
+"id": "rp123",
+"ws": [
+"uwabaki",
+"zassou",
+"jouro",
+"kafunshou"
+],
+"q": "Why do they sneeze?",
+"a": "Hay fever",
+"no": [
+"A cold",
+"Dust"
+]
+},
+{
+"at": 2672,
+"id": "rp124",
+"ws": [
+"kangeikai",
+"asari",
+"shiohigari",
+"kashiwamochi"
+],
+"q": "What did they get?",
+"a": "Lots of clams",
+"no": [
+"Fish",
+"Seaweed"
+]
+},
+{
+"at": 2684,
+"id": "rp125",
+"ws": [
+"shibafu",
+"chouchou",
+"heyaboshi",
+"sentakubasami"
+],
+"q": "Why did they dry laundry indoors?",
+"a": "It was raining",
+"no": [
+"It was night",
+"No pegs"
+]
+},
+{
+"at": 2700,
+"id": "rp126",
+"ws": [
+"uedingukeeki",
+"mushikago",
+"ferii",
+"mugiwaraboushi"
+],
+"q": "How did they go to the island?",
+"a": "By ferry",
+"no": [
+"By plane",
+"By swimming"
+]
+},
+{
+"at": 2716,
+"id": "rp127",
+"ws": [
+"hiyashichuuka",
+"jiyuukenkyuu",
+"chikyuugi",
+"nekojarashi"
+],
+"q": "What did they look up on the globe?",
+"a": "Countries",
+"no": [
+"Mountains",
+"Cats"
+]
+},
+{
+"at": 2732,
+"id": "rp128",
+"ws": [
+"rentasaikuru",
+"noborizaka",
+"katorisenkou",
+"hocchikisu"
+],
+"q": "What did they light?",
+"a": "A mosquito coil",
+"no": [
+"A candle",
+"A fire"
+]
+},
+{
+"at": 2740,
+"id": "rp129",
+"ws": [
+"kopiiki",
+"sutokku",
+"tozanguchi",
+"higanbana"
+],
+"q": "What was in bloom?",
+"a": "Red spider lilies",
+"no": [
+"Cherry blossoms",
+"Sunflowers"
+]
+},
+{
+"at": 2752,
+"id": "rp130",
+"ws": [
+"doriru",
+"sansuu",
+"kouhoushi",
+"nootopasokon"
+],
+"q": "What is Yuta doing?",
+"a": "His arithmetic workbook",
+"no": [
+"Reading the newsletter",
+"Playing"
+]
+},
+{
+"at": 2764,
+"id": "rp131",
+"ws": [
+"shattaa",
+"donguri",
+"kurakkaa",
+"epuron"
+],
+"q": "What did they pick up in the park?",
+"a": "Acorns",
+"no": [
+"Leaves",
+"Pebbles"
+]
+},
+{
+"at": 2780,
+"id": "rp132",
+"ws": [
+"shuredda",
+"keeburukaa",
+"juzu",
+"mofuku"
+],
+"q": "What did they ride on the way back?",
+"a": "The cable car",
+"no": [
+"A bus",
+"A ferry"
+]
+},
+{
+"at": 2796,
+"id": "rp133",
+"ws": [
+"oukan",
+"kasutanetto",
+"hoosu",
+"karuta"
+],
+"q": "What did the child wear?",
+"a": "A paper crown",
+"no": [
+"A hat",
+"A mask"
+]
+},
+{
+"at": 2804,
+"id": "rp134",
+"ws": [
+"konro",
+"gondora",
+"rifuto",
+"tokkuri"
+],
+"q": "What did they warm?",
+"a": "Sake",
+"no": [
+"Soup",
+"Milk"
+]
+},
+{
+"at": 2820,
+"id": "rp135",
+"ws": [
+"zabuton",
+"hiiragi",
+"dohyou",
+"kakao"
+],
+"q": "What did they watch?",
+"a": "Sumo",
+"no": [
+"Baseball",
+"Kabuki"
+]
+},
+{
+"at": 2832,
+"id": "rp136",
+"ws": [
+"awadateki",
+"furoshiki",
+"kirihako",
+"toroffii"
+],
+"q": "What did they get?",
+"a": "A trophy",
+"no": [
+"A cake",
+"A box"
+]
+},
+{
+"at": 2848,
+"id": "rp137",
+"ws": [
+"kusudama",
+"dentaku",
+"shoowindou",
+"daiyamondo"
+],
+"q": "What did they think of the diamond?",
+"a": "Too expensive",
+"no": [
+"Cheap",
+"Ugly"
+]
+},
+{
+"at": 2864,
+"id": "rp138",
+"ws": [
+"kenbikyou",
+"suisou",
+"kyatatsu",
+"gapen"
+],
+"q": "What broke?",
+"a": "The pen nib",
+"no": [
+"The microscope",
+"The tank"
+]
+},
+{
+"at": 2876,
+"id": "rp139",
+"ws": [
+"sukecchibukku",
+"sansai",
+"puchipuchi",
+"nifuda"
+],
+"q": "What did they carry by hand?",
+"a": "The sketchbook",
+"no": [
+"The labels",
+"The greens"
+]
+},
+{
+"at": 2884,
+"id": "rp140",
+"ws": [
+"hikkoshisoba",
+"shougiban",
+"katatsumuri",
+"monosashi"
+],
+"q": "How long was the snail?",
+"a": "Five centimetres",
+"no": [
+"Ten centimetres",
+"One centimetre"
+]
+},
+{
+"at": 2896,
+"id": "rp141",
+"ws": [
+"sukuriintoon",
+"fuutou",
+"wataame",
+"yooyoo"
+],
+"q": "Where did Yuta send the manga?",
+"a": "To a publisher",
+"no": [
+"To a friend",
+"To school"
+]
+},
+{
+"at": 2908,
+"id": "rp142",
+"ws": [
+"mizuhiki",
+"sekijihyou",
+"binsen",
+"hishaku"
+],
+"q": "What did they make?",
+"a": "A seating chart",
+"no": [
+"A cake",
+"A dress"
+]
+},
+{
+"at": 2916,
+"id": "rp143",
+"ws": [
+"asagao",
+"tamoami",
+"eiyoudorinku",
+"aimasuku"
+],
+"q": "What did they catch?",
+"a": "River fish",
+"no": [
+"Butterflies",
+"Frogs"
+]
+},
+{
+"at": 2932,
+"id": "rp144",
+"ws": [
+"netachou",
+"gekkanshi",
+"boshitechou",
+"koura"
+],
+"q": "What did Aya draw?",
+"a": "A tortoise shell",
+"no": [
+"A baby",
+"A magazine"
+]
+},
+{
+"at": 2944,
+"id": "rp145",
+"ws": [
+"sukoppu",
+"sakazuki",
+"shiromuku",
+"kyandoru"
+],
+"q": "What did the bride wear?",
+"a": "A white bridal kimono",
+"no": [
+"A red dress",
+"A suit"
+]
+},
+{
+"at": 2956,
+"id": "rp146",
+"ws": [
+"napukin",
+"shirasagi",
+"shachihoko",
+"meishiire"
+],
+"q": "What was in the pond?",
+"a": "A white heron",
+"no": [
+"A fish ornament",
+"A duck"
+]
+},
+{
+"at": 2964,
+"id": "rp147",
+"ws": [
+"techou",
+"tanbarin",
+"puroguramu",
+"senteibasami"
+],
+"q": "What did the child play?",
+"a": "The tambourine",
+"no": [
+"The piano",
+"The drums"
+]
+},
+{
+"at": 2976,
+"id": "rp148",
+"ws": [
+"nekutaipin",
+"fakkusu",
+"deskuraito",
+"eiwajiten"
+],
+"q": "What is father sending?",
+"a": "A fax",
+"no": [
+"A letter",
+"An email"
+]
+},
+{
+"at": 2992,
+"id": "rp149",
+"ws": [
+"fukidashi",
+"bebiibeddo",
+"honyuubin",
+"kaitenisu"
+],
+"q": "Where is the baby?",
+"a": "In the cot",
+"no": [
+"In the bath",
+"On the chair"
+]
+},
+{
+"at": 3004,
+"id": "rp150",
+"ws": [
+"magunetto",
+"kanjiki",
+"irori",
+"sankakukin"
+],
+"q": "Why is their arm in a sling?",
+"a": "They broke it",
+"no": [
+"It is cold",
+"It is tired"
+]
+},
+{
+"at": 3020,
+"id": "rp151",
+"ws": [
+"kooribukuro",
+"kyoutaku",
+"meifuda",
+"gunbai"
+],
+"q": "What did the referee hold?",
+"a": "His fan",
+"no": [
+"An ice pack",
+"A whistle"
+]
+},
+{
+"at": 3028,
+"id": "rp152",
+"ws": [
+"chankonabe",
+"akapen",
+"chuurinjou"
+],
+"q": "What did they use to correct tests?",
+"a": "A red pen",
+"no": [
+"A pencil",
+"A computer"
+]
+},
+{
+"at": 3040,
+"id": "rp153",
+"ws": [
+"jinrikisha",
+"hashioki",
+"kurippu"
+],
+"q": "How did they see the town?",
+"a": "By rickshaw",
+"no": [
+"By bus",
+"On foot"
+]
+},
+{
+"at": 3052,
+"id": "rp154",
+"ws": [
+"shiori",
+"satetsu",
+"mushimegane",
+"gyuunyuubin"
+],
+"q": "What did they look at through the glass?",
+"a": "Iron sand",
+"no": [
+"A bug",
+"A map"
+]
+},
+{
+"at": 3060,
+"id": "rp155",
+"ws": [
+"hyoushigi",
+"kokubanfuki",
+"shikishi",
+"yunomi"
+],
+"q": "What did they write messages on?",
+"a": "An autograph board",
+"no": [
+"The blackboard",
+"A teacup"
+]
+},
+{
+"at": 3084,
+"id": "rp156",
+"ws": [
+"goban",
+"tenpan",
+"menbou",
+"kanchousen"
+],
+"q": "What will they do next week?",
+"a": "Ride the whirlpool boat",
+"no": [
+"Play go",
+"Bake cookies"
+]
+},
+{
+"at": 3104,
+"id": "rp157",
+"ws": [
+"kamome",
+"bui",
+"nukadoko",
+"mokugyo"
+],
+"q": "What did they hear at the temple?",
+"a": "The wooden drum",
+"no": [
+"Seagulls",
+"A bell"
+]
+},
+{
+"at": 3116,
+"id": "rp158",
+"ws": [
+"orin",
+"hagire",
+"fudeoki",
+"itoguruma"
+],
+"q": "What did Grandma make?",
+"a": "A bag",
+"no": [
+"A bell",
+"A brush"
+]
+},
+{
+"at": 3132,
+"id": "rp159",
+"ws": [
+"hanawa",
+"rokkaa",
+"sekizou",
+"mashumaro"
+],
+"q": "Where did they put their bags?",
+"a": "In a station locker",
+"no": [
+"At the temple",
+"In the car"
+]
+},
+{
+"at": 3140,
+"id": "rp160",
+"ws": [
+"rantan",
+"watabooshi",
+"kanzashi",
+"pikku"
+],
+"q": "What did they look for?",
+"a": "A guitar pick",
+"no": [
+"A hairpin",
+"A lantern"
+]
+},
+{
+"at": 3152,
+"id": "rp161",
+"ws": [
+"pankiri",
+"raketto",
+"shatoru",
+"taimaa"
+],
+"q": "How long was the timer?",
+"a": "Three minutes",
+"no": [
+"Ten minutes",
+"One hour"
+]
+},
+{
+"at": 3164,
+"id": "rp162",
+"ws": [
+"pointaa",
+"tasuki",
+"jokki"
+],
+"q": "What did they use in the presentation?",
+"a": "A laser pointer",
+"no": [
+"A sash",
+"A mug"
+]
+},
+{
+"at": 3172,
+"id": "rp163",
+"ws": [
+"oshibori",
+"konagusuri",
+"kanpou",
+"haribako"
+],
+"q": "Why did they get the sewing box?",
+"a": "A button came off",
+"no": [
+"To make a bag",
+"To find medicine"
+]
+},
+{
+"at": 3184,
+"id": "rp164",
+"ws": [
+"yutanpo",
+"saisenbako",
+"zenzai"
+],
+"q": "What did they eat at the shrine?",
+"a": "Red-bean soup",
+"no": [
+"Ramen",
+"Rice cakes"
+]
+},
+{
+"at": 3200,
+"id": "rp165",
+"ws": [
+"kurippuboodo",
+"sukeetogutsu",
+"housoushi",
+"kenshinhyou"
+],
+"q": "What did they rent?",
+"a": "Skates",
+"no": [
+"A clipboard",
+"A car"
+]
+},
+{
+"at": 3212,
+"id": "rp166",
+"ws": [
+"chuushaki",
+"makisu",
+"shamoji",
+"supottoraito"
+],
+"q": "Why did Yuta cry?",
+"a": "He saw the syringe",
+"no": [
+"He fell over",
+"He lost a toy"
+]
+},
+{
+"at": 3220,
+"id": "rp167",
+"ws": [
+"kanmuri",
+"yuusenseki",
+"amidana",
+"ekoo"
+],
+"q": "What did Aya show?",
+"a": "An ultrasound picture",
+"no": [
+"A crown",
+"Her bag"
+]
+},
+{
+"at": 3232,
+"id": "rp168",
+"ws": [
+"bebiifuku",
+"seifuku",
+"gakuseishou",
+"tenteki"
+],
+"q": "Where is Grandpa?",
+"a": "At the hospital",
+"no": [
+"At school",
+"At home"
+]
+},
+{
+"at": 3244,
+"id": "rp169",
+"ws": [
+"kunshou",
+"tegaminotaba",
+"kusari",
+"tenjikeesu"
+],
+"q": "What turned up in the cupboard?",
+"a": "A medal and letters",
+"no": [
+"A chain",
+"A display case"
+]
+},
+{
+"at": 3252,
+"id": "rp170",
+"ws": [
+"kenshuushiryou",
+"kamikoppu",
+"kubimakura",
+"yodarekake"
+],
+"q": "What stained the handout?",
+"a": "Coffee",
+"no": [
+"Rain",
+"Ink"
+]
+},
+{
+"at": 3264,
+"id": "rp171",
+"ws": [
+"tsurizao",
+"tsuribari",
+"hyoushoujou",
+"sensu8"
+],
+"q": "What did Yuta get as a reward?",
+"a": "A folding fan",
+"no": [
+"A fishing rod",
+"Money"
+]
+},
+{
+"at": 3276,
+"id": "rp172",
+"ws": [
+"pettokyarii",
+"esazara",
+"kuromoji",
+"mizuyoukan"
+],
+"q": "Where did they take the cat?",
+"a": "To the vet",
+"no": [
+"To the park",
+"To a café"
+]
+},
+{
+"at": 3292,
+"id": "rp173",
+"ws": [
+"bokusou",
+"gyuusha",
+"monohoshizao",
+"bebiibasu"
+],
+"q": "What did they feed the cows?",
+"a": "Hay",
+"no": [
+"Bread",
+"Rice"
+]
+},
+{
+"at": 3300,
+"id": "rp174",
+"ws": [
+"mobiiru",
+"sougankyou",
+"hyoukashiito",
+"shoruibako"
+],
+"q": "What did they watch birds with?",
+"a": "Binoculars",
+"no": [
+"A camera",
+"A mobile"
+]
+},
+{
+"at": 3312,
+"id": "rp175",
+"ws": [
+"shashintate",
+"gorufukurabu",
+"heddoraito",
+"echikettobukuro"
+],
+"q": "What did they use on the mountain road?",
+"a": "A sick bag",
+"no": [
+"A golf club",
+"A map"
+]
+},
+{
+"at": 3324,
+"id": "rp176",
+"ws": [
+"donou",
+"poritanku",
+"zekken",
+"undougutsu"
+],
+"q": "What did they do before the typhoon?",
+"a": "Stacked sandbags",
+"no": [
+"Ran a marathon",
+"Bought shoes"
+]
+},
+{
+"at": 3332,
+"id": "rp177",
+"ws": [
+"kakeibo8",
+"shakuyousho",
+"nyuujouken",
+"kurokaaten"
+],
+"q": "What did the friend write?",
+"a": "An IOU",
+"no": [
+"A letter",
+"A ticket"
+]
+},
+{
+"at": 3344,
+"id": "rp178",
+"ws": [
+"tsumiki",
+"tetsubin"
+],
+"q": "What is Yuta building?",
+"a": "A castle",
+"no": [
+"A kettle",
+"A house"
+]
+},
+{
+"at": 3360,
+"id": "rp179",
+"ws": [
+"yukimichi",
+"byoubu",
+"ozen"
+],
+"q": "How was dinner served?",
+"a": "On low tray tables",
+"no": [
+"In a box",
+"In the kitchen"
+]
+},
+{
+"at": 3372,
+"id": "rp180",
+"ws": [
+"noboribata",
+"sugoroku",
+"iwaibashi"
+],
+"q": "What did they play?",
+"a": "The board game",
+"no": [
+"Cards",
+"Football"
+]
+},
+{
+"at": 3380,
+"id": "rp181",
+"ws": [
+"sukeetorinku",
+"mimiate",
+"tenboudai",
+"mahoubin"
+],
+"q": "Where did they look at the town from?",
+"a": "The lookout",
+"no": [
+"The rink",
+"A train"
+]
+},
+{
+"at": 3392,
+"id": "rp182",
+"ws": [
+"suirishousetsu",
+"sutoppuwocchi",
+"nawatobi"
+],
+"q": "What does Yuta want?",
+"a": "To be timed skipping",
+"no": [
+"A book",
+"A new rope"
+]
+},
+{
+"at": 3404,
+"id": "rp183",
+"ws": [
+"korusetto",
+"zaisu",
+"erizabesukaraa"
+],
+"q": "What is the dog wearing?",
+"a": "A cone collar",
+"no": [
+"A brace",
+"A coat"
+]
+},
+{
+"at": 3420,
+"id": "rp184",
+"ws": [
+"bonbori",
+"sakurayu",
+"mejaa8"
+],
+"q": "What did they drink at the wedding?",
+"a": "Cherry blossom tea",
+"no": [
+"Sake",
+"Coffee"
+]
+},
+{
+"at": 3436,
+"id": "rp185",
+"ws": [
+"burashi8",
+"fudepen",
+"saijiki",
+"sakadaru"
+],
+"q": "What was the craftsman doing?",
+"a": "Scrubbing barrels",
+"no": [
+"Writing haiku",
+"Drinking sake"
+]
+},
+{
+"at": 3452,
+"id": "rp186",
+"ws": [
+"sugidama",
+"raburetaa"
+],
+"q": "What did Kenji hand Mika?",
+"a": "A love letter",
+"no": [
+"A cedar ball",
+"Sake"
+]
+},
+{
+"at": 3460,
+"id": "rp187",
+"ws": [
+"nekkuresu8",
+"shuriken8",
+"makimono8"
+],
+"q": "What did they buy?",
+"a": "A necklace",
+"no": [
+"A throwing star",
+"A scroll"
+]
+},
+{
+"at": 3476,
+"id": "rp188",
+"ws": [
+"kabutomushi",
+"nidanbeddo",
+"hazaadomappu"
+],
+"q": "What did Father check?",
+"a": "The evacuation site",
+"no": [
+"The beetle",
+"The bed"
+]
+},
+{
+"at": 3492,
+"id": "rp189",
+"ws": [
+"isshoumochi",
+"oshaburi8",
+"seri8",
+"emakimono"
+],
+"q": "What did Haru have in his mouth?",
+"a": "A dummy",
+"no": [
+"Rice cake",
+"Fish"
+]
+},
+{
+"at": 3508,
+"id": "rp190",
+"ws": [
+"doroon",
+"rimokon8"
+],
+"q": "Where was the drone?",
+"a": "In a cabbage field",
+"no": [
+"On the roof",
+"In a tree"
+]
+},
+{
+"at": 3520,
+"id": "rp191",
+"ws": [
+"kuzumochi",
+"orenjibesuto",
+"shaaree",
+"pinsetto"
+],
+"q": "What did they use to examine the fish?",
+"a": "Tweezers",
+"no": [
+"A ruler",
+"A knife"
+]
+},
+{
+"at": 3536,
+"id": "rp192",
+"ws": [
+"karaokebokkusu",
+"chawan8"
+],
+"q": "What is Mika making?",
+"a": "A bowl",
+"no": [
+"A song",
+"A cake"
+]
+},
+{
+"at": 3552,
+"id": "rp193",
+"ws": [
+"kureemu",
+"kashiori"
+],
+"q": "Why did Kenji go?",
+"a": "To apologise",
+"no": [
+"To sell",
+"To eat sweets"
+]
+},
+{
+"at": 3564,
+"id": "rp194",
+"ws": [
+"makijaku8",
+"mochuuhagaki"
+],
+"q": "What arrived in December?",
+"a": "A mourning postcard",
+"no": [
+"A tape measure",
+"A present"
+]
+},
+{
+"at": 3580,
+"id": "rp195",
+"ws": [
+"yudetamago8",
+"jirei",
+"dasshutsugeemu"
+],
+"q": "What does Kenji eat every morning?",
+"a": "A boiled egg",
+"no": [
+"Bread",
+"Rice"
+]
+},
+{
+"at": 3588,
+"id": "rp196",
+"ws": [
+"nyuugyuu",
+"chasen9",
+"shinkokusho9"
+],
+"q": "What is Kenji writing?",
+"a": "His tax return",
+"no": [
+"A recipe",
+"A letter"
+]
+},
+{
+"at": 3604,
+"id": "rp197",
+"ws": [
+"goshuin9"
+],
+"q": "What did they get?",
+"a": "A temple stamp",
+"no": [
+"A charm",
+"A book"
+]
+},
+{
+"at": 3620,
+"id": "rp198",
+"ws": [
+"yabusame",
+"yumiya9",
+"chokinbako9"
+],
+"q": "What did Yuta buy?",
+"a": "A fortune",
+"no": [
+"A bow",
+"A horse"
+]
+},
+{
+"at": 3636,
+"id": "rp199",
+"ws": [
+"chensoo",
+"genboku",
+"rakugaki9",
+"kappa9"
+],
+"q": "What will the wood become?",
+"a": "Mushroom logs",
+"no": [
+"Firewood",
+"A table"
+]
+},
+{
+"at": 3660,
+"id": "rp200",
+"ws": [
+"ochoko9",
+"yakitori9"
+],
+"q": "Who drank a lot?",
+"a": "Ms Ono",
+"no": [
+"Kenji",
+"Mr Mori"
+]
+},
+{
+"at": 3676,
+"id": "rp201",
+"ws": [
+"sango9",
+"heddohantaa",
+"inoshishi9"
+],
+"q": "What did Ms Ono turn down?",
+"a": "A headhunter’s offer",
+"no": [
+"Coral",
+"A boar"
+]
+},
+{
+"at": 3700,
+"id": "rp202",
+"ws": [
+"owabi9",
+"koban9",
+"intaan"
+],
+"q": "What did Kenji write?",
+"a": "A letter of apology",
+"no": [
+"A report",
+"A poem"
+]
+},
+{
+"at": 3724,
+"id": "rp203",
+"ws": [
+"shichou9",
+"suubako9"
+],
+"q": "What did they take from the hive?",
+"a": "Honey",
+"no": [
+"Wax",
+"Eggs"
+]
+},
+{
+"at": 3740,
+"id": "rp204",
+"ws": [
+"shouhinken9",
+"chuuhai9"
+],
+"q": "What did they turn down?",
+"a": "Gift vouchers",
+"no": [
+"Highballs",
+"A party"
+]
+},
+{
+"at": 3748,
+"id": "rp205",
+"ws": [
+"santa9"
+],
+"q": "What did Yuta get?",
+"a": "A telescope",
+"no": [
+"A bike",
+"A game"
+]
+},
+{
+"at": 3764,
+"id": "rp206",
+"ws": [
+"nippou9",
+"shoruidana9"
+],
+"q": "What do they hand in every day?",
+"a": "A daily report",
+"no": [
+"A shelf",
+"A rule"
+]
+},
+{
+"at": 3776,
+"id": "rp207",
+"ws": [
+"honmei9"
+],
+"q": "Who got the chocolate?",
+"a": "Mr Mori",
+"no": [
+"Kenji",
+"Ms Fujita"
+]
+},
+{
+"at": 3796,
+"id": "rp208",
+"ws": [
+"tanemaki9",
+"kareeraisu9",
+"jagaimo9"
+],
+"q": "Who made dinner?",
+"a": "Kenji",
+"no": [
+"Mika",
+"Yuta"
+]
+},
+{
+"at": 3812,
+"id": "rp209",
+"ws": [
+"kyuutoushitsu9",
+"magukappu9"
+],
+"q": "Whose mug was it?",
+"a": "Ms Ono’s",
+"no": [
+"Kenji’s",
+"Mr Mori’s"
+]
+},
+{
+"at": 3828,
+"id": "rp210",
+"ws": [
+"kuwanoha9",
+"mayu9"
+],
+"q": "What did the silkworms make?",
+"a": "Cocoons",
+"no": [
+"Leaves",
+"Silk shirts"
+]
+},
+{
+"at": 3856,
+"id": "rp211",
+"ws": [
+"dote9"
+],
+"q": "What happened to the field?",
+"a": "It flooded",
+"no": [
+"It burned",
+"It dried up"
+]
+},
+{
+"at": 3872,
+"id": "rp212",
+"ws": [
+"gasshuku9",
+"mizugi9",
+"hanamichi9"
+],
+"q": "What did they forget?",
+"a": "A swimsuit",
+"no": [
+"Boots",
+"A ticket"
+]
+},
+{
+"at": 3884,
+"id": "rp213",
+"ws": [
+"kumadori9",
+"yakatabune9",
+"garasukeesu9",
+"onseigaido9"
+],
+"q": "Where did they eat at night?",
+"a": "On a dinner boat",
+"no": [
+"At the museum",
+"At home"
+]
+},
+{
+"at": 3892,
+"id": "rp214",
+"ws": [
+"kuyakusho9",
+"konintodoke9"
+],
+"q": "What did they hand in?",
+"a": "A marriage registration",
+"no": [
+"A tax form",
+"A complaint"
+]
+},
+{
+"at": 3916,
+"id": "rp215",
+"ws": [
+"shirokuroshashin9"
+],
+"q": "What was found?",
+"a": "A black-and-white photo",
+"no": [
+"A letter",
+"A tool box"
+]
+},
+{
+"at": 3924,
+"id": "rp216",
+"ws": [
+"kanadoko9",
+"kyuukyuusha9",
+"kudamonokago9"
+],
+"q": "What did they call?",
+"a": "An ambulance",
+"no": [
+"A taxi",
+"The blacksmith"
+]
+},
+{
+"at": 3940,
+"id": "rp217",
+"ws": [
+"kurumaisu9"
+],
+"q": "Who gathered?",
+"a": "Everyone",
+"no": [
+"Only family",
+"Nobody"
+]
+}
+]
