@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { L, WORDS, STEPS, where } from '../src/data/content';
-import { REUSE, reuseCards } from '../src/reuse';
+import { REUSE, reuseCards, KANJI_AGAIN } from '../src/reuse';
+import { STEP_KANA } from '../src/data/content';
 
 describe('seen again: words come back after they are taught', () => {
   const step = new Map(WORDS.map((w) => [w.id, w.step - 1]));
@@ -19,5 +20,14 @@ describe('seen again: words come back after they are taught', () => {
   it('passages sit at chapter reviews, and every step with entries gets its cards', () => {
     for (const e of REUSE) if (!e.w) { const w = where(e.at); expect(w.i, e.id).toBe(w.count - 1); }
     for (const e of REUSE.slice(0, 50)) expect(reuseCards(e.at).length).toBeGreaterThan(0);
+  });
+  it('kanji seen again: a recorded sentence shows the kanji in kanji, after it is taught', () => {
+    expect(KANJI_AGAIN.length).toBeGreaterThan(300);
+    for (const e of KANJI_AGAIN) {
+      expect(L[e.id], e.id).toBeTruthy();
+      expect(L[e.id].chunks.some((c) => (c[2] ?? '').includes(e.k)), `${e.k} in ${e.id}`).toBe(true);
+      expect(STEP_KANA[e.at].includes(e.k), e.id).toBe(true);
+      expect(reuseCards(e.at).length).toBeGreaterThan(0);
+    }
   });
 });

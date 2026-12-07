@@ -22,11 +22,19 @@ export const playBtn = (fn: () => void, label = '▶', cls = '') => h('button', 
 /** Japanese with romaji under any chunk that has a letter the learner has not been taught. Taught letters are in ink. */
 /** Punctuation and symbols (。！?「」… and the like) are never letters to learn, so they never bring up romaji. */
 export const punct = (c: string) => !/[ぁ-ゖァ-ヺー\u3400-\u9fff々〆ヶ]/.test(c);
+/** Kanji the learner knows are shown in kanji (the chunk's third element, from scripts/kanjimix.py), so every taught kanji
+ * keeps coming back in later sentences, as in Genki. Tap the sentence to see it in kana. */
 export function rl(id: string): HTMLElement {
-  return h('div', { class: 'rl', lang: 'ja' }, ...L[id].chunks.map(([ja, ro]) => {
+  let kana = false;
+  const box = h('div', { class: 'rl', lang: 'ja' });
+  const draw = () => box.replaceChildren(...L[id].chunks.map(([ja, ro, kj]) => {
+    if (kj && !kana && [...kj].every((c) => !isKanji(c) || knows(c))) return h('span', { class: 'kj' }, h('span', { style: { flexDirection: 'row' } }, kj), h('small', { lang: 'en' }, ''));
     const all = [...ja].every((c) => knows(c) || punct(c));
     return h('span', null, h('span', { style: { flexDirection: 'row' } }, ...[...ja].map((c) => (knows(c) || punct(c) ? c : h('i', null, c)))), h('small', { lang: 'en' }, all ? '' : ro));
   }));
+  draw();
+  if (L[id].chunks.some((c) => c[2])) { box.title = 'Tap to see it in kana'; box.onclick = () => { kana = !kana; draw(); }; }
+  return box;
 }
 const audioRow = (id: string) => h('div', { class: 'row c' }, playBtn(() => sayLine(id)), playBtn(() => sayLine(id, 'f', true), '½'));
 
