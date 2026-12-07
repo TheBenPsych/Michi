@@ -20,10 +20,12 @@ export const practise = (c: Card): Card => ({ ...c, item: undefined, learn: c.it
 
 export const playBtn = (fn: () => void, label = '▶', cls = '') => h('button', { class: `play ${cls}`, 'aria-label': label === '▶' ? 'Play' : 'Play slowly', onclick: fn }, label);
 /** Japanese with romaji under any chunk that has a letter the learner has not been taught. Taught letters are in ink. */
+/** Punctuation and symbols (。！?「」… and the like) are never letters to learn, so they never bring up romaji. */
+export const punct = (c: string) => !/[ぁ-ゖァ-ヺー\u3400-\u9fff々〆ヶ]/.test(c);
 export function rl(id: string): HTMLElement {
   return h('div', { class: 'rl', lang: 'ja' }, ...L[id].chunks.map(([ja, ro]) => {
-    const all = [...ja].every((c) => knows(c) || /[。、？！]/.test(c));
-    return h('span', null, h('span', { style: { flexDirection: 'row' } }, ...[...ja].map((c) => (knows(c) || /[。、？！]/.test(c) ? c : h('i', null, c)))), h('small', { lang: 'en' }, all ? '' : ro));
+    const all = [...ja].every((c) => knows(c) || punct(c));
+    return h('span', null, h('span', { style: { flexDirection: 'row' } }, ...[...ja].map((c) => (knows(c) || punct(c) ? c : h('i', null, c)))), h('small', { lang: 'en' }, all ? '' : ro));
   }));
 }
 const audioRow = (id: string) => h('div', { class: 'row c' }, playBtn(() => sayLine(id)), playBtn(() => sayLine(id, 'f', true), '½'));
@@ -419,7 +421,7 @@ export const buildLine = (id: string, pool: string[], item?: string): Card => ({
     const tiles = shuffle([...want, ...extra]);
     let built: string[][] = [], locked = false;
     const line = h('div', { class: 'built jp', lang: 'ja', 'aria-live': 'polite' });
-    const tileEl = (c: string[]) => h('span', { style: { display: 'inline-flex', flexDirection: 'column', alignItems: 'center' } }, c[0], [...c[0]].every((k) => knows(k) || /[。、]/.test(k)) ? null : h('small', { lang: 'en', style: { fontSize: '.6em', color: 'var(--muted)' } }, c[1]));
+    const tileEl = (c: string[]) => h('span', { style: { display: 'inline-flex', flexDirection: 'column', alignItems: 'center' } }, c[0], [...c[0]].every((k) => knows(k) || punct(k)) ? null : h('small', { lang: 'en', style: { fontSize: '.6em', color: 'var(--muted)' } }, c[1]));
     const draw = () => line.replaceChildren(...built.map(tileEl));
     const grid = h('div', { class: 'tiles' });
     tiles.forEach((c) => {
@@ -494,11 +496,11 @@ export const usable = (id: string) => !!L[id] && L[id].chunks.length >= 2 && L[i
 /** Which chunk of a line to blank: a particle or ending first (the grammar), else a word. */
 export function gapAt(id: string, n = 1, typed = false): number[] {
   const ch = L[id].chunks, idx = ch.map((_, i) => i).filter((i) => !typed || kanaOnly(ch[i][0]));
-  const k = (i: number) => ch[i][0].replace(/[。、？]/g, '');
+  const k = (i: number) => ch[i][0].replace(/[。、？?!！]/g, '');
   const core = idx.filter((i) => i > 0 && CORE.has(k(i))), end = idx.filter((i) => i > 0 && !core.includes(i) && PARTICLES.has(k(i))), rest = idx.filter((i) => !core.includes(i) && !end.includes(i));
   return [...shuffle(core), ...shuffle(end), ...shuffle(rest)].slice(0, Math.min(n, Math.max(1, ch.length - 1))).sort((a, b) => a - b);
 }
-const clean = (s: string) => s.replace(/[。、？！]/g, '');
+const clean = (s: string) => s.replace(/[。、？！?!]/g, '');
 export const normRo = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̄]/g, '').replace(/[^a-z]/g, '');
 /** True when a typed answer matches a chunk: the kana itself, its romaji, or a common romaji spelling. */
 export const gapOk = (chunk: string[], typed: string) => {
@@ -509,7 +511,7 @@ export const gapOk = (chunk: string[], typed: string) => {
   const longs = (s: string) => s.replace(/ou/g, 'o').replace(/uu/g, 'u').replace(/aa/g, 'a').replace(/ii/g, 'i').replace(/ee/g, 'e').replace(/oo/g, 'o');
   return tn === ro || longs(tn) === longs(ro) || (kanaOnly(clean(chunk[0])) && romajiOk(clean(chunk[0]), t));
 };
-export const chunkEl = (c: string[]) => h('span', { style: { display: 'inline-flex', flexDirection: 'column', alignItems: 'center' } }, c[0], [...c[0]].every((k) => knows(k) || /[。、？！]/.test(k)) ? null : h('small', { lang: 'en', style: { fontSize: '.6em', color: 'var(--muted)' } }, c[1]));
+export const chunkEl = (c: string[]) => h('span', { style: { display: 'inline-flex', flexDirection: 'column', alignItems: 'center' } }, c[0], [...c[0]].every((k) => knows(k) || punct(k)) ? null : h('small', { lang: 'en', style: { fontSize: '.6em', color: 'var(--muted)' } }, c[1]));
 /** Fill the gap(s). `item` is graded on the whole card (all blanks right). */
 export const fillGap = (id: string, pool: string[], item: string | undefined, tier: GapTier): Card => ({
   item,
