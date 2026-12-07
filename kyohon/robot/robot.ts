@@ -4,7 +4,7 @@ const heard: string[] = [];
 const realFetch = window.fetch.bind(window);
 window.fetch = (async (u: RequestInfo | URL, init?: RequestInit) => {
   const s = String(u);
-  if (/voice\/|kana\/.*\.mp3/.test(s)) { heard.push(s); return new Response(null, { status: 404 }); }
+  if (/voice\/|kana\/.*\.(mp3|ogg)/.test(s)) { heard.push(s); return new Response(null, { status: 404 }); }
   return realFetch(u, init);
 }) as typeof fetch;
 (window as any).AudioContext = class { currentTime = 0; resume() { return Promise.resolve(); } decodeAudioData() { return Promise.reject(); } createGain() { return { gain: { value: 1, setValueAtTime() {}, linearRampToValueAtTime() {} }, connect() {} }; } createBufferSource() { return { connect() {}, start() {}, stop() {} }; } get destination() { return {}; } get state() { return 'running'; } };

@@ -66,7 +66,10 @@ def finish(src, out, tempo=None):
     af = ("silenceremove=start_periods=1:start_threshold=-55dB:start_silence=0.03,areverse,"
           "silenceremove=start_periods=1:start_threshold=-55dB:start_silence=0.08,areverse,"
           + (f"atempo={tempo}," if tempo else "") + f"adelay={int(LEAD * 1000)}:all=1,apad=pad_dur={TAIL}")
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-af", af, "-ac", "1", "-ar", "24000", "-b:a", "64k", out], check=True)
+    # Line clips are Ogg Opus at 32 kb/s (clear speech at half the size of the old 64 kb/s mp3s: the app must stay under
+    # GitHub's 2 GB release-file limit). Kana clips stay mp3.
+    enc = ["-c:a", "libopus", "-b:a", "32k", "-application", "audio"] if out.endswith(".ogg") else ["-ar", "24000", "-b:a", "64k"]
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-af", af, "-ac", "1", *enc, out], check=True)
 
 SEM = asyncio.Semaphore(6)
 async def tts(text, voice, rate, pitch, out):
@@ -93,7 +96,8 @@ async def record(name, outdir, text, alt, kind, man, report):
     """Record one item (normal + slow). alt = the kana reading, used if the kanji text is read another way."""
     rn, rs, pitch = RATES[kind]; voice = VOICES["m" if kind in ("m", "mq") else "f"]
     sig = f"{PIPE}|{voice}|{rn}|{rs}|{pitch}|{text}|{alt}"
-    out, slow = f"{outdir}/{name}.mp3", f"{outdir}/{name}-s.mp3"
+    ext = "ogg" if outdir.endswith("voice") else "mp3"
+    out, slow = f"{outdir}/{name}.{ext}", f"{outdir}/{name}-s.{ext}"
     if man.get(name) == sig and os.path.exists(out) and os.path.exists(slow): return
     raw = await tts(text, voice, rn, pitch, f"{TMP}/{name}.n.mp3"); used = text
     if alt and alt != text:
@@ -132,7 +136,7 @@ async def main():
     later = []
     for key, l in lines.items():
         for v in l["voices"]:
-            n = f"{key}-{v}"; keep_v |= {f"{n}.mp3", f"{n}-s.mp3"}
+            n = f"{key}-{v}"; keep_v |= {f"{n}.ogg", f"{n}-s.ogg"}
             if word(l) and len(l["chunks"]) <= 2:
                 # A single word in kanji is checked against its kana reading (月 alone can come out as "getsu").
                 alt = say(l["ja"]) if KANJI.search(l["tts"]) and not KANJI.search(l["ja"]) else None
@@ -151,7 +155,9 @@ async def main():
     await run([record(n, "public/voice", fix_readings(say(l["tts"])), None, v, man, report) for n, l, v in later])
     for d, keep in (("public/voice", keep_v), ("public/kana", keep_k)):
         for f in os.listdir(d):
-            if f.endswith(".mp3") and f not in keep: os.remove(f"{d}/{f}"); man.pop(f[:-4], None)
+            if f.endswith((".mp3", ".ogg")) and f not in keep:
+                os.remove(f"{d}/{f}")
+                if not ({f"{f[:-4]}.ogg", f"{f[:-4]}.mp3"} & keep): man.pop(f[:-4], None)  # an old mp3 of a kept clip keeps its entry
     json.dump(man, open(MANIFEST, "w"), ensure_ascii=False, indent=0, sort_keys=True)
     # Sound-alike pairs must sound clearly different. Measured for pairs where one letter is a bare vowel (え/へ: the
     # breath at the start must be there). Consonant pairs (か/が, す/つ) differ in a few milliseconds this measure cannot see.
