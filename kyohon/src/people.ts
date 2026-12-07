@@ -50,11 +50,15 @@ function draw(c: Look, key: string, expr: Expr, wave: boolean, arms: Arms = {}):
   if (c.acc === 'lanyard') g += '<path d="M48 100 L60 124 L72 100" fill="none" stroke="#3F6FD8" stroke-width="2.4"/><rect x="54" y="122" width="12" height="15" rx="2" fill="#FFF"/>';
   if (c.acc === 'kimono') g += '<path d="M48 100 L68 140 M72 100 L58 122" stroke="#FFF" stroke-width="4" fill="none"/><rect x="34" y="126" width="54" height="10" fill="#C9A56B"/>';
   if (c.acc === 'bag') g += '<path d="M42 102 L84 146" stroke="#7A4A2E" stroke-width="3.2" fill="none"/><rect x="78" y="140" width="22" height="18" rx="5" fill="#E3B067"/>';
-  // Arms end at a hand; a target moves the hand there (box coordinates), bending gently outwards at the elbow.
-  const arm = (sx: number, sy: number, hx: number, hy: number, out: number, cls = '', col = c.top) => {
-    const mx = (sx + hx) / 2, my = (sy + hy) / 2, dx = hx - sx, dy = hy - sy, len = Math.hypot(dx, dy) || 1;
-    const cx = mx + (-dy / len) * out * Math.min(14, len / 4), cy = my + (dx / len) * out * Math.min(14, len / 4);
-    return `<g${cls ? ` class="${cls}"` : ''}><path d="M${sx} ${sy} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${hx.toFixed(1)} ${hy.toFixed(1)}" stroke="${col}" stroke-width="13" stroke-linecap="round" fill="none"/><circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="7" fill="${c.skin}"/></g>`;
+  // Arms have an upper arm and a forearm of fixed length, bending outwards at the elbow. A target moves the hand towards it (box
+  // coordinates); a target out of reach leaves the arm straight, pointing at it, instead of stretching it.
+  const arm = (sx: number, sy: number, tx: number, ty: number, out: number, cls = '', col = c.top) => {
+    const SEG = 23, reach = 2 * SEG - 1;
+    let dx = tx - sx, dy = ty - sy, len = Math.hypot(dx, dy) || 1;
+    if (len > reach) { dx *= reach / len; dy *= reach / len; len = reach; }
+    const hx = sx + dx, hy = sy + dy, bend = Math.sqrt(Math.max(0, SEG * SEG - (len * len) / 4));
+    const ex = sx + dx / 2 + (-dy / len) * out * bend, ey = sy + dy / 2 + (dx / len) * out * bend;
+    return `<g${cls ? ` class="${cls}"` : ''}><path d="M${sx} ${sy} L${ex.toFixed(1)} ${ey.toFixed(1)} L${hx.toFixed(1)} ${hy.toFixed(1)}" stroke="${col}" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="7.5" fill="${c.skin}"/></g>`;
   };
   // Hands in front of the body are drawn after it; the other arm is drawn first.
   const front = (a?: [number, number]) => !!a && a[0] > 30 && a[0] < 90 && a[1] > 100;
