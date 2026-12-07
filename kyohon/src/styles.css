@@ -466,7 +466,8 @@ kbd{font-family:var(--en);font-size:.72rem;font-weight:600;padding:1px 7px;borde
 .vf{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .vf div{background:var(--raise);border-radius:14px;box-shadow:var(--sh);text-align:center;padding:8px 4px 6px}
 .vf b{display:block;font-weight:400;font-size:2.4rem;line-height:1.3}
-.vf.w b{font-size:1.35rem;line-height:1.8;white-space:nowrap}
+.vf.w{grid-template-columns:repeat(2,minmax(0,1fr))}
+.vf.w b{font-size:1.3rem;line-height:1.8;overflow-wrap:anywhere}
 .vf small{font-size:.72rem;color:var(--muted)}
 .vbase{text-align:center}.vbase small{display:block;font-size:.78rem;color:var(--muted)}
 .vword{font-size:3rem;line-height:1.3;text-align:center;white-space:nowrap;margin:6px 0}
