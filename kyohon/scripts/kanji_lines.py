@@ -41,26 +41,37 @@ def roma(kana, particle=False):
         out.append(c); i += 1
     return ''.join(out)
 
+# readings sudachi gets wrong in everyday sentences
+READ = {'何も': 'なにも', '一日中': 'いちにちじゅう'}
 GLUE = ('助詞', '助動詞', '接尾辞', '補助記号')
 def line(tts, en, voice):
     toks = list(T.tokenize(tts))
-    chunks, cur = [], None
-    for m in toks:
+    chunks, cur, brk, prev_s = [], None, False, ''
+    for ti, m in enumerate(toks):
         s, pos = m.surface(), m.part_of_speech()
         k = s
+        nxt = toks[ti + 1].surface() if ti + 1 < len(toks) else ''
         if K.search(s):
             r, a, b = hira(m.reading_form()), 0, len(s)
             while a < len(s) and not K.search(s[a]): a += 1
             while b > a and not K.search(s[b - 1]): b -= 1
             k = s[:a] + r[a:len(r) - (len(s) - b)] + s[b:] if len(r) > len(s) - (b - a) else r
-        noun = pos[0] in ('名詞', '接頭辞') and cur is not None and cur[2] in ('名詞', '接頭辞') and not cur[1][-1][1]
-        glue = noun or pos[0] in GLUE or (pos[0] == '動詞' and pos[1] == '非自立可能' and cur and cur[2] == '動詞') or (cur and pos[0] == '動詞' and cur[3])
-        if cur is None or (not glue):
-            cur = [k, [], pos[0], False]; chunks.append(cur)
+            k = READ.get(s, k)
+            if s == '何' and nxt[:1] in ('も', 'を', 'か', 'が'): k = 'なに'
+            if s == '中' and prev_s in ('一日', '一年', '世界', '一晩', '日本'): k = 'じゅう'
+        opening = s in ('「', '『', '（', '(')
+        if cur is not None and cur[2] == 'open':
+            cur[0] += k; cur[2] = pos[0]; cur[1].append((k, False, False)); continue
+        noun = pos[0] in ('名詞', '接頭辞') and cur is not None and cur[2] in ('名詞', '接頭辞') and not cur[1][-1][1] and bool(re.search(r'[\u3400-\u9fffァ-ヶ]', prev_s))
+        glue = not brk and not opening and (noun or pos[0] in GLUE or (pos[0] == '動詞' and pos[1] == '非自立可能' and cur and cur[2] == '動詞'))
+        if cur is None or not glue:
+            cur = [k, [], 'open' if opening else pos[0], False]; chunks.append(cur)
         else:
             cur[0] += k
             if noun: cur[2] = pos[0]
         cur[1].append((k, pos[0] == '助詞' and pos[1] != '接続助詞', s in ('です', 'でし')))
+        prev_s = s
+        brk = s in ('、', '。', '！', '？', '!', '?')
     out = []
     for c in chunks:
         segs = []

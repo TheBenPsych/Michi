@@ -2,7 +2,8 @@
  * sentence a few chapters on and in a short reading passage at a chapter review (src/data/reuse.json). */
 import R from './data/reuse.json';
 import KA from './data/kanjiagain.json';
-import { L, STEP_KANA, STEPS } from './data/content';
+import GA from './data/grammaragain.json';
+import { L, STEP_KANA, STEPS, GRAMMAR } from './data/content';
 import { KANJI } from './data/kana';
 import { Card } from './engine';
 import { choose, rl, pick } from './cards';
@@ -45,6 +46,23 @@ const kanjiCard = (e: KEntry): Card => {
     ok: `Correct. ${L[e.id].en}`, no: `It means: ${L[e.id].en} (${L[e.id].ja})` });
 };
 
+/** Grammar seen again (src/data/grammaragain.json, scripts/grammaragain.py): N3-N1 grammar, adverbs and sound words that
+ * would otherwise rarely appear after their lesson come back in a new sentence about 40 steps later. */
+interface GEntry { id: string; g: string }
+const gStep = new Map<string, number>();
+STEPS.forEach((s, i) => s.items.forEach((x) => { if (x.startsWith('g:') && !gStep.has(x)) gStep.set(x, i); }));
+export const GRAMMAR_AGAIN = (GA as GEntry[]).filter((e) => gStep.has(`g:${e.g}`)).map((e) => ({ ...e, at: Math.min(gStep.get(`g:${e.g}`)! + 40, STEPS.length - 1) }));
+const GBY = new Map<number, GEntry[]>();
+for (const e of GRAMMAR_AGAIN) { const a = GBY.get(e.at) ?? []; a.push(e); GBY.set(e.at, a); }
+const gTitle = new Map(GRAMMAR.map((g) => [g.id, g.title]));
+const grammarCard = (e: GEntry): Card => {
+  const others = pick(GRAMMAR_AGAIN.filter((x) => x.id !== e.id && L[x.id].en !== L[e.id].en), 2).map((x) => x.id);
+  return choose({ item: `g:${e.g}`, tag: 'listen', cols: 1, prompt: 'Listen and read. What does it mean?',
+    note: { title: 'Grammar seen again', text: gTitle.get(e.g) ?? '' },
+    audio: () => sayLine(e.id, voice(e.id)), pre: () => rl(e.id),
+    opts: [{ label: L[e.id].en, ok: true }, ...others.map((x) => ({ label: L[x].en }))], ok: `Correct. ${L[e.id].en}`, no: `It means: ${L[e.id].en}` });
+};
+
 /** The seen-again cards for step n (0-based), shown at the start of the step. */
-export const reuseCards = (n: number): Card[] => [...(BY.get(n) ?? []).map((e) => (e.w ? sentence(e) : passage(e))), ...(KBY.get(n) ?? []).map(kanjiCard)];
+export const reuseCards = (n: number): Card[] => [...(BY.get(n) ?? []).map((e) => (e.w ? sentence(e) : passage(e))), ...(KBY.get(n) ?? []).map(kanjiCard), ...(GBY.get(n) ?? []).map(grammarCard)];
 export const REUSE = R as Entry[];
