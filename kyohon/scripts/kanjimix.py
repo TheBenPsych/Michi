@@ -13,11 +13,16 @@ L = json.load(open(P, encoding='utf-8'))
 
 def segs(tts):
     """(surface, kana) pieces for the tts: kana pieces as they are, kanji words with sudachi's reading."""
-    out = []
-    for m in T.tokenize(tts):
+    out, toks = [], list(T.tokenize(tts))
+    for ti, m in enumerate(toks):
         s = m.surface()
         if not K.search(s): out.append((s, s)); continue
         r = m.reading_form()
+        # same fixes as scripts/kanji_lines.py
+        nxt, prv = (toks[ti + 1].surface() if ti + 1 < len(toks) else ''), (toks[ti - 1].surface() if ti else '')
+        if s == '何' and nxt[:1] in ('も', 'を', 'か', 'が'): r = 'なに'
+        if s == '中' and prv in ('一日', '一年', '世界', '一晩', '日本'): r = 'じゅう'
+        r = {'何も': 'なにも'}.get(s, r)
         # split okurigana off both ends so only the kanji core needs the dictionary reading
         a = 0
         while a < len(s) and not K.search(s[a]): a += 1

@@ -72,7 +72,7 @@ function notesPanel(notes: () => Node[], testing: boolean) {
   return aside;
 }
 
-export function runSession(o: { cards: Card[]; start?: number; onPos?: (i: number) => void; onDone: (s: Stats) => void; onExit: () => void; notes?: () => Node[] }) {
+export function runSession(o: { cards: Card[]; start?: number; /** A test: a missed card does not come back. */ noRetry?: boolean; onPos?: (i: number) => void; onDone: (s: Stats) => void; onExit: () => void; notes?: () => Node[] }) {
   const queue = [...o.cards], total = queue.length, stats: Stats = { asked: 0, right: 0, missed: [] };
   let i = Math.min(o.start ?? 0, Math.max(0, total - 1));
   const draw = () => {
@@ -89,14 +89,14 @@ export function runSession(o: { cards: Card[]; start?: number; onPos?: (i: numbe
       mark(ok) {
         sfx(ok ? 'good' : 'bad');
         if (card.item && !card.retry) { grade(card.item, ok); stats.asked++; if (ok) stats.right++; else if (!stats.missed.includes(card.item)) stats.missed.push(card.item); }
-        if (!ok) queue.splice(Math.min(i + 3, queue.length), 0, { ...card, retry: true });
+        if (!ok && !o.noRetry) queue.splice(Math.min(i + 3, queue.length), 0, { ...card, retry: true });
         run.next();
       },
       answer(ok, msg, opt = {}) {
         sfx(ok ? 'good' : 'bad');
         let clone: Card | null = null;
         if (card.item && !card.retry) { grade(card.item, ok); stats.asked++; if (ok) stats.right++; else if (!stats.missed.includes(card.item)) stats.missed.push(card.item); }
-        if (!ok) { clone = { ...card, retry: true }; queue.splice(Math.min(i + 3, queue.length), 0, clone); }
+        if (!ok && !o.noRetry) { clone = { ...card, retry: true }; queue.splice(Math.min(i + 3, queue.length), 0, clone); }
         // The answer rises from the bottom with the Next button inside it, so the thumb never moves.
         clearSheet();
         ft.classList.add('sheet', ok ? 'ok' : 'no');

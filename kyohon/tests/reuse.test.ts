@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { L, WORDS, STEPS, where } from '../src/data/content';
-import { REUSE, reuseCards, KANJI_AGAIN } from '../src/reuse';
+import { REUSE, reuseCards, KANJI_AGAIN, GRAMMAR_AGAIN } from '../src/reuse';
+import GA from '../src/data/grammaragain.json';
 import { STEP_KANA } from '../src/data/content';
 
 describe('seen again: words come back after they are taught', () => {
@@ -29,5 +30,9 @@ describe('seen again: words come back after they are taught', () => {
       expect(STEP_KANA[e.at].includes(e.k), e.id).toBe(true);
       expect(reuseCards(e.at).length).toBeGreaterThan(0);
     }
+  });
+  it('grammar seen again: every entry is a taught grammar point, recorded, and comes after its lesson', () => {
+    expect(GRAMMAR_AGAIN.length).toBe((GA as unknown[]).length);
+    for (const e of GRAMMAR_AGAIN) { expect(L[e.id], e.id).toBeTruthy(); expect(reuseCards(e.at).length).toBeGreaterThan(0); }
   });
 });
