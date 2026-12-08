@@ -11,6 +11,7 @@ import { writePad } from './pad';
 import { canListen, listenJa, heardWord } from './speech';
 import { DEVICE, desktop } from './desk';
 import { savedQuiz } from './shelf';
+import { wordPitch } from './pitch';
 
 export const shuffle = <T>(a: T[]): T[] => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 export const pick = <T>(a: T[], n: number) => shuffle(a).slice(0, n);
@@ -194,7 +195,7 @@ export const meetWord = (id: string, n?: [number, number]): Card => ({
     const all = [...L[id].ja].every(knows), sc = word(id).scene, kj = L[id].tts.replace(/[。、]/g, '');
     // A word-bank word has no picture: show its kanji spelling once every kanji in it is taught.
     const kanji = !sc && kj !== L[id].ja && [...kj].some(isKanji) && [...kj].every((c) => !isKanji(c) || knows(c)) ? h('p', { class: 'p c jp', lang: 'ja' }, kj) : null;
-    body.append(sc ? ill(sc) : h('p', { class: 'ey c' }, 'Word bank'), all ? h('div', { class: 'kbig jp two', lang: 'ja' }, L[id].ja) : rl(id), ...(kanji ? [kanji] : []), h('p', { class: 'p c' }, h('b', null, L[id].en)), audioRow(id),
+    body.append(sc ? ill(sc) : h('p', { class: 'ey c' }, 'Word bank'), all ? h('div', { class: 'kbig jp two', lang: 'ja' }, L[id].ja) : rl(id), ...(all && wordPitch(id) ? [wordPitch(id)!] : []), ...(kanji ? [kanji] : []), h('p', { class: 'p c' }, h('b', null, L[id].en)), audioRow(id),
       h('p', { class: 'hint c' }, 'Listen, then say it aloud.'));
     sayLine(id); meet(`w:${id}`);
     run.footer('I said it', run.next);

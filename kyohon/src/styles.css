@@ -637,3 +637,11 @@ small.who{color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-sp
 .doc-label{border:2px dashed color-mix(in srgb,var(--ink) 35%,transparent);box-shadow:none;max-width:340px;align-self:center;width:100%}
 .doc-label .dhead{font-weight:700}
 .doc-board .dlines,.doc-notice .dlines{padding-left:1.1em;margin:0}
+.pa{display:inline-flex;font-family:var(--jp);font-size:1.05rem;line-height:1.5;padding-top:6px}
+.pa.big{font-size:1.35rem}
+.pa span{position:relative;padding:3px 1px 0;border-top:2px solid transparent}
+.pa .hi{border-top-color:var(--accent)}
+.pa .up::before,.pa .dn::after{content:'';position:absolute;top:-2px;height:.5em;border-left:2px solid var(--accent)}
+.pa .up::before{left:-1px}
+.pa .dn::after{right:-1px}
+.pa .pt{color:var(--muted);opacity:.55}
