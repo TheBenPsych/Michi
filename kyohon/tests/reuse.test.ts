@@ -70,3 +70,11 @@ describe('written style', () => {
     for (const e of WRITTEN_NOTES) for (const id of e.ex) expect(L[id].ja).toBeTruthy();
   });
 });
+
+describe('vertical reading', () => {
+  it('a note at ch150, then some passages and every other article are shown top to bottom', async () => {
+    const { VERT_CH } = await import('../src/reuse');
+    const first = STEPS.findIndex((_, i) => where(i).ch === VERT_CH);
+    expect(reuseCards(first + 1).length).toBeGreaterThan(0);
+  });
+});

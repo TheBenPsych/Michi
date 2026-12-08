@@ -6,7 +6,8 @@ import GA from './data/grammaragain.json';
 import { L, STEP_KANA, STEPS, GRAMMAR, CHAPTERS } from './data/content';
 import CU from './data/culture.json';
 import { h } from './ui';
-import { KANJI } from './data/kana';
+import { KANJI, isKanji } from './data/kana';
+import { knows } from './store';
 import { Card } from './engine';
 import { choose, rl, pick, playBtn, voiceOf } from './cards';
 import SC from './data/shortcuts.json';
@@ -14,6 +15,7 @@ import WR from './data/written.json';
 import { sayLine } from './audio';
 
 interface Entry { at: number; id: string; w?: string; ws?: string[]; q?: string; a?: string; no?: string[] }
+export const REUSE = R as Entry[];
 const BY = new Map<number, Entry[]>();
 for (const e of R as Entry[]) { const a = BY.get(e.at) ?? []; a.push(e); BY.set(e.at, a); }
 const SENTS = (R as Entry[]).filter((e) => e.w).map((e) => e.id);
@@ -27,9 +29,22 @@ const sentence = (e: Entry): Card => {
     audio: () => sayLine(e.id, voice(e.id)), pre: () => rl(e.id),
     opts: [{ label: L[e.id].en, ok: true }, ...others.map((x) => ({ label: L[x].en }))], ok: `Correct. ${L[e.id].en}`, no: `It means: ${L[e.id].en}` });
 };
+/** Vertical reading (tategaki), taught at ch150: the passage in columns, top to bottom and right to left, in a book font.
+ * Same text as rl() (kanji once known). Tap to switch to the usual left-to-right view and back. */
+export const VERT_CH = 150;
+export function tate(id: string): HTMLElement {
+  let flat = false;
+  const box = h('div', null);
+  const text = () => L[id].chunks.map(([ja, , kj]) => (kj && [...kj].every((c) => !isKanji(c) || knows(c)) ? kj : ja)).join('');
+  const draw = () => box.replaceChildren(flat ? rl(id) : h('div', { class: 'tate', lang: 'ja', title: 'Tap to read it left to right' }, text()),
+    h('p', { class: 'hint' }, flat ? '' : 'Top to bottom, starting on the right. Tap the text to read it left to right.'));
+  draw(); box.onclick = () => { flat = !flat; draw(); };
+  return box;
+}
+const vertical = (e: Entry) => e.at >= chFirst[VERT_CH] && REUSE.filter((x) => !x.w && x.at >= chFirst[VERT_CH]).indexOf(e) % 3 === 0;
 const passage = (e: Entry): Card => choose({ tag: 'read', cols: 1, prompt: `Read and listen. ${e.q}`,
   note: { title: 'Words from before', text: words(e.ws ?? []) },
-  audio: () => sayLine(e.id, voice(e.id)), pre: () => rl(e.id),
+  audio: () => sayLine(e.id, voice(e.id)), pre: () => (vertical(e) ? tate(e.id) : rl(e.id)),
   opts: [{ label: e.a!, ok: true }, ...(e.no ?? []).map((label) => ({ label }))], ok: `Correct. ${e.a}.`, no: `It was: ${e.a}. ${L[e.id].en}` });
 
 /** Kanji seen again (src/data/kanjiagain.json, scripts/kanjiagain.py): kanji the course would otherwise show in only a
@@ -83,18 +98,19 @@ const cultureCard = (e: CEntry): Card => ({ tag: 'read', build(run, body) {
 interface SEntry { key: string; g?: string; ch?: number; title: string; pattern: string; note: string; ex: { id: string; full: string }[] }
 const plainAt = gStep.get('g:plain') ?? 0;
 export const SHORTCUTS = (SC as SEntry[]).map((e) => ({ ...e, at: e.g ? Math.max(gStep.get(`g:${e.g}`) ?? 0, plainAt) + 4 : chFirst[e.ch!] + 1 }));
-const SBY = new Map<number, Card[]>();
-const addS = (n: number, c: Card) => SBY.set(n, [...(SBY.get(n) ?? []), c]);
+/** Cards are made when the step runs, not at load: cards.ts and this module import each other. */
+const SBY = new Map<number, (() => Card)[]>();
+const addS = (n: number, c: () => Card) => SBY.set(n, [...(SBY.get(n) ?? []), c]);
 const fulls = SHORTCUTS.flatMap((e) => e.ex.map((x) => x.full));
 for (const e of SHORTCUTS) {
-  addS(e.at, { tag: 'read', build(run, body) {
+  addS(e.at, () => ({ tag: 'read', build(run, body) {
     body.append(h('p', { class: 'ey' }, 'Spoken shortcut'), h('h3', { class: 'lt' }, e.title.replace(/^Spoken shortcut · /, '')),
       h('div', { class: 'note' }, h('p', null, h('b', null, e.pattern)), h('p', null, e.note)),
       h('p', { class: 'hint' }, 'How people say it, and the full form. Tap ▶ to hear it.'),
       ...e.ex.map((x) => h('div', { class: 'dl' }, h('div', null, rl(x.id), h('div', { class: 'hint' }, `= ${x.full}  ·  ${L[x.id].en}`)), playBtn(() => sayLine(x.id, voiceOf(x.id))))));
     run.footer('Got it', run.next);
-  } });
-  for (const x of e.ex.slice(0, 2)) addS(Math.min(e.at + 10, STEPS.length - 1), choose({ tag: 'listen', cols: 1, prompt: 'Listen. Which is the full form of what you hear?',
+  } }));
+  for (const x of e.ex.slice(0, 2)) addS(Math.min(e.at + 10, STEPS.length - 1), () => choose({ tag: 'listen', cols: 1, prompt: 'Listen. Which is the full form of what you hear?',
     note: { title: 'Spoken shortcut', text: e.pattern }, audio: () => sayLine(x.id, voiceOf(x.id)), pre: () => rl(x.id),
     opts: [{ label: x.full, ok: true }, ...pick(fulls.filter((f) => f !== x.full), 2).map((label) => ({ label }))], ok: `Correct. ${L[x.id].en}`, no: `The full form is ${x.full}. ${L[x.id].en}` }));
 }
@@ -102,16 +118,23 @@ for (const e of SHORTCUTS) {
  * then 16 short articles in that style from N3 to N1, each with a question. */
 const WRITTEN = WR as { notes: { ch: number; title: string; pattern: string; note: string; ex: string[] }[]; articles: { ch: number; id: string; title: string; q: string; a: string; no: string[] }[] };
 const exList = (ids: string[]) => ids.map((id) => h('div', { class: 'dl' }, h('div', null, rl(id), h('div', { class: 'hint' }, L[id].en)), playBtn(() => sayLine(id, voiceOf(id)))));
-for (const e of WRITTEN.notes) addS(chFirst[e.ch] + 1, { tag: 'read', build(run, body) {
+for (const e of WRITTEN.notes) addS(chFirst[e.ch] + 1, () => ({ tag: 'read', build(run, body) {
   body.append(h('p', { class: 'ey' }, 'Written Japanese'), h('h3', { class: 'lt' }, e.title), h('div', { class: 'note' }, h('p', null, h('b', null, e.pattern)), h('p', null, e.note)),
     h('p', { class: 'hint' }, 'Examples. Tap ▶ to hear each one.'), ...exList(e.ex));
   run.footer('Got it', run.next);
-} });
+} }));
 export const ARTICLES = WRITTEN.articles.map((e) => ({ ...e, at: chFirst[e.ch] + 2 }));
-for (const e of ARTICLES) addS(e.at, choose({ tag: 'read', cols: 1, prompt: `Read the article: “${e.title}”. ${e.q}`,
+ARTICLES.forEach((e, i) => addS(e.at, () => choose({ tag: 'read', cols: 1, prompt: `Read the article: “${e.title}”. ${e.q}`,
   note: { title: 'Written Japanese', text: 'Plain and である style, as in newspapers and essays. Tap ▶ to hear it read.' },
-  audio: () => sayLine(e.id, voiceOf(e.id)), pre: () => rl(e.id),
-  opts: [{ label: e.a, ok: true }, ...e.no.map((label) => ({ label }))], ok: `Correct. ${e.a}.`, no: `It was: ${e.a}.` }));
+  audio: () => sayLine(e.id, voiceOf(e.id)), pre: () => (i % 2 ? tate(e.id) : rl(e.id)),
+  opts: [{ label: e.a, ok: true }, ...e.no.map((label) => ({ label }))], ok: `Correct. ${e.a}.`, no: `It was: ${e.a}.` })));
+/** The vertical-reading note, at the start of ch150, with the last passage the learner has read shown both ways. */
+const vertSample = [...REUSE].reverse().find((x) => !x.w && x.at < chFirst[VERT_CH])!;
+addS(chFirst[VERT_CH] + 1, () => ({ tag: 'read', build(run, body) {
+  body.append(h('p', { class: 'ey' }, 'Reading Japanese'), h('h3', { class: 'lt' }, 'Top to bottom'),
+    h('div', { class: 'note' }, h('p', null, 'Books, newspapers, novels and many signs are written vertically (tategaki). Read each column from top to bottom, and the columns from right to left, so a book opens from what looks like its back. The long-sound mark ー turns into a vertical line, small っ, ゃ, ゅ, ょ sit in the top right of their square, and 。 and 、 move to the top right too. From now on some passages are shown this way, in the print style books use.')),
+    h('p', { class: 'hint' }, 'A passage you have read before, written top to bottom:'), tate(vertSample.id));
+  run.footer('Got it', run.next);
+} }));
 export const WRITTEN_NOTES = WRITTEN.notes;
-export const reuseCards = (n: number): Card[] => [...(CBY.has(n) ? [cultureCard(CBY.get(n)!)] : []), ...(SBY.get(n) ?? []), ...(BY.get(n) ?? []).map((e) => (e.w ? sentence(e) : passage(e))), ...(KBY.get(n) ?? []).map(kanjiCard), ...(GBY.get(n) ?? []).map(grammarCard)];
-export const REUSE = R as Entry[];
+export const reuseCards = (n: number): Card[] => [...(CBY.has(n) ? [cultureCard(CBY.get(n)!)] : []), ...(SBY.get(n) ?? []).map((f) => f()), ...(BY.get(n) ?? []).map((e) => (e.w ? sentence(e) : passage(e))), ...(KBY.get(n) ?? []).map(kanjiCard), ...(GBY.get(n) ?? []).map(grammarCard)];

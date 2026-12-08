@@ -11,3 +11,5 @@
 @font-face { font-family: 'V Pen'; font-display: block; src: url('./assets/fonts/v-pen.woff2') format('woff2'); }
 @font-face { font-family: 'V Brush'; font-display: block; src: url('./assets/fonts/v-brush.woff2') format('woff2'); }
 @font-face { font-family: 'V Pop'; font-display: block; src: url('./assets/fonts/v-pop.woff2') format('woff2'); }
+/* Book look for vertical reading (src/reuse.ts tate()): Shippori Mincho, kana + all course kanji (scripts/book-font.py). */
+@font-face { font-family: 'V Book'; font-display: swap; src: url('./assets/fonts/v-book.woff2') format('woff2'); }

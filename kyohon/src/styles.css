@@ -645,3 +645,5 @@ small.who{color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-sp
 .pa .up::before{left:-1px}
 .pa .dn::after{right:-1px}
 .pa .pt{color:var(--muted);opacity:.55}
+/* Vertical reading (tategaki): columns top to bottom, right to left, in a book font. */
+.tate{writing-mode:vertical-rl;text-orientation:mixed;font-family:'V Book',var(--jp);font-size:1.35rem;line-height:1.9;letter-spacing:.06em;height:min(52vh,24em);max-width:100%;overflow-x:auto;padding:14px 10px;border-radius:16px;background:var(--raise);box-shadow:var(--soft,0 1px 3px rgba(0,0,0,.08));cursor:pointer;margin:0 auto}
