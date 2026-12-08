@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { L, WORDS, STEPS, where } from '../src/data/content';
-import { REUSE, reuseCards, KANJI_AGAIN, GRAMMAR_AGAIN, CULTURE } from '../src/reuse';
+import { REUSE, reuseCards, KANJI_AGAIN, GRAMMAR_AGAIN, CULTURE, SHORTCUTS } from '../src/reuse';
 import GA from '../src/data/grammaragain.json';
 import { STEP_KANA } from '../src/data/content';
 
@@ -45,6 +45,19 @@ describe('culture notes', () => {
       expect(where(e.at).i).toBe(0);
       expect(e.text + e.title).not.toMatch(/[ぁ-ゖァ-ヺ㐀-鿿]/);
       expect(reuseCards(e.at)[0].tag).toBe('read');
+    }
+  });
+});
+
+describe('spoken shortcuts', () => {
+  it('come after the full form and casual speech are taught, each with voiced examples', () => {
+    expect(SHORTCUTS.length).toBe(8);
+    for (const e of SHORTCUTS) {
+      if (e.g) expect(STEPS.findIndex((s) => s.items.includes(`g:${e.g}`))).toBeLessThan(e.at);
+      expect(STEPS.findIndex((s) => s.items.includes('g:plain'))).toBeLessThan(e.at);
+      for (const x of e.ex) expect(L[x.id].voices.length).toBeGreaterThan(0);
+      expect(reuseCards(e.at).length).toBeGreaterThan(0);
+      expect(reuseCards(e.at + 10).length).toBeGreaterThan(0);
     }
   });
 });

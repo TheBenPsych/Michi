@@ -8,7 +8,8 @@ import CU from './data/culture.json';
 import { h } from './ui';
 import { KANJI } from './data/kana';
 import { Card } from './engine';
-import { choose, rl, pick } from './cards';
+import { choose, rl, pick, playBtn, voiceOf } from './cards';
+import SC from './data/shortcuts.json';
 import { sayLine } from './audio';
 
 interface Entry { at: number; id: string; w?: string; ws?: string[]; q?: string; a?: string; no?: string[] }
@@ -76,5 +77,25 @@ const cultureCard = (e: CEntry): Card => ({ tag: 'read', build(run, body) {
   body.append(h('p', { class: 'ey' }, 'Culture note'), h('h3', { class: 'lt' }, e.title), h('div', { class: 'note' }, h('p', null, e.text)));
   run.footer('Got it', run.next);
 } });
-export const reuseCards = (n: number): Card[] => [...(CBY.has(n) ? [cultureCard(CBY.get(n)!)] : []), ...(BY.get(n) ?? []).map((e) => (e.w ? sentence(e) : passage(e))), ...(KBY.get(n) ?? []).map(kanjiCard), ...(GBY.get(n) ?? []).map(grammarCard)];
+/** Spoken shortcuts (src/data/shortcuts.json, scripts/shortcuts.py): ちゃう, なきゃ, とく... A note a few steps after the
+ * full form (and casual speech) is taught, then a practice card 10 steps later: hear the short form, pick the full one. */
+interface SEntry { key: string; g?: string; ch?: number; title: string; pattern: string; note: string; ex: { id: string; full: string }[] }
+const plainAt = gStep.get('g:plain') ?? 0;
+export const SHORTCUTS = (SC as SEntry[]).map((e) => ({ ...e, at: e.g ? Math.max(gStep.get(`g:${e.g}`) ?? 0, plainAt) + 4 : chFirst[e.ch!] + 1 }));
+const SBY = new Map<number, Card[]>();
+const addS = (n: number, c: Card) => SBY.set(n, [...(SBY.get(n) ?? []), c]);
+const fulls = SHORTCUTS.flatMap((e) => e.ex.map((x) => x.full));
+for (const e of SHORTCUTS) {
+  addS(e.at, { tag: 'read', build(run, body) {
+    body.append(h('p', { class: 'ey' }, 'Spoken shortcut'), h('h3', { class: 'lt' }, e.title.replace(/^Spoken shortcut · /, '')),
+      h('div', { class: 'note' }, h('p', null, h('b', null, e.pattern)), h('p', null, e.note)),
+      h('p', { class: 'hint' }, 'How people say it, and the full form. Tap ▶ to hear it.'),
+      ...e.ex.map((x) => h('div', { class: 'dl' }, h('div', null, rl(x.id), h('div', { class: 'hint' }, `= ${x.full}  ·  ${L[x.id].en}`)), playBtn(() => sayLine(x.id, voiceOf(x.id))))));
+    run.footer('Got it', run.next);
+  } });
+  for (const x of e.ex.slice(0, 2)) addS(Math.min(e.at + 10, STEPS.length - 1), choose({ tag: 'listen', cols: 1, prompt: 'Listen. Which is the full form of what you hear?',
+    note: { title: 'Spoken shortcut', text: e.pattern }, audio: () => sayLine(x.id, voiceOf(x.id)), pre: () => rl(x.id),
+    opts: [{ label: x.full, ok: true }, ...pick(fulls.filter((f) => f !== x.full), 2).map((label) => ({ label }))], ok: `Correct. ${L[x.id].en}`, no: `The full form is ${x.full}. ${L[x.id].en}` }));
+}
+export const reuseCards = (n: number): Card[] => [...(CBY.has(n) ? [cultureCard(CBY.get(n)!)] : []), ...(SBY.get(n) ?? []), ...(BY.get(n) ?? []).map((e) => (e.w ? sentence(e) : passage(e))), ...(KBY.get(n) ?? []).map(kanjiCard), ...(GBY.get(n) ?? []).map(grammarCard)];
 export const REUSE = R as Entry[];
