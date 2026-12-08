@@ -118,11 +118,18 @@ async def record(name, outdir, text, alt, kind, man, report):
 
 READ_FILE = "scripts/voice-readings.json"
 READINGS = {}
+READ_RE = None
 
 def fix_readings(t):
     """Sentences keep their kanji (better rhythm and accent), but any word the voice is known to misread is sent in kana."""
-    for k in sorted(READINGS, key=len, reverse=True): t = t.replace(k, READINGS[k])
-    return t
+    # Only whole words: never a piece of a bigger kanji word (父 in 祖父 or お父さん, 車 in 電車, 外 in 海外).
+    # A number word (七時) may follow other kanji (毎日七時), and a one-letter kanji must stand alone.
+    global READ_RE
+    if READ_RE is None:
+        K = "一-鿿々"
+        pat = lambda k: re.escape(k) if k[0] in "一二三四五六七八九十" else f"(?<![{K}]){re.escape(k)}" if len(k) > 1 else f"(?<![{K}おご]){re.escape(k)}(?![{K}])"
+        READ_RE = re.compile("|".join(pat(k) for k in sorted(READINGS, key=len, reverse=True)) or "(?!)")
+    return READ_RE.sub(lambda m: READINGS[m.group(0)], t)
 
 async def main():
     global READINGS
