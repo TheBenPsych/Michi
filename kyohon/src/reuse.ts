@@ -10,6 +10,7 @@ import { KANJI } from './data/kana';
 import { Card } from './engine';
 import { choose, rl, pick, playBtn, voiceOf } from './cards';
 import SC from './data/shortcuts.json';
+import WR from './data/written.json';
 import { sayLine } from './audio';
 
 interface Entry { at: number; id: string; w?: string; ws?: string[]; q?: string; a?: string; no?: string[] }
@@ -97,5 +98,20 @@ for (const e of SHORTCUTS) {
     note: { title: 'Spoken shortcut', text: e.pattern }, audio: () => sayLine(x.id, voiceOf(x.id)), pre: () => rl(x.id),
     opts: [{ label: x.full, ok: true }, ...pick(fulls.filter((f) => f !== x.full), 2).map((label) => ({ label }))], ok: `Correct. ${L[x.id].en}`, no: `The full form is ${x.full}. ${L[x.id].en}` }));
 }
+/** Written style (src/data/written.json, scripts/written.py): notes on である, news and essay style at ch200/300/450,
+ * then 16 short articles in that style from N3 to N1, each with a question. */
+const WRITTEN = WR as { notes: { ch: number; title: string; pattern: string; note: string; ex: string[] }[]; articles: { ch: number; id: string; title: string; q: string; a: string; no: string[] }[] };
+const exList = (ids: string[]) => ids.map((id) => h('div', { class: 'dl' }, h('div', null, rl(id), h('div', { class: 'hint' }, L[id].en)), playBtn(() => sayLine(id, voiceOf(id)))));
+for (const e of WRITTEN.notes) addS(chFirst[e.ch] + 1, { tag: 'read', build(run, body) {
+  body.append(h('p', { class: 'ey' }, 'Written Japanese'), h('h3', { class: 'lt' }, e.title), h('div', { class: 'note' }, h('p', null, h('b', null, e.pattern)), h('p', null, e.note)),
+    h('p', { class: 'hint' }, 'Examples. Tap ▶ to hear each one.'), ...exList(e.ex));
+  run.footer('Got it', run.next);
+} });
+export const ARTICLES = WRITTEN.articles.map((e) => ({ ...e, at: chFirst[e.ch] + 2 }));
+for (const e of ARTICLES) addS(e.at, choose({ tag: 'read', cols: 1, prompt: `Read the article: “${e.title}”. ${e.q}`,
+  note: { title: 'Written Japanese', text: 'Plain and である style, as in newspapers and essays. Tap ▶ to hear it read.' },
+  audio: () => sayLine(e.id, voiceOf(e.id)), pre: () => rl(e.id),
+  opts: [{ label: e.a, ok: true }, ...e.no.map((label) => ({ label }))], ok: `Correct. ${e.a}.`, no: `It was: ${e.a}.` }));
+export const WRITTEN_NOTES = WRITTEN.notes;
 export const reuseCards = (n: number): Card[] => [...(CBY.has(n) ? [cultureCard(CBY.get(n)!)] : []), ...(SBY.get(n) ?? []), ...(BY.get(n) ?? []).map((e) => (e.w ? sentence(e) : passage(e))), ...(KBY.get(n) ?? []).map(kanjiCard), ...(GBY.get(n) ?? []).map(grammarCard)];
 export const REUSE = R as Entry[];

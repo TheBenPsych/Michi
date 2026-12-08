@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { L, WORDS, STEPS, where } from '../src/data/content';
-import { REUSE, reuseCards, KANJI_AGAIN, GRAMMAR_AGAIN, CULTURE, SHORTCUTS } from '../src/reuse';
+import { REUSE, reuseCards, KANJI_AGAIN, GRAMMAR_AGAIN, CULTURE, SHORTCUTS, ARTICLES, WRITTEN_NOTES } from '../src/reuse';
 import GA from '../src/data/grammaragain.json';
 import { STEP_KANA } from '../src/data/content';
 
@@ -59,5 +59,14 @@ describe('spoken shortcuts', () => {
       expect(reuseCards(e.at).length).toBeGreaterThan(0);
       expect(reuseCards(e.at + 10).length).toBeGreaterThan(0);
     }
+  });
+});
+
+describe('written style', () => {
+  it('three notes and sixteen articles from N3 on, each voiced', () => {
+    expect(WRITTEN_NOTES.length).toBe(3);
+    expect(ARTICLES.length).toBe(16);
+    for (const e of ARTICLES) { expect(L[e.id].voices.length).toBeGreaterThan(0); expect(reuseCards(e.at).length).toBeGreaterThan(0); expect(where(e.at).ch).toBe(e.ch); }
+    for (const e of WRITTEN_NOTES) for (const id of e.ex) expect(L[id].ja).toBeTruthy();
   });
 });

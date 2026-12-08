@@ -55,6 +55,20 @@ ARTICLES = [
  (948, 'What is a good life?', 'What conclusion does the essay reach?', 'Each person must decide for themselves', ['Money is the most important thing', 'Work should come first'],
   'よい人生とは何か。この問いに一つの正解はない。仕事で成功することを幸せと考える人もいれば、家族と静かに暮らすことを何より大切にする人もいる。他人の物差しで自分を測るのではなく、自分にとっての幸せを考え続けることこそ、よく生きるということなのではないだろうか。'),
 ]
+def tidy(v):
+    """である is what these lines teach, so keep で with ある in one chunk, and read 日本 as にほん."""
+    ch = v['chunks']
+    for i in range(len(ch) - 1):
+        a, b = ch[i], ch[i + 1]
+        if a[0].endswith('で') and len(a[0]) > 1 and a[1].endswith('de') and b[1].startswith(('aru', 'atta', 'arō')):
+            a[0] = a[0][:-1]; a[1] = a[1][:-2].rstrip()
+            if len(a) > 2: a[2] = a[2][:-1]
+            b[0] = 'で' + b[0]; b[1] = 'de ' + b[1]
+            if len(b) > 2: b[2] = 'で' + b[2]
+    for c in ch:
+        c[0] = c[0].replace('にっぽん', 'にほん'); c[1] = c[1].replace('nippon', 'nihon').replace('dear', 'de ar')
+    v['ja'] = v['ja'].replace('にっぽん', 'にほん')
+    return v
 P = 'src/data/lines.json'
 L = json.load(open(P, encoding='utf-8'))
 for k in [k for k in L if k.startswith('wr_')]: del L[k]
@@ -62,10 +76,10 @@ out = {'notes': [], 'articles': []}
 for i, (ch, title, pattern, note, ex) in enumerate(NOTES):
     ids = []
     for j, (tts, en) in enumerate(ex):
-        lid = f'wr_n{i}_{j}'; L[lid] = line(tts, en, 'fm'[j % 2]); ids.append(lid)
+        lid = f'wr_n{i}_{j}'; L[lid] = tidy(line(tts, en, 'fm'[j % 2])); ids.append(lid)
     out['notes'].append({'ch': ch, 'title': title, 'pattern': pattern, 'note': note, 'ex': ids})
 for i, (ch, title, q, a, no, tts) in enumerate(ARTICLES):
-    lid = f'wr_a{i}'; L[lid] = line(tts, title, 'mf'[i % 2])
+    lid = f'wr_a{i}'; L[lid] = tidy(line(tts, title, 'mf'[i % 2]))
     out['articles'].append({'ch': ch, 'id': lid, 'title': title, 'q': q, 'a': a, 'no': no})
 with open(P, 'w', encoding='utf-8') as f:
     f.write("{\n" + ",\n".join(f'  "{k}": {json.dumps(v, ensure_ascii=False)}' for k, v in L.items()) + "\n}\n")
