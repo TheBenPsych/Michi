@@ -3,7 +3,9 @@
 import R from './data/reuse.json';
 import KA from './data/kanjiagain.json';
 import GA from './data/grammaragain.json';
-import { L, STEP_KANA, STEPS, GRAMMAR } from './data/content';
+import { L, STEP_KANA, STEPS, GRAMMAR, CHAPTERS } from './data/content';
+import CU from './data/culture.json';
+import { h } from './ui';
 import { KANJI } from './data/kana';
 import { Card } from './engine';
 import { choose, rl, pick } from './cards';
@@ -64,5 +66,15 @@ const grammarCard = (e: GEntry): Card => {
 };
 
 /** The seen-again cards for step n (0-based), shown at the start of the step. */
-export const reuseCards = (n: number): Card[] => [...(BY.get(n) ?? []).map((e) => (e.w ? sentence(e) : passage(e))), ...(KBY.get(n) ?? []).map(kanjiCard), ...(GBY.get(n) ?? []).map(grammarCard)];
+/** Culture notes (src/data/culture.json): a short English note on life in Japan at the start of every 16th chapter or
+ * so, tied to that part of the story. Ungraded; written in English and romaji so it never shows untaught kana or kanji. */
+interface CEntry { ch: number; title: string; text: string }
+const chFirst: number[] = []; { let f = 0; for (const c of CHAPTERS) { chFirst.push(f); f += c.steps.length; } }
+export const CULTURE = (CU as CEntry[]).map((e) => ({ ...e, at: chFirst[e.ch] }));
+const CBY = new Map(CULTURE.map((e) => [e.at, e]));
+const cultureCard = (e: CEntry): Card => ({ tag: 'read', build(run, body) {
+  body.append(h('p', { class: 'ey' }, 'Culture note'), h('h3', { class: 'lt' }, e.title), h('div', { class: 'note' }, h('p', null, e.text)));
+  run.footer('Got it', run.next);
+} });
+export const reuseCards = (n: number): Card[] => [...(CBY.has(n) ? [cultureCard(CBY.get(n)!)] : []), ...(BY.get(n) ?? []).map((e) => (e.w ? sentence(e) : passage(e))), ...(KBY.get(n) ?? []).map(kanjiCard), ...(GBY.get(n) ?? []).map(grammarCard)];
 export const REUSE = R as Entry[];

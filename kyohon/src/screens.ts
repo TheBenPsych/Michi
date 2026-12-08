@@ -636,6 +636,7 @@ function me() {
       li('Text size', seg(s.text, [[0, 'A'], [1, 'A+'], [2, 'A++']], (v) => { s.text = v; })),
       li('Sound effects', seg(s.sfx, onOff, (v) => { s.sfx = v; })),
       li('Movement', seg(s.motion, onOff, (v) => { s.motion = v; })),
+      li('Pitch accent on words', seg(s.pitch !== false, onOff, (v) => { s.pitch = v; })),
       h('div', { class: 'li', style: { flexDirection: 'column', alignItems: 'stretch', gap: '8px' } }, h('span', null, 'Pictures'), seg(s.simple, [[false, 'Paper-cut'], [true, 'Simple']], (v) => { s.simple = v; }),
         h('span', { class: 'hint' }, 'Simple drops the paper shadows and grain: flatter, and a little lighter on older phones.'))),
     grp('Phone and computer', transferRow()),
