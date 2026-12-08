@@ -19329,6 +19329,10 @@ for (const [ch, ids] of Object.entries(TALK_TEACH)) CHAPTERS[+ch].steps.at(-1)!.
 
 /** All steps of the course in order. S.step counts finished steps across chapters. */
 export const STEPS: Step[] = CHAPTERS.flatMap((c) => c.steps);
+/** The last chapter (0-based) of each JLPT level: N5 ends with the N5 practice test, N4 with Genki lesson 23,
+ * N3 when about 650 kanji are taught, N2 at about 1,000, N1 at the end of the course. */
+export const LEVEL_END = { N5: 58, N4: 103, N3: 301, N2: 457, N1: CHAPTERS.length - 1 } as const;
+export type JLevel = keyof typeof LEVEL_END;
 for (const v of VOCAB as { id: string; at: number }[]) STEPS[v.at].items.unshift(`w:${v.id}`);
 for (const s of new Set((VOCAB as { at: number }[]).map((v) => v.at))) STEPS[s].mins += Math.ceil((VOCAB as { at: number }[]).filter((v) => v.at === s).length * 0.7);
 export const STEP_KANA = STEPS.map((s) => s.kana);
