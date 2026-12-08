@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { L, WORDS, STEPS, where } from '../src/data/content';
-import { REUSE, reuseCards, KANJI_AGAIN, GRAMMAR_AGAIN } from '../src/reuse';
+import { REUSE, reuseCards, KANJI_AGAIN, GRAMMAR_AGAIN, CULTURE } from '../src/reuse';
 import GA from '../src/data/grammaragain.json';
 import { STEP_KANA } from '../src/data/content';
 
@@ -34,5 +34,17 @@ describe('seen again: words come back after they are taught', () => {
   it('grammar seen again: every entry is a taught grammar point, recorded, and comes after its lesson', () => {
     expect(GRAMMAR_AGAIN.length).toBe((GA as unknown[]).length);
     for (const e of GRAMMAR_AGAIN) { expect(L[e.id], e.id).toBeTruthy(); expect(reuseCards(e.at).length).toBeGreaterThan(0); }
+  });
+});
+
+describe('culture notes', () => {
+  it('about one every 16 chapters, each on its own chapter start, with no kana or kanji', () => {
+    expect(CULTURE.length).toBeGreaterThanOrEqual(60);
+    expect(new Set(CULTURE.map((e) => e.at)).size).toBe(CULTURE.length);
+    for (const e of CULTURE) {
+      expect(where(e.at).i).toBe(0);
+      expect(e.text + e.title).not.toMatch(/[ぁ-ゖァ-ヺ㐀-鿿]/);
+      expect(reuseCards(e.at)[0].tag).toBe('read');
+    }
   });
 });
