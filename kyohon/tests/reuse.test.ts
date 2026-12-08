@@ -10,7 +10,7 @@ describe('seen again: words come back after they are taught', () => {
       expect(e.at, e.id).toBeLessThan(STEPS.length);
       for (const w of e.w ? [e.w] : e.ws ?? []) {
         expect(step.get(w), `${w} in ${e.id}`).toBeLessThan(e.at);
-        const k = L[w].ja, stem = k.endsWith('ます') ? k.slice(0, -3) : k;
+        const k = L[w].ja, stem = k.endsWith('ます') ? k.slice(0, -3) : k.endsWith('する') && k.length > 2 ? k.slice(0, -2) : k.length > 1 && 'うくぐすつぬぶむるい'.includes(k.at(-1)!) ? k.slice(0, -1) : k;
         if (!/[\u4e00-\u9fff]/.test(k)) expect(L[e.id].ja.includes(stem) || L[e.id].tts.includes(stem), `${w} (${k}) in ${e.id}`).toBe(true);
       }
       expect(L[e.id].ja, e.id).not.toMatch(/[一-鿿]/);
