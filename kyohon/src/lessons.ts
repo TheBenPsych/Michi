@@ -1893,7 +1893,7 @@ function chapter25(n: number, base: string[]): Card[] {
 }
 
 const WEATHER = ['s_kyou_atsui', 's_ashita_samui', 's_atsui_ocha'], OMO = ['s_nihongo_omoshiroi', 's_tesuto_muzukashii', 's_tesuto_yasashii', 's_omoshiroi_eiga'];
-const KATTA = ['s_tesuto_muzukashikatta', 's_eiga_omoshirokatta', 's_samukatta', 's_takakunakatta', 's_yokatta', 's_dou_deshita'], ADJ3 = ['omoshiroi', 'muzukashii', 'yasashii'], J9 = [...'川天口'];
+const KATTA = ['s_tesuto_muzukashikatta', 's_eiga_omoshirokatta', 's_samukatta', 's_takakunakatta', 's_yokatta', 's_dou_deshita'], ADJ3 = ['omoshiroi', 'muzukashii', 'yasashii'], J9 = [...'川天口田'];
 function chapter26(n: number, base: string[]): Card[] {
   if (n === 0) return [...wordSet(['atsui', 'samui'], ['ookii', 'chiisai']),
     practise(meaningOf('s_kyou_atsui', [...WEATHER, ...ADJ], 'g:adj')), practise(buildLine('s_ashita_samui', [...WEATHER, ...ADJ], 'g:adj')),
@@ -2207,7 +2207,7 @@ function chapter34(n: number, base: string[]): Card[] {
 }
 
 const LOOK = ['s_kami_nagai', 's_se_takai', 's_me_ookii', 's_kami_mijikai'], KUTE = ['s_yasashikute', 's_wakakute', 's_kirei_de', 's_kawaikute', 's_yasukute'];
-const NINI = ['s_eiga_mini', 's_kaimono_ni', 's_hon_kari_ni', 's_tabe_ni'], BODY = ['kami', 'me', 'se', 'nagai', 'mijikai'], J16 = [...'高安長'];
+const NINI = ['s_eiga_mini', 's_kaimono_ni', 's_hon_kari_ni', 's_tabe_ni'], BODY = ['kami', 'me', 'se', 'nagai', 'mijikai'], J16 = [...'高安長京帰文'];
 function chapter35(n: number, base: string[]): Card[] {
   if (n === 0) return [...wordSet(BODY, FAMW.slice(2, 4)), grammarNote('gaga', ['s_kami_nagai', 's_se_takai', 's_me_ookii']),
     practise(meaningOf('s_kami_mijikai', LOOK, 'g:gaga')), practise(buildLine('s_kami_nagai', LOOK, 'g:gaga')), practise(buildLine('s_se_takai', LOOK, 'g:gaga')),
@@ -2377,7 +2377,7 @@ function chapter39(n: number, base: string[]): Card[] {
   ];
 }
 
-const NANI = ['s_nanika_tabe', 's_nanimo', 's_nanika_nomi', 's_karaoke_iki', 's_paatii_tanoshikatta'], PTW = ['paatii', 'karaoke', 'nanika', 'nomimono'], J20 = [...'聞話生'];
+const NANI = ['s_nanika_tabe', 's_nanimo', 's_nanika_nomi', 's_karaoke_iki', 's_paatii_tanoshikatta'], PTW = ['paatii', 'karaoke', 'nanika', 'nomimono'], J20 = [...'聞話生仕事員'];
 function chapter40(n: number, base: string[]): Card[] {
   if (n === 0) return [...wordSet(PTW, ['ryouri', 'tanoshii']), grammarNote('nanika', ['s_nanika_tabe', 's_nanimo', 's_nanika_nomi']),
     practise(meaningOf('s_karaoke_iki', NANI, 'g:nanika')), practise(buildLine('s_nanika_nomi', NANI, 'g:nanika')), practise(buildLine('s_nanimo', NANI, 'g:nanika')),
@@ -2559,7 +2559,7 @@ function chapter45(n: number, base: string[]): Card[] {
 }
 
 const YORI = ['s_shinkansen_hayai', 's_dochira_hayai', 's_densha_hayai', 's_kenji_yori', 's_basu_osoi'], ICHI10 = ['s_kisetsu_ichiban', 's_aki_ichiban', 's_fuyu_samui', 's_natsu_atsui', 's_haru_atatakai', 's_kurasu_ichiban'];
-const ONE10 = ['s_akai_no', 's_ookii_no', 's_yasui_no', 's_shiroi_no'], SEAS = ['haru', 'natsu', 'aki', 'fuyu', 'kisetsu', 'itsu'], CMP = ['hayai', 'osoi', 'dochira'], J24 = [...'年週曜'];
+const ONE10 = ['s_akai_no', 's_ookii_no', 's_yasui_no', 's_shiroi_no'], SEAS = ['haru', 'natsu', 'aki', 'fuyu', 'kisetsu', 'itsu'], CMP = ['hayai', 'osoi', 'dochira'], J24 = [...'年週曜知少'];
 function chapter46(n: number, base: string[]): Card[] {
   if (n === 0) return [...wordSet(CMP, ['akai', 'aoi']), grammarNote('yori', ['s_shinkansen_hayai', 's_dochira_hayai', 's_densha_hayai']),
     practise(meaningOf('s_basu_osoi', YORI, 'g:yori')), practise(buildLine('s_shinkansen_hayai', YORI, 'g:yori')), practise(buildLine('s_densha_hayai', YORI, 'g:yori')),
@@ -2689,7 +2689,7 @@ function chapter49(n: number, base: string[]): Card[] {
 }
 
 const TAI = ['s_onsen_ikitai', 's_nani_shitai', 's_nihon_sumitai', 's_tabetakunai', 's_sushi_tabetai', 's_ikitakatta'], TARI = ['s_yasumi_nani', 's_souji_tari', 's_eiga_tari', 's_sanpo_tari', 's_utattari'];
-const KOTO = ['s_fuji_koto', 's_ichido_arimasu', 's_sushi_koto', 's_onsen_koto', 's_nobotta_koto_nai'], WISH = ['yume', 'shourai', 'onsen'], J27 = [...'雨入出'];
+const KOTO = ['s_fuji_koto', 's_ichido_arimasu', 's_sushi_koto', 's_onsen_koto', 's_nobotta_koto_nai'], WISH = ['yume', 'shourai', 'onsen'], J27 = [...'雨入出町朝雪'];
 function chapter50(n: number, base: string[]): Card[] {
   if (n === 0) return [...wordSet(WISH, ['ryokou', 'fuyuyasumi']), grammarNote('tai', ['s_onsen_ikitai', 's_tabetakunai', 's_ikitakatta']),
     practise(meaningOf('s_nihon_sumitai', TAI, 'g:tai')), practise(buildLine('s_onsen_ikitai', TAI, 'g:tai')), practise(formQ('g:tai', 'たい form', 'たべます', 'たべたい', ['たべるたい', 'たべりたい'])),
@@ -2852,7 +2852,7 @@ function chapter54(n: number, base: string[]): Card[] {
 }
 
 const NODE = ['s_shiken_node', 's_kaze_node', 's_isogashii_node', 's_ame_node'], NAKE = ['s_benkyou_nakereba', 's_kusuri_nakereba', 's_okinakereba', 's_kaeranakereba', 's_hatarakanakereba'];
-const DESHOU = ['s_ame_deshou', 's_kumori_deshou', 's_samui_deshou', 's_kenji_kuru_deshou', 's_tsukareta_deshou'], J31 = [...'体病院'];
+const DESHOU = ['s_ame_deshou', 's_kumori_deshou', 's_samui_deshou', 's_kenji_kuru_deshou', 's_tsukareta_deshou'], J31 = [...'体病院手近強'];
 function chapter55(n: number, base: string[]): Card[] {
   if (n === 0) return [...wordSet(['shiken'], ['kusuri', 'netsu']), grammarNote('node', ['s_shiken_node', 's_kaze_node', 's_ame_node']),
     practise(meaningOf('s_isogashii_node', NODE, 'g:node')), practise(buildLine('s_shiken_node', NODE, 'g:node')), practise(buildLine('s_kaze_node', NODE, 'g:node')),
@@ -2887,7 +2887,7 @@ function chapter55(n: number, base: string[]): Card[] {
   ];
 }
 
-const NDESU2 = ['s_doushite_yasunda', 's_kaze_hiitandesu', 's_kaisha_ikanakatta', 's_ani_atta', 's_tomodachi_au'], J32 = [...'医心元'];
+const NDESU2 = ['s_doushite_yasunda', 's_kaze_hiitandesu', 's_kaisha_ikanakatta', 's_ani_atta', 's_tomodachi_au'], J32 = [...'医心元好所画'];
 function chapter56(n: number, base: string[]): Card[] {
   if (n === 0) return [...wordSet(['kaisha', 'aimasu'], ['byouin', 'shiken']), grammarNote('ndesu2', ['s_doushite_yasunda', 's_kaze_hiitandesu', 's_ani_atta']),
     practise(meaningOf('s_kaisha_ikanakatta', NDESU2, 'g:ndesu2')), practise(buildLine('s_kaze_hiitandesu', NDESU2, 'g:ndesu2')), practise(buildLine('s_tomodachi_au', NDESU2, 'g:ndesu2')),
@@ -3016,7 +3016,7 @@ const KANOU = ['s_taberaremasu', 's_hai_taberaremasu', 's_hayaku_okiraremasen', 
 const KANOU2 = ['s_oyogemasu', 's_nihongo_hanasemasu', 's_kanji_yomemasu', 's_unten_dekimasu', 's_ryouri_tsukuremasu', 's_ikemasen_kara'];
 const SHI = ['s_yasui_shi', 's_hima_ja_nai_shi', 's_shigoto_omoshiroi_shi', 's_tsumaranai_shi'], SOU = ['s_oishisou', 's_karasou', 's_takasou', 's_genkisou', 's_amasou', 's_tsumaranasasou'];
 const TEMIRU = ['s_tabetemimasu', 's_tsukuttemimasu', 's_ittemitai', 's_hanashitemite', 's_nondemimasu'], NARA = ['s_supootsu_nara', 's_nomimono_nara', 's_tabemono_nara', 's_doyoubi_nara'];
-const KAI = ['s_sankai_oyogu', 's_nikai_denwa', 's_nankai_iku', 's_ikkai_kaeru'], J33 = [...'物料理'], J34 = [...'肉鳥飯'], J35 = [...'海空港'];
+const KAI = ['s_sankai_oyogu', 's_nikai_denwa', 's_nankai_iku', 's_ikkai_kaeru'], J33 = [...'物料理市紙昔'], J34 = [...'肉鳥飯度早赤'], J35 = [...'海空港青色牛'];
 const W60 = ['mensetsu', 'eigo', 'kyuuryou'], W61 = ['yasai', 'karai', 'tsumaranai'], FREQ = ['ichinichi', 'isshuukan', 'kai_times'];
 const kanjiStep = (j: string[], old: string[], ws: string[], oldW: string[], base: string[]) => [...kanaLesson(j, old, base), ...j.map((k) => practise(recallLetter(k))), ...(ws.length ? [...wordSet(ws, oldW), ...ws.map((id, i) => spell(id, i % 2 ? 'audio' : 'pic'))] : [])];
 function chapter60(n: number, base: string[]): Card[] {
@@ -3120,7 +3120,7 @@ function chapter63(n: number, base: string[]): Card[] {
 const HOSHII = ['s_nani_hoshii', 's_kuruma_hoshii', 's_kamera_hoshii', 's_nanimo_hoshikunai', 's_tanjoubi_nani'], AGERU = ['s_hana_agemashita', 's_purezento_agemasu', 's_tegami_moraimashita', 's_nani_moratta', 's_hon_moraimashita'];
 const KURERU = ['s_mafuraa_kuremashita', 's_choko_kuremashita', 's_dare_kuremashita', 's_haha_seetaa', 's_ureshikatta'], KAMO = ['s_ame_kamo', 's_konai_kamo', 's_kaze_kamo', 's_takai_kamo', 's_suki_kamo'];
 const TARA = ['s_yasundara', 's_sensei_kiitara', 's_tegami_kaitara', 's_soudan_shitara'], SHIKA = ['s_senen_shika', 's_hitori_shika', 's_okane_shika', 's_ichido_shika'];
-const J36 = [...'親切英'], J37 = [...'音楽歌'], J38 = [...'家族犬'], W64 = ['purezento', 'hoshii', 'tanjoubi'], W64b = ['agemasu', 'moraimasu', 'tegami'], W65 = ['kuremasu', 'mafuraa', 'ureshii'];
+const J36 = [...'親切英映'], J37 = [...'音楽歌昼同悪'], J38 = [...'家族犬'], W64 = ['purezento', 'hoshii', 'tanjoubi'], W64b = ['agemasu', 'moraimasu', 'tegami'], W65 = ['kuremasu', 'mafuraa', 'ureshii'];
 function chapter64(n: number, base: string[]): Card[] {
   if (n === 0) return gStep(W64, ['kamera', 'kuruma'], 'hoshii', HOSHII, [
     choose({ tag: 'read', item: 'g:hoshii', cols: 1, prompt: 'I want a camera: カメラ＿ ほしいです', opts: [{ jp: 'が', ok: true }, { jp: 'を' }, { jp: 'に' }], ok: 'Correct. The thing you want takes が.', no: 'ほしい takes が: カメラが ほしいです.' }),
@@ -3217,7 +3217,7 @@ function chapter67(n: number): Card[] {
 
 const IKOU = ['s_issho_ikou', 's_nani_tabeyou', 's_ryokan_shiyou', 's_chotto_yasumou', 's_heya_miyou', 's_tetsudaou'], IKOUTO = ['s_kyoto_ikou_omou', 's_benkyou_shiyou_omou', 's_omiyage_kaou', 's_kekkon_shiyou', 's_onsen_ikou_omou'];
 const TEOKU = ['s_yoyaku_shiteoku', 's_kippu_katteoku', 's_shirabeteoku', 's_junbi_shiteoku', 's_tabeteoite'], MEISHI2 = ['s_haha_tsukutta', 's_hashitteiru_hito', 's_kinou_itta_basho', 's_nihon_katta', 's_hashiru_kouen'];
-const J39 = [...'夏魚寺'], J40 = [...'足走場'], J41 = [...'地旅館'], W69 = ['yoyaku', 'kippu', 'junbi', 'shirabemasu'], W16 = ['ryokan', 'heya', 'omiyage', 'otera', ...W69, 'hashirimasu', 'basho', 'ashi'];
+const J39 = [...'夏魚寺持'], J40 = [...'足走場'], J41 = [...'地旅館者彼'], W69 = ['yoyaku', 'kippu', 'junbi', 'shirabemasu'], W16 = ['ryokan', 'heya', 'omiyage', 'otera', ...W69, 'hashirimasu', 'basho', 'ashi'];
 function chapter68(n: number, base: string[]): Card[] {
   if (n === 0) return gStep(['ryokan', 'heya'], ['onsen', 'hoteru'], 'ikou', IKOU, [
     practise(formQ('g:ikou', 'let’s form', 'いきます', 'いこう', ['いきよう', 'いくよう'])), formQ('g:ikou', 'let’s form', 'たべます', 'たべよう', ['たべろう', 'たべこう']),
@@ -3352,7 +3352,7 @@ function chapterFonts(n: number): Card[] {
 const TEKURERU = ['s_michi_oshiete', 's_shashin_totte_ageta', 's_shukudai_tetsudatte', 's_jitensha_kashite_ageta', 's_ryouri_tsukutte_kureta'], TEMORAU = ['s_naoshite_moratta', 's_oshiete_moratta', 's_shashin_totte_moratta', 's_kasa_kashite_moratta'];
 const ITADAKE = ['s_oshiete_itadake', 's_repooto_mite', 's_shashin_itadake', 's_matte_itadake', 's_pen_kashite_kuremasenka'], TOII = ['s_hare_toii', 's_genki_naru_toii', 's_shiken_toii', 's_aeru_toii'];
 const TOKI16 = ['s_kodomo_toki', 's_hima_toki', 's_neru_toki', 's_nihon_itta_toki', 's_samui_toki'], TESUMI = ['s_okurete_sumimasen', 's_nebou_sumimasen', 's_wasurete_sumimasen', 's_denwa_shinakute'];
-const J42 = [...'起寝使'], J43 = [...'自転借'], J44 = [...'待教洗'], W17 = ['oshiemasu', 'jitensha', 'naoshimasu', 'repooto', 'araimasu', 'okuremasu', 'nebou'];
+const J42 = [...'起寝使'], J43 = [...'自転借'], J44 = [...'待教洗死通建'], W17 = ['oshiemasu', 'jitensha', 'naoshimasu', 'repooto', 'araimasu', 'okuremasu', 'nebou'];
 function chapter72(n: number, base: string[]): Card[] {
   if (n === 0) return gStep(['oshiemasu', 'jitensha'], ['michi', 'shashin'], 'tekureru', TEKURERU, [
     choose({ tag: 'read', item: 'g:tekureru', cols: 1, prompt: 'Aya showed ME the way: アヤさんが みちを おしえて ＿', opts: [{ jp: 'くれました', ok: true }, { jp: 'あげました' }, { jp: 'もらいました' }], ok: 'Correct. Done for me: くれる.', no: 'Someone doing something for you is …て くれました.' })],
@@ -3448,7 +3448,7 @@ function chapter75(n: number): Card[] {
 const SOUDA = ['s_ame_souda', 's_kekkon_souda', 's_oishii_souda', 's_kita_souda', 's_shiken_souda', 's_nyuusu_souda'], TTE = ['s_tte_konai', 's_tte_isogashii', 's_tte_hikkosu', 's_tte_omoshiroi'];
 const TARAJ = ['s_ame_futtara', 's_okane_attara', 's_eki_tsuitara', 's_hima_dattara'], NAKUTEMO = ['s_ikanakutemoii', 's_harawanakutemoii', 's_kakanakutemoii', 's_isoganakutemoii'];
 const MITAI = ['s_ame_mitai', 's_kaze_mitai', 's_nemui_mitai', 's_dekaketa_mitai'], MAEKARA = ['s_neru_maeni', 's_taberu_maeni', 's_shukudai_shitekara', 's_shawaa_abitekara', 's_kuru_maeni'];
-const J45 = [...'写真字'], J46 = [...'習歩集'], J47 = [...'結婚主'], W18 = ['uwasa', 'nyuusu', 'hikkoshimasu', 'ji_letter', 'tsukimasu', 'kirimasu', 'haraimasu', 'isogimasu', 'naraimasu', 'arukimasu', 'atsumemasu', 'nemui', 'migakimasu', 'shujin'];
+const J45 = [...'写真字広'], J46 = [...'習歩集'], J47 = [...'結婚主住注'], W18 = ['uwasa', 'nyuusu', 'hikkoshimasu', 'ji_letter', 'tsukimasu', 'kirimasu', 'haraimasu', 'isogimasu', 'naraimasu', 'arukimasu', 'atsumemasu', 'nemui', 'migakimasu', 'shujin'];
 function chapter76(n: number, base: string[]): Card[] {
   if (n === 0) return gStep(['uwasa', 'nyuusu'], ['kekkon', 'ame'], 'souda', SOUDA, [
     choose({ tag: 'read', item: 'g:souda', cols: 1, prompt: 'I hear it will rain: あしたは あめ＿ そうです', opts: [{ jp: 'だ', ok: true }, { jp: 'な' }, { jp: 'の' }], ok: 'Correct. Nouns take だ before hearsay そうです.', no: 'Nouns take だ: あめだ そうです.' }),
@@ -3545,7 +3545,7 @@ function chapter79(n: number): Card[] {
 const JITA = ['s_mado_akemasu', 's_mado_akimashita', 's_doa_shimarimashita', 's_kasa_otoshita', 's_kasa_ochita'], TEIRU2 = ['s_mado_aiteiru', 's_mise_shimatteiru', 's_terebi_kowareteiru', 's_kasa_ochiteiru'];
 const SHIMAU = ['s_saifu_nakushite', 's_keeki_tabeteshimatta', 's_densha_okurete', 's_shukudai_shiteshimatta'], TOTO = ['s_haru_naruto', 's_botan_osuto', 's_koohii_nomuto', 's_massugu_ikuto'];
 const NAGARA = ['s_ongaku_kikinagara', 's_terebi_minagara', 's_arukinagara', 's_baito_shinagara'], BAYOKA = ['s_motto_benkyou', 's_hayaku_nereba', 's_kasa_motteikeba', 's_ikanakereba'];
-const J48 = [...'宿題図'], J49 = [...'試験終'], J50 = [...'洋服貸'], W19 = ['akimasu', 'shimarimasu', 'kowaremasu', 'ochimasu', 'otoshimasu', 'saifu', 'nakushimasu', 'botan', 'oshimasu', 'sakimasu', 'motto', 'youfuku'];
+const J48 = [...'宿題図部屋始'], J49 = [...'試験終考界以'], J50 = [...'洋服貸全'], W19 = ['akimasu', 'shimarimasu', 'kowaremasu', 'ochimasu', 'otoshimasu', 'saifu', 'nakushimasu', 'botan', 'oshimasu', 'sakimasu', 'motto', 'youfuku'];
 function chapter80(n: number, base: string[]): Card[] {
   if (n === 0) return gStep(['akimasu', 'shimarimasu'], ['akemasu', 'shimemasu'], 'jitadou', JITA, [
     choose({ tag: 'read', item: 'g:jitadou', cols: 1, prompt: 'The window opened (by itself): まど＿ あきました', opts: [{ jp: 'が', ok: true }, { jp: 'を' }, { jp: 'に' }], ok: 'Correct. Things that just happen take が.', no: 'あきます just happens, so the window takes が.' }),
@@ -3642,7 +3642,7 @@ function chapter83(n: number): Card[] {
 const KEIGO = ['s_shachou_irassharu', 's_meshiagarimasu', 's_osshaimashita', 's_goran_ni_narimashita', 's_nasaimasu', 's_kudasaimashita'], OKUDA = ['s_omachi_kudasai', 's_osuwari_kudasai', 's_ohairi_kudasai', 's_otsukai_kudasai'];
 const KURETE = ['s_kite_kurete', 's_tetsudatte_kurete', 's_oshiete_kurete', 's_matte_kurete'], YOKATTA = ['s_aete_yokatta', 's_nihon_kite_yokatta', 's_ame_furanakute', 's_shiken_yasashikute'];
 const HAZU = ['s_kuru_hazu', 's_shitteiru_hazu', 's_yasumi_hazu', 's_oishii_hazu', 's_hazu_ga_nai'], HAZUD = ['s_kuru_hazudatta', 's_kaigi_hazudatta', 's_tsuku_hazudatta', 's_hazu_ga_nai'];
-const J51 = [...'春秋冬'], J52 = [...'兄姉様'], J53 = [...'質問多'], W20 = ['shachou', 'irasshaimasu', 'meshiagarimasu', 'okyakusama', 'kaigi', 'shitsumon', 'ooi'];
+const J51 = [...'春秋冬発品'], J52 = [...'兄姉様'], J53 = [...'質問多'], W20 = ['shachou', 'irasshaimasu', 'meshiagarimasu', 'okyakusama', 'kaigi', 'shitsumon', 'ooi'];
 function chapter84(n: number, base: string[]): Card[] {
   if (n === 0) return gStep(['shachou', 'irasshaimasu', 'meshiagarimasu'], ['kaisha', 'sensei'], 'keigo', KEIGO, [
     practise(formQ('g:keigo', 'respectful form', 'たべます', 'めしあがります', ['いらっしゃいます', 'おっしゃいます'])), formQ('g:keigo', 'respectful form', 'いいます', 'おっしゃいます', ['めしあがります', 'なさいます']),
@@ -3739,7 +3739,7 @@ function chapter87(n: number): Card[] {
 const KENJOU = ['s_moushimasu', 's_mairimasu', 's_orimasu', 's_itashimasu', 's_itadakimashita', 's_ukagaimasu'], OHUM = ['s_omochi_shimasu', 's_otetsudai_shimasu', 's_omise_shimasu', 's_okaeshi_shimasu'];
 const NAIDE2 = ['s_tabenaide_itta', 's_jisho_tsukawanaide', 's_nenaide', 's_kasa_motanaide'], KADOUKA = ['s_kuru_kadouka', 's_nanji_hajimaru_ka', 's_doko_nakushita_ka', 's_oishii_kadouka'];
 const TOIU = ['s_toiu_mise', 's_douiu_imi', 's_toiu_hito', 's_toiu_eiga'], YASUI = ['s_yomiyasui', 's_tsukaiyasui', 's_wakarinikui', 's_arukinikui'];
-const J54 = [...'茶皿枚'], J55 = [...'払笑痛'], J56 = [...'最続声'], W21 = ['mairimasu', 'itashimasu', 'nimotsu', 'sara', 'ichimai', 'jisho', 'waraimasu', 'imi', 'kutsu', 'saisho', 'tsuzukimasu', 'koe'];
+const J54 = [...'茶皿枚'], J55 = [...'払笑痛目堂'], J56 = [...'最続声'], W21 = ['mairimasu', 'itashimasu', 'nimotsu', 'sara', 'ichimai', 'jisho', 'waraimasu', 'imi', 'kutsu', 'saisho', 'tsuzukimasu', 'koe'];
 function chapter88(n: number, base: string[]): Card[] {
   if (n === 0) return gStep(['mairimasu', 'itashimasu'], ['shachou', 'irasshaimasu'], 'kenjou', KENJOU, [
     practise(formQ('g:kenjou', 'humble form', 'いいます', 'もうします', ['おっしゃいます', 'いたします'])), formQ('g:kenjou', 'humble form', 'きます', 'まいります', ['いらっしゃいます', 'うかがいます']),
@@ -3836,7 +3836,7 @@ function chapter91(n: number): Card[] {
 const UKEMI = ['s_saifu_nusumareta', 's_dorobou_hairareta', 's_ame_furareta', 's_shikarareta', 's_warawareta'], TEAARU = ['s_mado_aketearu', 's_hana_kazattearu', 's_namae_kaitearu', 's_biiru_kattearu'];
 const AIDA = ['s_rusu_aidani', 's_neteiru_aidani', 's_nihon_iru_aidani', 's_matteiru_aidani'], ADJS = ['s_heya_kirei_ni', 's_oto_chiisaku', 's_kami_mijikaku', 's_shizuka_ni_shite'];
 const TEHOSHII = ['s_kite_hoshii', 's_shinpai_shinaide_hoshii', 's_yakusoku_mamotte', 's_genki_natte_hoshii'], UKEMI2 = ['s_yomarete_iru', 's_tsukurareta', 's_hanasarete_iru', 's_shoutai_sareta'];
-const J57 = [...'弟妹若'], J58 = [...'送重遅'], J59 = [...'初台風'], W22 = ['dorobou', 'nusumimasu', 'kazarimasu', 'otouto', 'imouto', 'rusu', 'oto', 'okurimasu', 'omoi', 'yakusoku', 'sekai', 'hajimete', 'taifuu'];
+const J57 = [...'弟妹若味'], J58 = [...'送重遅'], J59 = [...'初台風研不漢'], W22 = ['dorobou', 'nusumimasu', 'kazarimasu', 'otouto', 'imouto', 'rusu', 'oto', 'okurimasu', 'omoi', 'yakusoku', 'sekai', 'hajimete', 'taifuu'];
 function chapter92(n: number, base: string[]): Card[] {
   if (n === 0) return gStep(['dorobou', 'nusumimasu'], ['saifu', 'waraimasu'], 'ukemi', UKEMI, [
     practise(formQ('g:ukemi', 'passive form', 'ぬすみます', 'ぬすまれます', ['ぬすめます', 'ぬすみられます'])), formQ('g:ukemi', 'passive form', 'わらいます', 'わらわれます', ['わらいれます', 'わらえます']),
@@ -3936,7 +3936,7 @@ function chapter95(n: number): Card[] {
 const SHIEKI = ['s_kodomo_yasai_tabesaseru', 's_musuko_souji_saseta', 's_musume_piano_narawaseru', 's_tomodachi_matasete', 's_otouto_nakaseta'], SASETE = ['s_yasumasete_kudasai', 's_yarasete_kudasai', 's_oya_ryuugaku', 's_sewa_sasete'];
 const NASAI = ['s_hayaku_nenasai', 's_benkyou_shinasai', 's_yasai_tabenasai', 's_kotae_kakinasai'], BA = ['s_benkyou_sureba', 's_yasumeba_naoru', 's_hayaku_dereba', 's_takakunakereba'];
 const NONI = ['s_benkyou_shita_noni', 's_yakusoku_shita_noni', 's_ame_na_noni', 's_tsukareteiru_noni'], YOUNA = ['s_haha_no_youna', 's_yume_no_you', 's_ninjin_no_youna', 's_nihonjin_no_youni'];
-const J60 = [...'怒泣嫌'], J61 = [...'運守拾'], J62 = [...'野菜由'], W23 = ['musuko', 'musume', 'oya', 'sewa', 'okorimasu', 'nakimasu', 'kibishii', 'gaman', 'hakobimasu', 'mamorimasu', 'hiroimasu', 'hidoi', 'ninjin', 'piiman', 'jiyuu'];
+const J60 = [...'怒泣嫌卒'], J61 = [...'運守拾連'], J62 = [...'野菜由'], W23 = ['musuko', 'musume', 'oya', 'sewa', 'okorimasu', 'nakimasu', 'kibishii', 'gaman', 'hakobimasu', 'mamorimasu', 'hiroimasu', 'hidoi', 'ninjin', 'piiman', 'jiyuu'];
 function chapter96(n: number, base: string[]): Card[] {
   if (n === 0) return gStep(['musuko', 'musume', 'oya'], ['otouto', 'imouto'], 'shieki', SHIEKI, [
     practise(formQ('g:shieki', 'causative form', 'たべます', 'たべさせます', ['たべられます', 'たべさます'])), formQ('g:shieki', 'causative form', 'ならいます', 'ならわせます', ['ならいさせます', 'ならせます']),
@@ -4037,7 +4037,7 @@ function chapter99(n: number): Card[] {
 const SASERARE = ['s_hashirasareta', 's_matasareta', 's_nomasareta', 's_souji_saserareta', 's_utawasareta'], TEMO2 = ['s_ame_futtemo', 's_makete_mo', 's_takakutemo', 's_hima_demo'];
 const KIMETA = ['s_ryuugaku_kotonishita', 's_tabako_yameru', 's_kaisha_yasumu', 's_kau_kotonishita'], KIMETE = ['s_mainichi_aruku', 's_chokin_shiteiru', 's_yoru_niku_tabenai', 's_jibun_de_tsukuru'];
 const MADE = ['s_kuru_made', 's_wakaru_made', 's_saigo_made', 's_shinu_made'], KATA2 = ['s_tsukaikata_oshiete', 's_yomikata_wakaranai', 's_tsukurikata', 's_ikikata'];
-const J63 = [...'負勝悲'], J64 = [...'別決方'], J65 = [...'信辞貯'], W24 = ['shiai', 'makemasu', 'kachimasu', 'kanashii', 'kimemasu', 'jibun', 'chokin', 'wakaremasu', 'tsukaikata', 'shinjimasu', 'uso', 'yamemasu', 'tsuzukemasu'];
+const J63 = [...'負勝悲対両無'], J64 = [...'別決方'], J65 = [...'信辞貯'], W24 = ['shiai', 'makemasu', 'kachimasu', 'kanashii', 'kimemasu', 'jibun', 'chokin', 'wakaremasu', 'tsukaikata', 'shinjimasu', 'uso', 'yamemasu', 'tsuzukemasu'];
 function chapter100(n: number, base: string[]): Card[] {
   if (n === 0) return gStep(['shiai', 'makemasu'], ['musuko', 'kibishii'], 'shiekiukemi', SASERARE, [
     practise(formQ('g:shiekiukemi', 'made-to form', 'たべます', 'たべさせられます', ['たべられさせます', 'たべさされます'])), formQ('g:shiekiukemi', 'made-to form (short)', 'まちます', 'またされます', ['まちされます', 'まされます']),
@@ -4139,7 +4139,7 @@ function chapter103(n: number): Card[] {
 const YOUNISURU = ['s_hayaku_neru_youni', 's_yasai_taberu_youni', 's_okurenai_youni', 's_nihongo_hanasu_youni'], YOUNINARU = ['s_hanaseru_youni_natta', 's_yomeru_youni', 's_taberareru_youni', 's_hashiru_youni'];
 const BAKARI = ['s_tsuita_bakari', 's_katta_bakari', 's_game_bakari', 's_nete_bakari'], TOKORO = ['s_deru_tokoro', 's_tabeteiru_tokoro', 's_kaetta_tokoro', 's_junbi_tokoro'];
 const RASHII = ['s_kekkon_rashii', 's_ame_rashii', 's_otokorashii', 's_harurashii'], NIYORUTO = ['s_yohou_niyoruto', 's_nyuusu_niyoruto', 's_tomodachi_niyoruto', 's_sensei_niyoruto'];
-const J66 = [...'必要変'], J67 = [...'準備急'], J68 = [...'予報性'], W25 = ['kenkou', 'shuukan', 'doryoku', 'hitsuyou', 'kawarimasu', 'tenkin', 'saikin', 'kyuuni', 'seikaku', 'yohou', 'yotei'];
+const J66 = [...'必要変計配幸'], J67 = [...'準備急'], J68 = [...'予報性'], W25 = ['kenkou', 'shuukan', 'doryoku', 'hitsuyou', 'kawarimasu', 'tenkin', 'saikin', 'kyuuni', 'seikaku', 'yohou', 'yotei'];
 function chapter104(n: number, base: string[]): Card[] {
   if (n === 0) return gStep(['kenkou', 'shuukan'], ['jibun', 'tsuzukemasu'], 'younisuru', YOUNISURU, [
     practise(choose({ tag: 'read', item: 'g:younisuru', cols: 1, prompt: 'I try to go to bed early: はやく ねる ＿ して います', opts: [{ jp: 'ように', ok: true }, { jp: 'ことに' }, { jp: 'ために' }], ok: 'Correct. ように して います: an effort you keep making.', no: 'An effort you keep making: ねる ように して います.' })),
@@ -4241,7 +4241,7 @@ function chapter107(n: number): Card[] {
 const TAMENI = ['s_ryuugaku_tameni', 's_kenkou_tameni', 's_kaigai_tameni', 's_kodomo_tameni'], OKAGE = ['s_sensei_okage', 's_ame_sei', 's_zangyou_sei', 's_tomodachi_okage'];
 const KNARU = ['s_tenkin_kotoninatta', 's_kekkon_kotoninatta', 's_shuushoku_kotoninatta', 's_kinen_kotoninaru'], YOUTO = ['s_neyou_to_shita', 's_dekakeyou_to', 's_wasureyou_to', 's_akeyou_to'];
 const SAE = ['s_hiragana_sae', 's_mizu_sae', 's_keiken_sae', 's_jikan_sae'], KAWARI = ['s_kawarini_iku', 's_pan_kawarini', 's_oshieru_kawarini', 's_densha_kawarini'];
-const J69 = [...'原因代'], J70 = [...'失敗成'], J71 = [...'経留職'], W26 = ['kaigai', 'ryuugaku', 'zangyou', 'genin', 'kawari', 'shuushoku', 'jishin', 'shippai', 'seikou', 'keiken'];
+const J69 = [...'原因代'], J70 = [...'失敗成忘残番亡'], J71 = [...'経留職回銀用'], W26 = ['kaigai', 'ryuugaku', 'zangyou', 'genin', 'kawari', 'shuushoku', 'jishin', 'shippai', 'seikou', 'keiken'];
 function chapter108(n: number, base: string[]): Card[] {
   if (n === 0) return gStep(['kaigai', 'ryuugaku'], ['chokin', 'kenkou'], 'tameni', TAMENI, [
     practise(choose({ tag: 'read', item: 'g:tameni', cols: 1, prompt: 'For my health: けんこう＿ ために', opts: [{ jp: 'の', ok: true }, { jp: 'な' }, { jp: 'に' }], ok: 'Correct. Noun + の + ために.', no: 'A noun takes の: けんこうの ために.' })),
@@ -4343,7 +4343,7 @@ function chapter111(n: number): Card[] {
 const UCHINI = ['s_wakai_uchini', 's_atsui_uchini', 's_kurakunaranai_uchini', 's_hanashiteiru_uchini'], TABINI = ['s_au_tabini', 's_kiku_tabini', 's_ryokou_tabini', 's_kuru_tabini'];
 const HODO = ['s_yomeba_hodo', 's_renshuu_hodo', 's_hayakereba_hodo', 's_kangaereba_hodo'], TSUITE = ['s_bunka_nitsuite', 's_mondai_nitsuite', 's_iken_nitsuite', 's_kyoto_nitsuite'];
 const TOTTE = ['s_watashi_nitotte', 's_gakusei_nitotte', 's_nihonjin_nitotte', 's_kodomo_nitotte'], ZUNI = ['s_tabezuni', 's_tsukawazuni', 's_iwazuni', 's_sezuni'];
-const J72 = [...'関係特'], J73 = [...'感覚思'], J74 = [...'増減比'], W27 = ['kyoumi', 'omoide', 'kankei', 'tokubetsu', 'kekka', 'bunka', 'iken', 'mondai', 'kanjimasu', 'fuemasu', 'herimasu', 'kurabemasu'];
+const J72 = [...'関係特内案'], J73 = [...'感覚思'], J74 = [...'増減比調査答'], W27 = ['kyoumi', 'omoide', 'kankei', 'tokubetsu', 'kekka', 'bunka', 'iken', 'mondai', 'kanjimasu', 'fuemasu', 'herimasu', 'kurabemasu'];
 function chapter112(n: number, base: string[]): Card[] {
   if (n === 0) return gStep(['kyoumi'], ['keiken'], 'uchini', UCHINI, [
     practise(choose({ tag: 'read', item: 'g:uchini', cols: 1, prompt: 'Eat it WHILE it’s hot: あつい ＿ たべて ください', opts: [{ jp: 'うちに', ok: true }, { jp: 'あとで' }, { jp: 'まえに' }], ok: 'Correct. うちに: while the state lasts.', no: 'While it lasts: あつい うちに.' })),
@@ -4445,7 +4445,7 @@ function chapter115(n: number): Card[] {
 const WAKE = ['s_tsukareru_wake', 's_kirai_na_wake', 's_wakaru_wake_ga_nai', 's_sorede_wake'], HAZUNAI = ['s_uso_hazuganai', 's_hontou_hazuganai', 's_kagi_hazunanoni', 's_shiranai_hazuganai'];
 const MONO = ['s_asonda_mono', 's_taisetsu_ni_suru_mono', 's_hayai_mono', 's_tsukau_monodewa'], KOTONAI = ['s_shinpai_koto_nai', 's_isogu_koto_nai', 's_ayamaru_koto_nai', 's_setsumei_koto_nai'];
 const MAMA = ['s_kutsu_mama', 's_denki_mama', 's_sono_mama', 's_mado_mama'], FURI = ['s_shiranai_furi', 's_neteiru_furi', 's_wakatta_furi', 's_himitsu_furi'];
-const J75 = [...'違当確'], J76 = [...'説明解'], J77 = [...'昔秘密'], W28 = ['riyuu', 'hontou', 'chigaimasu', 'tashika', 'mukashi', 'setsumei', 'rikai', 'himitsu'];
+const J75 = [...'違当確顔果相'], J76 = [...'説明解横'], J77 = [...'秘密'], W28 = ['riyuu', 'hontou', 'chigaimasu', 'tashika', 'mukashi', 'setsumei', 'rikai', 'himitsu'];
 function chapter116(n: number, base: string[]): Card[] {
   if (n === 0) return gStep(['riyuu'], ['kekka'], 'wake', WAKE, [
     practise(choose({ tag: 'read', item: 'g:wake', cols: 1, prompt: 'You walked all day? NO WONDER you’re tired: つかれる ＿ ですね', opts: [{ jp: 'わけ', ok: true }, { jp: 'はず' }, { jp: 'もの' }], ok: 'Correct. わけです: so that’s why, no wonder.', no: 'No wonder: つかれる わけですね.' })),
@@ -4547,7 +4547,7 @@ function chapter119(n: number): Card[] {
 const YOUNI2 = ['s_kikoeru_youni', 's_wasurenai_youni', 's_todoku_youni', 's_kaze_hikanai_youni'], YOUNIIU = ['s_hayaku_kuru_youni', 's_denwa_youni', 's_yameru_youni', 's_tetsudau_youni'];
 const PPOI = ['s_kodomoppoi', 's_wasureppoi', 's_netsuppoi', 's_shiroppoi'], GACHI = ['s_byouki_gachi', 's_okure_gachi', 's_wasure_gachi', 's_kumori_gachi'];
 const TOORI = ['s_iwareta_toori', 's_setsumeisho_toori', 's_yotei_doori', 's_omotta_toori'], TSUIDE = ['s_kaimono_tsuideni', 's_sanpo_tsuideni', 's_tsuideni_onegai', 's_dekakeru_tsuideni'];
-const J78 = [...'頼伝届'], J79 = [...'熱薬治'], J80 = [...'忘注意'], W29 = ['todokimasu', 'tanomimasu', 'tsutaemasu', 'naorimasu', 'chuui', 'riyuu', 'himitsu', 'setsumei'];
+const J78 = [...'頼伝届'], J79 = [...'熱薬治'], J80 = [...'意'], W29 = ['todokimasu', 'tanomimasu', 'tsutaemasu', 'naorimasu', 'chuui', 'riyuu', 'himitsu', 'setsumei'];
 function chapter120(n: number, base: string[]): Card[] {
   if (n === 0) return gStep(['todokimasu'], ['okurimasu'], 'youni2', YOUNI2, [
     practise(choose({ tag: 'read', item: 'g:youni2', cols: 1, prompt: 'I’ll make a note SO THAT I don’t forget: わすれない ＿ メモします', opts: [{ jp: 'ように', ok: true }, { jp: 'ために' }, { jp: 'ので' }], ok: 'Correct. Not forgetting isn’t a direct action, so ように.', no: 'With ない forms and things you can’t control: ように.' })),
@@ -4649,7 +4649,7 @@ function chapter123(n: number): Card[] {
 const SAICHUU = ['s_kaigi_saichuu', 's_shokuji_saichuu', 's_hanashi_saichuu', 's_ima_saichuu'], TOSHITE = ['s_daihyou_toshite', 's_shumi_toshite', 's_ryuugakusei_toshite', 's_tomodachi_toshite'];
 const TAISHITE = ['s_sensei_nitaishite', 's_shitsumon_nitaishite', 's_keikaku_nitaishite', 's_ani_nitaishite'], NIYOTTE = ['s_hito_niyotte', 's_kuni_niyotte', 's_tenki_niyotte', 's_sakka_niyotte'];
 const WARINI = ['s_yasui_warini', 's_toshi_warini', 's_benkyou_warini', 's_hajimete_warini'], KURAI = ['s_nakitai_kurai', 's_gofun_kurai', 's_kanojo_kurai', 's_kaiwa_kurai'];
-const J81 = [...'対反賛'], J82 = [...'例種類'], J83 = [...'割程度'], W30 = ['giron', 'daihyou', 'hantai', 'sansei', 'tatoeba', 'shurui', 'waribiki', 'teido'];
+const J81 = [...'反賛'], J82 = [...'例種類'], J83 = [...'割程'], W30 = ['giron', 'daihyou', 'hantai', 'sansei', 'tatoeba', 'shurui', 'waribiki', 'teido'];
 function chapter124(n: number, base: string[]): Card[] {
   if (n === 0) return gStep(['giron'], ['kaigi'], 'saichuu', SAICHUU, [
     practise(choose({ tag: 'read', item: 'g:saichuu', cols: 1, prompt: 'RIGHT IN THE MIDDLE of dinner: しょくじ＿ さいちゅうに', opts: [{ jp: 'の', ok: true }, { jp: 'を' }, { jp: 'に' }], ok: 'Correct. Noun + の + さいちゅうに.', no: 'A noun takes の: しょくじの さいちゅうに.' })),
@@ -4751,7 +4751,7 @@ function chapter127(n: number): Card[] {
 const TSURETE = ['s_hi_nitsurete', 's_toshi_nitsurete', 's_jouzu_nitsurete', 's_yoru_nitsurete'], TOTAN = ['s_deta_totanni', 's_suwatta_totanni', 's_kao_totanni', 's_okita_totanni'];
 const SEIDE = ['s_ame_no_seide', 's_kaze_no_seide', 's_watashi_no_seide', 's_nesugita_seide'], CHIGAINAI = ['s_tsukarete_chigainai', 's_yatta_chigainai', 's_yorokobu_chigainai', 's_yakusoku_chigainai'];
 const WAKENI = ['s_yasumu_wakeni', 's_akirameru_wakeni', 's_hitori_wakeni', 's_iwanai_wakeni'], TAMARANAI = ['s_ureshikute_tamaranai', 's_aitakute_tamaranai', 's_samukute_tamaranai', 's_kekka_tamaranai'];
-const J84 = [...'驚喜怖'], J85 = [...'残念疲'], J86 = [...'過去未'], W31 = ['kowai', 'odorokimasu', 'yorokobimasu', 'zannen', 'nigate', 'mirai', 'kako', 'tsukaremasu'];
+const J84 = [...'驚喜怖'], J85 = [...'念疲'], J86 = [...'過去未'], W31 = ['kowai', 'odorokimasu', 'yorokobimasu', 'zannen', 'nigate', 'mirai', 'kako', 'tsukaremasu'];
 function chapter128(n: number, base: string[]): Card[] {
   if (n === 0) return gStep(['kowai'], ['teido'], 'nitsurete', TSURETE, [
     practise(choose({ tag: 'read', item: 'g:nitsurete', cols: 1, prompt: 'AS night came on, it got colder: よるに なる＿ つれて、さむく なりました', opts: [{ jp: 'に', ok: true }, { jp: 'と' }, { jp: 'を' }], ok: 'Correct. Dictionary form + に つれて.', no: 'It is に つれて: なるに つれて.' })),
@@ -4853,7 +4853,7 @@ function chapter131(n: number): Card[] {
 const KANSHITE = ['s_kankyou_nikanshite', 's_kono_ken_nikanshite', 's_rekishi_nikanshite', 's_shiken_nikanshite'], KURABETE = ['s_kyonen_nikurabete', 's_toukyou_nikurabete', 's_mae_nikurabete', 's_ani_nikurabete'];
 const KKE = ['s_kagi_kaketakke', 's_namae_nandakke', 's_shiken_itsudakke', 's_itta_kke'], KANOYOU = ['s_nanimo_kanoyouni', 's_shitteiru_kanoyouni', 's_haru_kanoyouni', 's_yume_kanoyouni'];
 const PPANASHI = ['s_denki_tsukeppanashi', 's_mado_akeppanashi', 's_mizu_dashippanashi', 's_tachippanashi'], YOUGANAI = ['s_renraku_youganai', 's_naoshi_youganai', 's_iiyou_ga_nai', 's_shikata_ga_nai'];
-const J87 = [...'調査資'], J88 = [...'戻返汚'], J89 = [...'環境窓'], W32 = ['chousa', 'shiryou', 'kankyou', 'modorimasu', 'kaeshimasu', 'yogoremasu', 'shikata', 'mado'];
+const J87 = [...'資'], J88 = [...'戻返汚'], J89 = [...'環境窓'], W32 = ['chousa', 'shiryou', 'kankyou', 'modorimasu', 'kaeshimasu', 'yogoremasu', 'shikata', 'mado'];
 function chapter132(n: number, base: string[]): Card[] {
   if (n === 0) return gStep(['chousa'], ['kako'], 'nikanshite', KANSHITE, [
     practise(choose({ tag: 'read', item: 'g:nikanshite', cols: 1, prompt: 'A book ON Japanese history: にほんの れきしに ＿ ほん', opts: [{ jp: 'かんする', ok: true }, { jp: 'かんして' }, { jp: 'かんしての' }], ok: 'Correct. Before a noun: に かんする.', no: 'Before a noun it becomes に かんする.' })),
@@ -5159,7 +5159,7 @@ function chapter143(n: number): Card[] {
 const KIKKAKE = ['s_shuushoku_kikkake', 's_ryokou_kikkake', 's_byouki_kikkake', 's_eiga_kikkake'], TOMONI = ['s_toshi_totomoni', 's_kazoku_totomoni', 's_jidai_totomoni', 's_haru_totomoni'];
 const MONONO = ['s_katta_monono', 's_hikkoshita_monono', 's_wakatte_monono', 's_yakusoku_monono'], KAKAWARAZU = ['s_ame_kakawarazu', 's_benkyou_kakawarazu', 's_yoru_kakawarazu', 's_byouki_kakawarazu'];
 const IRARENAI = ['s_warawanai_irarenai', 's_iwanai_irarenai', 's_shinpai_irarenai', 's_tabenai_irarenai'], KUWAETE = ['s_ame_kuwaete', 's_eigo_kuwaete', 's_shigoto_kuwaete', 's_kyuuryou_kuwaete'];
-const J96 = [...'京都町'], J97 = [...'帰引光'], J98 = [...'練消加'], W35 = ['kyouto', 'kikkake', 'hikari', 'renshuu', 'kuwaemasu', 'keshimasu', 'machi', 'hikkoshimasu'];
+const J96 = [...'都'], J97 = [...'引光'], J98 = [...'練消加'], W35 = ['kyouto', 'kikkake', 'hikari', 'renshuu', 'kuwaemasu', 'keshimasu', 'machi', 'hikkoshimasu'];
 function chapter144(n: number, base: string[]): Card[] {
   if (n === 0) return gStep(['kyouto'], ['kankou'], 'wokikkakeni', KIKKAKE, [
     practise(choose({ tag: 'read', item: 'g:wokikkakeni', cols: 1, prompt: 'A trip GOT ME STARTED on Japanese: りょこう＿ きっかけに、にほんごを べんきょうし はじめました', opts: [{ jp: 'を', ok: true }, { jp: 'に' }, { jp: 'が' }], ok: 'Correct. Noun + を きっかけに.', no: 'It takes を: りょこうを きっかけに.' })),
@@ -5261,7 +5261,7 @@ function chapter147(n: number): Card[] {
 const BEKI = ['s_mamoru_beki', 's_sekinin_beki', 's_iu_beki_dewa', 's_ayamaru_beki'], MOCHIRON = ['s_eigo_wamochiron', 's_heijitsu_wamochiron', 's_kodomo_wamochiron', 's_aji_wamochiron'];
 const TOIUYORI = ['s_heya_toiuyori', 's_samui_toiuyori', 's_tomodachi_toiuyori', 's_shumi_toiuyori'], TOITTEMO = ['s_heya_toittemo', 's_ryouri_toittemo', 's_ryokou_toittemo', 's_isogashii_toittemo'];
 const OKINI = ['s_ichinichi_okini', 's_gofun_okini', 's_ichiretsu_okini', 's_isshuukan_okini'], TOIUKOTO = ['s_chuushi_kotoda', 's_kekkon_kotoda', 's_kaigai_kotoda', 's_ame_kotoda'];
-const J99 = [...'仕事作'], J100 = [...'部屋着'], J101 = [...'暑静夢'], W36 = ['sekinin', 'jouhou', 'semai', 'kibun', 'tsuukin', 'buchou', 'shigoto', 'heya'];
+const J99 = [...'作'], J100 = [...'着'], J101 = [...'暑静夢'], W36 = ['sekinin', 'jouhou', 'semai', 'kibun', 'tsuukin', 'buchou', 'shigoto', 'heya'];
 function chapter148(n: number, base: string[]): Card[] {
   if (n === 0) return gStep(['sekinin'], ['renshuu'], 'beki', BEKI, [
     practise(choose({ tag: 'read', item: 'g:beki', cols: 1, prompt: 'You SHOULD keep your promises: やくそくは まもる ＿です', opts: [{ jp: 'べき', ok: true }, { jp: 'はず' }, { jp: 'わけ' }], ok: 'Correct. べき: what is right.', no: 'Should, as a duty: べき.' })),
@@ -5363,7 +5363,7 @@ function chapter151(n: number): Card[] {
 const KUSENI = ['s_shiranai_kuseni', 's_heta_kuseni', 's_kodomo_kuseni', 's_iya_kuseni'], SHOUGANAI = ['s_nemukute_shouganai', 's_shinpai_shouganai', 's_atsukute_shouganai', 's_onaka_shouganai'];
 const HODO2 = ['s_naku_hodo', 's_shinu_hodo', 's_shinjirarenai_hodo', 's_arukenai_hodo'], KAKE = ['s_yomikake', 's_tabekake', 's_iikakete', 's_kakikake'];
 const DARAKE = ['s_gomi_darake', 's_machigai_darake', 's_doro_darake', 's_kizu_darake'], TOSHITEMO = ['s_ame_toshitemo', 's_takai_toshitemo', 's_isoida_toshitemo', 's_hikui_toshitemo'];
-const J102 = [...'知発表'], J103 = [...'品番号'], J104 = [...'低直暖'], W37 = ['shirimasu', 'happyou', 'tenrankai', 'sakuhin', 'gomi', 'hikui'];
+const J102 = [...'表'], J103 = [...'号'], J104 = [...'低直暖'], W37 = ['shirimasu', 'happyou', 'tenrankai', 'sakuhin', 'gomi', 'hikui'];
 function chapter152(n: number, base: string[]): Card[] {
   if (n === 0) return gStep(['shirimasu'], ['buchou'], 'kuseni', KUSENI, [
     practise(choose({ tag: 'read', item: 'g:kuseni', cols: 1, prompt: 'He’s bad at it, YET he always sings (said with a frown): かれは へたな ＿、いつも うたいたがります', opts: [{ jp: 'くせに', ok: true }, { jp: 'ために' }, { jp: 'として' }], ok: 'Correct. くせに: and yet, with a complaint.', no: 'A complaint about someone: くせに.' })),
@@ -5465,7 +5465,7 @@ function chapter155(n: number): Card[] {
 const KIRU = ['s_hashirikiru', 's_tabekirenai', 's_tsukaikiru', 's_chikara_dashikiru'], KOTONI = ['s_ureshii_kotoni', 's_zannen_kotoni', 's_odoroita_kotoni', 's_fushigi_kotoni'];
 const NIKAKETE = ['s_konya_nikakete', 's_tsuyu_nikakete', 's_yuki_nikakete', 's_komu_nikakete'], HOKANAI = ['s_aruku_hokanai', 's_matsu_hokanai', 's_ayamaru_hokanai', 's_akirameru_hokanai'];
 const DAKEDENAKU = ['s_shizen_dakedenaku', 's_eigo_dakedenaku', 's_gakusei_dakedenaku', 's_miru_dakedenaku'], MUKE = ['s_shoshinsha_muke', 's_kodomo_muke', 's_gaikokujin_muke', 's_wakamono_muke'];
-const J105 = [...'朝昼夜'], J106 = [...'目耳手'], J107 = [...'早少力'], W38 = ['marason', 'takarakuji', 'tsuyu', 'shuuden', 'shizen', 'shoshinsha'];
+const J105 = [...'夜'], J106 = [...'耳'], J107 = [...'力'], W38 = ['marason', 'takarakuji', 'tsuyu', 'shuuden', 'shizen', 'shoshinsha'];
 function chapter156(n: number, base: string[]): Card[] {
   if (n === 0) return gStep(['marason'], ['hikui'], 'kiru', KIRU, [
     practise(choose({ tag: 'read', item: 'g:kiru', cols: 1, prompt: 'I can’t eat it ALL: こんなに たくさん、たべ＿ません', opts: [{ jp: 'きれ', ok: true }, { jp: 'かけ' }, { jp: 'すぎ' }], ok: 'Correct. きれない: can’t get through it all.', no: 'Can’t finish it all: たべきれません.' })),
@@ -5567,7 +5567,7 @@ function chapter159(n: number): Card[] {
 const TATE = ['s_yakitate', 's_dekitate', 's_nuritate', 's_kitate'], GIMI = ['s_futorigimi', 's_kazegimi', 's_tsukaregimi', 's_okuregimi'];
 const KIMATTE = ['s_katsu_kimatte', 's_uso_kimatte', 's_okureru_kimatte', 's_takai_kimatte'], NISHITEWA = ['s_shoshinsha_nishitewa', 's_hajimete_nishitewa', 's_rokugatsu_nishitewa', 's_nedan_nishitewa'];
 const TOIEBA = ['s_kyouto_toieba', 's_natsu_toieba', 's_hiroshima_toieba', 's_sushi_toieba'], SUMU = ['s_chuusha_sumu', 's_zangyou_sumu', 's_tatanai_sumu', 's_kawanai_sumu'];
-const J108 = [...'始持開'], J109 = [...'赤青黒'], J110 = [...'色味夕'], W39 = ['shinsen', 'taijuu', 'shoubu', 'nedan', 'meibutsu', 'chuusha'];
+const J108 = [...'開'], J109 = [...'黒'], J110 = [...'夕'], W39 = ['shinsen', 'taijuu', 'shoubu', 'nedan', 'meibutsu', 'chuusha'];
 function chapter160(n: number, base: string[]): Card[] {
   if (n === 0) return gStep(['shinsen'], ['shoshinsha'], 'tate', TATE, [
     practise(choose({ tag: 'read', item: 'g:tate', cols: 1, prompt: 'Ramen STRAIGHT FROM the pot: でき＿の ラーメン', opts: [{ jp: 'たて', ok: true }, { jp: 'かけ' }, { jp: 'ぎみ' }], ok: 'Correct. たて: freshly done.', no: 'Freshly made: できたて.' })),
@@ -5669,7 +5669,7 @@ function chapter163(n: number): Card[] {
 const BAIINONI = ['s_hayaku_baiinoni', 's_ayamareba_baiinoni', 's_yasumeba_baiinoni', 's_tetsudatte_baiinoni'], TATSUMORI = ['s_kagi_tsumori', 's_setsumei_tsumori', 's_wakatta_tsumori', 's_wakai_tsumori'];
 const OSORE = ['s_taifuu_osore', 's_kawa_osore', 's_densha_osore', 's_kaze_osore'], IPPOU = ['s_bukka_ippou', 's_shigoto_ippou', 's_kodomo_ippou', 's_samuku_ippou'];
 const SUGINAI = ['s_uwasa_sugi', 's_gakusei_sugi', 's_ichibu_sugi', 's_kaze_sugi'], MONODAKARA = ['s_densha_monodakara', 's_shiranakatta_monodakara', 's_michi_monodakara', 's_netsu_monodakara'];
-const J111 = [...'近遠寒'], J112 = [...'強弱暗'], J113 = [...'考好頭'], W40 = ['kouhai', 'mochimono', 'kouzui', 'bukka', 'ichibu', 'chikoku'];
+const J111 = [...'遠寒'], J112 = [...'弱暗'], J113 = [...'頭'], W40 = ['kouhai', 'mochimono', 'kouzui', 'bukka', 'ichibu', 'chikoku'];
 function chapter164(n: number, base: string[]): Card[] {
   if (n === 0) return gStep(['kouhai'], ['chuusha'], 'baiinoni', BAIINONI, [
     practise(choose({ tag: 'read', item: 'g:baiinoni', cols: 1, prompt: 'If you’re tired, you SHOULD JUST rest: やすめば ＿', opts: [{ jp: 'いいのに', ok: true }, { jp: 'いいから' }, { jp: 'いいので' }], ok: 'Correct. ば いいのに: you should just…', no: 'With a sigh: ば いいのに.' })),
@@ -5771,7 +5771,7 @@ function chapter167(n: number): Card[] {
 const HANSHITE = ['s_yosou_hanshite', 's_kitai_hanshite', 's_yohou_hanshite', 's_oya_hanshite'], KOTAETE = ['s_fan_kotaete', 's_koe_kotaete', 's_kitai_kotaete', 's_request_kotaete'];
 const TOOSHITE = ['s_borantia_tooshite', 's_tomodachi_tooshite', 's_ichinen_tooshite', 's_shigoto_tooshite'], OITE = ['s_kaijou_oite', 's_daigaku_oite', 's_gendai_oite', 's_bunya_oite'];
 const KOSO = ['s_kochira_koso', 's_kotoshi_koso', 's_kore_koso', 's_isogashii_koso'], TOSHITARA = ['s_mahou_toshitara', 's_okane_toshitara', 's_umarekawaru_toshitara', 's_iku_toshitara'];
-const J114 = [...'勉文工'], J115 = [...'動働売'], J116 = [...'住所乗'], W41 = ['yosou', 'kibou', 'borantia', 'kaijou', 'mokuhyou', 'mahou'];
+const J114 = [...'工勉'], J115 = [...'売働動'], J116 = [...'乗'], W41 = ['yosou', 'kibou', 'borantia', 'kaijou', 'mokuhyou', 'mahou'];
 function chapter168(n: number, base: string[]): Card[] {
   if (n === 0) return gStep(['yosou'], ['chikoku'], 'nihanshite', HANSHITE, [
     practise(choose({ tag: 'read', item: 'g:nihanshite', cols: 1, prompt: 'CONTRARY TO the forecast, it was sunny: てんきよほうに ＿、はれました', opts: [{ jp: 'はんして', ok: true }, { jp: 'たいして' }, { jp: 'よって' }], ok: 'Correct. に はんして: against.', no: 'Against the forecast: に はんして.' })),
@@ -5873,7 +5873,7 @@ function chapter171(n: number): Card[] {
 const NANTE = ['s_yuurei_nante', 's_uso_nante', 's_benkyou_nante', 's_aeru_nante'], MONOKA = ['s_nidoto_monoka', 's_makeru_monoka', 's_shinjiru_monoka', 's_wasureru_monoka'];
 const IJOU = ['s_yakusoku_ijou', 's_hikiuketa_ijou', 's_keiyaku_ijou', 's_nihon_ijou'], ZARU = ['s_okizaru', 's_yasumazaru', 's_yarazaru', 's_chuushi_zaru'];
 const NAGARAMO = ['s_semai_nagaramo', 's_chiisai_nagaramo', 's_makenagaramo', 's_shitte_nagaramo'], MAI = ['s_osake_mai', 's_uso_mai', 's_ame_mai', 's_kare_mai'];
-const J117 = [...'同答正'], J118 = [...'短太軽'], J119 = [...'死止有'], W42 = ['yuurei', 'nidoto', 'keiyaku', 'shucchou', 'wagaya', 'kinshu'];
+const J117 = [...'正'], J118 = [...'短太軽'], J119 = [...'有止'], W42 = ['yuurei', 'nidoto', 'keiyaku', 'shucchou', 'wagaya', 'kinshu'];
 function chapter172(n: number, base: string[]): Card[] {
   if (n === 0) return gStep(['yuurei'], ['mahou'], 'nante', NANTE, [
     practise(choose({ tag: 'read', item: 'g:nante', cols: 1, prompt: 'Studying? How BORING: べんきょう＿ つまらない', opts: [{ jp: 'なんて', ok: true }, { jp: 'こそ' }, { jp: 'さえ' }], ok: 'Correct. なんて makes light of it.', no: 'Making light of something: なんて.' })),
@@ -5975,7 +5975,7 @@ function chapter175(n: number): Card[] {
 const DOKOROKA = ['s_chokin_dokoroka', 's_yasumu_dokoroka', 's_suzushii_dokoroka', 's_homeru_dokoroka'], KIRI = ['s_dekaketa_kiri', 's_ichido_kiri', 's_futari_kiri', 's_renraku_kiri'];
 const IPPOUDE = ['s_shigoto_ippoude', 's_tokai_ippoude', 's_sumaho_ippoude', 's_nedan_ippoude'], KOTOKA = ['s_aitakatta_kotoka', 's_nando_kotoka', 's_shinpai_kotoka', 's_matte_kotoka'];
 const TTARA = ['s_musuko_ttara', 's_kenji_ttara', 's_anata_ttara', 's_okaasan_ttara'], TSUTSU = ['s_shiritsutsu', 's_tabako_tsutsu', 's_keizai_tsutsu', 's_yuki_tsutsu'];
-const J120 = [...'通回合'], J121 = [...'映画世'], J122 = [...'界銀化'], W43 = ['shakkin', 'renraku', 'tokai', 'saikai', 'kenka', 'tabako'];
+const J120 = [...'合'], J121 = [...'世'], J122 = [...'化'], W43 = ['shakkin', 'renraku', 'tokai', 'saikai', 'kenka', 'tabako'];
 function chapter176(n: number, base: string[]): Card[] {
   if (n === 0) return gStep(['shakkin'], ['kinshu'], 'dokoroka', DOKOROKA, [
     practise(choose({ tag: 'read', item: 'g:dokoroka', cols: 1, prompt: 'FAR FROM resting, I got busier: やすむ＿、まえより いそがしく なりました', opts: [{ jp: 'どころか', ok: true }, { jp: 'ばかりか' }, { jp: 'として' }], ok: 'Correct. どころか: far from.', no: 'The opposite is true: どころか.' })),
@@ -6077,7 +6077,7 @@ function chapter179(n: number): Card[] {
 const BAKARINI = ['s_hitokoto_bakarini', 's_okane_bakarini', 's_nebou_bakarini', 's_shinjita_bakarini'], AGEKU = ['s_sanzan_ageku', 's_nijikan_ageku', 's_kenka_ageku', 's_hanashiatta_ageku'];
 const KARANIWA = ['s_kimeta_karaniwa', 's_yakusoku_karaniwa', 's_nihon_karaniwa', 's_deru_karaniwa'], MONONARA = ['s_kaereru_mononara', 's_yareru_mononara', 's_modoreru_mononara', 's_aeru_mononara'];
 const KOTONAKU = ['s_yasumu_kotonaku', 's_akirameru_kotonaku', 's_aji_kotonaku', 's_mayou_kotonaku'], UEDE = ['s_soudan_uede', 's_yonda_uede', 's_kenkyuu_uede', 's_seikatsu_uede'];
-const J123 = [...'市区県'], J124 = [...'員者業'], J125 = [...'計研究'], W44 = ['hitokoto', 'sanzan', 'kesshin', 'akirameru', 'kenkyuu', 'ronbun'];
+const J123 = [...'区県'], J124 = [...'業'], J125 = [...'究'], W44 = ['hitokoto', 'sanzan', 'kesshin', 'akirameru', 'kenkyuu', 'ronbun'];
 function chapter180(n: number, base: string[]): Card[] {
   if (n === 0) return gStep(['hitokoto'], ['tabako'], 'bakarini', BAKARINI, [
     practise(choose({ tag: 'read', item: 'g:bakarini', cols: 1, prompt: 'JUST BECAUSE I overslept, I missed the exam: ねぼうした ＿、しけんに まにあいませんでした', opts: [{ jp: 'ばかりに', ok: true }, { jp: 'おかげで' }, { jp: 'からには' }], ok: 'Correct. ばかりに: one cause, a bad result.', no: 'A bad result from one cause: ばかりに.' })),
@@ -6179,7 +6179,7 @@ function chapter183(n: number): Card[] {
 const WAKEDEWANAI = ['s_kirai_wakedewanai', 's_zenbu_wakedewanai', 's_hima_wakedewanai', 's_wakaranai_wakedewanai'], NISHITEMO = ['s_joudan_nishitemo', 's_isogashii_nishitemo', 's_iku_nishitemo', 's_inaka_nishitemo'];
 const SHIDAI = ['s_owari_shidai', 's_tsuki_shidai', 's_kimari_shidai', 's_naori_shidai'], NUKI = ['s_choushoku_nuki', 's_joudan_nuki', 's_wasabi_nuki', 's_kare_nuki'];
 const KKONAI = ['s_dekikkonai', 's_wakarikkonai', 's_kachikkonai', 's_owarikkonai'], MONOGAARU = ['s_kandou_mono', 's_sabishii_mono', 's_odoroku_mono', 's_natsukashii_mono'];
-const J126 = [...'田村林'], J127 = [...'不便用'], J128 = [...'顔首悪'], W45 = ['tanbo', 'akiya', 'kouji', 'choushoku', 'kandou', 'bijutsukan'];
+const J126 = [...'村林'], J127 = [...'便'], J128 = [...'首'], W45 = ['tanbo', 'akiya', 'kouji', 'choushoku', 'kandou', 'bijutsukan'];
 function chapter184(n: number, base: string[]): Card[] {
   if (n === 0) return gStep(['tanbo'], ['ronbun'], 'wakedewanai', WAKEDEWANAI, [
     practise(choose({ tag: 'read', item: 'g:wakedewanai', cols: 1, prompt: 'IT’S NOT THAT I’m free, but I’ll help: ひまな ＿ ないですが、てつだいます', opts: [{ jp: 'わけでは', ok: true }, { jp: 'わけが' }, { jp: 'ばかりに' }], ok: 'Correct. わけでは ない: it’s not that.', no: 'Softening a conclusion: わけでは ない.' })),
@@ -6281,7 +6281,7 @@ function chapter187(n: number): Card[] {
 const WOMEGUTTE = ['s_tatemono_megutte', 's_isan_megutte', 's_kankyou_megutte', 's_basho_megutte'], NIMOTOZUITE = ['s_deeta_motozuite', 's_jijitsu_motozuite', 's_kisoku_motozuite', 's_keiken_motozuite'];
 const NIKAWATTE = ['s_shachou_kawatte', 's_haha_kawatte', 's_robotto_kawatte', 's_sensei_kawatte'], DAKENI = ['s_kitai_dakeni', 's_ganbatta_dakeni', 's_wakai_dakeni', 's_takai_dakeni'];
 const AMARI = ['s_shinpai_amari', 's_ureshisa_amari', 's_kinchou_amari', 's_isogu_amari'], MOKAMAWAZU = ['s_hitome_kamawazu', 's_ame_kamawazu', 's_yonaka_kamawazu', 's_fuku_kamawazu'];
-const J129 = [...'建広室'], J130 = [...'紙池門'], J131 = [...'進以堂'], W46 = ['juumin', 'deeta', 'shikai', 'kitai', 'hitome', 'kinchou'];
+const J129 = [...'室'], J130 = [...'池門'], J131 = [...'進'], W46 = ['juumin', 'deeta', 'shikai', 'kitai', 'hitome', 'kinchou'];
 function chapter188(n: number, base: string[]): Card[] {
   if (n === 0) return gStep(['juumin'], ['bijutsukan'], 'womegutte', WOMEGUTTE, [
     practise(choose({ tag: 'read', item: 'g:womegutte', cols: 1, prompt: 'The siblings fought OVER the inheritance: おやの いさんを ＿、きょうだいが けんかしました', opts: [{ jp: 'めぐって', ok: true }, { jp: 'もとづいて' }, { jp: 'かわって' }], ok: 'Correct. を めぐって: over, around.', no: 'What people fight over: を めぐって.' })),
@@ -6383,7 +6383,7 @@ function chapter191(n: number): Card[] {
 const WOKOMETE = ['s_kokoro_komete', 's_kansha_komete', 's_ai_komete', 's_negai_komete'], KOSHITA = ['s_hayaku_koshita', 's_kenkou_koshita', 's_yasui_koshita', 's_junbi_koshita'];
 const NAIKOTONIWA = ['s_yatte_naikotoniwa', 's_atte_naikotoniwa', 's_shikin_naikotoniwa', 's_tabete_naikotoniwa'], TOMOKAKU = ['s_fuiki_tomokaku', 's_dezain_tomokaku', 's_kekka_tomokaku', 's_hoka_tomokaku'];
 const TOWAZU = ['s_nenrei_towazu', 's_kisetsu_towazu', 's_danjo_towazu', 's_hiruyoru_towazu'], HOKANARANAI = ['s_doryoku_hokanaranai', 's_ai_hokanaranai', 's_minasan_hokanaranai', 's_kowai_hokanaranai'];
-const J132 = [...'牛産民'], J133 = [...'達両実'], J134 = [...'葉果選'], W47 = ['bokujou', 'gyuunyuu', 'kaiten', 'shikin', 'nenrei', 'shimin'];
+const J132 = [...'産民'], J133 = [...'達実'], J134 = [...'葉選'], W47 = ['bokujou', 'gyuunyuu', 'kaiten', 'shikin', 'nenrei', 'shimin'];
 function chapter192(n: number, base: string[]): Card[] {
   if (n === 0) return gStep(['bokujou'], ['hitome'], 'wokomete', WOKOMETE, [
     practise(choose({ tag: 'read', item: 'g:wokomete', cols: 1, prompt: 'I baked a cake WITH love: あいを ＿、ケーキを やきました', opts: [{ jp: 'こめて', ok: true }, { jp: 'めぐって' }, { jp: 'とわず' }], ok: 'Correct. を こめて: with feeling put in.', no: 'Putting a feeling in: を こめて.' })),
@@ -6485,7 +6485,7 @@ function chapter195(n: number): Card[] {
 const NITSUKE = ['s_shashin_tsuke', 's_ame_tsuke', 's_kiku_tsuke', 's_nanigoto_tsuke'], KOTODASHI = ['s_hareta_kotodashi', 's_osoi_kotodashi', 's_minna_kotodashi', 's_kyuuryou_kotodashi'];
 const ATATTE = ['s_shuunin_atatte', 's_ryuugaku_atatte', 's_kaishi_atatte', 's_kekkon_atatte'], KAGITTE = ['s_isogashii_kagitte', 's_kasa_kagitte', 's_kare_kagitte', 's_kyou_kagitte'];
 const SAEBA = ['s_tenki_saeba', 's_jikan_saeba', 's_kusuri_saeba', 's_renshuu_saeba'], TOIUMONO = ['s_tomodachi_toiumono', 's_jinsei_toiumono', 's_muri_toiumono', 's_oya_toiumono'];
-const J135 = [...'彼遊泳'], J136 = [...'席階段'], J137 = [...'晴雪降'], W48 = ['arubamu', 'osanai', 'shinjin', 'buka', 'gerende', 'fubuki'];
+const J135 = [...'遊泳'], J136 = [...'席階段'], J137 = [...'晴降'], W48 = ['arubamu', 'osanai', 'shinjin', 'buka', 'gerende', 'fubuki'];
 function chapter196(n: number, base: string[]): Card[] {
   if (n === 0) return gStep(['arubamu'], ['shimin'], 'nitsuke', NITSUKE, [
     practise(choose({ tag: 'read', item: 'g:nitsuke', cols: 1, prompt: 'WHENEVER it rains, I remember that day: あめが ふるに ＿、あの ひの ことを おもいだします', opts: [{ jp: 'つけ', ok: true }, { jp: 'つれ' }, { jp: 'かけ' }], ok: 'Correct. に つけ: whenever.', no: 'Each time, a feeling returns: に つけ.' })),
@@ -6689,7 +6689,7 @@ function chapter203(n: number): Card[] {
 const BURI = ['s_juunen_buri', 's_mikka_buri', 's_sannen_buri', 's_isshuukan_buri'], HAJIMETE = ['s_byouki_hajimete', 's_hitori_hajimete', 's_hanashite_hajimete', 's_nakushite_hajimete'];
 const OMOIKIYA = ['s_ame_omoikiya', 's_kantan_omoikiya', 's_kotowarareru_omoikiya', 's_owari_omoikiya'], WAKEGANAI = ['s_wakaru_wakeganai', 's_shiru_wakeganai', 's_maniau_wakeganai', 's_suki_wakeganai'];
 const KARAKOSO = ['s_suki_karakoso', 's_doryoku_karakoso', 's_tomodachi_karakoso', 's_shippai_karakoso'], SUENI = ['s_nayanda_sueni', 's_hanashiai_sueni', 's_kangaeta_sueni', 's_kurou_sueni'];
-const J141 = [...'再久恋'], J142 = [...'告相談'], J143 = [...'受格内'], W50 = ['dousoukai', 'tannin', 'kokuhaku', 'shitsuren', 'goukaku', 'naitei'];
+const J141 = [...'再久恋'], J142 = [...'告談'], J143 = [...'受格'], W50 = ['dousoukai', 'tannin', 'kokuhaku', 'shitsuren', 'goukaku', 'naitei'];
 function chapter204(n: number, base: string[]): Card[] {
   if (n === 0) return gStep(['dousoukai'], ['kyanseru'], 'buri', BURI, [
     practise(choose({ tag: 'read', item: 'g:buri', cols: 1, prompt: 'It cleared up for the first time IN three days: みっか＿ はれました', opts: [{ jp: 'ぶりに', ok: true }, { jp: 'までに' }, { jp: 'ごとに' }], ok: 'Correct. ぶりに: again after a gap.', no: 'Again after a gap of time: ぶりに.' })),
@@ -6791,7 +6791,7 @@ function chapter207(n: number): Card[] {
 const MOTONI = ['s_jijitsu_womotoni', 's_data_womotoni', 's_keiken_womotoni', 's_hanashi_womotoni'], GE = ['s_sabishige', 's_tanoshige', 's_fuange', 's_iitage'];
 const KAGIRI = ['s_genki_kagiri', 's_dekiru_kagiri', 's_doryoku_kagiri', 's_watashi_kagiri'], YOUDEWA = ['s_chikoku_youdewa', 's_naku_youdewa', 's_kikanai_youdewa', 's_wasureru_youdewa'];
 const NISHIRO = ['s_iku_nishiro', 's_ame_nishiro', 's_kau_nishiro', 's_sansei_nishiro'], NEBA = ['s_mamoraneba', 's_kimeneba', 's_ikaneba', 's_seneba'];
-const J144 = [...'記筆版'], J145 = [...'役任責'], J146 = [...'判断認'], W51 = ['sakka', 'genkou', 'joushi', 'kachou', 'chounaikai', 'kairanban'];
+const J144 = [...'筆版記'], J145 = [...'役任責'], J146 = [...'判断認'], W51 = ['sakka', 'genkou', 'joushi', 'kachou', 'chounaikai', 'kairanban'];
 function chapter208(n: number, base: string[]): Card[] {
   if (n === 0) return gStep(['sakka'], ['naitei'], 'womotoni', MOTONI, [
     practise(choose({ tag: 'read', item: 'g:womotoni', cols: 1, prompt: 'We drew up a plan BASED ON the data: データを＿ けいかくを たてました', opts: [{ jp: 'もとに', ok: true }, { jp: 'かわりに' }, { jp: 'たびに' }], ok: 'Correct. を もとに: based on.', no: 'What it was made from: を もとに.' })),
@@ -7811,7 +7811,7 @@ function chapter247(n: number): Card[] {
 const WOHETE = ['s_nikagetsu_hete', 's_kyouto_hete', 's_kunan_hete', 's_shinsa_hete'], TOMOAROU = ['s_yuubin_tomoarou', 's_sensei_tomoarou', 's_puro_tomoarou', 's_daijin_tomoarou'];
 const YOGINAKU = ['s_mawari_yoginaku', 's_chuushi_yoginaku', 's_heiten_yoginaku', 's_hikkoshi_yoginaku'], NAIMADEMO = ['s_mainichi_naimademo', 's_kanpeki_naimademo', 's_tetsudawa_naimademo', 's_okureta_naimademo'];
 const KAWAKIRI = ['s_tokyo_kawakiri', 's_kanpai_kawakiri', 's_kare_kawakiri', 's_osaka_kawakiri'], ITARUMADE = ['s_kodomo_itarumade', 's_saifu_itarumade', 's_genzai_itarumade', 's_komakai_itarumade'];
-const J174 = [...'郵封配'], J175 = [...'鉄橋線'], J176 = [...'祭季節'], WB61 = ['kozutsumi', 'takuhaibin', 'unkyuu', 'mawarimichi', 'bonodori', 'yukata'];
+const J174 = [...'郵封'], J175 = [...'鉄橋線'], J176 = [...'祭季節'], WB61 = ['kozutsumi', 'takuhaibin', 'unkyuu', 'mawarimichi', 'bonodori', 'yukata'];
 function chapter248(n: number, base: string[]): Card[] {
   if (n === 0) return gStep(['kozutsumi'], ['hiroen'], 'wohete', WOHETE, [
     practise(choose({ tag: 'read', item: 'g:wohete', cols: 1, prompt: 'This train goes on to Osaka VIA Kyoto: きょうと＿ おおさかへ むかいます', opts: [{ jp: 'を へて', ok: true }, { jp: 'ともあろう' }, { jp: 'に いたるまで' }], ok: 'Correct. を へて: via, after going through.', no: 'Passing through a place: を へて.' })),
@@ -9137,7 +9137,7 @@ function chapter299(n: number): Card[] {
 const MAIGA = ['s_kau_maiga', 's_ame_maiga', 's_iku_maiga', 's_taberu_maiga'], NARINARI = ['s_katai_narinari', 's_denwa_narinari', 's_kouen_narinari', 's_sensei_narinari'];
 const KAIMONAKU = ['s_sagashita_kaimonaku', 's_benkyou_kaimonaku', 's_kanbyou_kaimonaku', 's_hashitta_kaimonaku'], TAMESHI = ['s_nakusanai_tameshi', 's_jikan_tameshi', 's_yohou_tameshi', 's_kuji_tameshi'];
 const KAREKARE = ['s_ooi_karekare', 's_osoi_karekare', 's_yoi_karekare', 's_toshi_karekare'], MADESHITE = ['s_yasunde_madeshite', 's_shakkin_madeshite', 's_tetsuya_madeshite', 's_uso_madeshite'];
-const J213 = [...'柔軟硬'], J214 = [...'財札符'], J215 = [...'寿歳皆'], WB74 = ['futon', 'makura', 'otoshimono', 'kaisatsu', 'nagaiki', 'kinenshashin'];
+const J213 = [...'柔軟硬'], J214 = [...'財札符'], J215 = [...'寿皆歳'], WB74 = ['futon', 'makura', 'otoshimono', 'kaisatsu', 'nagaiki', 'kinenshashin'];
 function chapter300(n: number, base: string[]): Card[] {
   if (n === 0) return gStep(['futon'], ['juunan'], 'yougamaiga', MAIGA, [
     practise(choose({ tag: 'read', item: 'g:yougamaiga', cols: 1, prompt: 'EAT IT OR NOT, it’s up to you: たべようが＿、じゆうです', opts: [{ jp: 'たべまいが', ok: true }, { jp: 'たべなりが' }, { jp: 'たべかれ' }], ok: 'Correct. たべようが たべまいが.', no: 'Whether or not: ようが まいが.' })),
@@ -10259,7 +10259,7 @@ function chapter343(n: number): Card[] {
 const MUKI = ['s_hajimete_muki', 's_kodomo_muki', 's_natsu_muki', 's_hitori_muki'], TSUTSUMO = ['s_warui_tsutsumo', 's_dame_tsutsumo', 's_hayaku_tsutsumo', 's_kenji_tsutsumo'];
 const KARANARU = ['s_tsuru_karanaru', 's_iinkai_karanaru', 's_nihon_karanaru', 's_kousu_karanaru'], UEWA = ['s_kimeta_uewa', 's_yakusoku_uewa', 's_kita_uewa', 's_hikiuketa_uewa'];
 const KEIKI = ['s_kekkon_keiki', 's_tenkin_keiki', 's_byouki_keiki', 's_ryokou_keiki'], DEMONAN = ['s_pro_demonan', 's_tokubetsu_demonan', 's_tomodachi_demonan', 's_muzukashii_demonan'];
-const J246 = [...'花公園'], J247 = [...'鶴蝶鳩'], J248 = [...'漢匠掛'], WB85 = ['hanaya', 'kinenbi', 'origami', 'senbazuru', 'shodou', 'kakejiku'];
+const J246 = [...'公園花'], J247 = [...'鶴蝶鳩'], J248 = [...'匠掛'], WB85 = ['hanaya', 'kinenbi', 'origami', 'senbazuru', 'shodou', 'kakejiku'];
 function chapter344(n: number, base: string[]): Card[] {
   if (n === 0) return gStep(['hanaya'], ['henpin'], 'muki', MUKI, [
     practise(choose({ tag: 'read', item: 'g:muki', cols: 1, prompt: 'I’m looking for a room SUITED TO one person: ひとり＿の へやを さがして いる', opts: [{ jp: 'むき', ok: true }, { jp: 'つつも' }, { jp: 'うえは' }], ok: 'Correct. ひとり むき.', no: 'Suited to: むき.' })),
@@ -10769,7 +10769,7 @@ function chapter363(n: number): Card[] {
 const GARU = ['s_hazukashigaru', 's_samugaru', 's_hoshigaru', 's_ikitagaru'], TSUZUKERU = ['s_hanashitsuzuketa', 's_aruki_tsuzuke', 's_naki_tsuzuke', 's_benkyou_tsuzuke'];
 const ZUTSU = ['s_hitotsu_zutsu', 's_sukoshi_zutsu', 's_hitori_zutsu', 's_ichinichi_zutsu'], HAJIMERU = ['s_tabehajimeru', 's_furihajimeru', 's_narai_hajimeru', 's_iro_hajimeru'];
 const NAOSU = ['s_aminaosu', 's_kakinaosu', 's_yarinaosu', 's_minaosu'], OWARU = ['s_amiowaru', 's_yomiowaru', 's_tabeowaru', 's_kakiowaru'];
-const J261 = [...'愛幸福'], J262 = [...'栗柿梨'], J263 = [...'老毛編'], WB90 = ['goshuugi', 'hikidemono', 'kudamonogari', 'iga', 'keitodama', 'amibou'];
+const J261 = [...'愛福'], J262 = [...'栗柿梨'], J263 = [...'老毛編'], WB90 = ['goshuugi', 'hikidemono', 'kudamonogari', 'iga', 'keitodama', 'amibou'];
 function chapter364(n: number, base: string[]): Card[] {
   if (n === 0) return gStep(['goshuugi'], ['kachiwari'], 'garu', GARU, [
     practise(choose({ tag: 'read', item: 'g:garu', cols: 1, prompt: 'The cat WANTS its food: ねこが えさを ほし＿', opts: [{ jp: 'がって いる', ok: true }, { jp: 'つづけて いる' }, { jp: 'はじめて いる' }], ok: 'Correct. ほしがって いる.', no: 'Others’ feelings: がる.' })),
@@ -11279,7 +11279,7 @@ function chapter383(n: number): Card[] {
 const NANTOKA = ['s_nantoka_maniatta', 's_nantoka_aruketa', 's_nantoka_naru', 's_nantoka_shite'], KESSHITE = ['s_kesshite_muri', 's_kesshite_wasurenai', 's_kesshite_yasukunai', 's_kesshite_akiramenai'];
 const SUKKARI = ['s_sukkari_wasureta', 's_sukkari_haru', 's_sukkari_genki', 's_sukkari_hareta'], IMANIMO = ['s_imanimo_ame', 's_imanimo_nakisou', 's_imanimo_taoresou', 's_imanimo_kowaresou'];
 const IKANIMO = ['s_ikanimo_kyouto', 's_ikanimo_tanoshisou', 's_ikanimo_takasou', 's_ikanimo_puro'], WAZATO = ['s_wazato_maketa', 's_wazato_janai', 's_wazato_osoku', 's_wazato_kao'];
-const J276 = [...'護側可'], J277 = [...'輪連沼'], J278 = [...'眉唇各'], WB95 = ['taiin', 'tsue', 'saikuringu', 'kashijitensha', 'furisode', 'shashinkan'];
+const J276 = [...'護側可'], J277 = [...'輪沼'], J278 = [...'眉唇各'], WB95 = ['taiin', 'tsue', 'saikuringu', 'kashijitensha', 'furisode', 'shashinkan'];
 function chapter384(n: number, base: string[]): Card[] {
   if (n === 0) return gStep(['taiin'], ['kuidaore'], 'nantoka', NANTOKA, [
     practise(choose({ tag: 'read', item: 'g:nantoka', cols: 1, prompt: 'It’ll work out SOMEHOW: ＿ なるよ', opts: [{ jp: 'なんとか', ok: true }, { jp: 'けっして' }, { jp: 'すっかり' }], ok: 'Correct. なんとか なるよ.', no: 'Somehow: なんとか.' })),
@@ -11687,7 +11687,7 @@ function chapter399(n: number): Card[] {
 const TSUINI = ['s_tsuini_ugoita', 's_tsuini_owatta', 's_tsuini_kekkon', 's_tsuini_mitsuketa'], SASSOKU = ['s_sassoku_denwa', 's_sassoku_tsukatte', 's_sassoku_hajimemashou', 's_sassoku_henji'];
 const UKKARI = ['s_ukkari_wasureta', 's_ukkari_nesugoshita', 's_ukkari_kagi', 's_ukkari_himitsu'], TOKKUNI = ['s_tokkuni_shukudai', 's_tokkuni_tsuite', 's_tokkuni_shitte', 's_tokkuni_dekite'];
 const FUTO = ['s_futo_omoidashita', 's_futo_mado', 's_futo_kigatsuita', 's_futo_kawaritai'], MASUMASU = ['s_masumasu_isogashiku', 's_masumasu_suki', 's_masumasu_takaku', 's_masumasu_fuan'];
-const J288 = [...'非常良'], J289 = [...'次客取'], J290 = [...'求募採'], WB99 = ['erebeetaa', 'intaahon', 'temiyage', 'sukiyaki', 'shuukatsu', 'suutsu'];
+const J288 = [...'非常良'], J289 = [...'客取次'], J290 = [...'求募採'], WB99 = ['erebeetaa', 'intaahon', 'temiyage', 'sukiyaki', 'shuukatsu', 'suutsu'];
 function chapter400(n: number, base: string[]): Card[] {
   if (n === 0) return gStep(['erebeetaa'], ['hakama'], 'tsuini', TSUINI, [
     practise(choose({ tag: 'read', item: 'g:tsuini', cols: 1, prompt: 'Work is FINALLY over: ＿ しごとが おわった', opts: [{ jp: 'ついに', ok: true }, { jp: 'さっそく' }, { jp: 'うっかり' }], ok: 'Correct. ついに.', no: 'Finally: ついに.' })),
@@ -11891,7 +11891,7 @@ function chapter407(n: number): Card[] {
 const SHIDAINI = ['s_shidaini_nareta', 's_shidaini_akaruku', 's_shidaini_hito', 's_shidaini_wakatte'], WAZUKA = ['s_wazuka_gofun', 's_wazuka_chigau', 's_wazuka_nokotte', 's_wazuka_sannin'];
 const DOUSHITEMO = ['s_doushitemo_ikitai', 's_doushitemo_oboerarenai', 's_doushitemo_kyou', 's_doushitemo_tomaranai'], SUDENI = ['s_sudeni_owatte', 's_sudeni_shimatte', 's_sudeni_mooshikomi', 's_sudeni_nurete'];
 const KANARAZU = ['s_kanarazu_kaesu', 's_kanarazu_renraku', 's_kanarazu_mainichi', 's_kanarazu_kuru'], AIKAWARAZU = ['s_aikawarazu_isogashii', 's_aikawarazu_genki', 's_aikawarazu_ame', 's_aikawarazu_okurete'];
-const J294 = [...'案協示'], J295 = [...'防差座'], J296 = [...'販省疑'], WB101 = ['rosenzu', 'norikae', 'amamori', 'baketsu', 'posutokaado', 'nefuda'];
+const J294 = [...'協示'], J295 = [...'防差座'], J296 = [...'販省疑'], WB101 = ['rosenzu', 'norikae', 'amamori', 'baketsu', 'posutokaado', 'nefuda'];
 function chapter408(n: number, base: string[]): Card[] {
   if (n === 0) return gStep(['rosenzu'], ['rateaato'], 'shidaini', SHIDAINI, [
     practise(choose({ tag: 'read', item: 'g:shidaini', cols: 1, prompt: 'I’ve GRADUALLY got used to it: ＿ なれて きた', opts: [{ jp: 'しだいに', ok: true }, { jp: 'わずか' }, { jp: 'すでに' }], ok: 'Correct. しだいに.', no: 'Gradually: しだいに.' })),
@@ -12299,7 +12299,7 @@ function chapter423(n: number): Card[] {
 const WAKUWAKU = ['s_wakuwaku_ryokou', 's_wakuwaku_suru_ne', 's_wakuwaku_nemurenai', 's_wakuwaku_hon'], DOKIDOKI = ['s_dokidoki_mune', 's_dokidoki_supiichi', 's_dokidoki_matsu', 's_dokidoki_tomaranai'];
 const CHANTO = ['s_chanto_tabete', 's_chanto_arau', 's_chanto_kiite', 's_chanto_fuku'], SHIKKARI = ['s_shikkari_motte', 's_shikkari_benkyou', 's_shikkari_hito', 's_shikkari_nete'];
 const NIKONIKO = ['s_nikoniko_waratte', 's_nikoniko_itsumo', 's_nikoniko_mukaeta', 's_nikoniko_obaachan'], HOTTO = ['s_hotto_shita', 's_hotto_kekka', 's_hotto_ocha', 's_hotto_buji'];
-const J306 = [...'夫妻婦'], J307 = [...'神宮礼'], J308 = [...'誕宴典'], WB105 = ['uketsuke', 'supiichi', 'osaisen', 'ema', 'kanpai', 'rousoku'];
+const J306 = [...'夫妻婦'], J307 = [...'宮礼神'], J308 = [...'誕宴典'], WB105 = ['uketsuke', 'supiichi', 'osaisen', 'ema', 'kanpai', 'rousoku'];
 function chapter424(n: number, base: string[]): Card[] {
   if (n === 0) return gStep(['uketsuke'], ['shishoku'], 'wakuwaku', WAKUWAKU, [
     practise(choose({ tag: 'read', item: 'g:wakuwaku', cols: 1, prompt: 'This is EXCITING, isn’t it?: ＿ するね', opts: [{ jp: 'わくわく', ok: true }, { jp: 'どきどき' }, { jp: 'ほっと' }], ok: 'Correct. わくわく.', no: 'Excited: わくわく.' })),
@@ -13115,7 +13115,7 @@ function chapter455(n: number): Card[] {
 const GOCHAGOCHA = ['s_gochagocha_heya', 's_gochagocha_tsukue', 's_gochagocha_iwanaide', 's_gochagocha_atama'], SUKKIRI = ['s_sukkiri_heya', 's_sukkiri_kibun', 's_sukkiri_nete', 's_sukkiri_shinai'];
 const GUNGUN = ['s_gungun_umaku', 's_gungun_se', 's_gungun_hashiru', 's_gungun_kion'], BATABATA = ['s_batabata_hashiru', 's_batabata_kesa', 's_batabata_tori', 's_batabata_junbi'];
 const TEKIPAKI = ['s_tekipaki_shigoto', 's_tekipaki_kotaeta', 's_tekipaki_katazuketa', 's_tekipaki_hito'], NORONORO = ['s_noronoro_kuruma', 's_noronoro_aruku', 's_noronoro_pasokon', 's_noronoro_junbi'];
-const J330 = [...'全数無'], J331 = [...'育助追'], J332 = [...'現情活'], WB113 = ['fuyouhin', 'shuunou', 'koochi', 'hoissuru', 'sutajio', 'chuukei'];
+const J330 = [...'数'], J331 = [...'育助追'], J332 = [...'現活情'], WB113 = ['fuyouhin', 'shuunou', 'koochi', 'hoissuru', 'sutajio', 'chuukei'];
 function chapter456(n: number, base: string[]): Card[] {
   if (n === 0) return gStep(['fuyouhin'], ['yuuhi'], 'gochagocha', GOCHAGOCHA, [
     practise(choose({ tag: 'read', item: 'g:gochagocha', cols: 1, prompt: 'The room is CLUTTERED: へやが ＿ だ', opts: [{ jp: 'ごちゃごちゃ', ok: true }, { jp: 'すっきり' }, { jp: 'のろのろ' }], ok: 'Correct. ごちゃごちゃ.', no: 'Cluttered: ごちゃごちゃ.' })),
@@ -13319,7 +13319,7 @@ function chapter463(n: number): Card[] {
 const SAKUSAKU = ['s_sakusaku_karaage', 's_sakusaku_kukkii', 's_sakusaku_shigoto', 's_sakusaku_yuki'], FUWAFUWA = ['s_fuwafuwa_pankeeki', 's_fuwafuwa_kumo', 's_fuwafuwa_neko', 's_fuwafuwa_kibun'];
 const PIRIPIRI = ['s_piripiri_kaigi', 's_piripiri_kachou', 's_piripiri_shita', 's_piripiri_shiken'], GISSHIRI = ['s_gisshiri_yotei', 's_gisshiri_hako', 's_gisshiri_densha', 's_gisshiri_kaita'];
 const CHIRACHIRA = ['s_chirachira_yuki', 's_chirachira_tokei', 's_chirachira_akari', 's_chirachira_yama'], POKAPOKA = ['s_pokapoka_kairo', 's_pokapoka_tenki', 's_pokapoka_ofuro', 's_pokapoka_nabe'];
-const J336 = [...'参他鮮'], J337 = [...'費算課'], J338 = [...'張移横'], WB115 = ['karaage', 'pankeeki', 'yosan', 'bonasu', 'yukimatsuri', 'kairo'];
+const J336 = [...'参他鮮'], J337 = [...'費算課'], J338 = [...'張移'], WB115 = ['karaage', 'pankeeki', 'yosan', 'bonasu', 'yukimatsuri', 'kairo'];
 function chapter464(n: number, base: string[]): Card[] {
   if (n === 0) return gStep(['karaage'], ['torakku'], 'sakusaku', SAKUSAKU, [
     practise(choose({ tag: 'read', item: 'g:sakusaku', cols: 1, prompt: 'The fried chicken is CRISPY: からあげが ＿ だ', opts: [{ jp: 'さくさく', ok: true }, { jp: 'ふわふわ' }, { jp: 'ぎっしり' }], ok: 'Correct. さくさく.', no: 'Crispy: さくさく.' })),
@@ -13523,7 +13523,7 @@ function chapter471(n: number): Card[] {
 const MUSHIMUSHI = ['s_mushimushi_kyou', 's_mushimushi_heya', 's_mushimushi_natsu', 's_mushimushi_densha'], HIRIHIRI = ['s_hirihiri_kuchi', 's_hirihiri_hiyake', 's_hirihiri_kizu', 's_hirihiri_karai'];
 const ZOROZORO = ['s_zorozoro_hito', 's_zorozoro_eki', 's_zorozoro_tsuite', 's_zorozoro_ari'], WAIWAI = ['s_waiwai_sawaida', 's_waiwai_tabeta', 's_waiwai_kodomo', 's_waiwai_tanoshii'];
 const POROPORO = ['s_poroporo_namida', 's_poroporo_gohan', 's_poroporo_kabe', 's_poroporo_naita'], GERAGERA = ['s_geragera_waratta', 's_geragera_terebi', 's_geragera_mukashi', 's_geragera_tomaranai'];
-const J342 = [...'激極量'], J343 = [...'並群衆'], J344 = [...'旧級卒'], WB117 = ['senpuuki', 'supaisu', 'hanabi', 'bashotori', 'sotsugyou_arubamu', 'nijikai'];
+const J342 = [...'激極量'], J343 = [...'並群衆'], J344 = [...'旧級'], WB117 = ['senpuuki', 'supaisu', 'hanabi', 'bashotori', 'sotsugyou_arubamu', 'nijikai'];
 function chapter472(n: number, base: string[]): Card[] {
   if (n === 0) return gStep(['senpuuki'], ['teruterubouzu'], 'mushimushi', MUSHIMUSHI, [
     practise(choose({ tag: 'read', item: 'g:mushimushi', cols: 1, prompt: 'It’s MUGGY today: きょうは ＿ する', opts: [{ jp: 'むしむし', ok: true }, { jp: 'ひりひり' }, { jp: 'わいわい' }], ok: 'Correct. むしむし.', no: 'Muggy: むしむし.' })),
@@ -13727,7 +13727,7 @@ function chapter479(n: number): Card[] {
 const MANZARA = ['s_manzara_kao', 's_manzara_homerarete', 's_manzara_uso', 's_manzara_warukunai'], ANAGACHI = ['s_anagachi_machigai', 's_anagachi_uso', 's_anagachi_muri', 's_anagachi_joudan'];
 const YATARA = ['s_yatara_settei', 's_yatara_nodo', 's_yatara_takai', 's_yatara_genki'], MUYAMINI = ['s_muyamini_osu', 's_muyamini_kau', 's_muyamini_shinjiru', 's_muyamini_okoru'];
 const MOPPARA = ['s_moppara_terebi', 's_moppara_uwasa', 's_moppara_jitensha', 's_moppara_kiku'], SHIITE = ['s_shiite_aki', 's_shiite_erabu', 's_shiite_nedan', 's_shiite_sasowanai'];
-const J348 = [...'組在勢'], J349 = [...'設制支'], J350 = [...'供施導'], WB119 = ['shoushin', 'katagaki', 'pasuwaado', 'juuden', 'jidoukan', 'ehon'];
+const J348 = [...'組在勢'], J349 = [...'設制支'], J350 = [...'施導供'], WB119 = ['shoushin', 'katagaki', 'pasuwaado', 'juuden', 'jidoukan', 'ehon'];
 function chapter480(n: number, base: string[]): Card[] {
   if (n === 0) return gStep(['shoushin'], ['keiyakusho'], 'manzara', MANZARA, [
     practise(choose({ tag: 'read', item: 'g:manzara', cols: 1, prompt: 'He looked RATHER PLEASED: ＿ ない かおを した', opts: [{ jp: 'まんざらでも', ok: true }, { jp: 'あながち' }, { jp: 'やたら' }], ok: 'Correct. まんざらでも.', no: 'Rather pleased: まんざらでもない.' })),
@@ -13829,7 +13829,7 @@ function chapter483(n: number): Card[] {
 const IYANI = ['s_iyani_shizuka', 's_iyani_yasashii', 's_iyani_hayai', 's_iyani_samui'], IIKOTONI = ['s_iikotoni_rusu', 's_iikotoni_damatte', 's_iikotoni_yasumi', 's_iikotoni_shiranai'];
 const NAMAJI = ['s_namaji_shitte', 's_namaji_tetsudau', 's_namaji_dekiru', 's_namaji_kibou'], KOTOGOTOKU = ['s_kotogotoku_shippai', 's_kotogotoku_hazureta', 's_kotogotoku_kotowarareta', 's_kotogotoku_urikire'];
 const ATAISURU = ['s_ataisuru_kiku', 's_ataisuru_yomu', 's_ataisuru_sonkei', 's_ataisuru_chuumoku'], HIITEWA = ['s_hiitewa_chikyuu', 's_hiitewa_kaisha', 's_hiitewa_kenkou', 's_hiitewa_kuni'];
-const J351 = [...'効率積'], J352 = [...'材含完'], J353 = [...'授識専'], WB120 = ['puroteiin', 'manpokei', 'ryourikyoushitsu', 'shiokagen', 'kougi', 'rejume'];
+const J351 = [...'効率積'], J352 = [...'材含完'], J353 = [...'識専授'], WB120 = ['puroteiin', 'manpokei', 'ryourikyoushitsu', 'shiokagen', 'kougi', 'rejume'];
 function chapter484(n: number, base: string[]): Card[] {
   if (n === 0) return gStep(['puroteiin'], ['ehon'], 'iyani', IYANI, [
     practise(choose({ tag: 'read', item: 'g:iyani', cols: 1, prompt: 'Kenji is SUSPICIOUSLY kind: ケンジが ＿ やさしい', opts: [{ jp: 'いやに', ok: true }, { jp: 'なまじ' }, { jp: 'ひいては' }], ok: 'Correct. いやに.', no: 'Oddly: いやに.' })),
@@ -14543,7 +14543,7 @@ function chapter511(n: number): Card[] {
 const KOTOSARA = ['s_kotosara_oogesa', 's_kotosara_kinishinai', 's_kotosara_kirei', 's_kotosara_iu'], NANIBUN = ['s_nanibun_furui', 's_nanibun_hajimete', 's_nanibun_kodomo', 's_nanibun_isogashii'];
 const MONOTOSURU = ['s_monotosuru_yuukou', 's_monotosuru_doui', 's_monotosuru_henkou', 's_monotosuru_kesseki'], KAGIRINAKU = ['s_kagirinaku_zero', 's_kagirinaku_kuro', 's_kagirinaku_hiroi', 's_kagirinaku_yasashii'];
 const UKEAI = ['s_ukeai_oishii', 's_ukeai_warau', 's_ukeai_ninki', 's_ukeai_yorokobu'], TOMOSUREBA = ['s_tomosureba_namake', 's_tomosureba_tsukuri', 's_tomosureba_kurai', 's_tomosureba_nedan'];
-const J372 = [...'亡統武'], J373 = [...'渉権討'], J374 = [...'局副氏'], WB127 = ['ohaka', 'senkou', 'nebiki', 'shomei', 'tsukemono', 'hassou'];
+const J372 = [...'統武'], J373 = [...'渉権討'], J374 = [...'局副氏'], WB127 = ['ohaka', 'senkou', 'nebiki', 'shomei', 'tsukemono', 'hassou'];
 function chapter512(n: number, base: string[]): Card[] {
   if (n === 0) return gStep(['ohaka'], ['googuru'], 'kotosara', KOTOSARA, [
     practise(choose({ tag: 'read', item: 'g:kotosara', cols: 1, prompt: 'She makes it sound bigger ON PURPOSE: ＿ おおげさに いう', opts: [{ jp: 'ことさら', ok: true }, { jp: 'なにぶん' }, { jp: 'かぎりなく' }], ok: 'Correct. ことさら.', no: 'On purpose: ことさら.' })),
@@ -15359,7 +15359,7 @@ function chapter543(n: number): Card[] {
 const IYAIYA = ['s_iyaiya_okita', 's_iyaiya_tetsudau', 's_iyaiya_hikiuketa', 's_iyaiya_taberu'], YAORA = ['s_yaora_tachiagaru', 's_yaora_kuchi', 's_yaora_kaban', 's_yaora_furimuku'];
 const ZONZAI = ['s_zonzai_kaku', 's_zonzai_atsukau', 's_zonzai_kotoba', 's_zonzai_henji'], NUKENUKE = ['s_nukenuke_jibun', 's_nukenuke_uso', 's_nukenuke_kao', 's_nukenuke_iu'];
 const NOUNOU = ['s_nounou_kurasu', 's_nounou_nete', 's_nounou_asobu', 's_nounou_yasumu'], IKESHA = ['s_ikesha_iu', 's_ikesha_uso', 's_ikesha_warau', 's_ikesha_modoru'];
-const J396 = [...'裏絶昇'], J397 = [...'藤秀志'], J398 = [...'徒等博'], WB135 = ['juutai', 'hanabira', 'houkokusho', 'mendan', 'haruyasumi', 'kyoukasho'];
+const J396 = [...'裏昇絶'], J397 = [...'藤秀志'], J398 = [...'徒等博'], WB135 = ['juutai', 'hanabira', 'houkokusho', 'mendan', 'haruyasumi', 'kyoukasho'];
 function chapter544(n: number, base: string[]): Card[] {
   if (n === 0) return gStep(['juutai'], ['taishoku'], 'iyaiya', IYAIYA, [
     practise(choose({ tag: 'read', item: 'g:iyaiya', cols: 1, prompt: 'I dragged myself up RELUCTANTLY at four: あさ よじに ＿ おきた', opts: [{ jp: 'いやいや', ok: true }, { jp: 'やおら' }, { jp: 'のうのうと' }], ok: 'Correct. いやいや.', no: 'Reluctantly: いやいや.' })),
