@@ -1,0 +1,215 @@
+{
+ "notes": [
+  {
+   "ch": 200,
+   "title": "Written style · である",
+   "pattern": "だ → である,  ではない,  であった,  であろう",
+   "note": "Essays, textbooks, reports and many articles end sentences with である instead of です or だ. It is the written, impersonal “is”. The negative is ではない, the past であった, and “probably is” is であろう. Verbs stay in the plain form. You read it far more than you say it.",
+   "ex": [
+    "wr_n0_0",
+    "wr_n0_1",
+    "wr_n0_2"
+   ]
+  },
+  {
+   "ch": 300,
+   "title": "Written style · news",
+   "pattern": "…と発表した,  …とみられる,  …によると,  headline nouns",
+   "note": "News uses plain or である style and set phrases: …と発表した, “announced that”; …とみられる, “is thought to”; …によると, “according to”. Headlines often end on a noun or drop the verb: 大雨で電車が運休, “Trains stopped by heavy rain”.",
+   "ex": [
+    "wr_n1_0",
+    "wr_n1_1",
+    "wr_n1_2"
+   ]
+  },
+  {
+   "ch": 450,
+   "title": "Written style · essays",
+   "pattern": "…と考えられる,  …のではないだろうか,  …と言える",
+   "note": "Essays soften claims with …と考えられる, “it is thought that”; …のではないだろうか, “isn’t it the case that…?”; and …と言える, “it can be said that”. They state a view without saying 私.",
+   "ex": [
+    "wr_n2_0",
+    "wr_n2_1",
+    "wr_n2_2"
+   ]
+  }
+ ],
+ "articles": [
+  {
+   "ch": 212,
+   "id": "wr_a0",
+   "title": "A town’s new rubbish rules",
+   "q": "What changes next month?",
+   "a": "Plastic is collected twice a week",
+   "no": [
+    "Rubbish is collected only on Sundays",
+    "Bottles no longer need sorting"
+   ]
+  },
+  {
+   "ch": 252,
+   "id": "wr_a1",
+   "title": "Why do the Japanese bow?",
+   "q": "What does the essay say bowing shows?",
+   "a": "Respect without touching",
+   "no": [
+    "That the person is in a hurry",
+    "That the meeting is over"
+   ]
+  },
+  {
+   "ch": 300,
+   "id": "wr_a2",
+   "title": "Station gets lifts",
+   "q": "Who will the lifts help most, the article says?",
+   "a": "Older people and people with prams",
+   "no": [
+    "Tourists with big bags only",
+    "Station staff"
+   ]
+  },
+  {
+   "ch": 352,
+   "id": "wr_a3",
+   "title": "Fewer children in the countryside",
+   "q": "What happened to the school?",
+   "a": "It closed and became a café and library",
+   "no": [
+    "It got more pupils",
+    "It was knocked down"
+   ]
+  },
+  {
+   "ch": 404,
+   "id": "wr_a4",
+   "title": "Working from home",
+   "q": "What problem does the article mention?",
+   "a": "People talk less with coworkers",
+   "no": [
+    "Internet is too expensive",
+    "Nobody wants to work from home"
+   ]
+  },
+  {
+   "ch": 452,
+   "id": "wr_a5",
+   "title": "Is sleep a luxury?",
+   "q": "What does the essay suggest?",
+   "a": "Sleep should be seen as part of work",
+   "no": [
+    "People should sleep less",
+    "Naps are a waste of time"
+   ]
+  },
+  {
+   "ch": 500,
+   "id": "wr_a6",
+   "title": "Tourists in a small town",
+   "q": "What did the town do about the crowds?",
+   "a": "Asked visitors to come on weekdays",
+   "no": [
+    "Closed the shrine",
+    "Banned cameras"
+   ]
+  },
+  {
+   "ch": 548,
+   "id": "wr_a7",
+   "title": "Vending machines",
+   "q": "Why are there so many machines, according to the article?",
+   "a": "Japan is safe, so machines are rarely broken into",
+   "no": [
+    "Shops are not allowed to sell drinks",
+    "Machines are free to run"
+   ]
+  },
+  {
+   "ch": 600,
+   "id": "wr_a8",
+   "title": "The four-day week",
+   "q": "What did most staff report in the trial?",
+   "a": "They were more focused",
+   "no": [
+    "They earned more money",
+    "They wanted to go back to five days"
+   ]
+  },
+  {
+   "ch": 652,
+   "id": "wr_a9",
+   "title": "Learning a language late",
+   "q": "What does the essay say matters more than age?",
+   "a": "Using the language every day",
+   "no": [
+    "Having a good teacher",
+    "Starting as a child"
+   ]
+  },
+  {
+   "ch": 700,
+   "id": "wr_a10",
+   "title": "Akiya: empty houses",
+   "q": "What is one town doing about empty houses?",
+   "a": "Selling them cheaply to young families",
+   "no": [
+    "Knocking them all down",
+    "Turning them into car parks"
+   ]
+  },
+  {
+   "ch": 752,
+   "id": "wr_a11",
+   "title": "Food loss",
+   "q": "What does the article say shops are doing?",
+   "a": "Selling food near its date at a discount",
+   "no": [
+    "Throwing away more bread",
+    "Stopping the sale of rice balls"
+   ]
+  },
+  {
+   "ch": 800,
+   "id": "wr_a12",
+   "title": "Heat in the cities",
+   "q": "Why are cities hotter than the countryside?",
+   "a": "Concrete and air conditioners hold and give off heat",
+   "no": [
+    "There are more mountains",
+    "The sea is warmer there"
+   ]
+  },
+  {
+   "ch": 852,
+   "id": "wr_a13",
+   "title": "The value of boredom",
+   "q": "What does the essay claim boredom gives us?",
+   "a": "Time for new ideas to form",
+   "no": [
+    "A reason to buy more things",
+    "Better sleep at night"
+   ]
+  },
+  {
+   "ch": 900,
+   "id": "wr_a14",
+   "title": "Robots in care homes",
+   "q": "What worry do some families have?",
+   "a": "Less human contact for the elderly",
+   "no": [
+    "The robots are too slow",
+    "The robots cost nothing"
+   ]
+  },
+  {
+   "ch": 948,
+   "id": "wr_a15",
+   "title": "What is a good life?",
+   "q": "What conclusion does the essay reach?",
+   "a": "Each person must decide for themselves",
+   "no": [
+    "Money is the most important thing",
+    "Work should come first"
+   ]
+  }
+ ]
+}

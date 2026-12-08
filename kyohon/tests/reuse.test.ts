@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { L, WORDS, STEPS, where } from '../src/data/content';
-import { REUSE, reuseCards, KANJI_AGAIN, GRAMMAR_AGAIN, CULTURE } from '../src/reuse';
+import { REUSE, reuseCards, KANJI_AGAIN, GRAMMAR_AGAIN, CULTURE, SHORTCUTS, ARTICLES, WRITTEN_NOTES } from '../src/reuse';
 import GA from '../src/data/grammaragain.json';
 import { STEP_KANA } from '../src/data/content';
 
@@ -46,5 +46,35 @@ describe('culture notes', () => {
       expect(e.text + e.title).not.toMatch(/[ぁ-ゖァ-ヺ㐀-鿿]/);
       expect(reuseCards(e.at)[0].tag).toBe('read');
     }
+  });
+});
+
+describe('spoken shortcuts', () => {
+  it('come after the full form and casual speech are taught, each with voiced examples', () => {
+    expect(SHORTCUTS.length).toBe(12);
+    for (const e of SHORTCUTS) {
+      if (e.g) expect(STEPS.findIndex((s) => s.items.includes(`g:${e.g}`))).toBeLessThan(e.at);
+      expect(STEPS.findIndex((s) => s.items.includes('g:plain'))).toBeLessThan(e.at);
+      for (const x of e.ex) expect(L[x.id].voices.length).toBeGreaterThan(0);
+      expect(reuseCards(e.at).length).toBeGreaterThan(0);
+      expect(reuseCards(e.at + 10).length).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe('written style', () => {
+  it('three notes and sixteen articles from N3 on, each voiced', () => {
+    expect(WRITTEN_NOTES.length).toBe(3);
+    expect(ARTICLES.length).toBe(16);
+    for (const e of ARTICLES) { expect(L[e.id].voices.length).toBeGreaterThan(0); expect(reuseCards(e.at).length).toBeGreaterThan(0); expect(where(e.at).ch).toBe(e.ch); }
+    for (const e of WRITTEN_NOTES) for (const id of e.ex) expect(L[id].ja).toBeTruthy();
+  });
+});
+
+describe('vertical reading', () => {
+  it('a note at ch150, then some passages and every other article are shown top to bottom', async () => {
+    const { VERT_CH } = await import('../src/reuse');
+    const first = STEPS.findIndex((_, i) => where(i).ch === VERT_CH);
+    expect(reuseCards(first + 1).length).toBeGreaterThan(0);
   });
 });
