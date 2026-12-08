@@ -14,7 +14,7 @@ export interface Item {
 }
 export type Rhythm = 'daily' | 'often' | 'sometimes';
 export type Size = 2 | 6 | 15;
-export interface Settings { theme: 'auto' | 'light' | 'dark'; lightPal: string; darkPal: string; sfx: boolean; motion: boolean; speech: boolean; strict: boolean; paper: boolean; warm: 3 | 5 | 10; text: 0 | 1 | 2; rhythm: Rhythm; size: Size; remind: number; /** Reader furigana: only over kanji not yet learned, over all, or none. */ furi: 'new' | 'all' | 'none'; /** Flat pictures without the paper-cut shadows and grain. */ simple: boolean }
+export interface Settings { theme: 'auto' | 'light' | 'dark'; lightPal: string; darkPal: string; sfx: boolean; motion: boolean; speech: boolean; strict: boolean; paper: boolean; warm: 3 | 5 | 10; text: 0 | 1 | 2; rhythm: Rhythm; size: Size; remind: number; /** Reader furigana: only over kanji not yet learned, over all, or none. */ furi: 'new' | 'all' | 'none'; /** Flat pictures without the paper-cut shadows and grain. */ simple: boolean; /** Pitch-accent line over the kana on word cards. */ pitch?: boolean }
 /** A word saved from the dictionary (reviewed as item d:word|reading). */
 export interface Saved { w: string; r: string; en: string; day: number }
 /** A text pasted or shared into the reader. */

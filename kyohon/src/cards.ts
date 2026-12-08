@@ -11,6 +11,7 @@ import { writePad } from './pad';
 import { canListen, listenJa, heardWord } from './speech';
 import { DEVICE, desktop } from './desk';
 import { savedQuiz } from './shelf';
+import { wordPitch } from './pitch';
 
 export const shuffle = <T>(a: T[]): T[] => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 export const pick = <T>(a: T[], n: number) => shuffle(a).slice(0, n);
@@ -22,11 +23,19 @@ export const playBtn = (fn: () => void, label = '▶', cls = '') => h('button', 
 /** Japanese with romaji under any chunk that has a letter the learner has not been taught. Taught letters are in ink. */
 /** Punctuation and symbols (。！?「」… and the like) are never letters to learn, so they never bring up romaji. */
 export const punct = (c: string) => !/[ぁ-ゖァ-ヺー\u3400-\u9fff々〆ヶ]/.test(c);
+/** Kanji the learner knows are shown in kanji (the chunk's third element, from scripts/kanjimix.py), so every taught kanji
+ * keeps coming back in later sentences, as in Genki. Tap the sentence to see it in kana. */
 export function rl(id: string): HTMLElement {
-  return h('div', { class: 'rl', lang: 'ja' }, ...L[id].chunks.map(([ja, ro]) => {
+  let kana = false;
+  const box = h('div', { class: 'rl', lang: 'ja' });
+  const draw = () => box.replaceChildren(...L[id].chunks.map(([ja, ro, kj]) => {
+    if (kj && !kana && [...kj].every((c) => !isKanji(c) || knows(c))) return h('span', { class: 'kj' }, h('span', { style: { flexDirection: 'row' } }, kj), h('small', { lang: 'en' }, ''));
     const all = [...ja].every((c) => knows(c) || punct(c));
     return h('span', null, h('span', { style: { flexDirection: 'row' } }, ...[...ja].map((c) => (knows(c) || punct(c) ? c : h('i', null, c)))), h('small', { lang: 'en' }, all ? '' : ro));
   }));
+  draw();
+  if (L[id].chunks.some((c) => c[2])) { box.title = 'Tap to see it in kana'; box.onclick = () => { kana = !kana; draw(); }; }
+  return box;
 }
 const audioRow = (id: string) => h('div', { class: 'row c' }, playBtn(() => sayLine(id)), playBtn(() => sayLine(id, 'f', true), '½'));
 
@@ -186,7 +195,7 @@ export const meetWord = (id: string, n?: [number, number]): Card => ({
     const all = [...L[id].ja].every(knows), sc = word(id).scene, kj = L[id].tts.replace(/[。、]/g, '');
     // A word-bank word has no picture: show its kanji spelling once every kanji in it is taught.
     const kanji = !sc && kj !== L[id].ja && [...kj].some(isKanji) && [...kj].every((c) => !isKanji(c) || knows(c)) ? h('p', { class: 'p c jp', lang: 'ja' }, kj) : null;
-    body.append(sc ? ill(sc) : h('p', { class: 'ey c' }, 'Word bank'), all ? h('div', { class: 'kbig jp two', lang: 'ja' }, L[id].ja) : rl(id), ...(kanji ? [kanji] : []), h('p', { class: 'p c' }, h('b', null, L[id].en)), audioRow(id),
+    body.append(sc ? ill(sc) : h('p', { class: 'ey c' }, 'Word bank'), all ? h('div', { class: 'kbig jp two', lang: 'ja' }, L[id].ja) : rl(id), ...(all && wordPitch(id) ? [wordPitch(id)!] : []), ...(kanji ? [kanji] : []), h('p', { class: 'p c' }, h('b', null, L[id].en)), audioRow(id),
       h('p', { class: 'hint c' }, 'Listen, then say it aloud.'));
     sayLine(id); meet(`w:${id}`);
     run.footer('I said it', run.next);

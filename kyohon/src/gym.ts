@@ -20,6 +20,8 @@ import { pitchMirror, situations, typing, runSit } from './speak';
 import { walkTalk } from './extras';
 import { realTalk } from './beyond';
 import { speakUp, SPEAKUP_CH } from './speakup';
+import { jlptHub, testOpenAt } from './jlpt';
+import { pitchTool } from './pitch';
 
 const ja = (t: string, cls = '') => h('span', { class: `jp ${cls}`, lang: 'ja' }, t);
 const top = (title: string, back: () => void) => h('div', { class: 'top' }, h('button', { class: 'x', 'aria-label': 'Back', onclick: back }, ic('back', '')), h('h2', null, title), h('span', { class: 'sp' }));
@@ -46,9 +48,10 @@ function toolList(): Tool[] {
   return [
     { id: 'kana', k: 'あ', name: 'Kana and kanji', sub: 'Charts, letter pages, writing practice', at: -1, go: () => kanaChart() },
     { id: 'pitch', k: '高', name: 'Pitch mirror', sub: 'Say a phrase and see your voice’s rise and fall over the native line', at: 0, go: () => pitchMirror() },
+    { id: 'accent', k: '調', name: 'Pitch accent', sub: 'The melody of words: four patterns, the line on word cards, and pairs only pitch tells apart', at: kanaStep('っ'), go: () => pitchTool(practiceHub) },
     { id: 'gym', k: '活', name: 'Form gym', sub: 'Typed drills: forms, counters, dates, times and prices, as the course teaches them', at: Math.min(...all.map(setStep)), go: () => gym() },
     { id: 'clinic', k: '違', name: 'Confusables clinic', sub: 'は or が, に or で, もう or まだ… side by side, then a short drill', at: Math.min(...PAIRS.map(pairStep)), go: () => clinic() },
-    { id: 'docs', k: '票', name: 'Real documents', sub: 'Menus, receipts, timetables, signs and forms as you will meet them in Japan', at: minStep(REALIA.docs), go: realDocs },
+    { id: 'docs', k: '票', name: 'Real documents', sub: 'Menus, forms, emails, letters, bills, labels and contracts as you will meet them in Japan', at: minStep(REALIA.docs), go: realDocs },
     { id: 'library', k: '読', name: 'Library', sub: 'Short stories about Mika’s street, read aloud, with the dictionary under your finger', at: minStep(LIB.texts), go: library },
     { id: 'dictation', k: '書', name: 'Dictation', sub: 'Hear a sentence you have met and type it; see exactly what you missed', at: minStep(LIB.texts), go: dictation },
     { id: 'gloss', k: '聴', name: 'Dictogloss', sub: 'Hear a short passage twice, write it from memory, compare with the original', at: minStep(LIB.texts), go: dictogloss },
@@ -60,6 +63,7 @@ function toolList(): Tool[] {
     { id: 'walk', k: '歩', name: 'Walk and talk', sub: 'Hands-free: a question, a pause to answer out loud, then an answer. For walks and chores', at: STEPS.indexOf(CHAPTERS[6].steps.at(-1)!), go: walkTalk },
     { id: 'speakup', k: '語', name: 'Speak up', sub: 'Longer talking: rapid answers, open topics, retell a story, describe what you can’t name', at: STEPS.indexOf(CHAPTERS[SPEAKUP_CH - 1].steps.at(-1)!), go: speakUp },
     { id: 'realtalk', k: '会', name: 'Real talk', sub: 'Prepare for a language-exchange call or tutor: questions, your answers, partner cards, tutor sheet', at: STEPS.indexOf(CHAPTERS[29].steps.at(-1)!), go: realTalk },
+    { id: 'jlpt', k: '試', name: 'JLPT practice tests', sub: 'N5 to N1 in the real test’s sections, with a pass mark; a new set every time', at: testOpenAt('N5'), go: () => jlptHub(practiceHub) },
     { id: 'keigo', k: '敬', name: 'Keigo ladder', sub: 'One sentence from casual to respectful and humble', at: gStep('keigo'), go: () => keigo() },
   ];
 }
@@ -87,9 +91,9 @@ const rowOf = (k: string, name: string, sub: string, go: () => void, isNew = fal
 /** Practice tools grouped by skill, in the order a learner usually reaches for them. */
 const GROUPS: [string, string, string[]][] = [
   ['Letters and writing', 'read', ['kana', 'typing']],
-  ['Grammar and forms', 'read', ['gym', 'clinic', 'keigo']],
+  ['Grammar and forms', 'read', ['gym', 'clinic', 'keigo', 'jlpt']],
   ['Listening', 'listen', ['sound', 'dictation', 'gloss', 'speed']],
-  ['Speaking', 'speak', ['situations', 'speakup', 'pitch', 'walk', 'realtalk']],
+  ['Speaking', 'speak', ['situations', 'speakup', 'accent', 'pitch', 'walk', 'realtalk']],
   ['Reading', 'good', ['library', 'docs', 'seasons']],
 ];
 export function practiceHub() {

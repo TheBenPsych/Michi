@@ -4,7 +4,7 @@ import { h, jp, ic } from './ui';
 import { show, runSession, Stats, Card, nav, tagEl, Tag, help } from './engine';
 import { S, save, reset, learnKana, knows, dueItems, today, weak, grade, away, fadeSample, applyFadeCheck, fadingFirst, fadingCount, strength, needsRescue, markRescued, Size, Strength } from './store';
 import { planReminders, allowReminders, REMIND_TIMES } from './remind';
-import { STEPS, STEP_KANA, WORDS, L, PHRASES, storySoFar, STEP_ITEMS, phrase, CHAPTERS, where, grammar } from './data/content';
+import { STEPS, STEP_KANA, WORDS, L, PHRASES, storySoFar, STEP_ITEMS, phrase, CHAPTERS, where, grammar, LEVEL_END } from './data/content';
 import { shiruSvg } from './logo';
 import { dev, devOn, devOff, devJump, DEV_CODE } from './store';
 import { ROWS, ALL, kanaOf, ROW_NAMES, MARKED, KROWS, KALL, KMARKED, KANJI, kata, isKata, isKanji, SOUNDALIKE, soundAlike } from './data/kana';
@@ -240,10 +240,10 @@ function speakPractice() {
 }
 
 /* ---------- Course: the contents page, and a chapter's cover ---------- */
-/** Which JLPT level a chapter belongs to (by its 0-based index). N2 and N1 are still being written. */
+/** Which JLPT level a chapter belongs to (by its 0-based index), from LEVEL_END in content.ts. */
 const LEVELS = ['N5', 'N4', 'N3', 'N2', 'N1'] as const;
 type Level = (typeof LEVELS)[number];
-const levelOf = (i: number): Level => (i <= 58 ? 'N5' : i <= 103 ? 'N4' : 'N3');
+const levelOf = (i: number): Level => LEVELS.find((l) => i <= LEVEL_END[l]) ?? 'N1';
 let courseLvl: Level | null = null, courseQ = '';
 const chState = (i: number) => {
   const x = CHAPTERS[i], f = where(STEPS.indexOf(x.steps[0])).first, end = f + x.steps.length;
@@ -636,6 +636,7 @@ function me() {
       li('Text size', seg(s.text, [[0, 'A'], [1, 'A+'], [2, 'A++']], (v) => { s.text = v; })),
       li('Sound effects', seg(s.sfx, onOff, (v) => { s.sfx = v; })),
       li('Movement', seg(s.motion, onOff, (v) => { s.motion = v; })),
+      li('Pitch accent on words', seg(s.pitch !== false, onOff, (v) => { s.pitch = v; })),
       h('div', { class: 'li', style: { flexDirection: 'column', alignItems: 'stretch', gap: '8px' } }, h('span', null, 'Pictures'), seg(s.simple, [[false, 'Paper-cut'], [true, 'Simple']], (v) => { s.simple = v; }),
         h('span', { class: 'hint' }, 'Simple drops the paper shadows and grain: flatter, and a little lighter on older phones.'))),
     grp('Phone and computer', transferRow()),
