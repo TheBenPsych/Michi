@@ -47,18 +47,45 @@ SC = [
    ('みんなもうかえってった。', 'みんな もう かえっていった。', 'Everyone has already gone home.'),
    ('えきまでおくってくよ。', 'えきまで おくっていくよ。', 'I’ll walk you to the station.')]),
 ]
-MERGE = {'sc_teru3': [0], 'sc_toko1': [1]}
+KANSAI = [
+ ('ks1', 244, 'Kansai dialect · や, へん, ほんま, めっちゃ', 'だ → や,  ない → へん,  ほんとう → ほんま,  とても → めっちゃ',
+  'Fumi grew up in Osaka and speaks Kansai-ben, the dialect of Osaka, Kyoto and Kobe that millions of people use and you hear all over TV. The basics: だ becomes や, the negative ない becomes へん, ほんとう is ほんま and とても is めっちゃ. Aim to understand it; you don’t need to speak it. (These voices keep a Tokyo melody; real Kansai speech also sounds different.)',
+  [('きょうは雨や。', 'きょうは あめだ。', 'It’s raining today.'),
+   ('そんなん、しらへん。', 'そんなの、しらない。', 'I don’t know anything about that.'),
+   ('ほんまにめっちゃおいしいわ。', 'ほんとうに とても おいしいよ。', 'It’s really, really tasty.')]),
+ ('ks2', 308, 'Kansai dialect · あかん, ええ, しんどい', 'だめ → あかん,  いい → ええ,  つかれた → しんどい',
+  'あかん means だめ, “no good” or “you mustn’t”. ええ is いい, “good”. しんどい means “tiring” or “hard going”. おおきに is an old Kansai thank-you, still heard in shops and from older people like Fumi.',
+  [('それはあかんで。', 'それは だめだよ。', 'That’s no good.'),
+   ('ええ天気やなあ。', 'いい てんきだなあ。', 'What lovely weather.'),
+   ('きょうはしんどいわ。', 'きょうは つかれたよ。', 'I’m worn out today.')]),
+ ('ks3', 382, 'Kansai dialect · ねん, なんでやねん, はる', 'のだ → ねん,  なんでだよ → なんでやねん,  きた → きはった',
+  'ねん does the job of のだ or んだ: いくねん, “I’m going, you see”. なんでやねん, “why on earth?”, is the famous Kansai comeback. はる is a soft, respectful ending for what other people do: せんせいが きはった, “the teacher came”.',
+  [('あした大阪にいくねん。', 'あした おおさかに いくんだ。', 'I’m going to Osaka tomorrow, you see.'),
+   ('なんでやねん。', 'なんでだよ。', 'Oh, come on! Why?'),
+   ('先生がきはった。', 'せんせいが きた。', 'The teacher has come.')]),
+ ('ks4', 508, 'Kansai dialect · ちゃう, よう, はよ', 'ちがう → ちゃう,  よく → よう,  はやく → はよ',
+  'In Kansai ちゃう means ちがう, “that’s not it” (not the shortcut of てしまう). よう is よく, “well” or “often”, and はよ is はやく, “quick”. Kansai people love a sharp comeback (tsukkomi) to a silly remark (boke).',
+  [('ちゃうちゃう、それやない。', 'ちがう ちがう、それじゃない。', 'No, no, not that one.'),
+   ('ようできたなあ。', 'よく できたね。', 'You did that well.'),
+   ('はよしい。', 'はやく しなさい。', 'Hurry up and do it.')]),
+]
+MERGE = {'sc_teru3': [0], 'sc_toko1': [1], 'sc_ks21': [1]}
+SET = {'sc_ks43': [['はよ', 'hayo'], ['しい。', 'shii']]}
+ROMA = {'ameya': 'ame ya', 'tenkiya': 'tenki ya', 'chauchau': 'chau chau'}
 P = 'src/data/lines.json'
 L = json.load(open(P, encoding='utf-8'))
 for k in [k for k in L if k.startswith('sc_')]: del L[k]
 out = []
-for key, base, title, pattern, note, ex in SC:
-    e = {'key': key, 'title': title, 'pattern': pattern, 'note': note, 'ex': []}
+for kind, key, base, title, pattern, note, ex in [('Spoken shortcut', *x) for x in SC] + [('Kansai dialect', *x) for x in KANSAI]:
+    e = {'kind': kind, 'key': key, 'title': title, 'pattern': pattern, 'note': note, 'ex': []}
     e['g' if isinstance(base, str) else 'ch'] = base
     for i, (tts, full, en) in enumerate(ex):
         lid = f'sc_{key}{i + 1}'
         L[lid] = line(tts, en, 'fm'[i % 2])
         for j in MERGE.get(lid, []): ch = L[lid]['chunks']; ch[j:j + 2] = [[ch[j][0] + ch[j + 1][0], ch[j][1] + ch[j + 1][1].lstrip()]]
+        if lid in SET: L[lid]['chunks'] = SET[lid]; L[lid]['tts'] = '早よしい。'; L[lid]['heard'] = ['早よしい。', 'はよしい。']
+        for c in L[lid]['chunks']:
+            for a, b in ROMA.items(): c[1] = c[1].replace(a, b)
         if lid == 'sc_nakya3': L[lid]['chunks'][1:2] = [['のまなきゃ', 'nomanakya'], ['いけない。', 'ikenai']]
         e['ex'].append({'id': lid, 'full': full})
     out.append(e)

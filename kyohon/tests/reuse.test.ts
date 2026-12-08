@@ -51,7 +51,7 @@ describe('culture notes', () => {
 
 describe('spoken shortcuts', () => {
   it('come after the full form and casual speech are taught, each with voiced examples', () => {
-    expect(SHORTCUTS.length).toBe(8);
+    expect(SHORTCUTS.length).toBe(12);
     for (const e of SHORTCUTS) {
       if (e.g) expect(STEPS.findIndex((s) => s.items.includes(`g:${e.g}`))).toBeLessThan(e.at);
       expect(STEPS.findIndex((s) => s.items.includes('g:plain'))).toBeLessThan(e.at);

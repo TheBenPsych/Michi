@@ -95,24 +95,24 @@ const cultureCard = (e: CEntry): Card => ({ tag: 'read', build(run, body) {
 } });
 /** Spoken shortcuts (src/data/shortcuts.json, scripts/shortcuts.py): ちゃう, なきゃ, とく... A note a few steps after the
  * full form (and casual speech) is taught, then a practice card 10 steps later: hear the short form, pick the full one. */
-interface SEntry { key: string; g?: string; ch?: number; title: string; pattern: string; note: string; ex: { id: string; full: string }[] }
+interface SEntry { kind: string; key: string; g?: string; ch?: number; title: string; pattern: string; note: string; ex: { id: string; full: string }[] }
 const plainAt = gStep.get('g:plain') ?? 0;
 export const SHORTCUTS = (SC as SEntry[]).map((e) => ({ ...e, at: e.g ? Math.max(gStep.get(`g:${e.g}`) ?? 0, plainAt) + 4 : chFirst[e.ch!] + 1 }));
 /** Cards are made when the step runs, not at load: cards.ts and this module import each other. */
 const SBY = new Map<number, (() => Card)[]>();
 const addS = (n: number, c: () => Card) => SBY.set(n, [...(SBY.get(n) ?? []), c]);
-const fulls = SHORTCUTS.flatMap((e) => e.ex.map((x) => x.full));
+const fulls = (kind: string) => SHORTCUTS.filter((e) => e.kind === kind).flatMap((e) => e.ex.map((x) => x.full));
 for (const e of SHORTCUTS) {
   addS(e.at, () => ({ tag: 'read', build(run, body) {
-    body.append(h('p', { class: 'ey' }, 'Spoken shortcut'), h('h3', { class: 'lt' }, e.title.replace(/^Spoken shortcut · /, '')),
+    body.append(h('p', { class: 'ey' }, e.kind), h('h3', { class: 'lt' }, e.title.replace(/^[^·]+· /, '')),
       h('div', { class: 'note' }, h('p', null, h('b', null, e.pattern)), h('p', null, e.note)),
-      h('p', { class: 'hint' }, 'How people say it, and the full form. Tap ▶ to hear it.'),
+      h('p', { class: 'hint' }, e.kind === 'Spoken shortcut' ? 'How people say it, and the full form. Tap ▶ to hear it.' : 'How Fumi would say it, and the standard Japanese. Tap ▶ to hear it.'),
       ...e.ex.map((x) => h('div', { class: 'dl' }, h('div', null, rl(x.id), h('div', { class: 'hint' }, `= ${x.full}  ·  ${L[x.id].en}`)), playBtn(() => sayLine(x.id, voiceOf(x.id))))));
     run.footer('Got it', run.next);
   } }));
-  for (const x of e.ex.slice(0, 2)) addS(Math.min(e.at + 10, STEPS.length - 1), () => choose({ tag: 'listen', cols: 1, prompt: 'Listen. Which is the full form of what you hear?',
-    note: { title: 'Spoken shortcut', text: e.pattern }, audio: () => sayLine(x.id, voiceOf(x.id)), pre: () => rl(x.id),
-    opts: [{ label: x.full, ok: true }, ...pick(fulls.filter((f) => f !== x.full), 2).map((label) => ({ label }))], ok: `Correct. ${L[x.id].en}`, no: `The full form is ${x.full}. ${L[x.id].en}` }));
+  for (const x of e.ex.slice(0, 2)) addS(Math.min(e.at + 10, STEPS.length - 1), () => choose({ tag: 'listen', cols: 1, prompt: e.kind === 'Spoken shortcut' ? 'Listen. Which is the full form of what you hear?' : 'Listen. Which is the standard Japanese for what you hear?',
+    note: { title: e.kind, text: e.pattern }, audio: () => sayLine(x.id, voiceOf(x.id)), pre: () => rl(x.id),
+    opts: [{ label: x.full, ok: true }, ...pick(fulls(e.kind).filter((f) => f !== x.full), 2).map((label) => ({ label }))], ok: `Correct. ${L[x.id].en}`, no: `${e.kind === 'Spoken shortcut' ? 'The full form is' : 'In standard Japanese:'} ${x.full}. ${L[x.id].en}` }));
 }
 /** Written style (src/data/written.json, scripts/written.py): notes on である, news and essay style at ch200/300/450,
  * then 16 short articles in that style from N3 to N1, each with a question. */
