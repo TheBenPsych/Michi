@@ -49,7 +49,7 @@ function toolList(): Tool[] {
     { id: 'pitch', k: '高', name: 'Pitch mirror', sub: 'Say a phrase and see your voice’s rise and fall over the native line', at: 0, go: () => pitchMirror() },
     { id: 'gym', k: '活', name: 'Form gym', sub: 'Typed drills: forms, counters, dates, times and prices, as the course teaches them', at: Math.min(...all.map(setStep)), go: () => gym() },
     { id: 'clinic', k: '違', name: 'Confusables clinic', sub: 'は or が, に or で, もう or まだ… side by side, then a short drill', at: Math.min(...PAIRS.map(pairStep)), go: () => clinic() },
-    { id: 'docs', k: '票', name: 'Real documents', sub: 'Menus, receipts, timetables, signs and forms as you will meet them in Japan', at: minStep(REALIA.docs), go: realDocs },
+    { id: 'docs', k: '票', name: 'Real documents', sub: 'Menus, forms, emails, letters, bills, labels and contracts as you will meet them in Japan', at: minStep(REALIA.docs), go: realDocs },
     { id: 'library', k: '読', name: 'Library', sub: 'Short stories about Mika’s street, read aloud, with the dictionary under your finger', at: minStep(LIB.texts), go: library },
     { id: 'dictation', k: '書', name: 'Dictation', sub: 'Hear a sentence you have met and type it; see exactly what you missed', at: minStep(LIB.texts), go: dictation },
     { id: 'gloss', k: '聴', name: 'Dictogloss', sub: 'Hear a short passage twice, write it from memory, compare with the original', at: minStep(LIB.texts), go: dictogloss },
