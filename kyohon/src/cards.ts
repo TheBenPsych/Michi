@@ -24,7 +24,7 @@ export const playBtn = (fn: () => void, label = '▶', cls = '') => h('button', 
 /** Punctuation and symbols (。！?「」… and the like) are never letters to learn, so they never bring up romaji. */
 export const punct = (c: string) => !/[ぁ-ゖァ-ヺー\u3400-\u9fff々〆ヶ]/.test(c);
 /** Kanji the learner knows are shown in kanji (the chunk's third element, from scripts/kanjimix.py), so every taught kanji
- * keeps coming back in later sentences, as in Genki. Tap the sentence to see it in kana. */
+ * keeps coming back in later sentences, as in Genki. Tap a word to look it up; its card can switch the sentence to kana. */
 export function rl(id: string): HTMLElement {
   let kana = false;
   const box = h('div', { class: 'rl', lang: 'ja' });
@@ -34,7 +34,8 @@ export function rl(id: string): HTMLElement {
     return h('span', null, h('span', { style: { flexDirection: 'row' } }, ...[...ja].map((c) => (knows(c) || punct(c) ? c : h('i', null, c)))), h('small', { lang: 'en' }, all ? '' : ro));
   }));
   draw();
-  if (L[id].chunks.some((c) => c[2])) { box.title = 'Tap to see it in kana'; box.onclick = () => { kana = !kana; draw(); }; }
+  // Tapping a word opens it in the dictionary (lookup.ts); the word card offers this switch to all-kana.
+  if (L[id].chunks.some((c) => c[2])) (box as HTMLElement & { kana?: () => void }).kana = () => { kana = !kana; draw(); };
   return box;
 }
 const audioRow = (id: string) => h('div', { class: 'row c' }, playBtn(() => sayLine(id)), playBtn(() => sayLine(id, 'f', true), '½'));

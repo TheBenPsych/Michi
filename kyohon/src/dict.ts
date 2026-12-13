@@ -1,6 +1,6 @@
 /** The offline dictionary: JMdict words and KANJIDIC2 kanji (EDRDG, CC BY-SA 4.0), built by scripts/dict.py into public/dict.
  * Loaded on first use and kept in memory. Also: romaji to kana, un-conjugating ("deinflecting") words, and splitting text into words. */
-import { hira } from './data/kana';
+import { hira, EVERYKANA, isKanji } from './data/kana';
 
 export interface Sense { pos: string[]; g: string }
 export interface Entry { i: number; k: string[]; r: string[]; f: number; s: Sense[] }
@@ -234,3 +234,36 @@ export function ruby(surface: string, h: Hit): [string, string][] {
   if (surface.startsWith(b)) return [[b, rr], [surface.slice(b.length), '']].filter((x) => x[0]) as [string, string][];
   return [[surface, rd]];
 }
+
+/* ---------- kana to romaji ---------- */
+const RO = new Map<string, string>();
+for (const k of EVERYKANA) if (!isKanji(k.k) && k.k !== 'ー' && !k.r.startsWith('(')) RO.set(hira(k.k), k.r);
+/** "たべる" → "taberu", "きって" → "kitte", "コーヒー" → "kōhī". Particles は/へ/を alone read wa/e/o. */
+export function romaji(kana: string): string {
+  const s = hira(kana);
+  if (s === 'は') return 'wa'; if (s === 'へ') return 'e'; if (s === 'を') return 'o';
+  let out = '', dbl = false;
+  for (let i = 0; i < s.length;) {
+    const c = s[i];
+    if (c === 'っ') { dbl = true; i++; continue; }
+    if (c === 'ー') { const v = out.slice(-1); out = out.slice(0, -1) + ({ a: 'ā', i: 'ī', u: 'ū', e: 'ē', o: 'ō' }[v] ?? v); i++; continue; }
+    const two = RO.get(s.slice(i, i + 2)), r = two ?? RO.get(c) ?? c;
+    out += dbl && /^[bcdfghjkmpqrstvwxz]/.test(r) ? (r.startsWith('ch') ? 't' : r[0]) + r : r;
+    dbl = false; i += two ? 2 : 1;
+  }
+  return out;
+}
+
+/** The word at position at in text: the sentence around it is split the way pop-up dictionaries do, and the token that covers it is returned. */
+export function wordAt(text: string, at: number): Token | null {
+  if (at < 0 || at >= text.length) return null;
+  const stop = /[。！？!?\n]/;
+  let a = at, b = at;
+  while (a > 0 && !stop.test(text[a - 1])) a--;
+  while (b < text.length && !stop.test(text[b])) b++;
+  let pos = a;
+  for (const t of tokenize(text.slice(a, b))) { if (at < pos + t.t.length) return t.hit ? t : null; pos += t.t.length; }
+  return null;
+}
+
+

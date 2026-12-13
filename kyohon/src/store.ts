@@ -14,7 +14,7 @@ export interface Item {
 }
 export type Rhythm = 'daily' | 'often' | 'sometimes';
 export type Size = 2 | 6 | 15;
-export interface Settings { theme: 'auto' | 'light' | 'dark'; lightPal: string; darkPal: string; sfx: boolean; motion: boolean; speech: boolean; strict: boolean; paper: boolean; warm: 3 | 5 | 10; text: 0 | 1 | 2; rhythm: Rhythm; size: Size; remind: number; /** Reader furigana: only over kanji not yet learned, over all, or none. */ furi: 'new' | 'all' | 'none'; /** Flat pictures without the paper-cut shadows and grain. */ simple: boolean; /** Pitch-accent line over the kana on word cards. */ pitch?: boolean }
+export interface Settings { theme: 'auto' | 'light' | 'dark'; lightPal: string; darkPal: string; sfx: boolean; motion: boolean; speech: boolean; strict: boolean; paper: boolean; warm: 3 | 5 | 10; text: 0 | 1 | 2; rhythm: Rhythm; size: Size; remind: number; /** Reader furigana: only over kanji not yet learned, over all, or none. */ furi: 'new' | 'all' | 'none'; /** Flat pictures without the paper-cut shadows and grain. */ simple: boolean; /** Pitch-accent line over the kana on word cards. */ pitch?: boolean; /** Flashcard front: the Japanese, the English, or either. */ flash?: 'ja' | 'en' | 'mix' }
 /** A word saved from the dictionary (reviewed as item d:word|reading). */
 export interface Saved { w: string; r: string; en: string; day: number }
 /** A text pasted or shared into the reader. */
@@ -153,6 +153,20 @@ export function grade(id: string, ok: boolean, now = today()) {
   S.log[now] = (S.log[now] ?? 0) + 1;
   for (const d of Object.keys(S.log)) if (Number(d) < now - 60) delete S.log[Number(d)];
   save();
+}
+/** Flashcard ratings, Anki-style: 1 Again, 2 Hard, 3 Good, 4 Easy. The new strength in days, worked out the same way as grade(). */
+export function rated(it: Item | undefined, r: 1 | 2 | 3 | 4, now = today()): number {
+  const b = it ?? newItem(now), rc = recall(b, now);
+  if (r === 1) return Math.max(1, b.s * (rc < 0.8 ? 0.5 : 0.3));
+  const ease = 2.6 - 0.25 * Math.min(b.wrong, 4), good = Math.min(365, Math.max(b.s + 1, b.s * (1 + (ease - 1) * (1.4 - rc))));
+  return r === 2 ? Math.max(1, Math.min(good, b.s * 1.2)) : r === 4 ? Math.min(365, good * 1.5) : good;
+}
+/** Days until a card comes back after rating it r. */
+export const nextIn = (it: Item | undefined, r: 1 | 2 | 3 | 4, now = today()) => (r === 1 ? 1 : Math.max(1, Math.round(rated(it, r, now))));
+export function rate(id: string, r: 1 | 2 | 3 | 4, now = today()) {
+  const s = rated(S.items[id], r, now), days = nextIn(S.items[id], r, now);
+  grade(id, r > 1, now);
+  const it = S.items[id]; it.s = s; it.due = now + days; it.box = boxOf(s); save();
 }
 export function ungrade(id: string) { const it = S.items[id]; if (it && it.wrong > 0) { it.wrong--; save(); } }
 /** Remember which letter an item was mixed up with, for the lookalike rescue. */

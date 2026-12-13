@@ -1,5 +1,6 @@
 /** The Practice tab and its tools: Form gym (typed drills for forms, counters, dates, times, prices), the Confusables clinic and the Keigo ladder.
  * All of it is practice: nothing here changes memory strength, but mistakes are noted for Mistake patterns. */
+import { flashDeck } from './flash';
 import { h, ic } from './ui';
 import { show, runSession, Card, Run } from './engine';
 import { S, slip, save, dev } from './store';
@@ -46,6 +47,7 @@ interface Tool { id: string; k: string; name: string; sub: string; at: number; g
 function toolList(): Tool[] {
   const all = sets();
   return [
+    { id: 'flash', k: '札', name: 'Flashcards', sub: 'Your saved words, Anki-style: recall, show the answer, rate how well you knew it', at: -1, go: () => flashDeck(practiceHub) },
     { id: 'kana', k: 'あ', name: 'Kana and kanji', sub: 'Charts, letter pages, writing practice', at: -1, go: () => kanaChart() },
     { id: 'pitch', k: '高', name: 'Pitch mirror', sub: 'Say a phrase and see your voice’s rise and fall over the native line', at: 0, go: () => pitchMirror() },
     { id: 'accent', k: '調', name: 'Pitch accent', sub: 'The melody of words: four patterns, the line on word cards, and pairs only pitch tells apart', at: kanaStep('っ'), go: () => pitchTool(practiceHub) },

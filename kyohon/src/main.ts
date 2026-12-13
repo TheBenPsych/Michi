@@ -6,6 +6,7 @@ import { startKeys } from './desk';
 import { autoCheck } from './update';
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { openText } from './shelf';
+import { installLookup } from './lookup';
 import { quizHooks } from './cards';
 import { fixQuiz } from './extras';
 
@@ -16,6 +17,7 @@ const ShareIn = registerPlugin<{ take(): Promise<{ text: string }> }>('ShareIn')
 const takeShared = () => { if (Capacitor.getPlatform() === 'android') ShareIn.take().then(({ text }) => { if (text) openText(text); }).catch(() => {}); };
 
 mount(document.getElementById('app')!);
+installLookup();
 applySettings();
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applySettings);
 // The Android back button returns to the home screen; from home it leaves the app.

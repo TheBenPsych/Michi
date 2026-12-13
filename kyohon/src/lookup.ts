@@ -1,0 +1,90 @@
+/** Tap any Japanese word, anywhere in the app, to see what it means: its reading in kana (romaji small under), its meanings,
+ * a play button and a save button. Saved words become flashcards (flash.ts). Works on any element with lang="ja" that is
+ * not a button or a field. During a graded question it stays shut, so it never gives an answer away. */
+import { h, clear } from './ui';
+import { load, ready, word, reading, Token, romaji, wordAt } from './dict';
+import { isKanji } from './data/kana';
+import { sayText } from './audio';
+import { isSaved, toggleSave } from './shelf';
+import { S } from './store';
+import { lookupLock } from './engine';
+
+/** Kana on top, romaji small under: how the app shows any reading. */
+export const kanaRo = (kana: string, big = false) => h('span', { class: `lkr${big ? ' big' : ''}` }, h('span', { class: 'jp', lang: 'ja' }, kana), h('small', { lang: 'en' }, romaji(kana)));
+
+/* ---------- finding the word under the finger ---------- */
+/** Text of a Japanese element as the learner reads it: romaji (lang="en") and furigana (rt) left out. Returns the text and
+ * where the tapped character sits in it. */
+export function textAt(root: Element, node: Node | null, off: number): { text: string; at: number } {
+  let text = '', at = -1;
+  const walk = (n: Node) => {
+    if (n.nodeType === 3) { if (n === node) at = text.length + off; text += n.textContent ?? ''; return; }
+    const el = n as Element;
+    if (el.tagName === 'RT' || el.tagName === 'SMALL' || el.getAttribute?.('lang') === 'en') return;
+    if (n === node) at = text.length;
+    n.childNodes.forEach(walk);
+  };
+  walk(root);
+  return { text, at };
+}
+function caret(x: number, y: number): { node: Node; off: number } | null {
+  const d = document as Document & { caretPositionFromPoint?: (x: number, y: number) => { offsetNode: Node; offset: number } | null };
+  if (d.caretPositionFromPoint) { const p = d.caretPositionFromPoint(x, y); return p ? { node: p.offsetNode, off: p.offset } : null; }
+  const r = document.caretRangeFromPoint?.(x, y);
+  return r ? { node: r.startContainer, off: r.startOffset } : null;
+}
+
+let card: HTMLElement | null = null;
+function closeCard() { card?.remove(); card = null; document.querySelectorAll('.lkon').forEach((e) => e.classList.remove('lkon')); }
+/** The small sheet from the bottom with one word in it. */
+function sheet(...kids: (Node | null)[]) {
+  closeCard();
+  const inner = h('div', { class: 'msheet-card lkcard', role: 'dialog', 'aria-label': 'Word' }, ...kids);
+  card = h('div', { class: 'msheet lk', onclick: (e: Event) => { if (e.target === card) closeCard(); } }, inner);
+  document.body.append(card);
+  return inner;
+}
+export function wordCard(t: Token, rl?: HTMLElement & { kana?: () => void }) {
+  const e = t.hit!.e, w = word(e), rd = reading(e), why = t.hit!.why;
+  const sv = h('button', { class: 'btn ghost' }, isSaved(e) ? 'Saved ✓' : 'Save to flashcards');
+  sv.onclick = () => { toggleSave(e); sv.textContent = isSaved(e) ? 'Saved ✓' : 'Save to flashcards'; };
+  const hasKanji = [...w].some(isKanji) || [...t.t].some(isKanji);
+  sheet(
+    h('div', { class: 'row', style: { justifyContent: 'space-between', alignItems: 'flex-start' } },
+      h('div', null, h('div', { class: 'jp lkw', lang: 'ja' }, t.t), why.length ? h('div', { class: 'hint' }, `${why.join(' · ')} of `, h('span', { class: 'jp', lang: 'ja' }, w)) : t.t !== w ? h('div', { class: 'hint' }, 'Dictionary form ', h('span', { class: 'jp', lang: 'ja' }, w)) : null),
+      h('button', { class: 'link', onclick: closeCard }, 'Close')),
+    hasKanji || rd !== t.t ? h('div', { class: 'lkread' }, h('span', { class: 'hint' }, 'Read'), kanaRo(rd, true)) : h('div', { class: 'lkread' }, kanaRo(rd, true)),
+    h('ol', { class: 'senses lksen' }, ...e.s.slice(0, 3).map((s) => h('li', null, s.g.split('; ').slice(0, 4).join('; ')))),
+    h('div', { class: 'row' }, h('button', { class: 'btn ghost', onclick: () => sayText(rd) }, '▶ Hear'), sv),
+    rl?.kana ? h('button', { class: 'link c', onclick: () => { rl.kana!(); closeCard(); } }, 'Show the whole sentence in kana') : null);
+}
+
+/** One listener for the whole app. */
+export function installLookup() {
+  document.addEventListener('click', (ev) => {
+    const tgt = ev.target as Element | null;
+    if (!tgt || !(tgt instanceof Element) || (ev as MouseEvent).button) return;
+    if (tgt.closest('button, a, input, textarea, select, label, [contenteditable], .tk, .msheet, [data-nolook]')) return;
+    if (window.getSelection()?.toString()) return;
+    const root = tgt.closest('[lang]');
+    if (!root || root.getAttribute('lang') !== 'ja') return;
+    const top = (root.closest('.rl') ?? root.parentElement?.closest('[lang="ja"]') ?? root) as HTMLElement & { kana?: () => void };
+    const c = caret((ev as MouseEvent).clientX, (ev as MouseEvent).clientY);
+    if (!c || !top.contains(c.node)) return;
+    const { text, at } = textAt(top, c.node, c.off);
+    // The caret lands between letters: on the right half of a letter it points past it, so step back when that is not Japanese.
+    const pos = at > 0 && (at >= text.length || !/[぀-ヿ一-鿿々]/.test(text[at])) ? at - 1 : at;
+    if (lookupLock.on) {
+      if (/[぀-ヿ一-鿿々]/.test(text[pos] ?? '')) sheet(h('p', { class: 'p' }, 'Answer first: look-ups open again after this question.'), h('button', { class: 'btn ghost', onclick: closeCard }, 'OK'));
+      return;
+    }
+    if (!/[぀-ヿ一-鿿々]/.test(text[pos] ?? '')) return;
+    ev.stopPropagation();
+    const go = () => { const t = wordAt(text, pos); if (t) { top.classList.add('lkon'); wordCard(t, top.kana ? top : undefined); } else if (top.kana) top.kana(); };
+    if (ready()) return go();
+    const wait = sheet(h('p', { class: 'hint c' }, 'Opening the dictionary…'));
+    load().then(() => { if (card?.contains(wait)) go(); }).catch(() => { clear(wait).append(h('p', { class: 'hint c' }, 'The dictionary could not be opened.')); });
+  }, true);
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && card) { e.stopPropagation(); closeCard(); } }, true);
+}
+export const savedCount = () => Object.keys(S.saved).length;

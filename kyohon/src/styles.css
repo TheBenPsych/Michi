@@ -647,3 +647,23 @@ small.who{color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-sp
 .pa .pt{color:var(--muted);opacity:.55}
 /* Vertical reading (tategaki): columns top to bottom, right to left, in a book font. */
 .tate{writing-mode:vertical-rl;text-orientation:mixed;font-family:'V Book',var(--jp);font-size:1.35rem;line-height:1.9;letter-spacing:.06em;height:min(52vh,24em);max-width:100%;overflow-x:auto;padding:14px 10px;border-radius:16px;background:var(--raise);box-shadow:var(--soft,0 1px 3px rgba(0,0,0,.08));cursor:pointer;margin:0 auto}
+/* Tap-to-translate word card (lookup.ts) and flashcards (flash.ts) */
+.lk .lkcard{gap:10px}
+.lkw{font-size:2rem;line-height:1.2}
+.lkread{display:flex;align-items:center;gap:10px}
+.lkr{display:inline-flex;flex-direction:column;align-items:flex-start;line-height:1.15}
+.lkr small{font-size:.72rem;color:var(--muted);font-family:Lexend,sans-serif}
+.lkr.big .jp{font-size:1.35rem}
+.lksen{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.lkon{background:var(--sunk);border-radius:8px}
+.fdeck .btn{margin-top:8px}
+.fli{display:flex;align-items:center;gap:10px}
+.fcard{align-items:center;text-align:center;gap:12px;padding:28px 18px;min-height:220px;justify-content:center}
+.fcard .lkr{align-items:center}
+.fword{font-size:2.6rem;line-height:1.2}
+.fen{font-size:1.25rem;font-weight:600}
+.fsep{width:60%;border:0;border-top:2px dashed var(--sunk);margin:4px 0}
+.frates{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}
+.frates .btn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;min-width:0}
+.frates .btn small{font-size:.7rem;opacity:.8;font-weight:500}
+.frates .btn.no{background:var(--badbg);color:var(--bad)}
