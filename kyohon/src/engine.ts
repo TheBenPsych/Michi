@@ -44,9 +44,12 @@ export const mount = (el: HTMLElement) => { root = el; };
 export const nav = { home: false };
 /** Extra help shown under a missed answer (the memory hook), set by the screens. */
 export const help: { hint?: (item: string) => Node | null } = {};
+/** True while a graded question is on screen, so tapping a word (lookup.ts) never shows the answer. */
+export const lookupLock = { on: false };
 /** Swap the whole screen. */
 export function show(...kids: (Node | null | false)[]) {
   stopAudio(); // a new screen never hears the last screen's voice
+  lookupLock.on = false; document.querySelector('.msheet.lk')?.remove();
   const v = h('div', { class: 'view' }, ...kids);
   nav.home = false; resetKeys();
   clear(root); root.classList.toggle('motion', S.settings.motion); root.appendChild(v);
@@ -87,12 +90,14 @@ export function runSession(o: { cards: Card[]; start?: number; /** A test: a mis
       enable(on) { btn.disabled = !on; },
       redraw: draw,
       mark(ok) {
+        lookupLock.on = false;
         sfx(ok ? 'good' : 'bad');
         if (card.item && !card.retry) { grade(card.item, ok); stats.asked++; if (ok) stats.right++; else if (!stats.missed.includes(card.item)) stats.missed.push(card.item); }
         if (!ok && !o.noRetry) queue.splice(Math.min(i + 3, queue.length), 0, { ...card, retry: true });
         run.next();
       },
       answer(ok, msg, opt = {}) {
+        lookupLock.on = false;
         sfx(ok ? 'good' : 'bad');
         let clone: Card | null = null;
         if (card.item && !card.retry) { grade(card.item, ok); stats.asked++; if (ok) stats.right++; else if (!stats.missed.includes(card.item)) stats.missed.push(card.item); }
@@ -122,6 +127,7 @@ export function runSession(o: { cards: Card[]; start?: number; /** A test: a mis
       h('div', { class: 'tagrow' }, card.tag ? tagEl(card.tag) : h('span'), h('span', { class: 'count' }, `${Math.min(i + 1, total)} of ${total}`)),
       body, ft);
     if (o.notes) { v.classList.add('has-notes'); v.append(notesPanel(o.notes, !!card.item && !card.practice)); }
+    lookupLock.on = !!card.item && !card.practice;
     card.build(run, body);
   };
   draw();

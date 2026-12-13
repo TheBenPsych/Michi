@@ -10,6 +10,7 @@ import { strokeAnim } from './strokes';
 import { quizFor, rl, choose, shuffle, pick } from './cards';
 import { tabs, wordList } from './screens';
 import { cameraButtons, canCamera } from './realia';
+import { flashDeck, dueCards } from './flash';
 
 type Tab = 'dict' | 'grammar' | 'kanji' | 'read';
 let TAB: Tab = 'dict', Q = '';
@@ -37,8 +38,8 @@ const knownEntry = (e: Entry, ks = knownWords()) => e.k.some((k) => ks.has(k)) |
 /** A word in running text is known if its entry is, or the surface form (minus a trailing particle) is a word the course taught. */
 const knownTok = (x: Token, ks: Set<string>) => knownEntry(x.hit!.e, ks) || ks.has(x.t) || ks.has(x.t.replace(/[にでをはがもへとのや]$/, ''));
 const savedKey = (e: Entry) => `${word(e)}|${reading(e)}`;
-const isSaved = (e: Entry) => !!S.saved[savedKey(e)];
-function toggleSave(e: Entry) {
+export const isSaved = (e: Entry) => !!S.saved[savedKey(e)];
+export function toggleSave(e: Entry) {
   const k = savedKey(e);
   if (S.saved[k]) { delete S.saved[k]; delete S.items[`d:${k}`]; }
   else { S.saved[k] = { w: word(e), r: reading(e), en: gloss(e).split('; ').slice(0, 2).join('; '), day: today() }; meet(`d:${k}`); }
@@ -101,8 +102,9 @@ function dictList(box: HTMLElement, q: string) {
     if (sv.length) {
       box.append(h('p', { class: 'ey' }, `Your saved words · ${sv.length}`), h('div', { class: 'list2' }, ...sv.map(([k, v]) => h('button', { class: 'li', onclick: () => withDict(box, () => openSaved(k)) },
         h('span', { class: 'shw' }, ja(v.w), v.w !== v.r ? ja(v.r, 'hint') : null), h('span', { class: 'hint shg' }, v.en)))));
-      if (sv.length >= 3) box.append(h('button', { class: 'btn ghost', onclick: quizSaved }, 'Practise saved words'));
-    } else box.append(h('p', { class: 'hint' }, 'Words you save show here and join your warm-up reviews.'));
+      box.append(h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => flashDeck(() => shelf('dict')) }, dueCards().length ? `Flashcards · ${dueCards().length} to study` : 'Flashcards'),
+        sv.length >= 3 ? h('button', { class: 'btn ghost', onclick: quizSaved }, 'Quick quiz') : null));
+    } else box.append(h('p', { class: 'hint' }, 'Tap any Japanese word anywhere in the app to see what it means, then save it. Saved words show here, become flashcards and join your warm-up reviews.'));
     return;
   }
   withDict(box, () => {

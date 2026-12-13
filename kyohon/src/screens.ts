@@ -1,4 +1,5 @@
 /** The screens around the lessons: welcome, today, chapter cover, step results, warm-up, kana trainer, words, level check and Me. */
+import { flashDeck, dueCards } from './flash';
 import { shiru } from './shiru';
 import { h, jp, ic } from './ui';
 import { show, runSession, Stats, Card, nav, tagEl, Tag, help } from './engine';
@@ -527,7 +528,7 @@ export function wordList() {
     ps.length ? h('p', { class: 'ey', style: { marginTop: '6px' } }, 'Phrases') : null,
     ps.length ? h('div', { class: 'list2' }, ...ps.map((p) => h('button', { class: 'rowcard', style: { boxShadow: 'none', borderRadius: '0' }, onclick: () => sayLine(p.id) },
       h('span', { class: 'ib listen' }, ic('sound')), h('span', { class: 'tx' }, h('b', null, label(`p:${p.id}`)), h('span', { class: 'hint' }, L[p.id].en))))) : null,
-    Object.keys(S.saved).length ? h('button', { class: 'rowcard', onclick: () => shelf('dict') }, h('span', { class: 'ib read' }, ic('search')), h('span', { class: 'tx' }, h('b', null, `${Object.keys(S.saved).length} saved from the dictionary`), h('span', { class: 'hint' }, 'Open them on the Shelf'))) : null,
+    h('button', { class: 'rowcard', onclick: () => flashDeck(wordList) }, h('span', { class: 'ib read' }, ic('cards')), h('span', { class: 'tx' }, h('b', null, Object.keys(S.saved).length ? `Flashcards · ${Object.keys(S.saved).length} saved${dueCards().length ? `, ${dueCards().length} to study` : ''}` : 'Flashcards'), h('span', { class: 'hint' }, 'Tap any Japanese word to look it up and save it as a card'))),
     h('button', { class: 'rowcard', onclick: () => corrections(wordList) }, h('span', { class: 'ib speak' }, ic('pen')), h('span', { class: 'tx' }, h('b', null, S.fixes.length ? `Corrections · ${S.fixes.length}` : 'Corrections'), h('span', { class: 'hint' }, 'What a partner or tutor corrected, kept for review'))),
     ws.length >= 2 ? h('button', { class: 'btn ghost', onclick: () => runSession({ cards: shuffle(ws).map((w, i) => ([...L[w.id].ja].every(knows) ? spell(w.id, i % 2 ? 'audio' : 'pic') : quizFor(`w:${w.id}`))).filter((c): c is Card => !!c), onExit: wordList, onDone: wordList }) }, 'Quiz me on the words') : null),
   tabs('words'));
