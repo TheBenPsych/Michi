@@ -1,5 +1,5 @@
 /** Every kind of lesson card. Each one asks the learner to do something: hear, say, write, spell or choose. */
-import { h, jp, ic, moreBtn } from './ui';
+import { h, jp, ic, moreBtn, bigWord } from './ui';
 import { Card, Run, fb, Tag } from './engine';
 import { ill, av, SPEAKER } from './art';
 import { sayLine, sayKana, sfx } from './audio';
@@ -27,7 +27,7 @@ export const punct = (c: string) => !/[ぁ-ゖァ-ヺー\u3400-\u9fff々〆ヶ]/
  * keeps coming back in later sentences, as in Genki. Tap a word to look it up; its card can switch the sentence to kana. */
 export function rl(id: string): HTMLElement {
   let kana = false;
-  const box = h('div', { class: 'rl', lang: 'ja' });
+  const box = h('div', { class: `rl${[...L[id].ja].length > 34 ? ' long' : ''}`, lang: 'ja' });
   const draw = () => box.replaceChildren(...L[id].chunks.map(([ja, ro, kj]) => {
     if (kj && !kana && [...kj].every((c) => !isKanji(c) || knows(c))) return h('span', { class: 'kj' }, h('span', { style: { flexDirection: 'row' } }, kj), h('small', { lang: 'en' }, ''));
     const all = [...ja].every((c) => knows(c) || punct(c));
@@ -65,7 +65,7 @@ export const choose = (s: PickSpec): Card => ({
     body.append(h('p', { class: 'p' }, (this as Card).practice && !s.prompt.startsWith('Practice') ? `Practice. ${s.prompt}` : s.prompt));
     if (s.pre) body.append(s.pre());
     if (s.audio) { body.append(h('div', { class: 'row c' }, playBtn(s.audio))); s.audio(); }
-    if (s.big) body.append(h('div', { class: `kbig jp ${[...s.big].length > 1 ? 'two' : ''}`, lang: 'ja' }, s.big));
+    if (s.big) body.append(bigWord(s.big));
     opts.forEach((o) => {
       const b = h('button', { class: `opt ${o.jp ? 'jp' : ''}`, lang: o.jp ? 'ja' : null, onclick: () => {
         grid.classList.add('done');
@@ -196,7 +196,7 @@ export const meetWord = (id: string, n?: [number, number]): Card => ({
     const all = [...L[id].ja].every(knows), sc = word(id).scene, kj = L[id].tts.replace(/[。、]/g, '');
     // A word-bank word has no picture: show its kanji spelling once every kanji in it is taught.
     const kanji = !sc && kj !== L[id].ja && [...kj].some(isKanji) && [...kj].every((c) => !isKanji(c) || knows(c)) ? h('p', { class: 'p c jp', lang: 'ja' }, kj) : null;
-    body.append(sc ? ill(sc) : h('p', { class: 'ey c' }, 'Word bank'), all ? h('div', { class: 'kbig jp two', lang: 'ja' }, L[id].ja) : rl(id), ...(all && wordPitch(id) ? [wordPitch(id)!] : []), ...(kanji ? [kanji] : []), h('p', { class: 'p c' }, h('b', null, L[id].en)), audioRow(id),
+    body.append(sc ? ill(sc) : h('p', { class: 'ey c' }, 'Word bank'), all ? bigWord(L[id].ja) : rl(id), ...(all && wordPitch(id) ? [wordPitch(id)!] : []), ...(kanji ? [kanji] : []), h('p', { class: 'p c' }, h('b', null, L[id].en)), audioRow(id),
       h('p', { class: 'hint c' }, 'Listen, then say it aloud.'));
     sayLine(id); meet(`w:${id}`);
     run.footer('I said it', run.next);
@@ -237,7 +237,7 @@ export const spell = (id: string, cue: 'pic' | 'audio'): Card => ({
     };
     if (cue === 'pic') body.append(h('p', { class: 'p' }, 'Spell ', h('b', null, L[id].en), '.'), ill(word(id).scene, 'sm'));
     else { body.append(h('p', { class: 'p' }, 'Listen, then spell what you hear.'), h('div', { class: 'row c' }, playBtn(() => sayLine(id)), playBtn(() => sayLine(id, 'f', true), '½'))); sayLine(id); }
-    body.append(line, h('div', { class: 'tiles' }, ...shuffle([...letters, ...extra]).map((k) => h('button', { class: 'tile', lang: 'ja', onclick: () => press(k) }, k)), h('button', { class: 'tile', 'aria-label': 'Delete', onclick: () => press('⌫') }, '⌫')));
+    body.append(line, h('div', { class: 'tiles' }, ...shuffle([...letters, ...extra]).map((k) => h('button', { class: 'tile', lang: 'ja', onclick: () => press(k) }, k))), h('div', { class: 'row c' }, h('button', { class: 'tile undo', 'aria-label': 'Delete', onclick: () => press('⌫') }, '⌫')));
     run.footer('Next', run.next, false);
   },
 });
@@ -282,7 +282,7 @@ export const typeSound = (kana: string, o: { item?: string; skip?: (run: Run) =>
     };
     input.addEventListener('input', () => run.enable(!!input.value.trim()));
     input.addEventListener('keydown', (e) => { if ((e as KeyboardEvent).key === 'Enter' && !input.disabled) check(); });
-    body.append(h('p', { class: 'p' }, many ? 'Type the sounds, in order.' : 'Type the sound.'), h('div', { class: `kbig jp ${many ? 'two' : ''}`, lang: 'ja' }, kana), h('div', { class: 'row' }, input));
+    body.append(h('p', { class: 'p' }, many ? 'Type the sounds, in order.' : 'Type the sound.'), bigWord(kana), h('div', { class: 'row' }, input));
     if (o.skip) body.append(h('button', { class: 'link c', onclick: () => o.skip!(run) }, 'I don’t know this one'));
     run.footer('Check', check, false);
   },
@@ -451,7 +451,7 @@ export const buildLine = (id: string, pool: string[], item?: string): Card => ({
       } }, tileEl(c));
       grid.append(b);
     });
-    const undo = h('button', { class: 'tile', 'aria-label': 'Take back the last tile', onclick: () => { if (locked || !built.length) return; const c = built.pop()!; [...grid.children].find((b, i) => tiles[i] === c)?.removeAttribute('disabled'); draw(); } }, '⌫');
+    const undo = h('button', { class: 'tile undo', 'aria-label': 'Take back the last tile', onclick: () => { if (locked || !built.length) return; const c = built.pop()!; [...grid.children].find((b, i) => tiles[i] === c)?.removeAttribute('disabled'); draw(); } }, '⌫');
     body.append(h('p', { class: 'p' }, (this as Card).practice ? 'Practice. Put the tiles in order to say:' : 'Put the tiles in order to say:'), h('p', { class: 'p' }, h('b', null, L[id].en)), line, grid, h('div', { class: 'row c' }, undo));
     run.footer('Next', run.next, false);
   },
@@ -582,7 +582,7 @@ export const fillGap = (id: string, pool: string[], item: string | undefined, ti
       } }, chunkEl(c)) as HTMLButtonElement;
       grid.append(b); return b;
     });
-    const undo = h('button', { class: 'tile', 'aria-label': 'Take back the last tile', onclick: () => { if (locked || !filled.length) return; const c = filled.pop()!; btns[tiles.indexOf(c)].disabled = false; draw(); } }, '⌫');
+    const undo = h('button', { class: 'tile undo', 'aria-label': 'Take back the last tile', onclick: () => { if (locked || !filled.length) return; const c = filled.pop()!; btns[tiles.indexOf(c)].disabled = false; draw(); } }, '⌫');
     body.append(grid, h('div', { class: 'row c' }, playBtn(() => say()), undo));
     run.footer('Next', run.next, false);
   },
@@ -600,7 +600,7 @@ export function recallCard(item: string): Card | null {
     play = () => sayKana(id);
   } else if (kind === 'w' || kind === 'p') {
     if (!L[id]) return null;
-    front = [[...L[id].ja].every(knows) ? h('div', { class: 'kbig jp two', lang: 'ja' }, L[id].ja) : rl(id)]; q = 'What does it mean?';
+    front = [[...L[id].ja].every(knows) ? bigWord(L[id].ja) : rl(id)]; q = 'What does it mean?';
     back = [h('p', { class: 'p c' }, h('b', null, L[id].en))];
     play = () => sayLine(id);
   } else return null;

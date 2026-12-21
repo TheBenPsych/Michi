@@ -3,7 +3,7 @@
  * sections: kanji reading, writing in kanji, grammar, reading and listening (quick response). Like the real test it
  * shows a score per section and a pass mark: 60% overall and at least a third in every section. Nothing is graded into
  * memory and a missed question does not come back. */
-import { h, ic } from './ui';
+import { h, ic, bigWord } from './ui';
 import { show, runSession, Card } from './engine';
 import { S, save, dev } from './store';
 import { L, WORDS, GRAMMAR, STEPS, STEP_KANA, CHAPTERS, where, LEVEL_END, JLevel } from './data/content';
@@ -73,7 +73,7 @@ function readingQs(lv: JLevel, n: number, tally: Record<string, [number, number]
   return pick(pool, n).map((w) => {
     const k = strip(L[w.id].ja), len = k.length;
     const near = pool.filter((x) => x.id !== w.id && Math.abs(strip(L[x.id].ja).length - len) <= 1 && strip(L[x.id].ja) !== k);
-    return four('Kanji reading', tally, { prompt: 'How is the word in kanji read?', big: () => h('div', { class: 'kbig jp two', lang: 'ja' }, strip(L[w.id].tts)),
+    return four('Kanji reading', tally, { prompt: 'How is the word in kanji read?', big: () => bigWord(strip(L[w.id].tts)),
       right: k, wrong: pick([...new Set(near.map((x) => strip(L[x.id].ja)))], 3), why: `${strip(L[w.id].tts)} (${k}): ${L[w.id].en}.` });
   }).filter((q) => q.card);
 }
@@ -84,7 +84,7 @@ function writingQs(lv: JLevel, n: number, tally: Record<string, [number, number]
     const t = strip(L[w.id].tts), others = pool.filter((x) => x.id !== w.id && strip(L[x.id].tts) !== t);
     const share = others.filter((x) => [...strip(L[x.id].tts)].some((c) => isKanji(c) && t.includes(c)));
     const wrong = [...new Set([...shuffle(share), ...shuffle(others)].map((x) => strip(L[x.id].tts)))].slice(0, 3);
-    return four('Writing in kanji', tally, { prompt: 'Which is the right way to write this word?', big: () => h('div', { class: 'kbig jp two', lang: 'ja' }, strip(L[w.id].ja)),
+    return four('Writing in kanji', tally, { prompt: 'Which is the right way to write this word?', big: () => bigWord(strip(L[w.id].ja)),
       right: t, wrong, why: `${strip(L[w.id].ja)} is written ${t}: ${L[w.id].en}.` });
   });
 }

@@ -92,7 +92,7 @@ const rowOf = (k: string, name: string, sub: string, go: () => void, isNew = fal
 
 /** Practice tools grouped by skill, in the order a learner usually reaches for them. */
 const GROUPS: [string, string, string[]][] = [
-  ['Letters and writing', 'read', ['kana', 'typing']],
+  ['Letters and words', 'read', ['kana', 'flash', 'typing']],
   ['Grammar and forms', 'read', ['gym', 'clinic', 'keigo', 'jlpt']],
   ['Listening', 'listen', ['sound', 'dictation', 'gloss', 'speed']],
   ['Speaking', 'speak', ['situations', 'speakup', 'accent', 'pitch', 'walk', 'realtalk']],
@@ -110,7 +110,7 @@ export function practiceHub() {
       h('div', { class: 'strip' }, ...forCh.map((x) => h('button', { class: 'fchip', onclick: x.go }, h('span', { class: 'jp', lang: 'ja' }, x.k), h('span', { class: 'tx' }, h('b', null, x.name), h('small', null, x.sub)))))) : null,
     h('div', { class: 'pgroups' }, ...grouped.map(([name, tone, list]) => h('section', { class: 'pgroup' }, h('p', { class: 'ey' }, name),
       ...list.map((t) => isOpen(t) ? rowOf(t.k, t.name, t.sub, () => openTool(t), t.at >= 0 && !S.tools.includes(t.id), tone)
-        : h('div', { class: 'rowcard locked', 'aria-disabled': 'true' }, h('span', { class: 'ib jp', lang: 'ja', style: { fontSize: '1.3rem' } }, t.k), h('span', { class: 'tx' }, h('b', null, t.name), h('span', { class: 'hint' }, opensLine(t.at)))))))),
+        : h('div', { class: 'rowcard locked', 'aria-disabled': 'true' }, h('span', { class: 'ib jp', lang: 'ja', style: { fontSize: '1.3rem' } }, t.k), h('span', { class: 'tx' }, h('b', null, t.name), h('span', { class: 'hint' }, opensLine(t.at))), ic('lock', 'ico lk0')))))),
     h('p', { class: 'hint' }, 'Nothing here is graded. Each tool opens when the course has taught what it needs, and fills up as you go.')),
   tabs('kana'));
 }
@@ -194,7 +194,7 @@ function sets(): GymSet[] {
 export function gym() {
   const all = sets(), ready = all.filter((s) => s.g.length && reached(setStep(s)));
   const grp = (title: string, pre: string) => { const every = all.filter((s) => s.id.startsWith(pre)), ss = every.filter((s) => reached(setStep(s))), more = every.length - ss.length; if (!ss.length) return []; return [h('p', { class: 'ey' }, title), h('div', { class: 'list2 plist' }, ...ss.map((s) => { const ok = reached(setStep(s)); return h('button', { class: 'li', disabled: !ok, onclick: () => ok && gymSet(s) },
-    h('span', { class: 'shw wide' }, h('span', { class: 'jp' }, s.name), h('span', { class: 'hint' }, !ok ? opensLine(setStep(s)) : s.g.length ? status(s.g) : 'Practise any time')), ok ? ic('chev', 'ico') : h('span', { class: 'hint' }, 'Later')); }), ...(more ? [h('div', { class: 'li' }, h('span', { class: 'hint' }, `${more} more open as the course goes on`))] : []))]; };
+    h('span', { class: 'shw wide' }, h('span', { class: 'jp' }, s.name), h('span', { class: 'hint' }, !ok ? opensLine(setStep(s)) : s.g.length ? status(s.g) : 'Practise any time')), ok ? ic('chev', 'ico') : ic('lock', 'ico lk0')); }), ...(more ? [h('div', { class: 'li' }, h('span', { class: 'hint' }, `${more} more open as the course goes on`))] : []))]; };
   show(top('Form gym', practiceHub), h('div', { class: 'pg' },
     h('p', { class: 'p' }, 'Type the answer in kana or romaji. Each set starts with a short table to study, then 12 questions.'),
     ready.length >= 2 ? h('button', { class: 'btn', onclick: () => drill(ready, gym) }, `Mixed drill · everything taught so far (${ready.length} sets)`) : null,
@@ -219,7 +219,7 @@ const PAIRS = CLINIC.pairs as Pair[];
 export function clinic() {
   show(top('Confusables clinic', practiceHub), h('div', { class: 'pg' },
     h('p', { class: 'p' }, 'The classic mix-ups, side by side. Read the two rules and the examples, then six “which one fits?” questions. New pairs appear as the course teaches both sides.'),
-    h('div', { class: 'list2 plist' }, ...PAIRS.filter((p) => reached(pairStep(p))).map((p) => { const ok = reached(pairStep(p)); return h('button', { class: 'li', disabled: !ok, onclick: () => ok && pairPage(p) }, h('span', { class: 'shw wide' }, h('span', { class: 'jp' }, p.title), h('span', { class: 'hint' }, ok ? status(p.g) : opensLine(pairStep(p)))), ok ? ic('chev', 'ico') : h('span', { class: 'hint' }, 'Later')); }))));
+    h('div', { class: 'list2 plist' }, ...PAIRS.filter((p) => reached(pairStep(p))).map((p) => { const ok = reached(pairStep(p)); return h('button', { class: 'li', disabled: !ok, onclick: () => ok && pairPage(p) }, h('span', { class: 'shw wide' }, h('span', { class: 'jp' }, p.title), h('span', { class: 'hint' }, ok ? status(p.g) : opensLine(pairStep(p)))), ok ? ic('chev', 'ico') : ic('lock', 'ico lk0')); }))));
 }
 function pairPage(p: Pair) {
   show(top(p.title, clinic), h('div', { class: 'pg' },

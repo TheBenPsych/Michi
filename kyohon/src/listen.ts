@@ -36,7 +36,7 @@ export function library() {
     diaryDone().length ? h('p', { class: 'ey' }, 'Mika’s diary') : null, diaryDone().length ? diaryList() : null,
     h('p', { class: 'ey' }, 'Stories'),
     h('div', { class: 'list2 plist' }, ...TEXTS.map((t) => h('button', { class: 'li', disabled: !open(t.step), onclick: () => open(t.step) && readStory(t) },
-      h('span', { class: 'shw wide' }, open(t.step) ? ja(t.title) : h('span', null, t.en), h('span', { class: 'hint' }, open(t.step) ? `${t.en} · ${jaLen(t)} characters${reads(t.id).length ? ` · read ${reads(t.id).length}×` : ''}` : `Opens at chapter ${chOf(t.step)}`)), open(t.step) ? ic('chev', 'ico') : h('span', { class: 'hint' }, 'Later'))))));
+      h('span', { class: 'shw wide' }, open(t.step) ? ja(t.title) : h('span', null, t.en), h('span', { class: 'hint' }, open(t.step) ? `${t.en} · ${jaLen(t)} characters${reads(t.id).length ? ` · read ${reads(t.id).length}×` : ''}` : `Opens at chapter ${chOf(t.step)}`)), open(t.step) ? ic('chev', 'ico') : ic('lock', 'ico lk0'))))));
 }
 /* Reading speed and the reread ladder: each finished read is timed (characters a minute); the same story read again a few
  * days later shows the speed climbing. Three reads of a story complete its ladder. */
@@ -123,7 +123,7 @@ function noiseOff() { setPhone(false); if (noise) { try { noise.src.stop(); nois
 export function realSpeed() {
   noiseOff();
   const row = (title: string, step: number, sub: string, go: () => void) => h('button', { class: 'li', disabled: !open(step), onclick: () => open(step) && go() },
-    h('span', { class: 'shw wide' }, h('span', null, title), h('span', { class: 'hint' }, open(step) ? sub : `Opens at chapter ${chOf(step)}`)), open(step) ? ic('chev', 'ico') : h('span', { class: 'hint' }, 'Later'));
+    h('span', { class: 'shw wide' }, h('span', null, title), h('span', { class: 'hint' }, open(step) ? sub : `Opens at chapter ${chOf(step)}`)), open(step) ? ic('chev', 'ico') : ic('lock', 'ico lk0'));
   show(top('Real-speed listening', practiceHub), h('div', { class: 'pg' },
     h('p', { class: 'p' }, 'Textbook audio is slow and tidy. Real people run words together (わすれちゃった, まってる), talk over noise and phone you. Hear each conversation in four ways, by ear first.'),
     h('p', { class: 'ey' }, 'Conversations'),
@@ -198,7 +198,9 @@ const KINDS: [RegExp, string][] = [[/[っッ]/, 'small っ'], [/[ゃゅょャュ
 export function dictation() {
   const pool = metLines();
   if (pool.length < 4) { show(top('Dictation', practiceHub), h('div', { class: 'pg' }, h('p', { class: 'p' }, 'Dictation uses sentences you have met. Finish a few more chapters and it will open.'))); return; }
-  withDict(h('div'), () => {
+  const wait = h('div', { class: 'pg' });
+  show(top('Dictation', practiceHub), wait);
+  withDict(wait, () => {
     const cards: Card[] = pick(pool, 8).map((id) => ({
       tag: 'listen', practice: true,
       build(run, body) {
