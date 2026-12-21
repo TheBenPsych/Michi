@@ -74,7 +74,7 @@ export function radio() {
   go.onclick = () => { if (list.length) run(); };
   show(top('Shirube radio', () => { gen++; stopAudio(); library(); }), h('div', { class: 'pg' },
     h('p', { class: 'hint' }, 'Hours of listening add up. The radio plays every diary entry and conversation you have finished, the newest first, then the older ones in a mixed order.'),
-    h('div', { class: 'mid' }, ic('sound', ''), now),
+    h('div', { class: 'mid' }, h('span', { class: 'bigico listen' }, ic('sound', '')), now),
     h('div', { class: 'row' }, go, h('button', { class: 'btn ghost', onclick: () => { gen++; stopAudio(); go.textContent = '▶ Play'; } }, 'Stop'), h('button', { class: 'btn ghost', onclick: () => { gen++; stopAudio(); k++; run(); } }, 'Skip'))));
 }
 
@@ -112,7 +112,7 @@ export function walkTalk() {
   go.onclick = () => { if (ps.length) run(); };
   show(top('Walk and talk', () => { gen++; stopAudio(); practiceHub(); }), h('div', { class: 'pg' },
     h('p', { class: 'hint' }, 'For walks, the car or chores: no reading, no tapping. A question, a pause for you to answer aloud, then an answer to compare. Pulling the answer out yourself is what makes it stick.'),
-    h('div', { class: 'mid' }, big, line), h('div', { class: 'row' }, go, h('button', { class: 'btn ghost', onclick: () => { gen++; stopAudio(); go.textContent = '▶ Start'; } }, 'Stop'))));
+    h('div', { class: 'mid' }, h('span', { class: 'bigico speak' }, ic('mic', '')), big, line), h('div', { class: 'row' }, go, h('button', { class: 'btn ghost', onclick: () => { gen++; stopAudio(); go.textContent = '▶ Start'; } }, 'Stop'))));
 }
 
 /* ---------- Corrections ---------- */

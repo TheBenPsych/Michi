@@ -78,7 +78,7 @@ button.card{all:unset;box-sizing:border-box;cursor:pointer;width:100%;background
 .rl small{font-family:var(--en);font-size:.8rem;color:var(--muted);min-height:1.2em}
 .rl i{font-style:normal;color:var(--muted);opacity:.7}
 .kbig{font-family:var(--jp);font-weight:500;font-size:6.5rem;line-height:1.1;text-align:center}
-.kbig.two{font-size:4.5rem;letter-spacing:.3em;padding-left:.3em}
+.kbig.two{font-size:clamp(1.7rem,calc((min(100vw,520px) - 56px)/(var(--n,3)*1.12)),4.5rem);letter-spacing:.1em;padding-left:.1em}
 .note{background:var(--sunk);padding:12px 14px;border-radius:16px;font-size:.95rem}
 .note h4{font-size:.95rem;margin-bottom:4px}
 .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
@@ -113,7 +113,7 @@ button.card{all:unset;box-sizing:border-box;cursor:pointer;width:100%;background
 @keyframes draw{to{stroke-dashoffset:0}}
 .built{min-height:72px;border-radius:18px;background:var(--sunk);box-shadow:inset 0 0 0 2px var(--hair);display:grid;place-items:center;font-family:var(--jp);font-weight:700;font-size:2.2rem;letter-spacing:.25em;padding-left:.25em}
 .tiles{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.tile{all:unset;box-sizing:border-box;cursor:pointer;min-width:60px;height:62px;display:grid;place-items:center;border-radius:16px;background:var(--raise);box-shadow:var(--key);font-family:var(--jp);font-weight:700;font-size:1.6rem;transition:transform .06s,box-shadow .06s}
+.tile{all:unset;box-sizing:border-box;cursor:pointer;min-width:60px;min-height:62px;line-height:1.25;display:grid;place-items:center;border-radius:16px;background:var(--raise);box-shadow:var(--key);font-family:var(--jp);font-weight:700;font-size:1.6rem;transition:transform .06s,box-shadow .06s}
 .tile:active{transform:translateY(3px);box-shadow:0 0 0 var(--hair)}
 .wg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .wc{all:unset;box-sizing:border-box;cursor:pointer;background:var(--raise);border-radius:18px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:var(--sh)}
@@ -157,9 +157,9 @@ button.card{all:unset;box-sizing:border-box;cursor:pointer;width:100%;background
 .wr b{font-family:var(--jp);font-weight:500;font-size:1.3rem;min-width:3.6em}
 .wr span{flex:1;color:var(--muted)}
 .li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--hair);font-weight:700}
-.seg{display:flex;border-radius:12px;overflow:hidden;background:var(--sunk);font-size:.84rem;font-weight:700}
-.seg button{all:unset;cursor:pointer;padding:8px 12px;color:var(--muted)}
-.seg button[aria-pressed="true"]{background:var(--btnbg);color:var(--btntx);border-radius:12px}
+.seg{display:flex;gap:2px;padding:3px;border-radius:13px;background:var(--sunk);font-size:.84rem;font-weight:700}
+.seg button{all:unset;box-sizing:border-box;cursor:pointer;flex:1 0 auto;text-align:center;padding:9px 12px;border-radius:10px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--raise);color:var(--accent-ink);box-shadow:var(--sh)}
 .list{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px}
 /* ---------- redesign pieces ---------- */
 .ico{width:22px;height:22px;flex:none}
@@ -230,7 +230,7 @@ button.card{all:unset;box-sizing:border-box;cursor:pointer;width:100%;background
 .cert .foot{display:flex;justify-content:space-between;align-items:center;width:100%}
 .radio{display:flex;padding:4px;border-radius:16px;background:var(--sunk)}
 .radio button{all:unset;cursor:pointer;flex:1;display:grid;place-items:center;height:42px;border-radius:12px;font-size:.9rem;font-weight:600;color:var(--muted)}
-.radio button[aria-pressed="true"]{background:var(--raise);box-shadow:var(--sh);color:var(--fg)}
+.radio button[aria-pressed="true"]{background:var(--raise);box-shadow:var(--sh);color:var(--accent-ink)}
 .list2{background:var(--raise);border-radius:22px;box-shadow:var(--sh);overflow:hidden}
 .list2>*+*{box-shadow:inset 0 1px 0 var(--hair)}
 .kc .dots3{display:flex;gap:2px;justify-content:center;margin-top:-4px;padding-bottom:6px}
@@ -379,8 +379,6 @@ kbd{font-family:var(--en);font-size:.72rem;font-weight:600;padding:1px 7px;borde
   .notes .nr span{font-weight:600}
   .notes .nr small{color:var(--muted);font-size:.8rem;grid-column:2}
   /* Lessons on a big screen: centred in the window, with larger answers and sound button. */
-  .view.has-notes .pg>:first-child{margin-top:auto}
-  .view.has-notes .pg>:last-child{margin-bottom:auto}
   .view.has-notes .pg{gap:1.25rem}
   .view.has-notes .play{width:4rem;height:4rem}
   .view.has-notes .play svg{width:1.6rem;height:1.6rem}
@@ -416,7 +414,7 @@ kbd{font-family:var(--en);font-size:.72rem;font-weight:600;padding:1px 7px;borde
 .upd-bar{height:8px;border-radius:4px;background:var(--sunk);overflow:hidden}
 .upd-bar>div{height:100%;background:var(--accent);transition:width .2s}
 /* Shelf: dictionary, grammar, kanji and reader */
-.shseg{align-self:flex-start;max-width:100%;overflow-x:auto}
+.pg>.shseg{align-self:stretch;font-size:.9rem}
 .shq,.shta{all:unset;box-sizing:border-box;width:100%;background:var(--raise);border-radius:16px;padding:13px 16px;box-shadow:var(--sh);font-size:1rem;font-family:var(--en),var(--jp)}
 .shta{min-height:120px;white-space:pre-wrap;font-family:var(--jp)}
 .shres{display:flex;flex-direction:column;gap:12px}
@@ -493,10 +491,10 @@ kbd{font-family:var(--en);font-size:.72rem;font-weight:600;padding:1px 7px;borde
 .pmfig{width:100%;height:170px}
 .pmkey::before{content:'';display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle;background:var(--listen)}
 .pmkey.me::before{background:var(--accent)}
-.mic{all:unset;cursor:pointer;width:64px;height:64px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;box-shadow:0 0 0 8px var(--tint)}
+.mic{all:unset;cursor:pointer;width:72px;height:72px;margin:10px 0;border-radius:50%;background:var(--speak);color:var(--raise);display:grid;place-items:center;box-shadow:0 0 0 10px var(--speakbg)}
 .mic svg{width:26px;height:26px}
 .mic.on{animation:pulse 1s infinite}
-@keyframes pulse{50%{box-shadow:0 0 0 14px var(--tint)}}
+@keyframes pulse{50%{box-shadow:0 0 0 16px var(--speakbg)}}
 .chat{display:flex;flex-direction:column;gap:8px}
 .bub{max-width:86%;border-radius:16px;padding:9px 12px;display:flex;flex-direction:column;gap:2px;font-size:1.05rem}
 .bub small{font-size:.75rem;color:var(--muted)}
@@ -540,7 +538,8 @@ button.chip{border:0;cursor:pointer;font-family:inherit;min-height:36px;height:a
 .tabs button{position:relative}.tabdot{position:absolute;top:6px;left:calc(50% + 8px);width:8px;height:8px;border-radius:50%;background:var(--accent)}
 .newchip{margin-left:8px;height:20px;vertical-align:middle}
 .gbox{display:flex;flex-direction:column;gap:14px;padding:16px;border-radius:18px;background:var(--sunk);box-shadow:inset 0 0 0 2px var(--hair)}
-.gline .jp{font-family:var(--jp);font-weight:700;font-size:1.6rem;line-height:1.7;display:flex;flex-wrap:wrap;align-items:flex-end;gap:2px}
+.gline .jp{font-family:var(--jp);font-weight:700;font-size:1.6rem;line-height:1.5;display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 4px}
+.gline .hint{margin-top:8px}
 .gap{display:inline-flex;min-width:2.2em;justify-content:center;border-bottom:3px dashed var(--accent);margin:0 3px;color:var(--accent)}
 .gap.on{border-bottom-style:solid}
 .gbox.t4{gap:10px;padding:12px 14px}.gbox.t4 .gline .jp{font-size:1.25rem;line-height:1.5}
@@ -608,12 +607,12 @@ small.who{color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-sp
 .opt.again{align-self:center;min-width:12rem;text-align:center}
 .recback{display:flex;flex-direction:column;gap:8px}
 /* Paper-cut pictures and the cast */
-.ill .pc>*:not(text){filter:url(#pcut)}
+.ill .pc>*:not(text):not(.lit){filter:url(#pcut)}
 .ill .grain{mix-blend-mode:multiply;pointer-events:none}
 :root.simplepics .ill .pc>*{filter:none}:root.simplepics .ill .grain{display:none}
 /* Japanese text inside pictures follows the one app-wide Japanese font setting (--jp) instead of the name written in the drawing. */
 .ill text[font-family^="BIZ"]{font-family:var(--jp)}
-[data-theme="dark"] .ill .grain{opacity:.22}
+[data-theme="dark"] .ill .grain{opacity:.14}
 .motion .ill .pbob{animation:pbob 2.8s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
 @keyframes pbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px) scaleY(1.01)}}
 .motion .ill .pblink{animation:pblink 4.2s infinite;transform-box:fill-box;transform-origin:50% 50%}
@@ -667,3 +666,100 @@ small.who{color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-sp
 .frates .btn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;min-width:0}
 .frates .btn small{font-size:.7rem;opacity:.8;font-weight:500}
 .frates .btn.no{background:var(--badbg);color:var(--bad)}
+
+/* ---------- design pass, December 2026 ---------- */
+[hidden]{display:none!important}
+a{color:var(--accent-ink)}
+input[type=checkbox]{accent-color:var(--accent);width:22px;height:22px;margin:0;flex:none;cursor:pointer}
+input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;width:18px;height:18px;cursor:pointer;background:var(--muted);-webkit-mask:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>') center/contain no-repeat}
+/* Questions sit a little above the middle of the page, not pressed against the top; "held" keeps them still when the answer sheet opens. */
+.lesson .pg:not(:has(>.mid))::before{content:'';flex:2 1 0}
+.lesson .pg:not(:has(>.mid))::after{content:'';flex:3 1 0}
+.lesson .pg.held::before,.lesson .pg.held::after{display:none}
+.lesson .pg>.ill:not(.sm){width:min(100%,63vh);align-self:center}
+/* Sentences: words without romaji lose the empty line under them; long ones and those in rows read from the left. */
+.rl:not(:has(small:not(:empty))) small{display:none}
+.rl:not(:has(small:not(:empty))){row-gap:2px}
+.rl.long{justify-content:flex-start;column-gap:9px}
+.rl.long span{font-size:1.3rem}
+.dl .rl,.rowcard .rl{justify-content:flex-start;gap:2px 9px}
+.dl .rl span,.rowcard .rl span{font-size:1.3rem}
+.dl>div:not(.row){flex:1;min-width:0}
+.dl{align-items:flex-start}
+.dl>.av{margin-top:2px}.dl>.play,.dl>.row{align-self:center}
+.rowcard .rl{font-weight:500}
+/* Tiles and the line being built */
+.tile.undo{min-width:64px;min-height:44px;font-size:1.25rem;background:var(--sunk);box-shadow:none;color:var(--muted)}
+.tile.undo:active{box-shadow:none}
+.built{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;padding:8px 12px;line-height:1.3}
+.built>span{letter-spacing:0;font-size:1.5rem}
+/* Lists: every row has the same inset and a hairline between rows */
+.list2>.li{padding:12px 16px;border-bottom:0}
+.list2>.li+.li,.list2>.rowcard+.rowcard{box-shadow:inset 0 1px 0 var(--hair)}
+.list2>.rowcard{border-radius:0;box-shadow:none}
+.lk0{width:18px;height:18px;color:var(--muted);opacity:.7;flex:none}
+.shanim .strokes{width:100%;box-shadow:none}
+.pl{display:flex;flex-direction:column;gap:1px;padding:4px 0}
+.pl .jp{font-size:1.1rem}
+.chip.go{height:34px;padding:0 14px;background:var(--listenbg);color:var(--listen);text-decoration:none;font-size:.82rem}
+.bigico{width:104px;height:104px;border-radius:50%;display:grid;place-items:center;align-self:center}
+.bigico svg{width:46px;height:46px}
+.bigico.listen{background:var(--listenbg);color:var(--listen)}.bigico.speak{background:var(--speakbg);color:var(--speak)}
+/* On/off switch */
+button.li.swrow{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;padding:10px 16px;font-weight:500}
+.list2>.li+.swrow.li,.list2>.swrow.li+.li{box-shadow:inset 0 1px 0 var(--hair)}
+.sw2{position:relative;width:48px;height:28px;flex:none;border-radius:99px;background:var(--hair);transition:background .15s}
+.sw2::after{content:'';position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:var(--raise);box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .15s}
+[aria-checked="true"]>.sw2{background:var(--good)}
+[aria-checked="true"]>.sw2::after{transform:translateX(20px)}
+/* Page headings line up on every tab, whatever sits beside them */
+.hello{min-height:48px;align-items:center;padding:0 2px;gap:10px}
+.hello h1{flex:1}
+.hello .cog{margin-right:-8px}
+.pg>.top{padding:0;min-height:48px}
+/* Today: the letters card */
+.mini.kj{grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.mini.kj span{height:40px;font-size:1.3rem;font-weight:500}
+/* My words */
+.wtools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.wtools .rowcard{flex-direction:column;align-items:flex-start;gap:8px;padding:12px;border-radius:18px}
+.wtools .ib{width:36px;height:36px;border-radius:12px}
+.wtools b{font-size:.9rem}.wtools .hint{font-size:.76rem;line-height:1.35}
+.wbox{display:flex;flex-direction:column;gap:14px}
+.wc small{padding-right:46px}
+.wcq{display:grid;place-items:center;width:100%;aspect-ratio:280/160;background:var(--sunk);color:var(--fg);font-size:min(2.6rem,calc(9.4rem/var(--n,2)))}
+/* Your memory */
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.86rem;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend b{color:var(--fg);font-size:.95rem}
+.legend i{width:10px;height:10px;border-radius:50%;background:var(--hair)}
+.legend i.g{background:var(--good)}.legend i.a{background:var(--read)}
+.mrow{gap:8px}
+.mchips{display:flex;flex-wrap:wrap;gap:6px}
+.mchips span{padding:4px 10px;border-radius:10px;background:var(--sunk);font-size:1.02rem;line-height:1.5;cursor:pointer}
+.mfold{border-top:1px solid var(--hair);padding-top:12px}
+.mfold summary{cursor:pointer;font-size:.92rem;font-weight:600;color:var(--accent-ink)}
+.mfold[open] summary{margin-bottom:10px}
+.pg>.csearch{flex:none}
+.wc:not(:has(b,.rl)) small{padding-top:6px;padding-bottom:10px}
+.opt .tx{padding:0 8px}
+/* Japanese wraps between phrases where the browser can, so one stray letter does not drop to the next line. */
+[lang=ja]{word-break:auto-phrase}
+.rdtx{text-wrap:pretty}
+.kbtns{flex-wrap:wrap}.kbtns .btn:not(.ghost){flex:1 1 100%}
+.wc .rl{justify-content:flex-start;padding:0 12px;gap:0 6px}
+.ft.sheet .fb{max-height:36vh;overflow-y:auto}
+.tabs.sub{display:none}
+@media (min-width:960px){
+  .kbig.two{font-size:clamp(2rem,calc(44rem/(var(--n,3)*1.12)),6rem)}
+  /* Tool pages keep the side menu. */
+  .tabs.sub{display:flex}
+  .view:has(>.tabs.sub){grid-template-rows:auto minmax(0,1fr) auto}
+  .view:has(>.tabs.sub)>.rdsheet{left:14.5rem;max-width:48rem}
+  .pg>.shq,.pg>.shseg,.pg>.csearch{max-width:48rem;margin-inline:auto}
+  .pg.wpg>.csearch{max-width:96rem}
+  .pg.course .ft{max-width:none;margin:0;padding:0}
+  .wtools .rowcard{flex-direction:row;align-items:center}
+  .wc small{padding-right:3.4rem}
+  .lesson .pg>.ill:not(.sm){width:min(100%,50vh)}
+}

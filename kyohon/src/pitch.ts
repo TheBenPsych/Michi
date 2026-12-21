@@ -1,7 +1,7 @@
 /** Pitch accent: the high-low melody of Tokyo Japanese. src/data/pitch.json gives each course word its downstep mora
  * (0 = flat, heiban), from the Kanjium accent list (scripts/pitch.py, CC BY-SA 4.0). pitchLine() draws it over the kana
  * on word cards; the Pitch accent tool explains the four patterns and drills pairs that differ only in pitch. */
-import { h, ic } from './ui';
+import { h, ic, bigWord } from './ui';
 import { show, runSession, Card } from './engine';
 import { L } from './data/content';
 import { shuffle } from './cards';
@@ -58,7 +58,7 @@ function pairDrill(back: () => void) {
     const s = Math.random() < 0.5 ? 'a' : 'b';
     return { tag: 'read', practice: true, build(run, body) {
       const grid = h('div', { class: 'opts two' });
-      body.append(h('p', { class: 'p' }, `Which line is ${p[s][1]}, “${p[s][3]}”?`), h('div', { class: 'kbig jp two', lang: 'ja' }, p[s][0]), grid);
+      body.append(h('p', { class: 'p' }, `Which line is ${p[s][1]}, “${p[s][3]}”?`), bigWord(p[s][0]), grid);
       (shuffle(['a', 'b'] as const)).forEach((o) => {
         const b = h('button', { class: 'opt', onclick: () => {
           if (grid.classList.contains('done')) return;

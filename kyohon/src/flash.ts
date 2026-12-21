@@ -30,7 +30,7 @@ export function flashDeck(back: () => void) {
       : h('div', { class: 'card fdeck' }, h('b', null, due.length ? `${due.length} card${due.length > 1 ? 's' : ''} to study today` : 'All done for today'),
         h('span', { class: 'hint' }, due.length ? `${ks.length} saved words in your deck` : next ? `Next card comes back in ${when(next - today())}.` : `${ks.length} saved words in your deck`),
         h('button', { class: 'btn', onclick: () => study(due.length ? due : fading(ks), again) }, due.length ? 'Study now' : 'Study anyway')),
-    ks.length ? h('div', { class: 'row', style: { justifyContent: 'space-between', alignItems: 'center' } }, h('span', { class: 'hint' }, 'Front of the card'), h('div', { class: 'seg' }, segBtn('ja', 'Japanese'), segBtn('en', 'English'), segBtn('mix', 'Both'))) : null,
+    ks.length ? h('div', { class: 'row', style: { justifyContent: 'space-between', alignItems: 'center' } }, h('span', { class: 'hint' }, 'Show first'), h('div', { class: 'seg' }, segBtn('ja', 'Japanese'), segBtn('en', 'English'), segBtn('mix', 'Both'))) : null,
     ks.length ? h('p', { class: 'ey' }, 'Your cards') : null,
     ks.length ? h('div', { class: 'list2' }, ...ks.map((k) => { const v = S.saved[k], st = S.items[id(k)]?.seen ? strength(id(k)) : 'new';
       return h('div', { class: 'li fli' },

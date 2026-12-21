@@ -41,7 +41,7 @@ export interface Run {
 let root: HTMLElement;
 export const mount = (el: HTMLElement) => { root = el; };
 /** True while the home (or welcome) screen is showing; used by the Android back button. */
-export const nav = { home: false };
+export const nav: { home: boolean; /** The side menu for tool pages on wide screens, set by the screens. */ side?: () => Node } = { home: false };
 /** Extra help shown under a missed answer (the memory hook), set by the screens. */
 export const help: { hint?: (item: string) => Node | null } = {};
 /** True while a graded question is on screen, so tapping a word (lookup.ts) never shows the answer. */
@@ -51,6 +51,8 @@ export function show(...kids: (Node | null | false)[]) {
   stopAudio(); // a new screen never hears the last screen's voice
   lookupLock.on = false; document.querySelector('.msheet.lk')?.remove();
   const v = h('div', { class: 'view' }, ...kids);
+  // A tool or detail page (it has a Back button) keeps the side menu on a wide screen; the phone hides it.
+  if (nav.side && v.querySelector(':scope>.top>[aria-label="Back"]') && !v.querySelector(':scope>.tabs')) v.append(nav.side());
   nav.home = false; resetKeys();
   clear(root); root.classList.toggle('motion', S.settings.motion); root.appendChild(v);
   if (dev.on) root.appendChild(h('div', { class: 'devbar', 'aria-hidden': 'true' }, 'DEV'));
@@ -73,6 +75,16 @@ function notesPanel(notes: () => Node[], testing: boolean) {
   aside.append(h('p', { class: 'keys' }, h('span', null, h('kbd', null, '1'), '–', h('kbd', null, '4'), ' answer'), h('span', null, h('kbd', null, 'Space'), ' sound'),
     h('span', null, h('kbd', null, 'Enter'), ' next'), h('span', null, h('kbd', null, 'N'), ' hide notes'), h('span', null, h('kbd', null, 'Esc'), ' close')));
   return aside;
+}
+
+/** Keep a centred question where it was when the answer sheet shortens the page; move it up only as far as the sheet needs. */
+function hold(body: HTMLElement, y0: number) {
+  const first = body.firstElementChild, last = body.lastElementChild;
+  if (!first || !last || body.querySelector(':scope>.mid')) return;
+  body.classList.add('held');
+  const need = last.getBoundingClientRect().bottom - first.getBoundingClientRect().top;
+  body.style.paddingTop = `${Math.max(10, Math.min(y0, body.clientHeight - need - 18))}px`;
+  body.querySelector('.opt.ok')?.scrollIntoView({ block: 'nearest' });
 }
 
 export function runSession(o: { cards: Card[]; start?: number; /** A test: a missed card does not come back. */ noRetry?: boolean; onPos?: (i: number) => void; onDone: (s: Stats) => void; onExit: () => void; notes?: () => Node[] }) {
@@ -102,6 +114,7 @@ export function runSession(o: { cards: Card[]; start?: number; /** A test: a mis
         let clone: Card | null = null;
         if (card.item && !card.retry) { grade(card.item, ok); stats.asked++; if (ok) stats.right++; else if (!stats.missed.includes(card.item)) stats.missed.push(card.item); }
         if (!ok && !o.noRetry) { clone = { ...card, retry: true }; queue.splice(Math.min(i + 3, queue.length), 0, clone); }
+        const first = body.firstElementChild, y0 = first ? first.getBoundingClientRect().top - body.getBoundingClientRect().top : 0;
         // The answer rises from the bottom with the Next button inside it, so the thumb never moves.
         clearSheet();
         ft.classList.add('sheet', ok ? 'ok' : 'no');
@@ -119,6 +132,7 @@ export function runSession(o: { cards: Card[]; start?: number; /** A test: a mis
         ft.prepend(...extra);
         sheet = true;
         run.footer('Next', run.next);
+        hold(body, y0);
       },
     };
     const v = show(
@@ -126,6 +140,7 @@ export function runSession(o: { cards: Card[]; start?: number; /** A test: a mis
         h('div', { class: 'prog' }, h('i', { style: { width: `${(done / total) * 100}%` } }))),
       h('div', { class: 'tagrow' }, card.tag ? tagEl(card.tag) : h('span'), h('span', { class: 'count' }, `${Math.min(i + 1, total)} of ${total}`)),
       body, ft);
+    v.classList.add('lesson');
     if (o.notes) { v.classList.add('has-notes'); v.append(notesPanel(o.notes, !!card.item && !card.practice)); }
     lookupLock.on = !!card.item && !card.practice;
     card.build(run, body);

@@ -12,7 +12,7 @@ import { Share } from '@capacitor/share';
 
 const ja = (t: string, cls = '') => h('span', { class: `jp ${cls}`, lang: 'ja' }, t);
 const top = (title: string, back: () => void) => h('div', { class: 'top' }, h('button', { class: 'x', 'aria-label': 'Back', onclick: back }, ic('back', '')), h('h2', null, title), h('span', { class: 'sp' }));
-const link = (url: string, text: string) => h('a', { href: url, target: '_blank', rel: 'noopener' }, text);
+const link = (url: string, text: string) => h('a', { href: url, target: '_blank', rel: 'noopener', class: 'chip go' }, text);
 /** The chapter the learner is in (1-based). */
 const curCh = () => where(Math.min(Math.max(0, S.step - 1), STEPS.length - 1)).ch + 1;
 type Kind = 'read' | 'listen' | 'talk' | 'write';
@@ -57,10 +57,10 @@ export function realTalk() {
   const section = (title: string, ...kids: (Node | null)[]) => h('div', { class: 'card', style: { gap: '8px' } }, h('b', null, title), ...kids);
   show(top('Real talk', practiceHub), h('div', { class: 'pg' },
     h('p', { class: 'hint' }, 'For calls with a language partner (HelloTalk, Tandem) or a tutor. Prepare with this kit, keep the call in Japanese as long as you can, then save what you were corrected on.'),
-    section('Before the call: questions to ask them', ...asks.map((t) => h('div', null, ja(t.q[0]), h('span', { class: 'hint' }, ` ${t.q[1]}`)))),
+    section('Before the call: questions to ask them', ...asks.map((t) => h('div', { class: 'pl' }, ja(t.q[0]), h('span', { class: 'hint' }, `${t.q[1]}`)))),
     section('Your ready answers', ...(mine.length ? mine.map((t) => h('div', null, ja(answerOf(t)!))) : [h('span', { class: 'hint' }, 'They fill in as the chapters ask about you.')])),
-    section('Keep it going', ...rescue.map((id) => h('div', null, ja(L[id].ja), h('span', { class: 'hint' }, ` ${L[id].en}`))),
-      ...CALL.map(([j, r, e]) => h('div', null, ja(j), h('span', { class: 'hint' }, ` ${r} · ${e}`)))),
+    section('Keep it going', ...rescue.map((id) => h('div', { class: 'pl' }, ja(L[id].ja), h('span', { class: 'hint' }, `${L[id].en}`))),
+      ...CALL.map(([j, r, e]) => h('div', { class: 'pl' }, ja(j), h('span', { class: 'hint' }, `${r} · ${e}`)))),
     section('After the call', h('span', { class: 'hint' }, 'How long did you talk?'),
       h('div', { class: 'row' }, ...[15, 30, 45, 60].map((m) => h('button', { class: 'btn ghost', onclick: () => { addMins('talk', m); msg.textContent = `Added ${m} minutes of talking. Total: ${Math.round(S.out.talk / 6) / 10} h.`; } }, `${m} min`))),
       msg, h('button', { class: 'btn ghost', onclick: () => corrections(realTalk) }, 'Save what they corrected')),

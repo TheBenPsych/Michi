@@ -26,11 +26,15 @@ export const jp = (text: string, cls = '') => h('span', { class: `jp ${cls}`, la
 export const pct = (n: number, d: number) => (d ? Math.round((100 * n) / d) : 0);
 export const bar = (fraction: number, cls = '') => h('div', { class: `bar ${cls}` }, h('div', { style: { width: `${Math.max(0, Math.min(1, fraction)) * 100}%` } }));
 
+/** A word shown large. Longer words get smaller letters (--n) so they stay on one line. */
+export const bigWord = (t: string) => h('div', { class: `kbig jp ${[...t].length > 1 ? 'two' : ''}`, lang: 'ja', style: `--n:${[...t].length}` }, t);
+
 /** Line icons used across the app (24px grid, stroke = currentColor). */
 const PATHS: Record<string, string> = {
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   back: '<path d="M15 6l-6 6 6 6"/>',
+  lock: '<rect x="5.5" y="11" width="13" height="9" rx="2.5"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/>',
   chev: '<path d="M9 6l6 6-6 6"/>',
   play: '<path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/>',
   mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',

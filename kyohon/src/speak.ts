@@ -111,7 +111,7 @@ export function situations() {
   show(top('Situations', practiceHub), h('div', { class: 'pg' },
     h('p', { class: 'p' }, 'Real exchanges, start to finish. Listen, then answer out loud. What you say decides how the other person replies. You can tap an answer instead.'),
     h('div', { class: 'list2 plist' }, ...SITS.map((s) => h('button', { class: 'li', disabled: S.step < s.step, onclick: () => S.step >= s.step && withDict(h('div'), () => runSit(s)) },
-      h('span', { class: 'shw wide' }, h('span', null, s.title), h('span', { class: 'hint' }, S.step >= s.step ? s.scene : `Opens at chapter ${chOf(s.step)}`)), S.step >= s.step ? ic('chev', 'ico') : h('span', { class: 'hint' }, 'Later'))))));
+      h('span', { class: 'shw wide' }, h('span', null, s.title), h('span', { class: 'hint' }, S.step >= s.step ? s.scene : `Opens at chapter ${chOf(s.step)}`)), S.step >= s.step ? ic('chev', 'ico') : ic('lock', 'ico lk0'))))));
 }
 export function runSit(s: Sit) {
   const me = s.voice === 'f' ? 'm' : 'f', log: [string, string, string][] = [];

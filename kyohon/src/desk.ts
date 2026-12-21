@@ -55,7 +55,7 @@ export function startKeys() {
     }
     if (/^[1-9]$/.test(k)) {
       const n = Number(k) - 1, tabs = view.querySelectorAll('.tabs button');
-      if (tabs.length) { if (click(tabs[n])) e.preventDefault(); return; }
+      if (tabs.length && ![...view.querySelectorAll('.pg .opt')].some(visible)) { if (click(tabs[n])) e.preventDefault(); return; }
       const opts = [...view.querySelectorAll('.pg .opt, .pg .tile')].filter(visible);
       if (click(opts[n])) e.preventDefault();
     }
