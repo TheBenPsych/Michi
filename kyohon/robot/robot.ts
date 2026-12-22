@@ -27,7 +27,8 @@ function fakeRun(log: { ans: boolean[]; foot?: [string, () => void, boolean]; ne
   };
   return run;
 }
-const label = (b: Element) => (b.textContent ?? '').trim() + '|' + (b.querySelector('svg')?.outerHTML.length ?? 0);
+/** Two pictures are told apart by the length of their drawing, without the running ids polish.ts gives its gradients (p99, then p100). */
+const label = (b: Element) => (b.textContent ?? '').trim() + '|' + (b.querySelector('svg')?.outerHTML.replace(/\bp\d+-/g, 'p-').length ?? 0);
 function build(c: any) { const body = mk(); const log = { ans: [] as boolean[], next: 0 } as any; c.build(fakeRun(log), body); return { body, log }; }
 const sig = (body: Element) => [...body.querySelectorAll('input,textarea,canvas,button,[contenteditable]')].map((e) => e.tagName.toLowerCase() + (e.className ? '.' + String(e.className).split(' ')[0] : '')).filter((x, i, a) => a.indexOf(x) === i).sort().join(' ');
 (window as any).prime = (n: number) => { for (let k = 0; k < n; k++) { for (const id of C.STEP_ITEMS[k]) { st.meet(id); grade(id, true); } } S.kana = [...(C.STEP_KANA[n - 1] ?? '')]; };

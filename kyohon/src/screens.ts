@@ -10,6 +10,7 @@ import { shiruSvg } from './logo';
 import { dev, devOn, devOff, devJump, DEV_CODE } from './store';
 import { ROWS, ALL, kanaOf, ROW_NAMES, MARKED, KROWS, KALL, KMARKED, KANJI, kata, isKata, isKanji, SOUNDALIKE, soundAlike } from './data/kana';
 import { stepCards, kanaLesson } from './lessons';
+import { missedCards } from './basics';
 import { rl, quizFor, canQuiz, recallCard, recallSound, recallLetter, writeKana, spell, typeSound, shuffle, pick, sayIt, compareSounds, pairHear } from './cards';
 import { ill } from './art';
 import { sayLine, sayKana, sfx } from './audio';
@@ -344,7 +345,7 @@ function startStep() {
   if (n >= STEPS.length) return home();
   const fresh0 = S.pos === 0;
   if (fresh0) { S.base = [...S.kana]; save(); }
-  const t0 = Date.now(), recap = fresh0 ? lastTime(n) : [];
+  const t0 = Date.now(), recap = fresh0 ? [...lastTime(n), ...missedCards(n)] : [];
   runSession({ cards: [...recap, ...stepCards(n, S.base)], start: S.pos, notes: () => notesFor(STEP_ITEMS[n], `Step ${where(n).i + 1} · ${STEPS[n].title}`), onPos: (i) => { S.pos = Math.max(0, i - recap.length); save(); }, onExit: quit, onDone: (stats) => {
     const fresh = [...STEP_KANA[n]].filter((k) => !S.base.includes(k)).length;
     learnKana([...STEP_KANA[n]]);

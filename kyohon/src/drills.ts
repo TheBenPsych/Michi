@@ -6,7 +6,7 @@
 import { h, ic } from './ui';
 import { Card } from './engine';
 import { L, WORDS, STEP_ITEMS, where, word as wordOf } from './data/content';
-import { ill } from './art';
+import { ill, av } from './art';
 import { sayLine, playClip, sfx } from './audio';
 import { shuffle, pick, practise, rl, chunkEl, playBtn, voiceOf, gapOk, usable, CLASH, romaOf, toHira, normRo, choose, buildLine } from './cards';
 import { canListen, listenJa, heardWord } from './speech';
@@ -74,6 +74,9 @@ const MOVE = /あるき|あるく|はしり|はしる|およぎ|およぐ|さん
 const FIXES = ['は', 'が', 'を', 'に', 'で', 'へ', 'と', 'の'];
 const PRO: Record<string, string> = { は: 'wa', が: 'ga', を: 'o', に: 'ni', で: 'de', へ: 'e', と: 'to', の: 'no', です: 'desu', ます: 'masu' };
 /** Where a line can carry the mistake: a particle chunk (は), or a word with its particle attached (えいがは, "eiga wa"). */
+/** に is also the number two: ごご に じ (2 p.m.), に ひゃく (200). Those are not particles. */
+const COUNTED = /^(じ|じはん|じゅう.*|ひゃく.*|せん|まん|さい|えん|にん|ねん|がつ|まい|さつ)$/;
+const isNumber = (id: string, i: number) => strip(L[id].chunks[i][0]) === 'に' && COUNTED.test(strip(L[id].chunks[i + 1]?.[0] ?? ''));
 export interface Spot { i: number; p: string; head: string; rhead: string }
 export function mistakeAt(id: string, tier: Tier): Spot | null {
   const ch = L[id].chunks, all = L[id].ja, last = strip(ch[ch.length - 1][0]);
@@ -81,7 +84,7 @@ export function mistakeAt(id: string, tier: Tier): Spot | null {
   ch.forEach(([ja, ro], i) => {
     const k = strip(ja), r = ro.replace(/[.?!,]/g, '').trim();
     let p = '', head = '', rhead = '';
-    if (WRONG[k] && i > 0) p = k;
+    if (WRONG[k] && i > 0 && !isNumber(id, i)) p = k;
     else { const m = r.match(/^(.+)\s(wa|ga|o|ni|de|e|to|no)$/); const kp = m && Object.keys(PRO).find((x) => PRO[x] === m[2]); if (m && kp && k.endsWith(kp) && k.length > kp.length) { p = kp; head = k.slice(0, -kp.length); rhead = m[1]; } }
     if (!p || !WRONG[p] || (p === 'です' && tier < 2)) return;
     if (p === 'を' && /し|する|な/.test(last.slice(-4))) return; // ～にします / ～になります could be right
@@ -191,6 +194,48 @@ export const reorder = (win: CvLine[], tier: Tier, title: string): Card => ({
     run.footer('Next', run.next, false);
   },
 });
+
+/* ---------- Listen: a whole conversation, as a model for the learner's own turn at the end of the chapter ---------- */
+/** Lessons put this where a chapter's listening goes; withDrills swaps it for a real conversation (hearTalk). */
+export const HEAR: Card = { tag: 'listen', hear: true, build(run) { run.next(); } };
+/** The conversation to hear in a step: the chapter's own on its last step (the learner speaks it at the end of the step),
+ * and one from two chapters back anywhere earlier, so nothing in it is new. */
+export const hearCh = (ch: number, last: boolean) => (last && CONVO[String(ch + 1)] ? ch : CONVO[String(ch - 1)] ? ch - 2 : ch - 1);
+/** One question on a turn: the answer that was given, or what the other person asked. */
+function talkQuestion(ch: number, tier: Tier, turn: number, kind: 'answer' | 'ask', intro: string): Card | null {
+  const all = convoLines(ch), qs = all.map((_, i) => i).filter((i) => all[i].who === 'You');
+  const at = qs[turn % qs.length], ask = all[at - 1], ans = all[at], hit = kind === 'answer' ? ans : ask;
+  // Wrong choices come from the lines heard; a conversation with few of them lends the answers and questions it did not use.
+  const other = (l: string[]) => uniq(l).filter((e) => e !== ans.en && e !== ask.en && !e.includes('('));
+  const heardToo = other(qs.map((i) => (kind === 'answer' ? all[i] : all[i - 1]).en));
+  const unused = other(CONVO[String(ch + 1)].turns.flatMap((t) => (kind === 'answer' ? t.o.map((o) => o[1]) : [t.p[1]]))).filter((e) => !heardToo.includes(e));
+  const wrong = [...pick(heardToo, 2), ...pick(unused, 2)].slice(0, 2);
+  if (wrong.length < 2) return null;
+  const heard = tier === 1 ? [ask, ans] : all;
+  const say = (slow = false) => (async () => { for (const x of heard) await playClip(x.clip, x.v, slow); })();
+  const c = choose({ tag: 'listen', cols: 1, prompt: `Practice. Listen without reading. ${kind === 'answer' ? `${ask.who} says “${ask.en}” What is the answer?` : `“${ans.en}” is the answer. What did ${ask.who} say just before it?`}`,
+    audio: () => { say(); }, pre: tier <= 2 ? () => h('div', { class: 'row c' }, h('button', { class: 'play', 'aria-label': 'Play slowly', onclick: () => say(true) }, '½')) : undefined,
+    opts: [{ label: hit.en, ok: true }, ...wrong.map((label) => ({ label }))], ok: `Correct. ${hit.ja} ${hit.en}`, no: `It was: ${hit.ja} ${hit.en}` });
+  return { ...c, practice: true, drill: 'listenq', build(run, body) { body.append(h('p', { class: 'ey' }, 'Listen and answer'), ...(intro ? [h('p', { class: 'p' }, intro)] : [])); c.build.call(this, run, body); } };
+}
+export function hearTalk(ch: number, tier: Tier, own: boolean): Card[] {
+  const all = convoLines(ch), c = CONVO[String(ch + 1)]; if (!c || !all.length) return [];
+  const scene = `“${c.title}”. ${c.scene}`, turns = c.turns.length;
+  const read: Card = {
+    tag: 'listen',
+    build(run, body) {
+      const row = (x: CvLine) => h('div', { class: 'dl' }, av(x.v), h('div', null, h('div', { class: 'who' }, x.who), h('div', { class: 'ja jp', lang: 'ja' }, x.ja), h('div', { class: 'hint' }, x.en)), playBtn(() => playClip(x.clip, x.v), '▶', 'sm'));
+      const play = async () => { for (const x of all) await playClip(x.clip, x.v); };
+      body.append(h('p', { class: 'ey' }, 'Listen'), h('p', { class: 'p' }, tier === 1 ? scene : 'Now read it while you listen. Tap ▶ on a line to hear it again.'),
+        h('div', { class: 'row c' }, playBtn(play)), ...all.map(row),
+        h('p', { class: 'hint' }, own ? 'At the end of this step it is your turn: you play the part marked You.' : 'You had this conversation two chapters ago. How much of it still comes back?'));
+      if (tier === 1) play();
+      run.footer('Next', run.next);
+    },
+  };
+  const q = [talkQuestion(ch, tier, ch % turns, 'answer', tier === 1 ? '' : scene), ...(tier >= 3 ? [talkQuestion(ch, tier, (ch + 1) % turns, 'ask', '')] : [])].filter((x): x is Card => !!x);
+  return tier === 1 ? [read, ...q] : [...q, read];
+}
 
 /* ---------- 4. Listen and answer: hear a short dialogue, then answer a question about it ---------- */
 export const listenAnswer = (lines: [string, 'f' | 'm', string][], pool: string[], tier: Tier): Card | null => {
@@ -403,6 +448,8 @@ export function withDrills(cards: Card[], n: number): Card[] {
     const at = out.indexOf(builds[0]) + 1;
     out.splice(at, 0, ...pre);
   }
+  const hear = out.findIndex((c) => c.hear), own = w.i === w.count - 1;
+  if (hear >= 0) { const hc = hearCh(ch, own); out.splice(hear, 1, ...hearTalk(hc, tier, hc === ch)); }
   const dlg = cards.find((c) => c.dlg && c.dlg.length >= 2);
   if (dlg) { const pool = uniq(cards.flatMap((c) => c.gap?.pool ?? [])); const la = listenAnswer(dlg.dlg!, pool, tier); if (la) end.push(la); }
   if (w.i === w.count - 1 && ch >= 1) { const win = orderWindow(ch - 1, tier); if (win) end.push(reorder(win, tier, `From last chapter’s conversation: “${CONVO[String(ch)].title}”.`)); }
