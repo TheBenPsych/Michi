@@ -5268,7 +5268,6 @@ export const AVATARS: Record<'f' | 'm', string> = {
   f: avatar('M12 31c-3-15 3-24 12-24s15 9 12 24c-1-8-3-13-6-16c-4 3-9 4-13 3c-3 3-4 7-5 13z', LEAF),
   m: avatar('M13.5 20c-1-9 4-13 10.5-13s11.500 4 10.500 13c-3-5-6-7-10.500-7s-7.500 2-10.500 7z', RED),
 };
-export const SPEAKER = { f: 'Nanami', m: 'Keita' };
 export function av(kind: 'f' | 'm'): HTMLElement { const s = document.createElement('span'); s.style.lineHeight = '0'; s.innerHTML = AVATARS[kind]; return s; }
 
 export const ICONS = {

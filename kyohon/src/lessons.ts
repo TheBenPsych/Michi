@@ -3,7 +3,8 @@ import { convoCards } from './convo';
 import { talkLesson } from './talk';
 import { meCards } from './aboutme';
 import { serialCards } from './serial';
-import { withDrills } from './drills';
+import { basicsCards } from './basics';
+import { withDrills, HEAR } from './drills';
 import { vocabCards } from './vocab';
 import { reuseCards } from './reuse';
 import { Card } from './engine';
@@ -12,7 +13,7 @@ import { soundAlike, KANJI } from './data/kana';
 import { sayLine } from './audio';
 import { h } from './ui';
 import { S, LIGHT } from './store';
-import { phrase, L, GRAMMAR, WORDS, where } from './data/content';
+import { phrase, L, GRAMMAR, WORDS, STEP_ITEMS, STEP_KANA, where } from './data/content';
 
 /** Teach a row: meet, trace and write each letter (practice, not graded), with an ungraded recall after three. Only then the graded mix. Known letters skip the teaching. */
 export function kanaLesson(row: string[], review: string[] = [], known: string[] = S.kana): Card[] {
@@ -43,7 +44,7 @@ const GREET = ['ohayo', 'konnichiwa', 'konbanwa'], ALLP = [...GREET, 'arigato', 
 const lightly = (c: Card): Card => (c.item && LIGHT.has(c.item) && !c.fill ? { ...c, item: undefined, learn: c.item, practice: true } : c);
 /** A step's cards. The last step of a chapter ends with the chapter's spoken conversation, when it has one. */
 export function stepCards(n: number, base: string[] = S.kana): Card[] {
-  const cards = [...reuseCards(n), ...vocabCards(n), ...withDrills(withGaps(stepCards0(n, base), gapTier(where(n).ch)), n)].map(lightly), w = where(n);
+  const cards = [...reuseCards(n), ...vocabCards(n), ...withGaps(basicsCards(n), gapTier(where(n).ch)), ...withDrills(withGaps(stepCards0(n, base), gapTier(where(n).ch)), n)].map(lightly), w = where(n);
   return w.i === w.count - 1 ? [...cards, ...talkLesson(w.ch), ...meCards(w.ch), ...serialCards(w.ch), ...convoCards(w.ch)] : cards;
 }
 /** Fill-the-gap ladder: an ungraded gap before the step's first sentence build, and a graded one (another line, same grammar) before its first graded build. */
@@ -1170,7 +1171,7 @@ function chapter4(n: number, base: string[]): Card[] {
   ];
   // Step 5: numbers by ear, then the chapter check.
   return [
-    dialogue('Buying tickets: Mr Katō checks ages.', [['Mr Katō', 'm', 's_nansai'], ['Mika', 'f', 's_25sai'], ['Mr Katō', 'm', 's_32sai']]),
+    dialogue('Buying tickets for the class: Mr Katō asks everyone’s age.', [['Mr Katō', 'm', 's_nansai'], ['Aya', 'f', 's_25sai'], ['Mr Katō', 'm', 's_nansai'], ['Mika', 'f', 's_26sai']]),
     ...shuffle<Card>([
       hearNumber(pick(NUM, 1)[0], 'g:num'), hearNumber(pick(['n_11', 'n_99'], 1)[0], 'g:num'),
       recallLetter(pick([...'やゆよ'], 1)[0]), recallSound(pick([...'らりるれろ'], 1)[0]), recallLetter(pick([...'わをん'], 1)[0]), recallSound(pick([...'ぬめねれわ'], 1)[0]),
@@ -1240,7 +1241,7 @@ function chapter6(n: number, base: string[]): Card[] {
     sayIt({ id: 's_watashino', cue: 'Aya holds up a bag and asks whose it is. Say it is yours.', scene: 'bag', text: true, item: 'g:no' }),
   ];
   return [
-    dialogue('Aya looks at Mika’s photos.', [['Aya', 'f', 's_dareno'], ['Mika', 'f', 's_mikano'], ['Aya', 'f', 's_tomodachino']]),
+    dialogue('The class is over. One umbrella and one bag are still on the table.', [['Aya', 'f', 's_dareno'], ['Mika', 'f', 's_tomodachi_kasa'], ['Aya', 'f', 's_dareno_kaban'], ['Mika', 'f', 's_watashino']]),
     ...shuffle<Card>([
       recallSound(pick(YOON, 1)[0]), recallLetter(pick(YOON, 1)[0]), typeSound(pick(['きって', 'がっこう', 'でんしゃ'], 1)[0], { item: 'k:っ' }),
       spell(pick(SW6, 1)[0], 'pic'), spell(pick(TSU, 1)[0], 'audio'), spell(pick(FAM, 1)[0], 'pic'), spell(pick(FAM, 1)[0], 'audio'),
@@ -1257,7 +1258,7 @@ function about(id: string, by: 'read' | 'hear', q: string, right: string, wrong:
     pre: by === 'read' ? () => rl(id) : undefined, audio: by === 'hear' ? () => sayLine(id, INTRO[id]) : undefined,
     opts: [{ label: right, ok: true }, ...wrong.map((label) => ({ label }))], ok: `Correct. ${right}.`, no: `It was: ${right}. ${L[id].en}` });
 }
-const ROLE = { aya: ['A student', 'A teacher', 'A doctor'], kato: ['A Japanese teacher', 'A student', 'A doctor'], sato: ['A doctor', 'A teacher', 'A student'], mika: ['A Japanese student', 'A Japanese teacher', 'A doctor'] };
+const ROLE = { aya: ['A student', 'A teacher', 'A doctor'], kato: ['A teacher of Japanese', 'A student', 'A doctor'], sato: ['A doctor', 'A teacher', 'A student'], mika: ['A student of Japanese', 'A teacher of Japanese', 'A doctor'] };
 const AGE = { aya: ['25', '35', '52'], kato: ['47', '74', '40'], sato: ['52', '25', '42'], mika: ['26', '36', '16'] };
 const job = (who: keyof typeof ROLE, by: 'read' | 'hear') => about(`r_${who}`, by, 'What do they do?', ROLE[who][0], ROLE[who].slice(1));
 const age = (who: keyof typeof AGE, by: 'read' | 'hear') => about(`r_${who}`, by, 'How old are they?', AGE[who][0], AGE[who].slice(1));
@@ -1451,7 +1452,7 @@ function chapter12(n: number, base: string[]): Card[] {
     sayIt({ id: 's_sou_desu_ne', cue: 'Your friend says the ramen is good. Agree with her.', partner: { id: 's_oishii_ne', who: 'Aya' }, item: 'g:ne' }),
   ];
   return [
-    dialogue('At the picnic.', [['Aya', 'f', 's_oishii_ne'], ['Mika', 'f', 's_sou_desu_ne'], ['Student', 'm', 's_aya_mo']]),
+    dialogue('At the picnic, Aya and Mika share a cake. A student at the next table says hello.', [['Aya', 'f', 's_oishii_ne'], ['Mika', 'f', 's_sou_desu_ne'], ['Student', 'm', 's_gaku_ka'], ['Mika', 'f', 's_hai_gaku'], ['Student', 'm', 's_watashi_mo']]),
     ...shuffle<Card>([
       recallSound(pick(KYOON, 1)[0]), recallLetter(pick(KYOON, 1)[0]), typeSound(pick(['ベッド', 'カップ', 'クッキー'], 1)[0], { item: 'k:ッ' }), writeKana('ッ', 'free'),
       spell(pick(SW12, 1)[0], 'pic'), spell(pick(TW12, 1)[0], 'audio'), spell(pick(TW12, 1)[0], 'pic'),
@@ -1518,7 +1519,7 @@ function chapter14(n: number, base: string[]): Card[] {
     sayIt({ id: 's_nihongo_benkyou', cue: 'Someone asks what you do in the evenings. Say you study Japanese.', partner: { id: 's_nani_shi', who: 'Aya' }, item: 'g:o' }),
   ];
   return [
-    dialogue('Mika reads her diary to Aya.', [['Aya', 'm', 's_nani_shi'], ['Mika', 'f', 's_pan_tabe'], ['Mika', 'f', 's_ocha_nomi'], ['Mika', 'f', 's_ongaku_kiki']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J1, 1)[0]), recallLetter(pick(J1, 1)[0]), writeKana(pick(J1, 1)[0], 'free'), writeKana(pick(['四', '五'], 1)[0], 'free'),
       spell(pick(V1, 1)[0], 'pic'), spell(pick(V2.filter((v) => v !== 'benkyou'), 1)[0], 'audio'), spell(pick(['hon', 'ocha', 'ongaku'], 1)[0], 'pic'),
@@ -1550,7 +1551,7 @@ function chapter15(n: number, base: string[]): Card[] {
     sayIt({ id: 's_ashita_gakkou', cue: 'Say you are going to school tomorrow.', scene: 'school', text: true, item: 'g:toki' }),
   ];
   return [
-    dialogue('Aya asks about Mika’s week.', [['Aya', 'm', 's_doko_iki'], ['Mika', 'f', 's_shuumatsu_toshokan'], ['Mika', 'f', 's_konban_terebi']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J2, 1)[0]), recallLetter(pick([...J1, ...J2], 1)[0]), writeKana(pick(J2, 1)[0], 'free'), writeKana(pick(J2, 1)[0], 'free'),
       spell(pick(GO, 1)[0], 'audio'), spell(pick(PLACE, 1)[0], 'pic'), spell(pick(WHEN, 1)[0], 'audio'),
@@ -1585,7 +1586,7 @@ function chapter16(n: number, base: string[]): Card[] {
     sayIt({ id: 's_day_full', cue: 'Tell your mother your daily routine: you get up at seven every day.', scene: 'getup', text: true, item: 'g:nitime' }),
   ];
   return [
-    dialogue('Mika on the phone to her mother.', [['Mother', 'm', 's_nanji_oki'], ['Mika', 'f', 's_day_full'], ['Mother', 'm', 's_doko_de'], ['Mika', 'f', 's_asagohan']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J3, 1)[0]), recallLetter(pick([...J2, ...J3], 1)[0]), writeKana(pick(J3, 1)[0], 'free'), writeKana(pick(['円', '千', '百'], 1)[0], 'free'),
       spell(pick(['okimasu', 'nemasu', 'asagohan', 'bangohan'], 1)[0], 'pic'), spell(pick([...GO, ...PLACE], 1)[0], 'audio'),
@@ -1614,7 +1615,7 @@ function chapter17(n: number, base: string[]): Card[] {
     sayIt({ id: 's_amari_terebi', cue: 'Aya asks if you watch TV. Say: not much.', scene: 'notmuch', text: true, item: 'g:yoku' }),
   ];
   return [
-    dialogue('Aya’s survey.', [['Aya', 'm', 's_koohii_nomimasu_ka'], ['Mika', 'f', 's_iie_nomimasen'], ['Mika', 'f', 's_tokidoki_ocha']]),
+    HEAR,
     ...shuffle<Card>([
       buildLine(pick(NEG.slice(0, 4), 1)[0], NEG, 'g:masen'), meaningOf(pick(NEG, 1)[0], NEG, 'g:masen'), buildLine(pick(HOW, 1)[0], HOW, 'g:yoku'), meaningOf(pick(HOW, 1)[0], HOW, 'g:yoku'),
       spell(pick(OFTEN, 1)[0], 'pic'), spell(pick(OFTEN, 1)[0], 'audio'), meaningOf(pick(DE, 1)[0], DE, 'g:de'), buildLine(pick(NIT, 1)[0], NIT, 'g:nitime'),
@@ -1638,7 +1639,7 @@ function chapter18(n: number, base: string[]): Card[] {
     sayIt({ id: 's_soushimashou', cue: 'Aya suggests going at seven. Agree.', scene: 'letsgo', text: true, item: 'g:mashou' }),
   ];
   return [
-    dialogue('Aya and Mika plan the weekend.', [['Aya', 'f', 's_eiga_mimasenka'], ['Mika', 'f', 's_iidesune'], ['Aya', 'm', 's_nanji_ikimashou'], ['Mika', 'f', 's_soushimashou']]),
+    HEAR,
     ...shuffle<Card>([
       buildLine(pick(INV.slice(0, 2), 1)[0], INV, 'g:masenka'), meaningOf(pick(INV, 1)[0], INV, 'g:masenka'), buildLine(pick(LETS, 1)[0], LETS, 'g:mashou'), meaningOf(pick(LETS, 1)[0], LETS, 'g:mashou'),
       spell(pick(['eiga', 'isshoni'], 1)[0], 'audio'), meaningOf(pick(NEG, 1)[0], NEG, 'g:masen'), buildLine(pick(HOW, 1)[0], HOW, 'g:yoku'),
@@ -1664,7 +1665,7 @@ function chapter19(n: number, base: string[]): Card[] {
     hearNumber(pick(['s_7ji_oki', 's_12ji_ne'], 1)[0], 'g:nitime'), meaningOf(pick(NEG, 1)[0], NEG, 'g:masen'), meaningOf(pick(INV, 1)[0], INV, 'g:masenka'),
   ];
   if (n === 2) return [
-    dialogue('Mika tells the class about her week.', [['Mika', 'f', 's_day_full'], ['Mika', 'f', 's_toshokan_de'], ['Mika', 'f', 's_tokidoki_ocha']]),
+    HEAR,
     practise(buildLine('s_day_full', [...DAY, ...NIT], 'g:nitime')), buildLine('s_toshokan_de', DE, 'g:de'), buildLine('s_eiga_mimasenka', INV, 'g:masenka'),
     sayIt({ id: 's_day_full', cue: 'Say what time you get up every day.', scene: 'getup', text: true, item: 'g:nitime' }),
     sayIt({ id: 's_toshokan_de', cue: 'Say where you read books.', scene: 'library', text: true, item: 'g:de' }),
@@ -1708,7 +1709,7 @@ function chapter20(n: number, base: string[]): Card[] {
     sayIt({ id: 's_ginkou_asoko', cue: 'A tourist asks where the bank is. Point and answer: over there.', partner: { id: 's_kouen_doko', who: 'Tourist' }, scene: 'bank', item: 'g:doko' }),
   ];
   return [
-    dialogue('A customer asks Mika the way.', [['Customer', 'm', 's_kouen_doko'], ['Mika', 'f', 's_ginkou_asoko'], ['Customer', 'm', 's_eki_ginkou']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J4, 1)[0]), recallLetter(pick(J4, 1)[0]), writeKana(pick(J4, 1)[0], 'free'), writeKana(pick([...J3, ...J4], 1)[0], 'free'),
       spell(pick(['jikan', 'kurasu', 'arubaito'], 1)[0], 'pic'), spell(pick(['kodomo', 'tori'], 1)[0], 'audio'), spell(pick(['kouen', 'ginkou'], 1)[0], 'pic'),
@@ -1737,7 +1738,7 @@ function chapter21(n: number, base: string[]): Card[] {
   ];
   if (n === 3) return [...kanaLesson(J5, [...J1, ...J2, ...J3, ...J4], base), ...J5.map((k) => practise(recallLetter(k)))];
   return [
-    dialogue('Mika and Aya search the flat.', [['Mika', 'f', 's_kasa_doko'], ['Aya', 'f', 's_tsukue_shita'], ['Aya', 'f', 's_kagi_naka']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J5, 1)[0]), recallLetter(pick([...J4, ...J5], 1)[0]), writeKana(pick(J5, 1)[0], 'free'), writeKana(pick(J4, 1)[0], 'free'),
       spell(pick(POS1, 1)[0], 'pic'), spell(pick(POS2, 1)[0], 'audio'), spell(pick(POS2, 1)[0], 'pic'),
@@ -1773,7 +1774,7 @@ function chapter22(n: number, base: string[]): Card[] {
   if (n === 3) return [...kanaLesson(J6, [...J4, ...J5], base), ...J6.map((k) => practise(recallLetter(k)))];
   const PAST = [...DESHITA, ...MASHITA, ...MSD];
   return [
-    dialogue('Mr Katō asks Kenji about his weekend.', [['Mr Katō', 'm', 's_nani_shimashita'], ['Kenji', 'm', 's_eiga_mimashita'], ['Mr Katō', 'm', 's_ikimashita_ka'], ['Kenji', 'm', 's_iie_ikimasendeshita']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J6, 1)[0]), recallLetter(pick([...J5, ...J6], 1)[0]), writeKana(pick(J6, 1)[0], 'free'), writeKana(pick(J5, 1)[0], 'free'),
       spell(pick(['kinou', 'senshuu', 'yasumi'], 1)[0], 'pic'), spell(pick([...POS1, ...POS2], 1)[0], 'audio'),
@@ -1811,7 +1812,7 @@ function chapter23(n: number, base: string[]): Card[] {
   ];
   const DAYS = [...DAYS1, ...DAYS2];
   return [
-    dialogue('Mika, Aya and Kenji find a free day.', [['Aya', 'f', 's_nanyoubi'], ['Kenji', 'm', 's_mokuyoubi_ginkou'], ['Mika', 'f', 's_suiyoubi_arubaito'], ['Aya', 'f', 's_doyoubi_kouen']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J7, 1)[0]), recallLetter(pick([...J6, ...J7], 1)[0]), writeKana(pick(J7, 1)[0], 'free'), writeKana(pick(J6, 1)[0], 'free'),
       spell(pick(DAYS, 1)[0], 'pic'), spell(pick(DAYS, 1)[0], 'audio'), spell('takusan', 'pic'),
@@ -1838,7 +1839,7 @@ function chapter24(n: number, base: string[]): Card[] {
     hearNumber('s_500en_deshita', 'g:deshita'), meaningOf(pick(MSD, 1)[0], MSD, 'g:masendeshita'), meaningOf(pick(YOUBI2, 1)[0], YOUBI2, 'g:youbi'),
   ];
   if (n === 2) return [
-    dialogue('Mika tells the class about her weekend.', [['Mika', 'f', 's_doyoubi_kouen'], ['Mika', 'f', 's_aya_to'], ['Mika', 'f', 's_tenisu_shimashita']]),
+    HEAR,
     practise(buildLine('s_kagi_naka', ICHI, 'g:ichi')), buildLine('s_toshokan_ikimashita', MASHITA, 'g:mashita'), buildLine('s_nichiyoubi_yasumi', YOUBI2, 'g:youbi'),
     sayIt({ id: 's_hon_ue', cue: 'Describe your room: the book is on the desk.', scene: 'pos_ue', text: true, item: 'g:ichi' }),
     sayIt({ id: 's_eiga_mimashita', cue: 'Say you watched a film at the weekend.', scene: 'film', text: true, item: 'g:mashita' }),
@@ -1881,7 +1882,7 @@ function chapter25(n: number, base: string[]): Card[] {
     sayIt({ id: 's_takakunai', cue: 'A friend asks if the camera is expensive. It isn’t.', partner: { id: 's_takai_desuka', who: 'Kenji' }, item: 'g:kunai' }),
   ];
   return [
-    dialogue('The estate agent shows Mika a flat.', [['Agent', 'm', 's_kaban_chiisai'], ['Agent', 'm', 's_takai_desuka'], ['Mika', 'f', 's_takakunai']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J8, 1)[0]), recallLetter(pick(J8, 1)[0]), writeKana(pick(J8, 1)[0], 'free'), writeKana(pick(J7, 1)[0], 'free'),
       spell(pick(ADJ1, 1)[0], 'pic'), spell(pick(ADJ1, 1)[0], 'audio'), spell(pick(ADJ2, 1)[0], 'pic'),
@@ -1915,7 +1916,7 @@ function chapter26(n: number, base: string[]): Card[] {
     sayIt({ id: 's_yokatta', cue: 'Your mother asks how the weekend was. Say it was good.', partner: { id: 's_dou_deshita', who: 'Mother' }, item: 'g:katta' }),
   ];
   return [
-    dialogue('Mika’s weekly call home.', [['Mother', 'f', 's_dou_deshita'], ['Mika', 'f', 's_tesuto_muzukashikatta'], ['Mika', 'f', 's_samukatta']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J9, 1)[0]), recallLetter(pick([...J8, ...J9], 1)[0]), writeKana(pick(J9, 1)[0], 'free'), writeKana(pick(J8, 1)[0], 'free'),
       spell(pick(['atsui', 'samui'], 1)[0], 'pic'), spell(pick(ADJ3, 1)[0], 'audio'), spell(pick(ADJ1, 1)[0], 'audio'),
@@ -1951,7 +1952,7 @@ function chapter27(n: number, base: string[]): Card[] {
     sayIt({ id: 's_machi_kirei_deshita', cue: 'Tell Aya about your trip: the town was beautiful.', scene: 'pretty', text: true, item: 'g:napast' }),
   ];
   return [
-    dialogue('Aya calls Mika after the trip.', [['Aya', 'f', 's_genki_desuka'], ['Mika', 'f', 's_hai_genki'], ['Mika', 'f', 's_machi_kirei_deshita'], ['Mika', 'f', 's_nigiyaka_deshita']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J10, 1)[0]), recallLetter(pick([...J9, ...J10], 1)[0]), writeKana(pick(J10, 1)[0], 'free'), writeKana(pick(J9, 1)[0], 'free'),
       spell(pick(NA1, 1)[0], 'pic'), spell(pick(['genki', 'hima'], 1)[0], 'audio'), spell(pick(ADJ3, 1)[0], 'pic'),
@@ -1986,7 +1987,7 @@ function chapter28(n: number, base: string[]): Card[] {
     sayIt({ id: 's_totemo_oishii', cue: 'Kenji made you ramen. Say it is very delicious.', scene: 'ramen', text: true, item: 'g:totemo' }),
   ];
   return [
-    dialogue('Kenji’s questions.', [['Kenji', 'm', 's_nani_suki'], ['Mika', 'f', 's_sushi_suki'], ['Kenji', 'm', 's_donna_eiga'], ['Mika', 'f', 's_omoshiroi_eiga_suki']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J11, 1)[0]), recallLetter(pick([...J10, ...J11], 1)[0]), writeKana(pick(J11, 1)[0], 'free'), writeKana(pick(J10, 1)[0], 'free'),
       spell(pick(LIKE, 1)[0], 'pic'), spell(pick(['donna', 'totemo'], 1)[0], 'audio'), spell(pick(NA1, 1)[0], 'audio'),
@@ -2012,7 +2013,7 @@ function chapter29(n: number, base: string[]): Card[] {
     meaningOf(pick(KATTA, 1)[0], KATTA, 'g:katta'), meaningOf(pick(NA, 1)[0], NA, 'g:na'), meaningOf(pick(SUKI, 1)[0], SUKI, 'g:suki'), meaningOf(pick(DONNA, 1)[0], DONNA, 'g:donna'),
   ];
   if (n === 2) return [
-    dialogue('Mika describes her home town.', [['Kenji', 'm', 's_donna_machi'], ['Mika', 'f', 's_shizukana_machi'], ['Mika', 'f', 's_totemo_kirei']]),
+    HEAR,
     practise(buildLine('s_shizukana_machi', NA, 'g:na')), buildLine('s_totemo_kirei', TOTEMO, 'g:totemo'), buildLine('s_sushi_suki', SUKI, 'g:suki'),
     sayIt({ id: 's_shizukana_machi', cue: 'Kenji asks what kind of town you come from. Say: a quiet town.', partner: { id: 's_donna_machi', who: 'Kenji' }, item: 'g:na' }),
     sayIt({ id: 's_ie_ookii', cue: 'Say your house is big.', scene: 'big', text: true, item: 'g:adj' }),
@@ -2056,7 +2057,7 @@ function chapter30(n: number, base: string[]): Card[] {
     sayIt({ id: 's_migi_magatte', cue: 'You are in a taxi. Ask the driver to turn right.', scene: 'right', text: true, item: 'g:teirr' }),
   ];
   return [
-    dialogue('Mika helps with the children’s class.', [['Mr Katō', 'm', 's_suwatte'], ['Mika', 'f', 's_kiite'], ['Mika', 'f', 's_mado_akete']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J12, 1)[0]), recallLetter(pick(J12, 1)[0]), writeKana(pick(J12, 1)[0], 'free'), writeKana(pick(J11, 1)[0], 'free'),
       spell(pick(V3, 1)[0], 'pic'), spell(pick(DIR, 1)[0], 'audio'), spell(pick(['akemasu', 'shimemasu', 'mado'], 1)[0], 'pic'),
@@ -2089,7 +2090,7 @@ function chapter31(n: number, base: string[]): Card[] {
     sayIt({ id: 's_arubaito_kara', cue: 'Aya asks why you can’t come. Because you have work.', partner: { id: 's_doushite', who: 'Aya' }, item: 'g:kara' }),
   ];
   return [
-    dialogue('At the temple.', [['Mika', 'f', 's_shashin_totte'], ['Monk', 'm', 's_totte_wa'], ['Mika', 'f', 's_doushite'], ['Aya', 'f', 's_tabete_wa']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J13, 1)[0]), recallLetter(pick([...J12, ...J13], 1)[0]), writeKana(pick(J13, 1)[0], 'free'), writeKana(pick(J12, 1)[0], 'free'),
       spell(pick(V4, 1)[0], 'pic'), spell(pick(V3, 1)[0], 'audio'), spell(pick(DIR, 1)[0], 'pic'),
@@ -2124,7 +2125,7 @@ function chapter32(n: number, base: string[]): Card[] {
     sayIt({ id: 's_nooto_kashite', cue: 'You missed a class. Ask a friend to lend you their notebook.', scene: 'lending', text: true, item: 'g:te' }),
   ];
   return [
-    dialogue('Moving day.', [['Kenji', 'm', 's_mochimashouka'], ['Aya', 'f', 's_onegaishimasu'], ['Kenji', 'm', 's_nooto_kashite'], ['Mika', 'f', 's_hai_iidesuyo']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J14, 1)[0]), recallLetter(pick([...J13, ...J14], 1)[0]), writeKana(pick(J14, 1)[0], 'free'), writeKana(pick(J13, 1)[0], 'free'),
       spell(pick(['shawaa', 'abimasu', 'tetsudaimasu', 'mochimasu'], 1)[0], 'pic'), spell(pick(['kashimasu', 'karimasu'], 1)[0], 'audio'), spell(pick(V4, 1)[0], 'pic'),
@@ -2150,7 +2151,7 @@ function chapter33(n: number, base: string[]): Card[] {
     meaningOf(pick(TE2, 1)[0], TE2, 'g:teu'), meaningOf(pick(TEMO, 1)[0], TEMO, 'g:temo'), meaningOf(pick(SEQ, 1)[0], SEQ, 'g:tesq'), meaningOf(pick(KARA, 1)[0], KARA, 'g:kara'),
   ];
   if (n === 2) return [
-    dialogue('A tourist asks Mika the way.', [['Tourist', 'm', 's_kouen_doko'], ['Mika', 'f', 's_massugu'], ['Mika', 'f', 's_migi_magatte']]),
+    HEAR,
     practise(buildLine('s_massugu', MICHI, 'g:teirr')), buildLine('s_shashin_totte', TEMO, 'g:temo'), buildLine('s_tetsudaimashouka', OFFER, 'g:mashouka'),
     sayIt({ id: 's_hidari_magatte', cue: 'Tell the tourist to turn left.', scene: 'left', text: true, item: 'g:teirr' }),
     sayIt({ id: 's_shashin_totte', cue: 'Ask if you may take a photo.', scene: 'takephoto', text: true, item: 'g:temo' }),
@@ -2195,7 +2196,7 @@ function chapter34(n: number, base: string[]): Card[] {
     sayIt({ id: 's_tokyo_sundeimasu', cue: 'Kenji asks where you live. You live in Tokyo.', partner: { id: 's_doko_sundeimasu', who: 'Kenji' }, item: 'g:teiru2' }),
   ];
   return [
-    dialogue('The rainy weekend call.', [['Aya', 'f', 's_nani_shiteimasu'], ['Mika', 'f', 's_hon_yondeimasu'], ['Mika', 'f', 's_ame_futteimasu'], ['Kenji', 'm', 's_okaasan_genki']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J15, 1)[0]), recallLetter(pick([...J14, ...J15], 1)[0]), writeKana(pick(J15, 1)[0], 'free'), writeKana(pick(J14, 1)[0], 'free'),
       spell(pick(FAMW, 1)[0], 'pic'), spell(pick(LIVEW, 1)[0], 'audio'), spell('ame', 'pic'),
@@ -2232,7 +2233,7 @@ function chapter35(n: number, base: string[]): Card[] {
     sayIt({ id: 's_eiga_mini', cue: 'Kenji asks about your weekend. Say you are going to see a film.', scene: 'shopping', text: true, item: 'g:nini' }),
   ];
   return [
-    dialogue('Gossip about the new boyfriend.', [['Mika', 'f', 's_se_takai'], ['Aya', 'f', 's_kami_mijikai'], ['Aya', 'f', 's_yasashikute'], ['Aya', 'f', 's_eiga_mini']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J16, 1)[0]), recallLetter(pick([...J15, ...J16], 1)[0]), writeKana(pick(J16, 1)[0], 'free'), writeKana(pick(J15, 1)[0], 'free'),
       spell(pick(BODY, 1)[0], 'pic'), spell(pick(['wakai', 'kawaii', 'kaimono'], 1)[0], 'audio'), spell(pick(FAMW, 1)[0], 'pic'),
@@ -2255,7 +2256,7 @@ function chapter36(n: number, base: string[]): Card[] {
   ];
   if (n === 1) return [...kanaLesson(J17, [...J13, ...J14, ...J15, ...J16], base), ...J17.map((k) => practise(recallLetter(k)))];
   return [
-    dialogue('The family photo board.', [['Mr Katō', 'm', 's_nannin'], ['Mika', 'f', 's_kazoku_yonin'], ['Kenji', 'm', 's_gonin_kazoku'], ['Kenji', 'm', 's_kyoudai_futari']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J17, 1)[0]), recallLetter(pick([...J16, ...J17], 1)[0]), writeKana(pick(J17, 1)[0], 'free'), writeKana(pick(J16, 1)[0], 'free'),
       spell(pick(['hitori', 'futari', 'kyoudai'], 1)[0], 'pic'), spell(pick(FAMW, 1)[0], 'audio'), spell(pick(BODY, 1)[0], 'pic'),
@@ -2280,7 +2281,7 @@ function chapter37(n: number, base: string[]): Card[] {
     meaningOf(pick(TEIRU, 1)[0], TEIRU, 'g:teiru'), meaningOf(pick(LOOK, 1)[0], LOOK, 'g:gaga'), meaningOf(pick(KUTE, 1)[0], KUTE, 'g:kute'), meaningOf(pick(NIN, 1)[0], NIN, 'g:nin'),
   ];
   if (n === 2) return [
-    dialogue('Mr Katō asks about Mika’s family.', [['Mr Katō', 'm', 's_nannin'], ['Mika', 'f', 's_kazoku_yonin'], ['Mr Katō', 'm', 's_doko_sundeimasu'], ['Mika', 'f', 's_tokyo_sundeimasu']]),
+    HEAR,
     practise(buildLine('s_kazoku_yonin', NIN, 'g:nin')), buildLine('s_ane_kekkon', STATE, 'g:teiru2'), buildLine('s_yasashikute', KUTE, 'g:kute'),
     sayIt({ id: 's_kazoku_yonin', cue: 'Say how many people are in your family: four.', scene: 'family', text: true, item: 'g:nin' }),
     sayIt({ id: 's_ginkou_hataraite', cue: 'Say your father works at a bank (use はたらいています).', scene: 'office', text: true, item: 'g:teiru2' }),
@@ -2327,7 +2328,7 @@ function chapter38(n: number, base: string[]): Card[] {
     sayIt({ id: 's_ame_omoimasu', cue: 'Your friend asks about tomorrow’s weather. Say you think it will rain.', partner: { id: 's_tenki_dou', who: 'Friend' }, item: 'g:omou' }),
   ];
   return [
-    dialogue('The group chat.', [['Aya', 'f', 's_ashita_iku'], ['Kenji', 'm', 's_kyou_ikanai'], ['Mika', 'f', 's_un_iku'], ['Aya', 'f', 's_ame_omoimasu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J18, 1)[0]), recallLetter(pick([...J17, ...J18], 1)[0]), writeKana(pick(J18, 1)[0], 'free'), writeKana(pick(J17, 1)[0], 'free'),
       spell(pick(PLW.slice(1), 1)[0], 'pic'), spell(pick(['shigoto', 'isogashii'], 1)[0], 'audio'), spell(pick(['omoimasu', 'tenki', 'hare'], 1)[0], 'pic'),
@@ -2366,7 +2367,7 @@ function chapter39(n: number, base: string[]): Card[] {
     sayIt({ id: 's_kenji_ga', cue: 'Aya asks who made the food. Kenji did.', partner: { id: 's_dare_ga', who: 'Aya' }, item: 'g:ga' }),
   ];
   return [
-    dialogue('Planning the party.', [['Kenji', 'm', 's_nanto_itte'], ['Mika', 'f', 's_aya_konai_itte'], ['Kenji', 'm', 's_dare_ga'], ['Mika', 'f', 's_wasurenaide']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J19, 1)[0]), recallLetter(pick([...J18, ...J19], 1)[0]), writeKana(pick(J19, 1)[0], 'free'), writeKana(pick(J18, 1)[0], 'free'),
       spell(pick(SKW, 1)[0], 'pic'), spell(pick(['iimasu', 'tanoshii', 'wasuremasu', 'shinpai'], 1)[0], 'audio'), spell(pick(PLW.slice(1), 1)[0], 'pic'),
@@ -2388,7 +2389,7 @@ function chapter40(n: number, base: string[]): Card[] {
   ];
   if (n === 1) return [...kanaLesson(J20, [...J16, ...J17, ...J18, ...J19], base), ...J20.map((k) => practise(recallLetter(k)))];
   return [
-    dialogue('At Kenji’s party.', [['Kenji', 'm', 's_nanika_nomi'], ['Aya', 'f', 's_nanika_tabe'], ['Mika', 'f', 's_nanimo'], ['Kenji', 'm', 's_karaoke_iki']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J20, 1)[0]), recallLetter(pick([...J19, ...J20], 1)[0]), writeKana(pick(J20, 1)[0], 'free'), writeKana(pick(J19, 1)[0], 'free'),
       spell(pick(PTW.slice(1), 1)[0], 'pic'), spell(pick(SKW, 1)[0], 'audio'), spell(pick(['shigoto', 'isogashii', 'tenki', 'hare'], 1)[0], 'pic'),
@@ -2414,7 +2415,7 @@ function chapter41(n: number, base: string[]): Card[] {
     meaningOf(pick(PLAIN, 1)[0], PLAIN, 'g:plain'), meaningOf(pick(NAI, 1)[0], NAI, 'g:nai'), meaningOf(pick(ITTE, 1)[0], ITTE, 'g:itte'), meaningOf(pick(NAIDE, 1)[0], NAIDE, 'g:naide'),
   ];
   if (n === 2) return [
-    dialogue('Monday morning with Mr Katō.', [['Mr Katō', 'm', 's_nanika_tabe'], ['Mika', 'f', 's_nanimo'], ['Mr Katō', 'm', 's_nanto_itte'], ['Mika', 'f', 's_aya_konai_itte']]),
+    HEAR,
     practise(buildLine('s_ame_omoimasu', OMOU, 'g:omou')), buildLine('s_ryouri_jouzu', LIKE8, 'g:jouzu'), buildLine('s_kyou_ikanai', NAI, 'g:nai'),
     sayIt({ id: 's_un_iku', cue: 'A friend asks if you are going tomorrow. Say yeah, casually.', partner: { id: 's_ashita_iku', who: 'Friend' }, item: 'g:plain' }),
     sayIt({ id: 's_hare_omoimasu', cue: 'Say you think tomorrow will be sunny.', scene: 'sunny', text: true, item: 'g:omou' }),
@@ -2459,7 +2460,7 @@ function chapter42(n: number, base: string[]): Card[] {
     sayIt({ id: 's_tsukareta_itte', cue: 'Aya asks what Kenji said. Tell her he said he was tired.', partner: { id: 's_nanto_itte', who: 'Aya' }, item: 'g:omou2' }),
   ];
   return [
-    dialogue('Monday lunch.', [['Aya', 'f', 's_kinou_nani_shita'], ['Mika', 'f', 's_karaoke_utatta'], ['Aya', 'f', 's_tanoshikatta_q'], ['Kenji', 'm', 's_tsukareta']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J21, 1)[0]), recallLetter(pick([...J20, ...J21], 1)[0]), writeKana(pick(J21, 1)[0], 'free'), writeKana(pick(J20, 1)[0], 'free'),
       spell(pick(ACT9, 1)[0], 'pic'), spell(pick(['tsukaremasu', 'oboemasu', 'hajimarimasu'], 1)[0], 'audio'), spell(pick(PTW.slice(1), 1)[0], 'pic'),
@@ -2490,7 +2491,7 @@ function chapter43(n: number, base: string[]): Card[] {
     sayIt({ id: 's_mada_tabeteimasen', cue: 'Your mother asks if you have eaten yet. Not yet.', partner: { id: 's_mou_tabemashita', who: 'Mother' }, item: 'g:mada' }),
   ];
   return [
-    dialogue('The photo album.', [['Mr Sato', 'm', 's_megane_hito'], ['Mika', 'f', 's_boushi_hito'], ['Mr Sato', 'm', 's_mou_tabemashita'], ['Mika', 'f', 's_mada_tabeteimasen']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J22, 1)[0]), recallLetter(pick([...J21, ...J22], 1)[0]), writeKana(pick(J22, 1)[0], 'free'), writeKana(pick(J21, 1)[0], 'free'),
       spell(pick(WEAR, 1)[0], 'pic'), spell(pick(MDW, 1)[0], 'audio'), spell(pick(ACT9, 1)[0], 'pic'),
@@ -2512,7 +2513,7 @@ function chapter44(n: number, base: string[]): Card[] {
   ];
   if (n === 1) return [...kanaLesson(J23, [...J19, ...J20, ...J21, ...J22], base), ...J23.map((k) => practise(recallLetter(k)))];
   return [
-    dialogue('The sweater hunt.', [['Mika', 'f', 's_nani_iro'], ['Aya', 'f', 's_ao_suki'], ['Shop assistant', 'm', 's_kuroi_boushi'], ['Aya', 'f', 's_akai_seetaa']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J23, 1)[0]), recallLetter(pick([...J22, ...J23], 1)[0]), writeKana(pick(J23, 1)[0], 'free'), writeKana(pick(J22, 1)[0], 'free'),
       spell(pick(COL, 1)[0], 'pic'), spell(pick(WEAR, 1)[0], 'audio'), spell(pick(MDW, 1)[0], 'pic'),
@@ -2538,7 +2539,7 @@ function chapter45(n: number, base: string[]): Card[] {
     meaningOf(pick(TA, 1)[0], TA, 'g:ta'), meaningOf(pick(REL, 1)[0], REL, 'g:rel'), meaningOf(pick(MADA, 1)[0], MADA, 'g:mada'), meaningOf(pick(IRO, 1)[0], IRO, 'g:iro'),
   ];
   if (n === 2) return [
-    dialogue('Mr Katō asks about the weekend.', [['Mr Katō', 'm', 's_kinou_nani_shita'], ['Mika', 'f', 's_umi_itta'], ['Mr Katō', 'm', 's_tanoshikatta_q'], ['Mika', 'f', 's_un_tanoshikatta']]),
+    HEAR,
     practise(buildLine('s_eiga_mita', TA, 'g:ta')), buildLine('s_boushi_hito', REL, 'g:rel'), buildLine('s_mou_owarimashita', MADA, 'g:mada'),
     sayIt({ id: 's_eiga_mita', cue: 'Say casually that you watched a film.', scene: 'cinema', text: true, item: 'g:ta' }),
     sayIt({ id: 's_ikanakatta', cue: 'Say casually that you didn’t go to the party.', scene: 'party', text: true, item: 'g:nakatta' }),
@@ -2576,19 +2577,19 @@ function chapter46(n: number, base: string[]): Card[] {
     sayIt({ id: 's_aki_ichiban', cue: 'Aya asks which season you like best. Autumn.', partner: { id: 's_kisetsu_ichiban', who: 'Aya' }, item: 'g:ichiban' }),
   ];
   if (n === 2) return [...kanaLesson(J24, [...J20, ...J21, ...J22, ...J23], base), ...J24.map((k) => practise(recallLetter(k)))];
-  if (n === 3) return [...wordSet(['kotoshi'], ['akai', 'shiroi']), grammarNote('no', ['s_akai_no', 's_ookii_no', 's_shiroi_no']),
-    practise(meaningOf('s_yasui_no', ONE10, 'g:no')), practise(buildLine('s_akai_no', ONE10, 'g:no')), practise(buildLine('s_ookii_no', ONE10, 'g:no')),
-    meaningOf('s_shiroi_no', ONE10, 'g:no'), buildLine('s_yasui_no', ONE10, 'g:no'), meaningOf('s_akai_no', ONE10, 'g:no'), buildLine('s_shiroi_no', ONE10, 'g:no'), meaningOf('s_ookii_no', ONE10, 'g:no'),
+  if (n === 3) return [...wordSet(['kotoshi'], ['akai', 'shiroi']), grammarNote('noone', ['s_akai_no', 's_ookii_no', 's_shiroi_no']),
+    practise(meaningOf('s_yasui_no', ONE10, 'g:noone')), practise(buildLine('s_akai_no', ONE10, 'g:noone')), practise(buildLine('s_ookii_no', ONE10, 'g:noone')),
+    meaningOf('s_shiroi_no', ONE10, 'g:noone'), buildLine('s_yasui_no', ONE10, 'g:noone'), meaningOf('s_akai_no', ONE10, 'g:noone'), buildLine('s_shiroi_no', ONE10, 'g:noone'), meaningOf('s_ookii_no', ONE10, 'g:noone'),
     spell('kotoshi', 'audio'),
-    sayIt({ id: 's_akai_no', cue: 'At the shop, ask for the red one.', scene: 'red', text: true, item: 'g:no' }),
+    sayIt({ id: 's_akai_no', cue: 'At the shop, ask for the red one.', scene: 'red', text: true, item: 'g:noone' }),
   ];
   return [
-    dialogue('The great debate.', [['Kenji', 'm', 's_dochira_hayai'], ['Aya', 'f', 's_densha_hayai'], ['Mika', 'f', 's_kisetsu_ichiban'], ['Kenji', 'm', 's_fuyu_samui']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J24, 1)[0]), recallLetter(pick([...J23, ...J24], 1)[0]), writeKana(pick(J24, 1)[0], 'free'), writeKana(pick(J23, 1)[0], 'free'),
       spell(pick(CMP, 1)[0], 'pic'), spell(pick(SEAS, 1)[0], 'audio'), spell(pick(COL, 1)[0], 'pic'),
       buildLine(pick(YORI, 1)[0], YORI, 'g:yori'), meaningOf(pick(YORI, 1)[0], YORI, 'g:yori'), buildLine(pick(ICHI10, 1)[0], ICHI10, 'g:ichiban'), meaningOf(pick(ICHI10, 1)[0], ICHI10, 'g:ichiban'),
-      buildLine(pick(ONE10, 1)[0], ONE10, 'g:no'), meaningOf(pick(ONE10, 1)[0], ONE10, 'g:no'),
+      buildLine(pick(ONE10, 1)[0], ONE10, 'g:noone'), meaningOf(pick(ONE10, 1)[0], ONE10, 'g:noone'),
     ]),
     sayIt({ id: 's_shinkansen_hayai', cue: 'Last one: say the bullet train is faster than the bus.', scene: 'bullettrain', text: true, item: 'g:yori' }),
   ];
@@ -2620,7 +2621,7 @@ function chapter47(n: number, base: string[]): Card[] {
     sayIt({ id: 's_nijikan', cue: 'Aya asks how long it takes to Kyoto. Two hours.', partner: { id: 's_dono_gurai', who: 'Aya' }, item: 'g:kakaru' }),
   ];
   return [
-    dialogue('Planning the trip.', [['Kenji', 'm', 's_fuyuyasumi_nani'], ['Mika', 'f', 's_kyoto_tsumori'], ['Kenji', 'm', 's_nan_de'], ['Mika', 'f', 's_shinkansen_de']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J25, 1)[0]), recallLetter(pick([...J24, ...J25], 1)[0]), writeKana(pick(J25, 1)[0], 'free'), writeKana(pick(J24, 1)[0], 'free'),
       spell(pick(TRV, 1)[0], 'pic'), spell(pick(['ryokou', 'fuyuyasumi', 'narimasu', 'atatakai'], 1)[0], 'audio'), spell(pick(SEAS, 1)[0], 'pic'),
@@ -2643,7 +2644,7 @@ function chapter48(n: number, base: string[]): Card[] {
   ];
   if (n === 1) return [...kanaLesson(J26, [...J22, ...J23, ...J24, ...J25], base), ...J26.map((k) => practise(recallLetter(k)))];
   return [
-    dialogue('Kenji’s winter.', [['Aya', 'f', 's_dokoka_itta'], ['Kenji', 'm', 's_dokonimo'], ['Aya', 'f', 's_nanimo_kawanakatta'], ['Kenji', 'm', 's_dareka']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J26, 1)[0]), recallLetter(pick([...J25, ...J26], 1)[0]), writeKana(pick(J26, 1)[0], 'free'), writeKana(pick(J25, 1)[0], 'free'),
       spell(pick(['michi', 'mise'], 1)[0], 'pic'), spell(pick(TRV, 1)[0], 'audio'), spell(pick(CMP, 1)[0], 'pic'),
@@ -2669,7 +2670,7 @@ function chapter49(n: number, base: string[]): Card[] {
     meaningOf(pick(YORI, 1)[0], YORI, 'g:yori'), meaningOf(pick(TSUMORI, 1)[0], TSUMORI, 'g:tsumori'), meaningOf(pick(NARU, 1)[0], NARU, 'g:naru'), meaningOf(pick(DOKO10, 1)[0], DOKO10, 'g:dokoka'),
   ];
   if (n === 2) return [
-    dialogue('Mr Katō asks about plans.', [['Mr Katō', 'm', 's_fuyuyasumi_nani'], ['Mika', 'f', 's_kyoto_tsumori'], ['Mr Katō', 'm', 's_dono_gurai'], ['Mika', 'f', 's_nijikan']]),
+    HEAR,
     practise(buildLine('s_aki_ichiban', ICHI10, 'g:ichiban')), buildLine('s_densha_hayai', YORI, 'g:yori'), buildLine('s_samuku_natta', NARU, 'g:naru'),
     sayIt({ id: 's_aki_ichiban', cue: 'Say autumn is your favourite season.', scene: 'autumn', text: true, item: 'g:ichiban' }),
     sayIt({ id: 's_kyoto_tsumori', cue: 'Say you plan to go to Kyoto.', scene: 'kyoto', text: true, item: 'g:tsumori' }),
@@ -2681,8 +2682,8 @@ function chapter49(n: number, base: string[]): Card[] {
     ...shuffle<Card>([
       recallSound(pick(J, 1)[0]), recallSound(pick(J, 1)[0]), recallLetter(pick(J, 1)[0]), writeKana(pick(J, 1)[0], 'free'), writeKana(pick(J, 1)[0], 'free'),
       ...pick([...CMP, ...SEAS, 'kotoshi', 'ryokou', 'fuyuyasumi', 'narimasu', 'atatakai', ...TRV, 'michi', 'mise'], 4).map((id, i) => spell(id, i % 2 ? 'audio' : 'pic')),
-      buildLine(pick(YORI, 1)[0], YORI, 'g:yori'), meaningOf(pick(ICHI10, 1)[0], ICHI10, 'g:ichiban'), buildLine(pick(ONE10, 1)[0], ONE10, 'g:no'), meaningOf(pick(TSUMORI, 1)[0], TSUMORI, 'g:tsumori'),
-      buildLine(pick(NARU, 1)[0], NARU, 'g:naru'), meaningOf(pick(KAKARU, 1)[0], KAKARU, 'g:kakaru'), buildLine(pick(DOKO10, 1)[0], DOKO10, 'g:dokoka'), meaningOf(pick(ONE10, 1)[0], ONE10, 'g:no'),
+      buildLine(pick(YORI, 1)[0], YORI, 'g:yori'), meaningOf(pick(ICHI10, 1)[0], ICHI10, 'g:ichiban'), buildLine(pick(ONE10, 1)[0], ONE10, 'g:noone'), meaningOf(pick(TSUMORI, 1)[0], TSUMORI, 'g:tsumori'),
+      buildLine(pick(NARU, 1)[0], NARU, 'g:naru'), meaningOf(pick(KAKARU, 1)[0], KAKARU, 'g:kakaru'), buildLine(pick(DOKO10, 1)[0], DOKO10, 'g:dokoka'), meaningOf(pick(ONE10, 1)[0], ONE10, 'g:noone'),
     ]),
     sayIt({ id: 's_dono_gurai', cue: 'Last one: ask how long it takes.', scene: 'clock', text: true, item: 'g:kakaru' }),
   ];
@@ -2714,7 +2715,7 @@ function chapter50(n: number, base: string[]): Card[] {
     sayIt({ id: 's_ichido_arimasu', cue: 'Mr Sato asks if you have ever climbed Mt Fuji. Yes, once.', partner: { id: 's_fuji_koto', who: 'Mr Sato' }, item: 'g:koto' }),
   ];
   return [
-    dialogue('Mika’s list.', [['Aya', 'f', 's_nani_shitai'], ['Mika', 'f', 's_onsen_ikitai'], ['Kenji', 'm', 's_fuji_koto'], ['Mika', 'f', 's_nobotta_koto_nai']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J27, 1)[0]), recallLetter(pick([...J26, ...J27], 1)[0]), writeKana(pick(J27, 1)[0], 'free'), writeKana(pick(J26, 1)[0], 'free'),
       spell(pick(WISH, 1)[0], 'pic'), spell(pick(['souji', 'sentaku', 'noborimasu', 'ichido'], 1)[0], 'audio'), spell(pick(TRV, 1)[0], 'pic'),
@@ -2749,7 +2750,7 @@ function chapter51(n: number, base: string[]): Card[] {
     sayIt({ id: 's_isha_naritai', cue: 'Mr Katō asks what you want to be in the future. A doctor.', partner: { id: 's_shourai_nani', who: 'Mr Katō' }, item: 'g:naritai' }),
   ];
   return [
-    dialogue('Hobbies and dreams.', [['Mr Katō', 'm', 's_shumi_nan'], ['Aya', 'f', 's_piano_ya'], ['Mr Katō', 'm', 's_shourai_nani'], ['Kenji', 'm', 's_sensei_naritai']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J28, 1)[0]), recallLetter(pick([...J27, ...J28], 1)[0]), writeKana(pick(J28, 1)[0], 'free'), writeKana(pick(J27, 1)[0], 'free'),
       spell(pick(['shumi', 'tsuri', 'kaishain', 'gaikoku'], 1)[0], 'pic'), spell(pick(WISH, 1)[0], 'audio'), spell(pick(['souji', 'sentaku'], 1)[0], 'pic'),
@@ -2770,7 +2771,7 @@ function chapter52(n: number, base: string[]): Card[] {
   ];
   if (n === 1) return [...kanaLesson(J29, [...J25, ...J26, ...J27, ...J28], base), ...J29.map((k) => practise(recallLetter(k)))];
   return [
-    dialogue('The deal.', [['Mika', 'f', 's_mita_koto_aru'], ['Aya', 'f', 's_ichido_mo'], ['Kenji', 'm', 's_fuji_koto'], ['Aya', 'f', 's_nobotta_koto_nai']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J29, 1)[0]), recallLetter(pick([...J28, ...J29], 1)[0]), writeKana(pick(J29, 1)[0], 'free'), writeKana(pick(J28, 1)[0], 'free'),
       spell(pick(['demasu', 'kaimasu'], 1)[0], 'pic'), spell(pick(WISH, 1)[0], 'audio'), spell(pick(['shumi', 'tsuri'], 1)[0], 'pic'),
@@ -2795,7 +2796,7 @@ function chapter53(n: number, base: string[]): Card[] {
     meaningOf(pick(TAI, 1)[0], TAI, 'g:tai'), meaningOf(pick(TARI, 1)[0], TARI, 'g:tari'), meaningOf(pick(KOTO, 1)[0], KOTO, 'g:koto'), meaningOf(pick(NARITAI, 1)[0], NARITAI, 'g:naritai'),
   ];
   if (n === 2) return [
-    dialogue('Mr Katō asks about the break.', [['Mr Katō', 'm', 's_nani_shitai'], ['Mika', 'f', 's_onsen_ikitai'], ['Mr Katō', 'm', 's_fuji_koto'], ['Mika', 'f', 's_nobotta_koto_nai']]),
+    HEAR,
     practise(buildLine('s_souji_tari', TARI, 'g:tari')), buildLine('s_tsuri_ya', YA, 'g:ya'), buildLine('s_isha_naritai', NARITAI, 'g:naritai'),
     sayIt({ id: 's_onsen_ikitai', cue: 'Say you want to go to a hot spring.', scene: 'onsen', text: true, item: 'g:tai' }),
     sayIt({ id: 's_eiga_tari', cue: 'Say you watch films, read books and so on.', scene: 'book', text: true, item: 'g:tari' }),
@@ -2840,7 +2841,7 @@ function chapter54(n: number, base: string[]): Card[] {
     sayIt({ id: 's_yasunda_hou', cue: 'Kenji has a fever. Tell him he should rest at home.', scene: 'bed', text: true, item: 'g:hougaii' }),
   ];
   return [
-    dialogue('Dr Aya.', [['Aya', 'f', 's_doushita'], ['Kenji', 'm', 's_atama_itai'], ['Kenji', 'm', 's_tabesugi'], ['Aya', 'f', 's_kusuri_hou']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J30, 1)[0]), recallLetter(pick([...J29, ...J30], 1)[0]), writeKana(pick(J30, 1)[0], 'free'), writeKana(pick(J29, 1)[0], 'free'),
       spell(pick(BODYW, 1)[0], 'pic'), spell(pick(['kaze_cold', 'netsu', 'kusuri', 'yasumimasu'], 1)[0], 'audio'), spell(pick(WISH, 1)[0], 'pic'),
@@ -2876,7 +2877,7 @@ function chapter55(n: number, base: string[]): Card[] {
     sayIt({ id: 's_ame_deshou', cue: 'You are reading the weather. Say it will probably rain tomorrow.', scene: 'forecast', text: true, item: 'g:deshou' }),
   ];
   return [
-    dialogue('Exam week.', [['Aya', 'f', 's_karaoke_iki'], ['Mika', 'f', 's_shiken_node'], ['Kenji', 'm', 's_benkyou_nakereba'], ['Aya', 'f', 's_tsukareta_deshou']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J31, 1)[0]), recallLetter(pick([...J30, ...J31], 1)[0]), writeKana(pick(J31, 1)[0], 'free'), writeKana(pick(J30, 1)[0], 'free'),
       spell(pick(['shiken', 'karada', 'kumori', 'byouin'], 1)[0], 'pic'), spell(pick(BODYW, 1)[0], 'audio'), spell(pick(['kusuri', 'netsu'], 1)[0], 'pic'),
@@ -2898,7 +2899,7 @@ function chapter56(n: number, base: string[]): Card[] {
   ];
   if (n === 1) return [...kanaLesson(J32, [...J28, ...J29, ...J30, ...J31], base), ...J32.map((k) => practise(recallLetter(k)))];
   return [
-    dialogue('Kenji’s excuses.', [['Mr Katō', 'm', 's_doushite_yasunda'], ['Kenji', 'm', 's_kaze_hiitandesu'], ['Aya', 'f', 's_kaisha_ikanakatta'], ['Kenji', 'm', 's_ani_atta']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J32, 1)[0]), recallLetter(pick([...J31, ...J32], 1)[0]), writeKana(pick(J32, 1)[0], 'free'), writeKana(pick(J31, 1)[0], 'free'),
       spell(pick(['kaisha', 'aimasu'], 1)[0], 'pic'), spell(pick(BODYW, 1)[0], 'audio'), spell(pick(['shiken', 'kumori'], 1)[0], 'pic'),
@@ -2923,7 +2924,7 @@ function chapter57(n: number, base: string[]): Card[] {
     meaningOf(pick(NDESU, 1)[0], NDESU, 'g:ndesu'), meaningOf(pick(HOU, 1)[0], HOU, 'g:hougaii'), meaningOf(pick(NAKE, 1)[0], NAKE, 'g:nakereba'), meaningOf(pick(DESHOU, 1)[0], DESHOU, 'g:deshou'),
   ];
   if (n === 2) return [
-    dialogue('Mika plays the doctor.', [['Mika', 'f', 's_doushita'], ['Kenji', 'm', 's_nodo_itai'], ['Kenji', 'm', 's_netsu_aru'], ['Mika', 'f', 's_yasunda_hou']]),
+    HEAR,
     practise(buildLine('s_atama_itai', NDESU, 'g:ndesu')), buildLine('s_kusuri_hou', HOU, 'g:hougaii'), buildLine('s_shiken_node', NODE, 'g:node'),
     sayIt({ id: 's_nodo_itai', cue: 'Tell the doctor your throat hurts.', scene: 'throat', text: true, item: 'g:ndesu' }),
     sayIt({ id: 's_neta_hou', cue: 'Tell a tired friend they should go to bed early.', scene: 'bed', text: true, item: 'g:hougaii' }),
@@ -2962,7 +2963,7 @@ function chapter58(n: number, base: string[]): Card[] {
   return [
     practise(q('r_kafe', 'read', 'What was the café like?', 'Quiet, with sofas', ['Noisy and crowded', 'Small, with no seats'])), q('r_kafe', 'read', 'What did the writer drink?', 'Iced tea', ['Coffee', 'Juice']),
     q('r_kafe', 'hear', 'Who made the cake?', 'The chef', ['The writer', 'A friend']),
-    dialogue('Mika and Kenji at the new café.', [['Mika', 'f', 's_menyuu_onegai'], ['Kenji', 'm', 's_fooku_kudasai'], ['Mika', 'f', 's_aisutii_kudasai'], ['Kenji', 'm', 's_shefu_ryouri']]),
+    HEAR,
     ...shuffle<Card>([
       ...pick(X, 4).map((k, i) => (i % 2 ? recallLetter(k) : recallSound(k))), ...pick([...XW1, ...XW2, ...XW3], 4).map((id, i) => spell(id, i % 2 ? 'audio' : 'pic')),
       meaningOf(pick(CAFE13, 1)[0], CAFE13), buildLine(pick(CAFE13, 1)[0], CAFE13),
@@ -2972,9 +2973,11 @@ function chapter58(n: number, base: string[]): Card[] {
 }
 
 /** The N5 practice test: nothing new, everything from the first year, studied once more before each graded part. */
-const N5G = GRAMMAR.filter((g) => g.examples.length >= 3 && g.examples.every((id) => L[id]));
+/** Only what the first 58 chapters taught: the lists hold the whole course. */
+const N5_END = 264, N5_ITEMS = new Set(STEP_ITEMS.slice(0, N5_END).flat());
+const N5G = GRAMMAR.filter((g) => N5_ITEMS.has(`g:${g.id}`) && g.examples.length >= 3 && g.examples.every((id) => L[id]));
 const N5W = WORDS.filter((w) => !w.mixed && !w.id.startsWith('k_') && w.step <= 260 && [...L[w.id].ja].length <= 6).map((w) => w.id);
-const N5K = KANJI.map((k) => k.k);
+const N5K = KANJI.map((k) => k.k).filter((k) => STEP_KANA[N5_END - 1].includes(k));
 const gq = (g: typeof N5G[number], i: number) => { const id = pick(g.examples, 1)[0]; return i % 2 ? buildLine(id, g.examples, `g:${g.id}`) : meaningOf(id, g.examples, `g:${g.id}`); };
 const N5R: [string, string, string, string[]][] = [
   ['r_n5_mail', 'When is the party?', 'Saturday', ['Sunday', 'Friday']], ['r_n5_mail', 'What time does it start?', 'Six in the evening', ['Nine in the evening', 'Six in the morning']],
@@ -3031,7 +3034,7 @@ function chapter60(n: number, base: string[]): Card[] {
   return [
     practise(about('r_baito', 'read', 'What job is this about?', 'Kenji’s job interview', ['Aya’s new job', 'A school exam'])), about('r_baito', 'read', 'How much English can Kenji speak?', 'A little', ['None', 'Very well']),
     about('r_baito', 'hear', 'What else can Kenji do?', 'Drive', ['Swim', 'Cook']),
-    dialogue('Kenji’s interview.', [['Interviewer', 'f', 's_ashita_koraremasu'], ['Kenji', 'm', 's_unten_dekimasu'], ['Interviewer', 'f', 's_taberaremasu'], ['Kenji', 'm', 's_hai_taberaremasu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J33, 1)[0]), recallLetter(pick(J33, 1)[0]), writeKana(pick(J33, 1)[0], 'free'),
       ...pick([...W60, 'unten', 'dekimasu', 'tabemono'], 3).map((id, i) => spell(id, i % 2 ? 'audio' : 'pic')),
@@ -3053,7 +3056,7 @@ function chapter61(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shokudou', 'read', 'Where is the restaurant?', 'Near the station', ['Near the school', 'By the sea'])), about('r_shokudou', 'read', 'Why is it busy?', 'It’s cheap and tasty', ['It’s new', 'It’s open late']),
     about('r_shokudou', 'hear', 'How often does the writer go?', 'Twice a week', ['Once a week', 'Every day']),
-    dialogue('Mika and Aya at the window.', [['Aya', 'f', 's_yasui_shi'], ['Mika', 'f', 's_oishisou'], ['Kenji', 'm', 's_karasou'], ['Aya', 'f', 's_amasou']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J34, 1)[0]), recallLetter(pick([...J33, ...J34], 1)[0]), writeKana(pick(J34, 1)[0], 'free'),
       ...pick([...W61, 'amai', 'gohan', 'sakana'], 3).map((id, i) => spell(id, i % 2 ? 'audio' : 'pic')),
@@ -3075,7 +3078,7 @@ function chapter62(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kuukou', 'read', 'How is the writer travelling?', 'By plane', ['By car', 'By bus'])), about('r_kuukou', 'read', 'How long to the airport?', 'An hour by train', ['Two hours by bus', 'Ten minutes on foot']),
     about('r_kuukou', 'hear', 'What would the writer like to try?', 'Swimming in the sea', ['Climbing a mountain', 'Cooking fish']),
-    dialogue('Planning the weekend.', [['Aya', 'f', 's_doyoubi_nara'], ['Mika', 'f', 's_ittemitai'], ['Kenji', 'm', 's_kuukou_made'], ['Aya', 'f', 's_sora_kirei']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J35, 1)[0]), recallLetter(pick([...J34, ...J35], 1)[0]), writeKana(pick(J35, 1)[0], 'free'),
       ...pick([...FREQ, 'sora', 'kuukou'], 3).map((id, i) => spell(id, i % 2 ? 'audio' : 'pic')),
@@ -3097,7 +3100,7 @@ function chapter63(n: number, base: string[]): Card[] {
     meaningOf(pick(KANOU2, 1)[0], KANOU2, 'g:kanou2'), meaningOf(pick(SOU, 1)[0], SOU, 'g:sou'), meaningOf(pick(TEMIRU, 1)[0], TEMIRU, 'g:temiru'), meaningOf(pick(KAI, 1)[0], KAI, 'g:kai'),
   ];
   if (n === 2) return [
-    dialogue('Mika practises for an interview.', [['Kenji', 'm', 's_ashita_koraremasu'], ['Mika', 'f', 's_nihongo_hanasemasu'], ['Kenji', 'm', 's_oyogemasu'], ['Mika', 'f', 's_ryouri_tsukuremasu']]),
+    HEAR,
     practise(buildLine('s_unten_dekimasu', KANOU2, 'g:kanou2')), buildLine('s_yasui_shi', SHI, 'g:shi'), buildLine('s_nomimono_nara', NARA, 'g:nara'),
     sayIt({ id: 's_ryouri_tsukuremasu', cue: 'Tell the interviewer you can make Japanese food.', scene: 'cooking', text: true, item: 'g:kanou2' }),
     sayIt({ id: 's_karasou', cue: 'Warn a friend: the ramen looks spicy.', scene: 'spicy', text: true, item: 'g:sou' }),
@@ -3133,7 +3136,7 @@ function chapter64(n: number, base: string[]): Card[] {
   return [
     practise(about('r_tanjoubi', 'read', 'Whose birthday was it?', 'The writer’s', ['Aya’s', 'Kenji’s'])), about('r_tanjoubi', 'read', 'What did Aya give?', 'A camera', ['A scarf', 'A book']),
     about('r_tanjoubi', 'hear', 'What did the writer get from Kenji?', 'A scarf', ['A camera', 'Flowers']),
-    dialogue('Mika and Kenji choose presents.', [['Mika', 'f', 's_tanjoubi_nani'], ['Kenji', 'm', 's_kamera_hoshii'], ['Mika', 'f', 's_purezento_agemasu'], ['Kenji', 'm', 's_nani_moratta']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J36, 1)[0]), recallLetter(pick(J36, 1)[0]), writeKana(pick(J36, 1)[0], 'free'),
       ...pick([...W64, ...W64b, 'shinsetsu'], 3).map((id, i) => spell(id, i % 2 ? 'audio' : 'pic')),
@@ -3153,7 +3156,7 @@ function chapter65(n: number, base: string[]): Card[] {
   if (n === 2) return kanjiStep(J37, [...J34, ...J35, ...J36], ['uta'], ['ongaku', 'utaimasu'], base);
   return [
     practise(about('r_tanjoubi', 'hear', 'Why was the writer so happy?', 'They had wanted a camera', ['They got money', 'Everyone sang'])),
-    dialogue('Aya sorts her presents.', [['Mika', 'f', 's_dare_kuremashita'], ['Aya', 'f', 's_mafuraa_kuremashita'], ['Kenji', 'm', 's_choko_kuremashita'], ['Aya', 'f', 's_ureshikatta']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J37, 1)[0]), recallLetter(pick([...J36, ...J37], 1)[0]), writeKana(pick(J37, 1)[0], 'free'),
       ...pick([...W65, 'uta'], 3).map((id, i) => spell(id, i % 2 ? 'audio' : 'pic')),
@@ -3173,7 +3176,7 @@ function chapter66(n: number, base: string[]): Card[] {
   return [
     practise(about('r_soudan', 'read', 'What is the problem?', 'Very little money', ['No time', 'No friends'])), about('r_soudan', 'read', 'What is the advice?', 'Write a letter', ['Buy a camera', 'Ask a teacher']),
     about('r_kazoku', 'hear', 'What does the brother love?', 'Music', ['Dogs', 'Sport']),
-    dialogue('Mika’s brother asks for advice.', [['Kenji', 'm', 's_okane_shika'], ['Mika', 'f', 's_tegami_kaitara'], ['Kenji', 'm', 's_soudan_shitara'], ['Mika', 'f', 's_yasundara']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J38, 1)[0]), recallLetter(pick([...J37, ...J38], 1)[0]), writeKana(pick(J38, 1)[0], 'free'),
       spell('soudan', 'pic'), spell('okane', 'audio'),
@@ -3195,7 +3198,7 @@ function chapter67(n: number): Card[] {
     meaningOf(pick(HOSHII, 1)[0], HOSHII, 'g:hoshii'), meaningOf(pick(KURERU, 1)[0], KURERU, 'g:kureru'), meaningOf(pick(KAMO, 1)[0], KAMO, 'g:kamo'), meaningOf(pick(SHIKA, 1)[0], SHIKA, 'g:shika'),
   ];
   if (n === 2) return [
-    dialogue('Thank-you practice.', [['Mika', 'f', 's_dare_kuremashita'], ['Kenji', 'm', 's_mafuraa_kuremashita'], ['Mika', 'f', 's_nani_moratta'], ['Kenji', 'm', 's_tegami_moraimashita']]),
+    HEAR,
     practise(buildLine('s_kuruma_hoshii', HOSHII, 'g:hoshii')), buildLine('s_haha_seetaa', KURERU, 'g:kureru'), buildLine('s_konai_kamo', KAMO, 'g:kamo'),
     sayIt({ id: 's_haha_seetaa', cue: 'Someone admires your sweater. Your mother gave it to you.', scene: 'sweater', text: true, item: 'g:kureru' }),
     sayIt({ id: 's_purezento_agemasu', cue: 'Say you’ll give Kenji a present.', scene: 'present', text: true, item: 'g:ageru' }),
@@ -3230,7 +3233,7 @@ function chapter68(n: number, base: string[]): Card[] {
   return [
     practise(about('r_ryokan', 'read', 'Where is the writer going?', 'Kyoto', ['Tokyo', 'The sea'])), about('r_ryokan', 'read', 'What is already done?', 'The ryokan is booked', ['The tickets are bought', 'Nothing yet']),
     about('r_ryokan', 'hear', 'What will they eat?', 'Fish', ['Meat', 'Cake']),
-    dialogue('Planning the summer.', [['Aya', 'f', 's_kyoto_ikou_omou'], ['Kenji', 'm', 's_issho_ikou'], ['Mika', 'f', 's_ryokan_shiyou'], ['Kenji', 'm', 's_nani_tabeyou']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J39, 1)[0]), recallLetter(pick(J39, 1)[0]), writeKana(pick(J39, 1)[0], 'free'),
       ...pick(['ryokan', 'heya', 'omiyage', 'otera'], 3).map((id, i) => spell(id, i % 2 ? 'audio' : 'pic')),
@@ -3250,7 +3253,7 @@ function chapter69(n: number, base: string[]): Card[] {
   return [
     practise(about('r_junbi', 'read', 'When does the trip start?', 'Tomorrow', ['Today', 'Next week'])), about('r_junbi', 'read', 'What isn’t ready yet?', 'The bag', ['The tickets', 'The map']),
     about('r_hashiru', 'hear', 'Where does Kenji run?', 'A park near the sea', ['Around the station', 'At school']),
-    dialogue('The night before.', [['Mika', 'f', 's_shirabeteoku'], ['Kenji', 'm', 's_kippu_katteoku'], ['Mika', 'f', 's_yoyaku_shiteoku'], ['Kenji', 'm', 's_ashi_itai']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J40, 1)[0]), recallLetter(pick([...J39, ...J40], 1)[0]), writeKana(pick(J40, 1)[0], 'free'),
       ...pick([...W69, 'hashirimasu', 'basho', 'ashi'], 3).map((id, i) => spell(id, i % 2 ? 'audio' : 'pic')),
@@ -3264,7 +3267,7 @@ function chapter70(n: number, base: string[]): Card[] {
   return [
     practise(about('r_ryokan', 'read', 'Who is the writer going with?', 'Aya', ['Kenji', 'Mr Katō'])), about('r_hashiru', 'read', 'What is Kenji planning this year?', 'To climb Mount Fuji', ['To run a race', 'To swim in the sea']),
     about('r_junbi', 'hear', 'What will the writer do today?', 'Check the map', ['Buy tickets', 'Pack the bag']),
-    dialogue('At the inn.', [['Mika', 'f', 's_heya_miyou'], ['Kenji', 'm', 's_chotto_yasumou'], ['Aya', 'f', 's_otera_mitai'], ['Kenji', 'm', 's_tetsudaou']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J41, 1)[0]), recallSound(pick(J41, 1)[0]), recallLetter(pick([...J40, ...J41], 1)[0]), writeKana(pick(J41, 1)[0], 'free'),
       buildLine(pick(IKOU, 1)[0], IKOU, 'g:ikou'), meaningOf(pick(TEOKU, 1)[0], TEOKU, 'g:teoku'), meaningOf(pick(MEISHI2, 1)[0], MEISHI2, 'g:meishi2'),
@@ -3285,7 +3288,7 @@ function chapter71(n: number): Card[] {
     meaningOf(pick(IKOU, 1)[0], IKOU, 'g:ikou'), meaningOf(pick(IKOUTO, 1)[0], IKOUTO, 'g:ikouto'), meaningOf(pick(TEOKU, 1)[0], TEOKU, 'g:teoku'), meaningOf(pick(MEISHI2, 1)[0], MEISHI2, 'g:meishi2'),
   ];
   if (n === 2) return [
-    dialogue('Planning the next trip.', [['Kenji', 'm', 's_benkyou_shiyou_omou'], ['Mika', 'f', 's_onsen_ikou_omou'], ['Kenji', 'm', 's_issho_ikou'], ['Mika', 'f', 's_kippu_katteoku']]),
+    HEAR,
     practise(buildLine('s_heya_miyou', IKOU, 'g:ikou')), buildLine('s_kekkon_shiyou', IKOUTO, 'g:ikouto'), buildLine('s_junbi_shiteoku', TEOKU, 'g:teoku'),
     sayIt({ id: 's_chotto_yasumou', cue: 'You’ve been walking for hours. Suggest a short rest, casually.', scene: 'sitdown', text: true, item: 'g:ikou' }),
     sayIt({ id: 's_benkyou_shiyou_omou', cue: 'Say you’re planning to study Japanese every day.', scene: 'study', text: true, item: 'g:ikouto' }),
@@ -3364,7 +3367,7 @@ function chapter72(n: number, base: string[]): Card[] {
   return [
     practise(about('r_tetsudai', 'read', 'What did Kenji do?', 'Fixed the writer’s bike', ['Cooked dinner', 'Lent an umbrella'])), about('r_tetsudai', 'read', 'What did the writer do for Kenji?', 'Cooked for him', ['Fixed his bike', 'Took his photo']),
     about('r_tetsudai', 'hear', 'What did Kenji say?', 'It was delicious', ['It was too spicy', 'Thank you']),
-    dialogue('The flat tyre.', [['Mika', 'f', 's_naoshite_moratta'], ['Kenji', 'm', 's_shashin_totte_ageta'], ['Aya', 'f', 's_michi_oshiete'], ['Kenji', 'm', 's_ryouri_tsukutte_kureta']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J42, 1)[0]), recallLetter(pick(J42, 1)[0]), writeKana(pick(J42, 1)[0], 'free'),
       spell('oshiemasu', 'audio'), spell('jitensha', 'pic'), spell('naoshimasu', 'audio'),
@@ -3384,7 +3387,7 @@ function chapter73(n: number, base: string[]): Card[] {
   return [
     practise(about('r_onegai', 'read', 'Who is the message to?', 'Mr Katō', ['Aya', 'Kenji’s mother'])), about('r_onegai', 'read', 'What does Kenji ask?', 'To have his report checked', ['To borrow a book', 'To miss class']),
     about('r_onegai', 'hear', 'What is Kenji sorry about?', 'Asking when Mr Katō is busy', ['Being late', 'Forgetting homework']),
-    dialogue('Asking nicely.', [['Kenji', 'm', 's_repooto_mite'], ['Mr Katō', 'm', 's_matte_itadake'], ['Aya', 'f', 's_shiken_toii'], ['Kenji', 'm', 's_pen_kashite_kuremasenka']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J43, 1)[0]), recallLetter(pick([...J42, ...J43], 1)[0]), writeKana(pick(J43, 1)[0], 'free'),
       spell('repooto', 'pic'), buildLine(pick(ITADAKE, 1)[0], ITADAKE, 'g:itadake'), meaningOf(pick(TOII, 1)[0], TOII, 'g:toii'), buildLine(pick(TOII, 1)[0], TOII, 'g:toii'), meaningOf(pick(ITADAKE, 1)[0], ITADAKE, 'g:itadake'),
@@ -3393,10 +3396,10 @@ function chapter73(n: number, base: string[]): Card[] {
   ];
 }
 function chapter74(n: number, base: string[]): Card[] {
-  if (n === 0) return gStep(['araimasu'], ['kodomo', 'hima'], 'toki', TOKI16, [
-    choose({ tag: 'read', item: 'g:toki', cols: 1, prompt: 'When I’m free: ひま＿ とき', opts: [{ jp: 'な', ok: true }, { jp: 'の' }, { jp: 'だ' }], ok: 'Correct. な-adjectives keep な before とき.', no: 'な-adjectives take な: ひまな とき.' }),
-    choose({ tag: 'read', item: 'g:toki', cols: 1, prompt: 'When I was a child: こども＿ とき', opts: [{ jp: 'の', ok: true }, { jp: 'な' }, { jp: 'が' }], ok: 'Correct. Nouns take の before とき.', no: 'Nouns take の: こどもの とき.' })],
-    sayIt({ id: 's_hima_toki', cue: 'Ask a new friend what they do when they’re free.', scene: 'freetime', text: true, item: 'g:toki' }));
+  if (n === 0) return gStep(['araimasu'], ['kodomo', 'hima'], 'tokini', TOKI16, [
+    choose({ tag: 'read', item: 'g:tokini', cols: 1, prompt: 'When I’m free: ひま＿ とき', opts: [{ jp: 'な', ok: true }, { jp: 'の' }, { jp: 'だ' }], ok: 'Correct. な-adjectives keep な before とき.', no: 'な-adjectives take な: ひまな とき.' }),
+    choose({ tag: 'read', item: 'g:tokini', cols: 1, prompt: 'When I was a child: こども＿ とき', opts: [{ jp: 'の', ok: true }, { jp: 'な' }, { jp: 'が' }], ok: 'Correct. Nouns take の before とき.', no: 'Nouns take の: こどもの とき.' })],
+    sayIt({ id: 's_hima_toki', cue: 'Ask a new friend what they do when they’re free.', scene: 'freetime', text: true, item: 'g:tokini' }));
   if (n === 1) return gStep(['okuremasu', 'nebou'], ['araimasu'], 'tesumimasen', TESUMI, [
     practise(formQ('g:tesumimasen', 'sorry form', 'おくれます', 'おくれて すみませんでした', ['おくれた すみませんでした', 'おくれる すみませんでした'])), formQ('g:tesumimasen', 'sorry form', 'でんわしません', 'でんわしなくて すみませんでした', ['でんわしないで すみませんでした', 'でんわしません すみませんでした'])],
     sayIt({ id: 's_okurete_sumimasen', cue: 'You arrive twenty minutes late for class. Apologise to Mr Katō.', scene: 'late', text: true, item: 'g:tesumimasen' }));
@@ -3404,11 +3407,11 @@ function chapter74(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kodomo', 'read', 'Where did the writer live as a child?', 'Near the sea', ['In the mountains', 'In a big city'])), about('r_kodomo', 'read', 'Who played with the writer?', 'An older brother', ['A sister', 'A friend']),
     about('r_kodomo', 'hear', 'What does the writer hope?', 'To go to the sea together again', ['To move house', 'To learn to swim']),
-    dialogue('Kenji arrives at last.', [['Kenji', 'm', 's_nebou_sumimasen'], ['Aya', 'f', 's_kodomo_toki'], ['Kenji', 'm', 's_okurete_sumimasen'], ['Mika', 'f', 's_samui_toki']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J44, 1)[0]), recallLetter(pick([...J43, ...J44], 1)[0]), writeKana(pick(J44, 1)[0], 'free'),
       spell('okuremasu', 'audio'), spell('nebou', 'pic'), spell('araimasu', 'audio'),
-      buildLine(pick(TOKI16, 1)[0], TOKI16, 'g:toki'), meaningOf(pick(TESUMI, 1)[0], TESUMI, 'g:tesumimasen'), buildLine(pick(TESUMI, 1)[0], TESUMI, 'g:tesumimasen'),
+      buildLine(pick(TOKI16, 1)[0], TOKI16, 'g:tokini'), meaningOf(pick(TESUMI, 1)[0], TESUMI, 'g:tesumimasen'), buildLine(pick(TESUMI, 1)[0], TESUMI, 'g:tesumimasen'),
     ]),
     sayIt({ id: 's_wasurete_sumimasen', cue: 'Last one: you forgot your homework. Apologise.', scene: 'homework', text: true, item: 'g:tesumimasen' }),
   ];
@@ -3423,11 +3426,11 @@ function chapter75(n: number): Card[] {
   if (n === 1) return [
     practise(q('r_tetsudai', 'hear', 'What did Kenji fix?', 'A bike', ['A camera', 'A phone'])), q('r_onegai', 'hear', 'What does Kenji want?', 'His report checked', ['A day off', 'A book']),
     practise(q('r_kodomo', 'hear', 'When did the writer live near the sea?', 'As a child', ['Last year', 'Now'])), q('r_tetsudai', 'hear', 'How did Kenji like the food?', 'Delicious', ['Too salty', 'Not much']),
-    meaningOf(pick(TEKURERU, 1)[0], TEKURERU, 'g:tekureru'), meaningOf(pick(ITADAKE, 1)[0], ITADAKE, 'g:itadake'), meaningOf(pick(TOKI16, 1)[0], TOKI16, 'g:toki'), meaningOf(pick(TESUMI, 1)[0], TESUMI, 'g:tesumimasen'),
+    meaningOf(pick(TEKURERU, 1)[0], TEKURERU, 'g:tekureru'), meaningOf(pick(ITADAKE, 1)[0], ITADAKE, 'g:itadake'), meaningOf(pick(TOKI16, 1)[0], TOKI16, 'g:tokini'), meaningOf(pick(TESUMI, 1)[0], TESUMI, 'g:tesumimasen'),
   ];
   if (n === 2) return [
-    dialogue('Thanks and sorries.', [['Mika', 'f', 's_shukudai_tetsudatte'], ['Kenji', 'm', 's_denwa_shinakute'], ['Mika', 'f', 's_oshiete_moratta'], ['Kenji', 'm', 's_aeru_toii']]),
-    practise(buildLine('s_ryouri_tsukutte_kureta', TEKURERU, 'g:tekureru')), buildLine('s_oshiete_itadake', ITADAKE, 'g:itadake'), buildLine('s_neru_toki', TOKI16, 'g:toki'),
+    HEAR,
+    practise(buildLine('s_ryouri_tsukutte_kureta', TEKURERU, 'g:tekureru')), buildLine('s_oshiete_itadake', ITADAKE, 'g:itadake'), buildLine('s_neru_toki', TOKI16, 'g:tokini'),
     sayIt({ id: 's_oshiete_itadake', cue: 'Ask a Japanese colleague, very politely, to teach you Japanese.', scene: 'teach', text: true, item: 'g:itadake' }),
     sayIt({ id: 's_hare_toii', cue: 'Your friend has a picnic tomorrow. Say you hope it’s sunny.', scene: 'sunny', text: true, item: 'g:toii' }),
     sayIt({ id: 's_nebou_sumimasen', cue: 'You overslept and missed a meeting. Apologise.', scene: 'oversleep', text: true, item: 'g:tesumimasen' }),
@@ -3439,7 +3442,7 @@ function chapter75(n: number): Card[] {
       recallSound(pick(J, 1)[0]), recallSound(pick(J, 1)[0]), recallLetter(pick(J, 1)[0]), writeKana(pick(J, 1)[0], 'free'), writeKana(pick(J, 1)[0], 'free'),
       ...pick(W17, 4).map((id, i) => spell(id, i % 2 ? 'audio' : 'pic')),
       buildLine(pick(TEKURERU, 1)[0], TEKURERU, 'g:tekureru'), meaningOf(pick(TEMORAU, 1)[0], TEMORAU, 'g:temorau'), buildLine(pick(ITADAKE, 1)[0], ITADAKE, 'g:itadake'), meaningOf(pick(TOII, 1)[0], TOII, 'g:toii'),
-      buildLine(pick(TOKI16, 1)[0], TOKI16, 'g:toki'), meaningOf(pick(TESUMI, 1)[0], TESUMI, 'g:tesumimasen'),
+      buildLine(pick(TOKI16, 1)[0], TOKI16, 'g:tokini'), meaningOf(pick(TESUMI, 1)[0], TESUMI, 'g:tesumimasen'),
     ]),
     sayIt({ id: 's_shashin_totte_ageta', cue: 'Last one: say you took a photo for Mika.', scene: 'takephoto', text: true, item: 'g:tekureru' }),
   ];
@@ -3461,7 +3464,7 @@ function chapter76(n: number, base: string[]): Card[] {
   return [
     practise(about('r_uwasa', 'read', 'What is the news?', 'Kenji is getting married', ['Kenji is moving', 'Kenji is ill'])), about('r_uwasa', 'read', 'When is it, apparently?', 'Next spring', ['Next week', 'This summer']),
     about('r_uwasa', 'hear', 'What is the writer unhappy about?', 'Kenji hasn’t told her anything', ['She wasn’t invited', 'It’s too far away']),
-    dialogue('Have you heard?', [['Mika', 'f', 's_kekkon_souda'], ['Kenji', 'm', 's_tte_isogashii'], ['Aya', 'f', 's_tte_konai'], ['Kenji', 'm', 's_shiken_souda']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J45, 1)[0]), recallLetter(pick(J45, 1)[0]), writeKana(pick(J45, 1)[0], 'free'),
       spell('uwasa', 'audio'), spell('nyuusu', 'pic'), spell('hikkoshimasu', 'audio'),
@@ -3481,7 +3484,7 @@ function chapter77(n: number, base: string[]): Card[] {
   return [
     practise(about('r_hikkoshi', 'read', 'What is Aya doing next week?', 'Moving', ['Travelling', 'Getting married'])), about('r_hikkoshi', 'read', 'What if you’re busy?', 'You don’t have to come', ['Come in the evening', 'Send a message']),
     about('r_hikkoshi', 'hear', 'What will Aya do?', 'Make lunch', ['Pay for a taxi', 'Buy cake']),
-    dialogue('Moving day.', [['Aya', 'f', 's_eki_tsuitara'], ['Kenji', 'm', 's_okane_attara'], ['Aya', 'f', 's_isoganakutemoii'], ['Kenji', 'm', 's_harawanakutemoii']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J46, 1)[0]), recallLetter(pick([...J45, ...J46], 1)[0]), writeKana(pick(J46, 1)[0], 'free'),
       spell('tsukimasu', 'audio'), spell('kirimasu', 'pic'), spell('haraimasu', 'audio'),
@@ -3501,7 +3504,7 @@ function chapter78(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kami', 'read', 'Where did the writer go yesterday?', 'To get a haircut', ['To the doctor', 'To a wedding'])), about('r_kami', 'read', 'What did the writer do before the cut?', 'Showed a photo', ['Washed their hair', 'Paid']),
     about('r_kami', 'hear', 'What did the brother say?', 'Nice', ['Too short', 'Too long']),
-    dialogue('The big day.', [['Mika', 'f', 's_dekaketa_mitai'], ['Kenji', 'm', 's_kaze_mitai'], ['Aya', 'f', 's_shukudai_shitekara'], ['Kenji', 'm', 's_kuru_maeni']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J47, 1)[0]), recallLetter(pick([...J46, ...J47], 1)[0]), writeKana(pick(J47, 1)[0], 'free'),
       spell('nemui', 'audio'), spell('migakimasu', 'pic'), spell('shujin', 'audio'),
@@ -3523,7 +3526,7 @@ function chapter79(n: number): Card[] {
     meaningOf(pick(SOUDA, 1)[0], SOUDA, 'g:souda'), meaningOf(pick(TARAJ, 1)[0], TARAJ, 'g:tarajou'), meaningOf(pick(MITAI, 1)[0], MITAI, 'g:mitai'), meaningOf(pick(MAEKARA, 1)[0], MAEKARA, 'g:maekara'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Mika', 'f', 's_nyuusu_souda'], ['Kenji', 'm', 's_tte_omoshiroi'], ['Mika', 'f', 's_hima_dattara'], ['Kenji', 'm', 's_shawaa_abitekara']]),
+    HEAR,
     practise(buildLine('s_oishii_souda', SOUDA, 'g:souda')), buildLine('s_kakanakutemoii', NAKUTEMO, 'g:nakutemoii'), buildLine('s_taberu_maeni', MAEKARA, 'g:maekara'),
     sayIt({ id: 's_oishii_souda', cue: 'Recommend a ramen shop you have only heard about.', scene: 'ramen', text: true, item: 'g:souda' }),
     sayIt({ id: 's_tte_konai', cue: 'Tell a friend, casually, that Mika says she isn’t coming today.', scene: 'phone', text: true, item: 'g:tte' }),
@@ -3551,20 +3554,20 @@ function chapter80(n: number, base: string[]): Card[] {
     choose({ tag: 'read', item: 'g:jitadou', cols: 1, prompt: 'The window opened (by itself): まど＿ あきました', opts: [{ jp: 'が', ok: true }, { jp: 'を' }, { jp: 'に' }], ok: 'Correct. Things that just happen take が.', no: 'あきます just happens, so the window takes が.' }),
     choose({ tag: 'read', item: 'g:jitadou', cols: 1, prompt: 'I opened the window: まどを ＿', opts: [{ jp: 'あけました', ok: true }, { jp: 'あきました' }], ok: 'Correct. With を, someone does it: あけます.', no: 'まどを goes with the doing verb: あけました.' })],
     sayIt({ id: 's_doa_shimarimashita', cue: 'You arrive just too late. Tell your friend the door closed.', scene: 'shutter', text: true, item: 'g:jitadou' }));
-  if (n === 1) return gStep(['kowaremasu', 'ochimasu', 'otoshimasu'], ['akimasu', 'mado'], 'teiru2', TEIRU2, [
-    practise(formQ('g:teiru2', 'is-now form', 'あきます', 'あいて います', ['あけて います', 'あきて います'])), formQ('g:teiru2', 'is-now form', 'しまります', 'しまって います', ['しめて います', 'しまりて います'])],
-    sayIt({ id: 's_mise_shimatteiru', cue: 'You and a friend reach the shop. The shutter is down. Say it’s closed.', scene: 'shutter', text: true, item: 'g:teiru2' }));
+  if (n === 1) return gStep(['kowaremasu', 'ochimasu', 'otoshimasu'], ['akimasu', 'mado'], 'teiruopen', TEIRU2, [
+    practise(formQ('g:teiruopen', 'is-now form', 'あきます', 'あいて います', ['あけて います', 'あきて います'])), formQ('g:teiruopen', 'is-now form', 'しまります', 'しまって います', ['しめて います', 'しまりて います'])],
+    sayIt({ id: 's_mise_shimatteiru', cue: 'You and a friend reach the shop. The shutter is down. Say it’s closed.', scene: 'shutter', text: true, item: 'g:teiruopen' }));
   if (n === 2) return kanjiStep(J48, [...J45, ...J46, ...J47], [], [], base);
   return [
     practise(about('r_sushiya', 'read', 'Where does Kenji work?', 'At a sushi restaurant', ['At a clothes shop', 'At a library'])), about('r_sushiya', 'read', 'What happened yesterday?', 'He dropped a plate and it broke', ['He was late', 'He lost his wallet']),
     about('r_sushiya', 'hear', 'What should Kenji have done?', 'Worked more slowly', ['Come earlier', 'Asked for help']),
-    dialogue('The first shift.', [['Kenji', 'm', 's_terebi_kowareteiru'], ['Aya', 'f', 's_mado_aiteiru'], ['Kenji', 'm', 's_mado_akimashita'], ['Mika', 'f', 's_kasa_ochita']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J48, 1)[0]), recallLetter(pick(J48, 1)[0]), writeKana(pick(J48, 1)[0], 'free'),
       spell('akimasu', 'audio'), spell('kowaremasu', 'pic'), spell('otoshimasu', 'audio'),
-      buildLine(pick(JITA, 1)[0], JITA, 'g:jitadou'), meaningOf(pick(TEIRU2, 1)[0], TEIRU2, 'g:teiru2'), buildLine(pick(TEIRU2, 1)[0], TEIRU2, 'g:teiru2'),
+      buildLine(pick(JITA, 1)[0], JITA, 'g:jitadou'), meaningOf(pick(TEIRU2, 1)[0], TEIRU2, 'g:teiruopen'), buildLine(pick(TEIRU2, 1)[0], TEIRU2, 'g:teiruopen'),
     ]),
-    sayIt({ id: 's_terebi_kowareteiru', cue: 'Last one: the TV won’t turn on. Say it’s broken.', scene: 'broken', text: true, item: 'g:teiru2' }),
+    sayIt({ id: 's_terebi_kowareteiru', cue: 'Last one: the TV won’t turn on. Say it’s broken.', scene: 'broken', text: true, item: 'g:teiruopen' }),
   ];
 }
 function chapter81(n: number, base: string[]): Card[] {
@@ -3578,7 +3581,7 @@ function chapter81(n: number, base: string[]): Card[] {
   return [
     practise(about('r_heya', 'read', 'What was open?', 'The window', ['The door', 'The fridge'])), about('r_heya', 'read', 'What else was on?', 'The light', ['The TV', 'The heater']),
     about('r_heya', 'hear', 'Why did the writer forget?', 'She was in a hurry', ['She was ill', 'She was asleep']),
-    dialogue('A bad day.', [['Mika', 'f', 's_saifu_nakushite'], ['Kenji', 'm', 's_densha_okurete'], ['Mika', 'f', 's_keeki_tabeteshimatta'], ['Kenji', 'm', 's_koohii_nomuto']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J49, 1)[0]), recallLetter(pick([...J48, ...J49], 1)[0]), writeKana(pick(J49, 1)[0], 'free'),
       spell('saifu', 'audio'), spell('botan', 'pic'), spell('oshimasu', 'audio'),
@@ -3598,7 +3601,7 @@ function chapter82(n: number, base: string[]): Card[] {
   return [
     practise(about('r_jugyou', 'read', 'What does the writer do in class?', 'Takes notes while listening', ['Records the teacher', 'Reads ahead'])), about('r_jugyou', 'read', 'How was yesterday’s exam?', 'Hard', ['Easy', 'Short']),
     about('r_jugyou', 'hear', 'What does the writer regret?', 'Not studying more', ['Going to bed late', 'Missing class']),
-    dialogue('Aya’s week.', [['Aya', 'f', 's_baito_shinagara'], ['Kenji', 'm', 's_terebi_minagara'], ['Aya', 'f', 's_motto_benkyou'], ['Kenji', 'm', 's_hayaku_nereba']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J50, 1)[0]), recallLetter(pick([...J49, ...J50], 1)[0]), writeKana(pick(J50, 1)[0], 'free'),
       spell('motto', 'audio'), spell('youfuku', 'pic'),
@@ -3620,9 +3623,9 @@ function chapter83(n: number): Card[] {
     meaningOf(pick(JITA, 1)[0], JITA, 'g:jitadou'), meaningOf(pick(SHIMAU, 1)[0], SHIMAU, 'g:teshimau'), meaningOf(pick(NAGARA, 1)[0], NAGARA, 'g:nagara'), meaningOf(pick(BAYOKA, 1)[0], BAYOKA, 'g:bayokatta'),
   ];
   if (n === 2) return [
-    dialogue('After work.', [['Kenji', 'm', 's_mise_shimatteiru'], ['Mika', 'f', 's_kasa_ochiteiru'], ['Kenji', 'm', 's_ikanakereba'], ['Mika', 'f', 's_shukudai_shiteshimatta']]),
+    HEAR,
     practise(buildLine('s_kasa_otoshita', JITA, 'g:jitadou')), buildLine('s_botan_osuto', TOTO, 'g:toto'), buildLine('s_terebi_minagara', NAGARA, 'g:nagara'),
-    sayIt({ id: 's_mado_aiteiru', cue: 'You notice a window open in the cold. Point it out.', scene: 'openwin', text: true, item: 'g:teiru2' }),
+    sayIt({ id: 's_mado_aiteiru', cue: 'You notice a window open in the cold. Point it out.', scene: 'openwin', text: true, item: 'g:teiruopen' }),
     sayIt({ id: 's_densha_okurete', cue: 'Explain to your boss that you missed the train.', scene: 'late', text: true, item: 'g:teshimau' }),
     sayIt({ id: 's_koohii_nomuto', cue: 'A friend offers coffee at night. Explain that whenever you drink coffee, you can’t sleep.', scene: 'coffee', text: true, item: 'g:toto' }),
     sayIt({ id: 's_motto_benkyou', cue: 'You failed a quiz. Say you should have studied more.', scene: 'test', text: true, item: 'g:bayokatta' }),
@@ -3632,7 +3635,7 @@ function chapter83(n: number): Card[] {
     ...shuffle<Card>([
       recallSound(pick(J, 1)[0]), recallSound(pick(J, 1)[0]), recallLetter(pick(J, 1)[0]), writeKana(pick(J, 1)[0], 'free'), writeKana(pick(J, 1)[0], 'free'),
       ...pick(W19, 4).map((id, i) => spell(id, i % 2 ? 'audio' : 'pic')),
-      buildLine(pick(JITA, 1)[0], JITA, 'g:jitadou'), meaningOf(pick(TEIRU2, 1)[0], TEIRU2, 'g:teiru2'), buildLine(pick(SHIMAU, 1)[0], SHIMAU, 'g:teshimau'), meaningOf(pick(TOTO, 1)[0], TOTO, 'g:toto'),
+      buildLine(pick(JITA, 1)[0], JITA, 'g:jitadou'), meaningOf(pick(TEIRU2, 1)[0], TEIRU2, 'g:teiruopen'), buildLine(pick(SHIMAU, 1)[0], SHIMAU, 'g:teshimau'), meaningOf(pick(TOTO, 1)[0], TOTO, 'g:toto'),
       buildLine(pick(NAGARA, 1)[0], NAGARA, 'g:nagara'), meaningOf(pick(BAYOKA, 1)[0], BAYOKA, 'g:bayokatta'),
     ]),
     sayIt({ id: 's_saifu_nakushite', cue: 'Last one: tell a friend you’ve gone and lost your wallet.', scene: 'wallet', text: true, item: 'g:teshimau' }),
@@ -3655,7 +3658,7 @@ function chapter84(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shachou', 'read', 'Where did Kenji go?', 'To the president’s home', ['To Osaka', 'To a restaurant'])), about('r_shachou', 'read', 'Who gave Kenji cake?', 'The president’s wife', ['The president', 'Aya']),
     about('r_shachou', 'hear', 'What did the president do when he was young?', 'Travelled all over Japan', ['Lived abroad', 'Ran a shop']),
-    dialogue('At the president’s house.', [['Mr Katō', 'm', 's_shachou_irassharu'], ['Aya', 'f', 's_ohairi_kudasai'], ['Kenji', 'm', 's_osuwari_kudasai'], ['Aya', 'f', 's_meshiagarimasu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J51, 1)[0]), recallLetter(pick(J51, 1)[0]), writeKana(pick(J51, 1)[0], 'free'),
       spell('shachou', 'audio'), spell('irasshaimasu', 'pic'), spell('meshiagarimasu', 'audio'),
@@ -3675,7 +3678,7 @@ function chapter85(n: number, base: string[]): Card[] {
   return [
     practise(about('r_orei', 'read', 'What is Mika thanking Aya for?', 'Inviting her to the party', ['Helping her move', 'Lending an umbrella'])), about('r_orei', 'read', 'What was the food like?', 'Really good', ['Too spicy', 'Not enough']),
     about('r_orei', 'hear', 'What does Mika suggest?', 'Aya comes to her place next time', ['They go to a restaurant', 'They meet at the station']),
-    dialogue('After the party.', [['Aya', 'f', 's_kite_kurete'], ['Kenji', 'm', 's_matte_kurete'], ['Mika', 'f', 's_ame_furanakute'], ['Kenji', 'm', 's_nihon_kite_yokatta']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J52, 1)[0]), recallLetter(pick([...J51, ...J52], 1)[0]), writeKana(pick(J52, 1)[0], 'free'),
       spell('okyakusama', 'pic'),
@@ -3695,7 +3698,7 @@ function chapter86(n: number, base: string[]): Card[] {
   return [
     practise(about('r_hazu', 'read', 'When was Kenji supposed to come?', 'At ten', ['At nine', 'At noon'])), about('r_hazu', 'read', 'What does Aya think happened?', 'He overslept', ['He is ill', 'He forgot']),
     about('r_hazu', 'hear', 'What about the phone?', 'He isn’t answering', ['It is broken', 'He called back']),
-    dialogue('Where is Kenji?', [['Aya', 'f', 's_kuru_hazu'], ['Mr Katō', 'm', 's_kaigi_hazudatta'], ['Mika', 'f', 's_kuru_hazudatta'], ['Kenji', 'm', 's_hazu_ga_nai']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J53, 1)[0]), recallLetter(pick([...J52, ...J53], 1)[0]), writeKana(pick(J53, 1)[0], 'free'),
       spell('kaigi', 'audio'), spell('shitsumon', 'pic'), spell('ooi', 'audio'),
@@ -3717,7 +3720,7 @@ function chapter87(n: number): Card[] {
     meaningOf(pick(KEIGO, 1)[0], KEIGO, 'g:keigo'), meaningOf(pick(KURETE, 1)[0], KURETE, 'g:tekurete'), meaningOf(pick(YOKATTA, 1)[0], YOKATTA, 'g:teyokatta'), meaningOf(pick(HAZU, 1)[0], HAZU, 'g:hazu'),
   ];
   if (n === 2) return [
-    dialogue('A polite evening.', [['Kenji', 'm', 's_nasaimasu'], ['Aya', 'f', 's_goran_ni_narimashita'], ['Kenji', 'm', 's_kudasaimashita'], ['Mika', 'f', 's_oishii_hazu']]),
+    HEAR,
     practise(buildLine('s_osshaimashita', KEIGO, 'g:keigo')), buildLine('s_otsukai_kudasai', OKUDA, 'g:okudasai'), buildLine('s_yasumi_hazu', HAZU, 'g:hazu'),
     sayIt({ id: 's_shachou_irassharu', cue: 'A caller asks for the president. Say he is in Osaka at the moment.', scene: 'phone', text: true, item: 'g:keigo' }),
     sayIt({ id: 's_kite_kurete', cue: 'Your friends arrive at your party. Thank them for coming.', scene: 'party', text: true, item: 'g:tekurete' }),
@@ -3752,7 +3755,7 @@ function chapter88(n: number, base: string[]): Card[] {
   return [
     practise(about('r_denwa', 'read', 'When will Kenji visit?', 'Tomorrow at two', ['Today at two', 'Tomorrow at ten'])), about('r_denwa', 'read', 'What will he bring?', 'Photos', ['Cake', 'A report']),
     about('r_denwa', 'hear', 'What will he do if anything comes up?', 'Call again', ['Send a letter', 'Come early']),
-    dialogue('The client visit.', [['Kenji', 'm', 's_mairimasu'], ['Aya', 'f', 's_otetsudai_shimasu'], ['Kenji', 'm', 's_omise_shimasu'], ['Aya', 'f', 's_itadakimashita']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J54, 1)[0]), recallLetter(pick(J54, 1)[0]), writeKana(pick(J54, 1)[0], 'free'),
       spell('mairimasu', 'audio'), spell('nimotsu', 'pic'), spell('sara', 'audio'),
@@ -3772,7 +3775,7 @@ function chapter89(n: number, base: string[]): Card[] {
   return [
     practise(about('r_taihen', 'read', 'What did Mika skip?', 'Breakfast', ['Her shower', 'Her train'])), about('r_taihen', 'read', 'What did she leave without?', 'An umbrella', ['Her phone', 'Her keys']),
     about('r_taihen', 'hear', 'What couldn’t she work out at the station?', 'Where she lost her wallet', ['Which train to take', 'What time it was']),
-    dialogue('A bad morning.', [['Mika', 'f', 's_tabenaide_itta'], ['Kenji', 'm', 's_kasa_motanaide'], ['Mika', 'f', 's_doko_nakushita_ka'], ['Kenji', 'm', 's_oishii_kadouka']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J55, 1)[0]), recallLetter(pick([...J54, ...J55], 1)[0]), writeKana(pick(J55, 1)[0], 'free'),
       spell('jisho', 'pic'), spell('waraimasu', 'audio'),
@@ -3792,7 +3795,7 @@ function chapter90(n: number, base: string[]): Card[] {
   return [
     practise(about('r_hon', 'read', 'What is the book called?', 'The Moon', ['Spring', 'Sakura'])), about('r_hon', 'read', 'Which part was hard to follow?', 'The beginning', ['The ending', 'The middle']),
     about('r_hon', 'hear', 'What does Aya want to do?', 'Read the next part', ['Write a book', 'Give the book away']),
-    dialogue('Book club.', [['Aya', 'f', 's_toiu_eiga'], ['Kenji', 'm', 's_tsukaiyasui'], ['Mika', 'f', 's_yomiyasui'], ['Kenji', 'm', 's_douiu_imi']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J56, 1)[0]), recallLetter(pick([...J55, ...J56], 1)[0]), writeKana(pick(J56, 1)[0], 'free'),
       spell('imi', 'audio'), spell('kutsu', 'pic'), spell('koe', 'audio'),
@@ -3814,7 +3817,7 @@ function chapter91(n: number): Card[] {
     meaningOf(pick(KENJOU, 1)[0], KENJOU, 'g:kenjou'), meaningOf(pick(NAIDE2, 1)[0], NAIDE2, 'g:naide2'), meaningOf(pick(TOIU, 1)[0], TOIU, 'g:toiu'), meaningOf(pick(YASUI, 1)[0], YASUI, 'g:yasuinikui'),
   ];
   if (n === 2) return [
-    dialogue('Polite to the end.', [['Kenji', 'm', 's_itashimasu'], ['Aya', 'f', 's_orimasu'], ['Kenji', 'm', 's_toiu_hito'], ['Mika', 'f', 's_wakarinikui']]),
+    HEAR,
     practise(buildLine('s_okaeshi_shimasu', OHUM, 'g:ohumble')), buildLine('s_nenaide', NAIDE2, 'g:naide2'), buildLine('s_doko_nakushita_ka', KADOUKA, 'g:kadouka'),
     sayIt({ id: 's_mairimasu', cue: 'Tell a client, humbly, that you will come to their office tomorrow.', scene: 'office', text: true, item: 'g:kenjou' }),
     sayIt({ id: 's_otetsudai_shimasu', cue: 'Your teacher is carrying a lot of books. Offer to help.', scene: 'carrying', text: true, item: 'g:ohumble' }),
@@ -3850,7 +3853,7 @@ function chapter92(n: number, base: string[]): Card[] {
   return [
     practise(about('r_dorobou', 'read', 'When did it happen?', 'While Kenji was out', ['While he was asleep', 'While he was at work late at night'])), about('r_dorobou', 'read', 'What was stolen?', 'A watch and money', ['A bag and a phone', 'A camera']),
     about('r_dorobou', 'hear', 'What did the police officer say?', 'Lock your door', ['Close the window', 'Call again tomorrow']),
-    dialogue('After the burglary.', [['Kenji', 'm', 's_dorobou_hairareta'], ['Aya', 'f', 's_rusu_aidani'], ['Kenji', 'm', 's_saifu_nusumareta'], ['Aya', 'f', 's_namae_kaitearu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J57, 1)[0]), recallLetter(pick(J57, 1)[0]), writeKana(pick(J57, 1)[0], 'free'),
       spell('dorobou', 'pic'), spell('nusumimasu', 'audio'), spell('imouto', 'audio'),
@@ -3871,7 +3874,7 @@ function chapter93(n: number, base: string[]): Card[] {
   return [
     practise(about('r_imouto', 'read', 'Who is the letter to?', 'His little sister', ['His mother', 'His little brother'])), about('r_imouto', 'read', 'What is the parcel like?', 'A bit heavy', ['Very small', 'Broken']),
     about('r_imouto', 'hear', 'When will he come home?', 'During the summer holidays', ['Next week', 'At New Year']),
-    dialogue('Back home.', [['Mika', 'f', 's_neteiru_aidani'], ['Kenji', 'm', 's_heya_kirei_ni'], ['Mika', 'f', 's_kami_mijikaku'], ['Kenji', 'm', 's_shizuka_ni_shite']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J58, 1)[0]), recallLetter(pick([...J57, ...J58], 1)[0]), writeKana(pick(J58, 1)[0], 'free'),
       spell('rusu', 'audio'), spell('oto', 'pic'), spell('omoi', 'audio'),
@@ -3892,7 +3895,7 @@ function chapter94(n: number, base: string[]): Card[] {
   return [
     practise(about('r_taifuu', 'read', 'What did Aya see for the first time?', 'A typhoon', ['Snow', 'Mt Fuji'])), about('r_taifuu', 'read', 'Why couldn’t she go out?', 'The wind was too strong', ['It was too hot', 'The door was broken']),
     about('r_taifuu', 'hear', 'Why was she fine?', 'She had bought food in advance', ['Her brother came', 'The storm passed quickly']),
-    dialogue('Storm warning.', [['Aya', 'f', 's_kite_hoshii'], ['Kenji', 'm', 's_shinpai_shinaide_hoshii'], ['Aya', 'f', 's_genki_natte_hoshii'], ['Kenji', 'm', 's_tsukurareta']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J59, 1)[0]), recallLetter(pick([...J58, ...J59], 1)[0]), writeKana(pick(J59, 1)[0], 'free'),
       spell('yakusoku', 'audio'), spell('sekai', 'pic'), spell('taifuu', 'audio'),
@@ -3914,7 +3917,7 @@ function chapter95(n: number): Card[] {
     meaningOf(pick(UKEMI, 1)[0], UKEMI, 'g:ukemi'), meaningOf(pick(AIDA, 1)[0], AIDA, 'g:aidani'), meaningOf(pick(TEHOSHII, 1)[0], TEHOSHII, 'g:tehoshii'), meaningOf(pick(UKEMI2, 1)[0], UKEMI2, 'g:ukemi2'),
   ];
   if (n === 2) return [
-    dialogue('The whole story.', [['Mika', 'f', 's_warawareta'], ['Kenji', 'm', 's_shikarareta'], ['Aya', 'f', 's_hana_kazattearu'], ['Kenji', 'm', 's_yomarete_iru']]),
+    HEAR,
     practise(buildLine('s_mado_aketearu', TEAARU, 'g:teaaru')), buildLine('s_oto_chiisaku', ADJS, 'g:adjsuru'), buildLine('s_kite_hoshii', TEHOSHII, 'g:tehoshii'),
     sayIt({ id: 's_dorobou_hairareta', cue: 'Tell a neighbour your flat was burgled.', scene: 'thief', text: true, item: 'g:ukemi' }),
     sayIt({ id: 's_namae_kaitearu', cue: 'Someone asks whose umbrella it is. Say there is a name written on it.', scene: 'umbrella', text: true, item: 'g:teaaru' }),
@@ -3949,7 +3952,7 @@ function chapter96(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kosodate', 'read', 'What does the son hate?', 'Vegetables', ['Fish', 'The piano'])), about('r_kosodate', 'read', 'What does the mother do every day?', 'Makes him eat them', ['Lets him skip them', 'Cooks meat instead']),
     about('r_kosodate', 'hear', 'What does the daughter do?', 'Takes piano lessons', ['Plays football', 'Looks after the dog']),
-    dialogue('Family dinner.', [['Aya', 'f', 's_musuko_souji_saseta'], ['Kenji', 'm', 's_sewa_sasete'], ['Aya', 'f', 's_yarasete_kudasai'], ['Kenji', 'm', 's_otouto_nakaseta']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J60, 1)[0]), recallLetter(pick(J60, 1)[0]), writeKana(pick(J60, 1)[0], 'free'),
       spell('musuko', 'pic'), spell('musume', 'audio'), spell('nakimasu', 'audio'),
@@ -3971,7 +3974,7 @@ function chapter97(n: number, base: string[]): Card[] {
   return [
     practise(about('r_oya', 'read', 'What were Kenji’s parents like?', 'Strict', ['Easy-going', 'Always busy'])), about('r_oya', 'read', 'What was he told every night?', 'Go to bed now', ['Study properly', 'Eat your vegetables']),
     about('r_oya', 'hear', 'What did his parents let him do?', 'Study abroad', ['Keep a dog', 'Quit school']),
-    dialogue('Brotherly advice.', [['Kenji', 'm', 's_benkyou_shinasai'], ['Mika', 'f', 's_benkyou_sureba'], ['Kenji', 'm', 's_yasumeba_naoru'], ['Mika', 'f', 's_kotae_kakinasai']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J61, 1)[0]), recallLetter(pick([...J60, ...J61], 1)[0]), writeKana(pick(J61, 1)[0], 'free'),
       spell('kibishii', 'audio'), spell('gaman', 'pic'), spell('hiroimasu', 'audio'),
@@ -3993,7 +3996,7 @@ function chapter98(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shiken', 'read', 'What happened to Mika?', 'She failed the exam', ['She passed easily', 'She missed the exam'])), about('r_shiken', 'read', 'What did the teacher say?', 'Practise more and you’ll be fine', ['Give up', 'Change schools']),
     about('r_shiken', 'hear', 'What will Mika do now?', 'Grit her teeth and keep going', ['Take a break', 'Study another language']),
-    dialogue('At the café.', [['Mika', 'f', 's_benkyou_shita_noni'], ['Aya', 'f', 's_haha_no_youna'], ['Kenji', 'm', 's_yakusoku_shita_noni'], ['Mika', 'f', 's_yume_no_you']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J62, 1)[0]), recallLetter(pick([...J61, ...J62], 1)[0]), writeKana(pick(J62, 1)[0], 'free'),
       spell('hidoi', 'audio'), spell('ninjin', 'pic'), spell('jiyuu', 'audio'),
@@ -4015,7 +4018,7 @@ function chapter99(n: number): Card[] {
     meaningOf(pick(SHIEKI, 1)[0], SHIEKI, 'g:shieki'), meaningOf(pick(NASAI, 1)[0], NASAI, 'g:nasai'), meaningOf(pick(NONI, 1)[0], NONI, 'g:noni'), meaningOf(pick(YOUNA, 1)[0], YOUNA, 'g:noyouna'),
   ];
   if (n === 2) return [
-    dialogue('Old stories.', [['Kenji', 'm', 's_oya_ryuugaku'], ['Aya', 'f', 's_musume_piano_narawaseru'], ['Kenji', 'm', 's_takakunakereba'], ['Mika', 'f', 's_ame_na_noni']]),
+    HEAR,
     practise(buildLine('s_yasumasete_kudasai', SASETE, 'g:shieki2')), buildLine('s_hayaku_nenasai', NASAI, 'g:nasai'), buildLine('s_yasumeba_naoru', BA, 'g:ba'),
     sayIt({ id: 's_musuko_souji_saseta', cue: 'Tell a friend you made your son clean his room.', scene: 'cleaning', text: true, item: 'g:shieki' }),
     sayIt({ id: 's_sewa_sasete', cue: 'Your neighbour is going away. Offer: please let me look after the dog.', scene: 'dog', text: true, item: 'g:shieki2' }),
@@ -4051,7 +4054,7 @@ function chapter100(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shiai', 'read', 'What happened yesterday?', 'A tennis match', ['A football game', 'An exam'])), about('r_shiai', 'read', 'Did Mika win?', 'Yes', ['No', 'It was a draw']),
     about('r_shiai', 'hear', 'What was she made to do every morning?', 'Run at six', ['Clean the courts', 'Swim']),
-    dialogue('After practice.', [['Mika', 'f', 's_hashirasareta'], ['Kenji', 'm', 's_nomasareta'], ['Mika', 'f', 's_makete_mo'], ['Kenji', 'm', 's_hima_demo']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J63, 1)[0]), recallLetter(pick(J63, 1)[0]), writeKana(pick(J63, 1)[0], 'free'),
       spell('shiai', 'pic'), spell('kachimasu', 'audio'), spell('kanashii', 'audio'),
@@ -4073,7 +4076,7 @@ function chapter101(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kimeta', 'read', 'What has Kenji decided?', 'To study abroad next year', ['To change jobs', 'To get married'])), about('r_kimeta', 'read', 'What does he do every month?', 'Saves money', ['Visits his parents', 'Takes a test']),
     about('r_kimeta', 'hear', 'What is sad for him?', 'Leaving his friends', ['Quitting tennis', 'Spending money']),
-    dialogue('Big news.', [['Kenji', 'm', 's_ryuugaku_kotonishita'], ['Mika', 'f', 's_kaisha_yasumu'], ['Kenji', 'm', 's_chokin_shiteiru'], ['Aya', 'f', 's_mainichi_aruku']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J64, 1)[0]), recallLetter(pick([...J63, ...J64], 1)[0]), writeKana(pick(J64, 1)[0], 'free'),
       spell('kimemasu', 'audio'), spell('chokin', 'pic'), spell('wakaremasu', 'audio'),
@@ -4095,7 +4098,7 @@ function chapter102(n: number, base: string[]): Card[] {
   return [
     practise(about('r_uso', 'read', 'What did Aya’s friend do?', 'Lied to her', ['Lent her money', 'Moved away'])), about('r_uso', 'read', 'How long did Aya believe them?', 'Right to the end', ['Only a day', 'Not at all']),
     about('r_uso', 'hear', 'What will Aya do from now on?', 'Think things through herself', ['Stop making friends', 'Ask Kenji first']),
-    dialogue('After work.', [['Aya', 'f', 's_saigo_made'], ['Kenji', 'm', 's_shinu_made'], ['Aya', 'f', 's_tsukurikata'], ['Kenji', 'm', 's_ikikata']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J65, 1)[0]), recallLetter(pick([...J64, ...J65], 1)[0]), writeKana(pick(J65, 1)[0], 'free'),
       spell('uso', 'audio'), spell('yamemasu', 'pic'), spell('tsuzukemasu', 'audio'),
@@ -4117,7 +4120,7 @@ function chapter103(n: number): Card[] {
     meaningOf(pick(SASERARE, 1)[0], SASERARE, 'g:shiekiukemi'), meaningOf(pick(KIMETA, 1)[0], KIMETA, 'g:kotonisuru'), meaningOf(pick(MADE, 1)[0], MADE, 'g:made'), meaningOf(pick(KATA2, 1)[0], KATA2, 'g:kata2'),
   ];
   if (n === 2) return [
-    dialogue('The farewell party.', [['Aya', 'f', 's_souji_saserareta'], ['Kenji', 'm', 's_kau_kotonishita'], ['Mika', 'f', 's_takakutemo'], ['Kenji', 'm', 's_wakaru_made']]),
+    HEAR,
     practise(buildLine('s_yoru_niku_tabenai', KIMETE, 'g:kotonishiteiru')), buildLine('s_makete_mo', TEMO2, 'g:temo2'), buildLine('s_saigo_made', MADE, 'g:made'),
     sayIt({ id: 's_hashirasareta', cue: 'Complain to a friend that the coach made you run every morning.', scene: 'running', text: true, item: 'g:shiekiukemi' }),
     sayIt({ id: 's_takakutemo', cue: 'You have found the perfect coat. Say you will buy it even if it is expensive.', scene: 'shopping', text: true, item: 'g:temo2' }),
@@ -4153,7 +4156,7 @@ function chapter104(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shuukan', 'read', 'Why did Aya start a new habit?', 'She was worried about her health', ['Her doctor told her to', 'She wanted to lose weight'])), about('r_shuukan', 'read', 'What does she try to do?', 'Go to bed early', ['Run every day', 'Eat less']),
     about('r_shuukan', 'hear', 'What can she do now?', 'Get up early', ['Cook well', 'Run fast']),
-    dialogue('Healthy living.', [['Aya', 'f', 's_hayaku_neru_youni'], ['Kenji', 'm', 's_yasai_taberu_youni'], ['Aya', 'f', 's_hashiru_youni'], ['Kenji', 'm', 's_taberareru_youni']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J66, 1)[0]), recallLetter(pick(J66, 1)[0]), writeKana(pick(J66, 1)[0], 'free'),
       spell('kenkou', 'pic'), spell('shuukan', 'audio'), spell('doryoku', 'audio'),
@@ -4175,7 +4178,7 @@ function chapter105(n: number, base: string[]): Card[] {
   return [
     practise(about('r_tenkin', 'read', 'Why is Kenji in Osaka?', 'A job transfer', ['A holiday', 'University'])), about('r_tenkin', 'read', 'What does he do on days off?', 'Nothing but sleep', ['Go sightseeing', 'Study']),
     about('r_tenkin', 'hear', 'What is he about to do?', 'Go for drinks with colleagues', ['Go home', 'Call his mother']),
-    dialogue('New in town.', [['Kenji', 'm', 's_kaetta_tokoro'], ['Mika', 'f', 's_katta_bakari'], ['Kenji', 'm', 's_nete_bakari'], ['Mika', 'f', 's_junbi_tokoro']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J67, 1)[0]), recallLetter(pick([...J66, ...J67], 1)[0]), writeKana(pick(J67, 1)[0], 'free'),
       spell('tenkin', 'audio'), spell('saikin', 'pic'), spell('kyuuni', 'audio'),
@@ -4197,7 +4200,7 @@ function chapter106(n: number, base: string[]): Card[] {
   return [
     practise(about('r_yohou', 'read', 'What will the weather do?', 'Suddenly turn cold', ['Get warmer', 'Stay the same'])), about('r_yohou', 'read', 'What is Mika’s plan?', 'Meet a friend', ['Stay home', 'Go skiing']),
     about('r_yohou', 'hear', 'What will she make sure to do?', 'Wear warm clothes', ['Take an umbrella', 'Leave early']),
-    dialogue('Did you hear?', [['Mika', 'f', 's_nyuusu_niyoruto'], ['Kenji', 'm', 's_ame_rashii'], ['Mika', 'f', 's_tomodachi_niyoruto'], ['Kenji', 'm', 's_harurashii']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J68, 1)[0]), recallLetter(pick([...J67, ...J68], 1)[0]), writeKana(pick(J68, 1)[0], 'free'),
       spell('seikaku', 'audio'), spell('yohou', 'pic'), spell('yotei', 'audio'),
@@ -4219,7 +4222,7 @@ function chapter107(n: number): Card[] {
     meaningOf(pick(YOUNISURU, 1)[0], YOUNISURU, 'g:younisuru'), meaningOf(pick(BAKARI, 1)[0], BAKARI, 'g:bakari'), meaningOf(pick(RASHII, 1)[0], RASHII, 'g:rashii'), meaningOf(pick(NIYORUTO, 1)[0], NIYORUTO, 'g:niyoruto'),
   ];
   if (n === 2) return [
-    dialogue('Three cities, one call.', [['Aya', 'f', 's_hanaseru_youni_natta'], ['Kenji', 'm', 's_tsuita_bakari'], ['Mika', 'f', 's_game_bakari'], ['Kenji', 'm', 's_otokorashii']]),
+    HEAR,
     practise(buildLine('s_okurenai_youni', YOUNISURU, 'g:younisuru')), buildLine('s_kaetta_tokoro', TOKORO, 'g:tokoro'), buildLine('s_ame_rashii', RASHII, 'g:rashii'),
     sayIt({ id: 's_hayaku_neru_youni', cue: 'Explain that you try to go to bed early every night.', scene: 'bed', text: true, item: 'g:younisuru' }),
     sayIt({ id: 's_hashiru_youni', cue: 'Tell a friend you have started running every morning.', scene: 'running', text: true, item: 'g:youninaru' }),
@@ -4255,7 +4258,7 @@ function chapter108(n: number, base: string[]): Card[] {
   return [
     practise(about('r_ryuugaku', 'read', 'Why is Mika saving?', 'To study abroad next year', ['To buy a car', 'To move house'])), about('r_ryuugaku', 'read', 'Why is she tired?', 'Because of overtime', ['Because of exams', 'Because she runs']),
     about('r_ryuugaku', 'hear', 'Who helped her English?', 'Her teacher', ['Kenji', 'Her mother']),
-    dialogue('The big dream.', [['Mika', 'f', 's_ryuugaku_tameni'], ['Kenji', 'm', 's_kenkou_tameni'], ['Mika', 'f', 's_tomodachi_okage'], ['Kenji', 'm', 's_ame_sei']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J69, 1)[0]), recallLetter(pick(J69, 1)[0]), writeKana(pick(J69, 1)[0], 'free'),
       spell('kaigai', 'pic'), spell('ryuugaku', 'audio'), spell('zangyou', 'audio'),
@@ -4277,7 +4280,7 @@ function chapter109(n: number, base: string[]): Card[] {
   return [
     practise(about('r_mensetsu', 'read', 'What happened yesterday?', 'Kenji had an interview', ['Kenji had an exam', 'Kenji moved house'])), about('r_mensetsu', 'read', 'What went wrong?', 'The words wouldn’t come', ['He was late', 'He forgot his CV']),
     about('r_mensetsu', 'hear', 'Where will he work?', 'At a bank', ['At a school', 'At a hotel']),
-    dialogue('Good news.', [['Kenji', 'm', 's_neyou_to_shita'], ['Aya', 'f', 's_kekkon_kotoninatta'], ['Kenji', 'm', 's_tenkin_kotoninatta'], ['Aya', 'f', 's_wasureyou_to']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J70, 1)[0]), recallLetter(pick([...J69, ...J70], 1)[0]), writeKana(pick(J70, 1)[0], 'free'),
       spell('shuushoku', 'audio'), spell('jishin', 'pic'), spell('seikou', 'audio'),
@@ -4299,7 +4302,7 @@ function chapter110(n: number, base: string[]): Card[] {
   return [
     practise(about('r_koukan', 'read', 'Who does Aya teach?', 'An American friend', ['Her brother', 'A class of children'])), about('r_koukan', 'read', 'What does she get in return?', 'English lessons', ['Money', 'Dinner']),
     about('r_koukan', 'hear', 'What couldn’t her friend read at first?', 'Even hiragana', ['Only kanji', 'Katakana']),
-    dialogue('Swap.', [['Aya', 'f', 's_oshieru_kawarini'], ['Kenji', 'm', 's_hiragana_sae'], ['Aya', 'f', 's_jikan_sae'], ['Kenji', 'm', 's_kawarini_iku']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J71, 1)[0]), recallLetter(pick([...J70, ...J71], 1)[0]), writeKana(pick(J71, 1)[0], 'free'),
       spell('keiken', 'audio'), spell('kawari', 'pic'), spell('kaigai', 'audio'),
@@ -4321,7 +4324,7 @@ function chapter111(n: number): Card[] {
     meaningOf(pick(TAMENI, 1)[0], TAMENI, 'g:tameni'), meaningOf(pick(KNARU, 1)[0], KNARU, 'g:kotoninaru'), meaningOf(pick(SAE, 1)[0], SAE, 'g:sae'), meaningOf(pick(KAWARI, 1)[0], KAWARI, 'g:kawarini'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Mika', 'f', 's_kodomo_tameni'], ['Kenji', 'm', 's_kinen_kotoninaru'], ['Aya', 'f', 's_pan_kawarini'], ['Kenji', 'm', 's_zangyou_sei']]),
+    HEAR,
     practise(buildLine('s_kenkou_tameni', TAMENI, 'g:tameni')), buildLine('s_neyou_to_shita', YOUTO, 'g:youtosuru'), buildLine('s_hiragana_sae', SAE, 'g:sae'),
     sayIt({ id: 's_ryuugaku_tameni', cue: 'Explain that you are saving up to study abroad.', scene: 'savings', text: true, item: 'g:tameni' }),
     sayIt({ id: 's_tomodachi_okage', cue: 'Thank your friend: thanks to their help, it was done early.', scene: 'helping', text: true, item: 'g:okagede' }),
@@ -4357,7 +4360,7 @@ function chapter112(n: number, base: string[]): Card[] {
   return [
     practise(about('r_furusato', 'read', 'What happens every time Kenji goes home?', 'The town has changed', ['It rains', 'He gets lost'])), about('r_furusato', 'read', 'What has gone?', 'A shop from his childhood', ['His school', 'The station']),
     about('r_furusato', 'hear', 'Why does he stay in Tokyo?', 'He wants experiences while he’s young', ['His family lives there', 'He likes the food']),
-    dialogue('New Year at home.', [['Kenji', 'm', 's_kuru_tabini'], ['Aya', 'f', 's_atsui_uchini'], ['Kenji', 'm', 's_hanashiteiru_uchini'], ['Aya', 'f', 's_au_tabini']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J72, 1)[0]), recallLetter(pick(J72, 1)[0]), writeKana(pick(J72, 1)[0], 'free'),
       spell('kyoumi', 'audio'), spell('omoide', 'pic'), spell('tokubetsu', 'audio'),
@@ -4379,7 +4382,7 @@ function chapter113(n: number, base: string[]): Card[] {
   return [
     practise(about('r_happyou', 'read', 'What is Mika’s presentation about?', 'Japanese culture', ['Her home town', 'English grammar'])), about('r_happyou', 'read', 'How did her research go?', 'The more she looked, the more interesting it got', ['It was boring', 'She gave up']),
     about('r_happyou', 'hear', 'What else does she want?', 'To hear everyone’s opinions', ['A better grade', 'More time']),
-    dialogue('After class.', [['Mika', 'f', 's_yomeba_hodo'], ['Kenji', 'm', 's_mondai_nitsuite'], ['Mika', 'f', 's_iken_nitsuite'], ['Kenji', 'm', 's_kangaereba_hodo']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J73, 1)[0]), recallLetter(pick([...J72, ...J73], 1)[0]), writeKana(pick(J73, 1)[0], 'free'),
       spell('bunka', 'pic'), spell('iken', 'audio'), spell('kanjimasu', 'audio'),
@@ -4401,7 +4404,7 @@ function chapter114(n: number, base: string[]): Card[] {
   return [
     practise(about('r_jikan', 'read', 'What matters most to the speaker?', 'Time', ['Money', 'Work'])), about('r_jikan', 'read', 'What has increased lately?', 'Work', ['Sleep', 'Free time']),
     about('r_jikan', 'hear', 'What happened yesterday?', 'He fell asleep without eating dinner', ['He missed work', 'He ate out']),
-    dialogue('Work–life balance.', [['Aya', 'f', 's_nihonjin_nitotte'], ['Kenji', 'm', 's_gakusei_nitotte'], ['Aya', 'f', 's_tabezuni'], ['Kenji', 'm', 's_sezuni']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J74, 1)[0]), recallLetter(pick([...J73, ...J74], 1)[0]), writeKana(pick(J74, 1)[0], 'free'),
       spell('fuemasu', 'audio'), spell('herimasu', 'audio'), spell('kurabemasu', 'pic'),
@@ -4423,7 +4426,7 @@ function chapter115(n: number): Card[] {
     meaningOf(pick(UCHINI, 1)[0], UCHINI, 'g:uchini'), meaningOf(pick(HODO, 1)[0], HODO, 'g:bahodo'), meaningOf(pick(TOTTE, 1)[0], TOTTE, 'g:nitotte'), meaningOf(pick(ZUNI, 1)[0], ZUNI, 'g:zuni'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Kenji', 'm', 's_ryokou_tabini'], ['Mika', 'f', 's_kyoto_nitsuite'], ['Kenji', 'm', 's_iwazuni'], ['Aya', 'f', 's_renshuu_hodo']]),
+    HEAR,
     practise(buildLine('s_atsui_uchini', UCHINI, 'g:uchini')), buildLine('s_au_tabini', TABINI, 'g:tabini'), buildLine('s_mondai_nitsuite', TSUITE, 'g:nitsuite'),
     sayIt({ id: 's_hanashiteiru_uchini', cue: 'Explain how you met your best friend: as you talked, you became friends.', scene: 'friends', text: true, item: 'g:uchini' }),
     sayIt({ id: 's_kangaereba_hodo', cue: 'A puzzle is driving you mad. Say the more you think, the less you understand.', scene: 'think', text: true, item: 'g:bahodo' }),
@@ -4459,7 +4462,7 @@ function chapter116(n: number, base: string[]): Card[] {
   return [
     practise(about('r_wake', 'read', 'How has Mika been lately?', 'Not herself', ['Very busy', 'Very happy'])), about('r_wake', 'read', 'Why?', 'She failed an exam', ['She lost her job', 'She was ill']),
     about('r_wake', 'hear', 'Will Mika give up?', 'There’s no way', ['Probably', 'She already has']),
-    dialogue('Talking it through.', [['Aya', 'f', 's_tsukareru_wake'], ['Mika', 'f', 's_wakaru_wake_ga_nai'], ['Kenji', 'm', 's_hontou_hazuganai'], ['Aya', 'f', 's_kagi_hazunanoni']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J75, 1)[0]), recallLetter(pick(J75, 1)[0]), writeKana(pick(J75, 1)[0], 'free'),
       spell('riyuu', 'audio'), spell('hontou', 'pic'), spell('tashika', 'audio'),
@@ -4481,7 +4484,7 @@ function chapter117(n: number, base: string[]): Card[] {
   return [
     practise(about('r_mukashi', 'read', 'Who did Kenji play with?', 'His grandfather', ['His brother', 'His father'])), about('r_mukashi', 'read', 'Where did they play?', 'By the river', ['In the park', 'At school']),
     about('r_mukashi', 'hear', 'What did his grandfather always say?', 'No need to be afraid of failing', ['Study hard', 'Never give up']),
-    dialogue('By the river.', [['Kenji', 'm', 's_asonda_mono'], ['Aya', 'f', 's_taisetsu_ni_suru_mono'], ['Kenji', 'm', 's_isogu_koto_nai'], ['Aya', 'f', 's_shinpai_koto_nai']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J76, 1)[0]), recallLetter(pick([...J75, ...J76], 1)[0]), writeKana(pick(J76, 1)[0], 'free'),
       spell('mukashi', 'pic'), spell('setsumei', 'audio'), spell('rikai', 'audio'),
@@ -4503,7 +4506,7 @@ function chapter118(n: number, base: string[]): Card[] {
   return [
     practise(about('r_himitsu', 'read', 'What was secret?', 'Aya’s birthday party', ['Kenji’s new job', 'Mika’s exam'])), about('r_himitsu', 'read', 'What did Mika do when Aya asked?', 'Pretended not to know', ['Told her everything', 'Changed the subject']),
     about('r_himitsu', 'hear', 'How did they wait?', 'With the lights off', ['Outside', 'With music on']),
-    dialogue('Planning the surprise.', [['Mika', 'f', 's_himitsu_furi'], ['Kenji', 'm', 's_neteiru_furi'], ['Mika', 'f', 's_sono_mama'], ['Kenji', 'm', 's_mado_mama']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J77, 1)[0]), recallLetter(pick([...J76, ...J77], 1)[0]), writeKana(pick(J77, 1)[0], 'free'),
       spell('himitsu', 'audio'), spell('chigaimasu', 'audio'), spell('mukashi', 'pic'),
@@ -4525,7 +4528,7 @@ function chapter119(n: number): Card[] {
     meaningOf(pick(WAKE, 1)[0], WAKE, 'g:wake'), meaningOf(pick(MONO, 1)[0], MONO, 'g:monoda'), meaningOf(pick(MAMA, 1)[0], MAMA, 'g:mama'), meaningOf(pick(FURI, 1)[0], FURI, 'g:furi'),
   ];
   if (n === 2) return [
-    dialogue('After the party.', [['Aya', 'f', 's_shiranai_furi'], ['Kenji', 'm', 's_shiranai_hazuganai'], ['Mika', 'f', 's_setsumei_koto_nai'], ['Kenji', 'm', 's_tsukau_monodewa']]),
+    HEAR,
     practise(buildLine('s_uso_hazuganai', HAZUNAI, 'g:hazuganai')), buildLine('s_isogu_koto_nai', KOTONAI, 'g:kotowanai'), buildLine('s_kutsu_mama', MAMA, 'g:mama'),
     sayIt({ id: 's_tsukareru_wake', cue: 'Your friend walked all day. Say no wonder they are tired.', scene: 'walking', text: true, item: 'g:wake' }),
     sayIt({ id: 's_asonda_mono', cue: 'Show a friend your childhood river. Say you used to play here a lot.', scene: 'river', text: true, item: 'g:monoda' }),
@@ -4561,7 +4564,7 @@ function chapter120(n: number, base: string[]): Card[] {
   return [
     practise(about('r_dengon', 'read', 'Who is the note for?', 'Mika', ['Aya', 'Kenji'])), about('r_dengon', 'read', 'Who phoned?', 'Aya', ['Mika’s mother', 'The boss']),
     about('r_dengon', 'hear', 'What should Mika do?', 'Come early to the meeting', ['Call Aya back', 'Bring the report']),
-    dialogue('Pass it on.', [['Aya', 'f', 's_denwa_youni'], ['Kenji', 'm', 's_wasurenai_youni'], ['Aya', 'f', 's_todoku_youni'], ['Kenji', 'm', 's_hayaku_kuru_youni']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J78, 1)[0]), recallLetter(pick(J78, 1)[0]), writeKana(pick(J78, 1)[0], 'free'),
       spell('todokimasu', 'audio'), spell('tanomimasu', 'pic'), spell('tsutaemasu', 'audio'),
@@ -4583,7 +4586,7 @@ function chapter121(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kaze', 'read', 'How does Aya feel?', 'A bit feverish', ['Fine', 'Very tired'])), about('r_kaze', 'read', 'What was she like as a child?', 'Often ill', ['Very strong', 'Always busy']),
     about('r_kaze', 'hear', 'What did the doctor tell her?', 'Take medicine and sleep well', ['Go to hospital', 'Eat more']),
-    dialogue('Sick day.', [['Aya', 'f', 's_byouki_gachi'], ['Kenji', 'm', 's_wasureppoi'], ['Aya', 'f', 's_kumori_gachi'], ['Kenji', 'm', 's_kodomoppoi']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J79, 1)[0]), recallLetter(pick([...J78, ...J79], 1)[0]), writeKana(pick(J79, 1)[0], 'free'),
       spell('naorimasu', 'audio'), spell('netsu', 'pic'), spell('kusuri', 'audio'),
@@ -4605,7 +4608,7 @@ function chapter122(n: number, base: string[]): Card[] {
   return [
     practise(about('r_tsuideni', 'read', 'Where did Mika drop by?', 'The post office', ['The bank', 'The station'])), about('r_tsuideni', 'read', 'Who did she send a parcel to?', 'Her mother', ['Aya', 'Her brother']),
     about('r_tsuideni', 'hear', 'When will it arrive?', 'By the day after tomorrow', ['Tomorrow', 'Next week']),
-    dialogue('Errands.', [['Mika', 'f', 's_kaimono_tsuideni'], ['Kenji', 'm', 's_sanpo_tsuideni'], ['Mika', 'f', 's_setsumeisho_toori'], ['Kenji', 'm', 's_yotei_doori']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J80, 1)[0]), recallLetter(pick([...J79, ...J80], 1)[0]), writeKana(pick(J80, 1)[0], 'free'),
       spell('chuui', 'audio'), spell('wasuremasu', 'pic'), spell('todokimasu', 'audio'),
@@ -4627,7 +4630,7 @@ function chapter123(n: number): Card[] {
     meaningOf(pick(YOUNI2, 1)[0], YOUNI2, 'g:youni2'), meaningOf(pick(PPOI, 1)[0], PPOI, 'g:ppoi'), meaningOf(pick(TOORI, 1)[0], TOORI, 'g:toori'), meaningOf(pick(TSUIDE, 1)[0], TSUIDE, 'g:tsuideni'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Mika', 'f', 's_tsuideni_onegai'], ['Kenji', 'm', 's_okure_gachi'], ['Aya', 'f', 's_shiroppoi'], ['Kenji', 'm', 's_kikoeru_youni']]),
+    HEAR,
     practise(buildLine('s_wasurenai_youni', YOUNI2, 'g:youni2')), buildLine('s_denwa_youni', YOUNIIU, 'g:youniiu'), buildLine('s_okure_gachi', GACHI, 'g:gachi'),
     sayIt({ id: 's_todoku_youni', cue: 'Tell the post office clerk you’re sending it today so it arrives by tomorrow.', scene: 'postbox', text: true, item: 'g:youni2' }),
     sayIt({ id: 's_hayaku_kuru_youni', cue: 'Explain why you’re up early: you were told to come early tomorrow.', scene: 'clock', text: true, item: 'g:youniiu' }),
@@ -4663,7 +4666,7 @@ function chapter124(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kaigi', 'read', 'What did they discuss?', 'A new plan', ['The budget', 'A new boss'])), about('r_kaigi', 'read', 'Did everyone agree?', 'No, some were against it', ['Yes, everyone', 'Nobody agreed']),
     about('r_kaigi', 'hear', 'What happened during his talk?', 'His phone rang', ['The lights went out', 'Someone left']),
-    dialogue('After the meeting.', [['Kenji', 'm', 's_kaigi_saichuu'], ['Aya', 'f', 's_keikaku_nitaishite'], ['Kenji', 'm', 's_daihyou_toshite'], ['Aya', 'f', 's_hanashi_saichuu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J81, 1)[0]), recallLetter(pick(J81, 1)[0]), writeKana(pick(J81, 1)[0], 'free'),
       spell('giron', 'audio'), spell('daihyou', 'pic'), spell('hantai', 'audio'),
@@ -4685,7 +4688,7 @@ function chapter125(n: number, base: string[]): Card[] {
   return [
     practise(about('r_chigai', 'read', 'What is Aya’s brother like?', 'Serious', ['Lazy', 'Funny'])), about('r_chigai', 'read', 'What is Aya like?', 'Laid-back', ['Serious', 'Shy']),
     about('r_chigai', 'hear', 'Why is the world interesting, says Aya?', 'There are all kinds of people', ['There is a lot to see', 'People are kind']),
-    dialogue('Brothers and sisters.', [['Aya', 'f', 's_ani_nitaishite'], ['Kenji', 'm', 's_hito_niyotte'], ['Aya', 'f', 's_kuni_niyotte'], ['Kenji', 'm', 's_sensei_nitaishite']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J82, 1)[0]), recallLetter(pick([...J81, ...J82], 1)[0]), writeKana(pick(J82, 1)[0], 'free'),
       spell('tatoeba', 'audio'), spell('shurui', 'pic'), spell('sansei', 'audio'),
@@ -4707,7 +4710,7 @@ function chapter126(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kaimono', 'read', 'What did Mika buy?', 'Clothes', ['Shoes', 'Food'])), about('r_kaimono', 'read', 'What was the shop like?', 'So crowded you could barely walk', ['Empty', 'Closed']),
     about('r_kaimono', 'hear', 'Why were the clothes cheap?', 'They were discounted', ['They were old', 'They were second-hand']),
-    dialogue('At the sale.', [['Mika', 'f', 's_yasui_warini'], ['Kenji', 'm', 's_toshi_warini'], ['Mika', 'f', 's_nakitai_kurai'], ['Kenji', 'm', 's_gofun_kurai']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J83, 1)[0]), recallLetter(pick([...J82, ...J83], 1)[0]), writeKana(pick(J83, 1)[0], 'free'),
       spell('waribiki', 'audio'), spell('teido', 'pic'), spell('shurui', 'audio'),
@@ -4729,7 +4732,7 @@ function chapter127(n: number): Card[] {
     meaningOf(pick(SAICHUU, 1)[0], SAICHUU, 'g:saichuu'), meaningOf(pick(TAISHITE, 1)[0], TAISHITE, 'g:nitaishite'), meaningOf(pick(WARINI, 1)[0], WARINI, 'g:warini'), meaningOf(pick(KURAI, 1)[0], KURAI, 'g:kurai'),
   ];
   if (n === 2) return [
-    dialogue('Comparing notes.', [['Mika', 'f', 's_hajimete_warini'], ['Kenji', 'm', 's_shumi_toshite'], ['Aya', 'f', 's_kaiwa_kurai'], ['Kenji', 'm', 's_ryuugakusei_toshite']]),
+    HEAR,
     practise(buildLine('s_kaigi_saichuu', SAICHUU, 'g:saichuu')), buildLine('s_keikaku_nitaishite', TAISHITE, 'g:nitaishite'), buildLine('s_kuni_niyotte', NIYOTTE, 'g:niyotte'),
     sayIt({ id: 's_daihyou_toshite', cue: 'Introduce yourself at the meeting: you are presenting as the class representative.', scene: 'meeting', text: true, item: 'g:toshite' }),
     sayIt({ id: 's_sensei_nitaishite', cue: 'A classmate talks back to the teacher. Say that’s rude towards the teacher.', scene: 'classroom', text: true, item: 'g:nitaishite' }),
@@ -4765,7 +4768,7 @@ function chapter128(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shiaibi', 'read', 'How did Kenji feel as the day came closer?', 'Nervous', ['Excited', 'Bored'])), about('r_shiaibi', 'read', 'What happened as he left home?', 'It started to rain', ['He fell over', 'His phone rang']),
     about('r_shiaibi', 'hear', 'How did he feel when they won?', 'Surprised, then delighted', ['Tired', 'Nothing special']),
-    dialogue('Before the match.', [['Kenji', 'm', 's_hi_nitsurete'], ['Aya', 'f', 's_yorokobu_chigainai'], ['Kenji', 'm', 's_okita_totanni'], ['Aya', 'f', 's_deta_totanni']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J84, 1)[0]), recallLetter(pick(J84, 1)[0]), writeKana(pick(J84, 1)[0], 'free'),
       spell('kowai', 'audio'), spell('odorokimasu', 'pic'), spell('yorokobimasu', 'audio'),
@@ -4787,7 +4790,7 @@ function chapter129(n: number, base: string[]): Card[] {
   return [
     practise(about('r_make', 'read', 'Did Aya’s team win?', 'No, they lost', ['Yes', 'It was a draw'])), about('r_make', 'read', 'Why did Aya want to cry?', 'She thought it was her fault', ['She was hurt', 'She was tired']),
     about('r_make', 'hear', 'What did the coach say?', 'Everyone must have been tired; it’s nobody’s fault', ['Aya should practise more', 'They will win next time']),
-    dialogue('After the loss.', [['Aya', 'f', 's_watashi_no_seide'], ['Kenji', 'm', 's_tsukarete_chigainai'], ['Aya', 'f', 's_kaze_no_seide'], ['Kenji', 'm', 's_ame_no_seide']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J85, 1)[0]), recallLetter(pick([...J84, ...J85], 1)[0]), writeKana(pick(J85, 1)[0], 'free'),
       spell('zannen', 'audio'), spell('nigate', 'pic'), spell('tsukaremasu', 'audio'),
@@ -4809,7 +4812,7 @@ function chapter130(n: number, base: string[]): Card[] {
   return [
     practise(about('r_mirai', 'read', 'What can’t you change, says Mika?', 'The past', ['The future', 'Other people'])), about('r_mirai', 'read', 'What is Mika dying to do?', 'Play in next year’s match', ['Watch the match', 'Become a coach']),
     about('r_mirai', 'hear', 'Will she give up?', 'No, she can’t now', ['Maybe', 'Yes']),
-    dialogue('Next year.', [['Mika', 'f', 's_akirameru_wakeni'], ['Kenji', 'm', 's_yasumu_wakeni'], ['Mika', 'f', 's_ureshikute_tamaranai'], ['Kenji', 'm', 's_aitakute_tamaranai']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J86, 1)[0]), recallLetter(pick([...J85, ...J86], 1)[0]), writeKana(pick(J86, 1)[0], 'free'),
       spell('mirai', 'audio'), spell('kako', 'pic'), spell('kowai', 'audio'),
@@ -4831,7 +4834,7 @@ function chapter131(n: number): Card[] {
     meaningOf(pick(TSURETE, 1)[0], TSURETE, 'g:nitsurete'), meaningOf(pick(SEIDE, 1)[0], SEIDE, 'g:seide'), meaningOf(pick(WAKENI, 1)[0], WAKENI, 'g:wakeniwaikanai'), meaningOf(pick(TAMARANAI, 1)[0], TAMARANAI, 'g:tetamaranai'),
   ];
   if (n === 2) return [
-    dialogue('The season ends.', [['Kenji', 'm', 's_toshi_nitsurete'], ['Aya', 'f', 's_nesugita_seide'], ['Mika', 'f', 's_iwanai_wakeni'], ['Kenji', 'm', 's_kekka_tamaranai']]),
+    HEAR,
     practise(buildLine('s_deta_totanni', TOTAN, 'g:totanni')), buildLine('s_tsukarete_chigainai', CHIGAINAI, 'g:nichigainai'), buildLine('s_yoru_nitsurete', TSURETE, 'g:nitsurete'),
     sayIt({ id: 's_hi_nitsurete', cue: 'Your exam is next week. Say that as the day draws near, you’re getting nervous.', scene: 'exam', text: true, item: 'g:nitsurete' }),
     sayIt({ id: 's_ame_no_seide', cue: 'Tell your friend the match was called off because of the rain.', scene: 'rain', text: true, item: 'g:seide' }),
@@ -4867,7 +4870,7 @@ function chapter132(n: number, base: string[]): Card[] {
   return [
     practise(about('r_chousa', 'read', 'What did Kenji research?', 'The town’s environment', ['Japanese history', 'Train times'])), about('r_chousa', 'read', 'What has increased?', 'Cars', ['Rubbish', 'Trees']),
     about('r_chousa', 'hear', 'What will he do next week?', 'Make handouts and present', ['Go on a trip', 'Take an exam']),
-    dialogue('Before the presentation.', [['Kenji', 'm', 's_kankyou_nikanshite'], ['Aya', 'f', 's_toukyou_nikurabete'], ['Kenji', 'm', 's_shiken_nikanshite'], ['Aya', 'f', 's_mae_nikurabete']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J87, 1)[0]), recallLetter(pick(J87, 1)[0]), writeKana(pick(J87, 1)[0], 'free'),
       spell('chousa', 'audio'), spell('kankyou', 'pic'), spell('shiryou', 'audio'),
@@ -4889,7 +4892,7 @@ function chapter133(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kagi', 'read', 'What did Aya wonder?', 'Whether she had locked the door', ['Where her phone was', 'What time it was'])), about('r_kagi', 'read', 'Was the door locked?', 'Yes', ['No', 'She couldn’t tell']),
     about('r_kagi', 'hear', 'Where did she go afterwards?', 'Back to the station', ['To work', 'Home to bed']),
-    dialogue('Running late.', [['Aya', 'f', 's_kagi_kaketakke'], ['Kenji', 'm', 's_itta_kke'], ['Aya', 'f', 's_shiken_itsudakke'], ['Kenji', 'm', 's_nanimo_kanoyouni']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J88, 1)[0]), recallLetter(pick([...J87, ...J88], 1)[0]), writeKana(pick(J88, 1)[0], 'free'),
       spell('modorimasu', 'audio'), spell('kaeshimasu', 'pic'), spell('yogoremasu', 'audio'),
@@ -4911,7 +4914,7 @@ function chapter134(n: number, base: string[]): Card[] {
   return [
     practise(about('r_denki', 'read', 'What had been left on?', 'The lights', ['The TV', 'The heater'])), about('r_denki', 'read', 'What else was left open?', 'The window', ['The door', 'The fridge']),
     about('r_denki', 'hear', 'How does Mika feel about it now?', 'It can’t be helped', ['Furious', 'She hasn’t noticed']),
-    dialogue('Home again.', [['Mika', 'f', 's_mado_akeppanashi'], ['Kenji', 'm', 's_mizu_dashippanashi'], ['Mika', 'f', 's_shikata_ga_nai'], ['Kenji', 'm', 's_iiyou_ga_nai']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J89, 1)[0]), recallLetter(pick([...J88, ...J89], 1)[0]), writeKana(pick(J89, 1)[0], 'free'),
       spell('shikata', 'audio'), spell('mado', 'pic'), spell('kankyou', 'audio'),
@@ -4933,7 +4936,7 @@ function chapter135(n: number): Card[] {
     meaningOf(pick(KANSHITE, 1)[0], KANSHITE, 'g:nikanshite'), meaningOf(pick(KKE, 1)[0], KKE, 'g:kke'), meaningOf(pick(PPANASHI, 1)[0], PPANASHI, 'g:ppanashi'), meaningOf(pick(YOUGANAI, 1)[0], YOUGANAI, 'g:youganai'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Kenji', 'm', 's_rekishi_nikanshite'], ['Aya', 'f', 's_haru_kanoyouni'], ['Mika', 'f', 's_renraku_youganai'], ['Kenji', 'm', 's_kyonen_nikurabete']]),
+    HEAR,
     practise(buildLine('s_kankyou_nikanshite', KANSHITE, 'g:nikanshite')), buildLine('s_kagi_kaketakke', KKE, 'g:kke'), buildLine('s_mado_akeppanashi', PPANASHI, 'g:ppanashi'),
     sayIt({ id: 's_toukyou_nikurabete', cue: 'A visitor asks about your town. Say that compared with Tokyo, it’s quiet here.', scene: 'town', text: true, item: 'g:nikurabete' }),
     sayIt({ id: 's_shiken_itsudakke', cue: 'Ask your classmate casually: when was the exam again?', scene: 'calendar', text: true, item: 'g:kke' }),
@@ -4969,7 +4972,7 @@ function chapter136(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shinsha', 'read', 'Since when has Mika worked there?', 'April', ['January', 'Last year'])), about('r_shinsha', 'read', 'What time does she come in?', 'Eight', ['Nine', 'Seven']),
     about('r_shinsha', 'hear', 'How does she feel about the job now?', 'It’s becoming fun', ['It’s too hard', 'She wants to quit']),
-    dialogue('The first week.', [['Mika', 'f', 's_shachou_wohajime'], ['Kenji', 'm', 's_setsumei_nishitagatte'], ['Mika', 'f', 's_kisoku_nishitagatte'], ['Kenji', 'm', 's_sushi_wohajime']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J90, 1)[0]), recallLetter(pick(J90, 1)[0]), writeKana(pick(J90, 1)[0], 'free'),
       spell('kisoku', 'audio'), spell('senpai', 'pic'), spell('shitagaimasu', 'audio'),
@@ -4991,7 +4994,7 @@ function chapter137(n: number, base: string[]): Card[] {
   return [
     practise(about('r_senpai', 'read', 'Who did Mika ask?', 'Her senior', ['Her mother', 'The president'])), about('r_senpai', 'read', 'What was the advice?', 'Practise every day', ['Read more', 'Rest more']),
     about('r_senpai', 'hear', 'What does Mika say about learning the skills?', 'It’s hard, but she’ll do her best', ['It’s easy', 'She’ll give up']),
-    dialogue('Over lunch.', [['Mika', 'f', 's_wakaranai_koto'], ['Kenji', 'm', 's_mainichi_kotoda'], ['Mika', 'f', 's_taberarenai_koto'], ['Kenji', 'm', 's_shinpai_shinai_kotoda']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J91, 1)[0]), recallLetter(pick([...J90, ...J91], 1)[0]), writeKana(pick(J91, 1)[0], 'free'),
       spell('gijutsu', 'audio'), spell('naremasu', 'pic'), spell('senpai', 'audio'),
@@ -5013,7 +5016,7 @@ function chapter138(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kokyou', 'read', 'How is life in Tokyo, says Aya?', 'Both fun and hard', ['Only fun', 'Only hard'])), about('r_kokyou', 'read', 'Who is Aya worried about?', 'Her mother', ['Her brother', 'Kenji']),
     about('r_kokyou', 'hear', 'When will she go home?', 'The summer holidays', ['New Year', 'Next week']),
-    dialogue('Thinking of home.', [['Aya', 'f', 's_kokyou_naranai'], ['Kenji', 'm', 's_ii_toki_mo'], ['Aya', 'f', 's_haha_shinpai_naranai'], ['Kenji', 'm', 's_kuyashikute_naranai']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J92, 1)[0]), recallLetter(pick([...J91, ...J92], 1)[0]), writeKana(pick(J92, 1)[0], 'free'),
       spell('kokyou', 'audio'), spell('natsukashii', 'pic'), spell('kisoku', 'audio'),
@@ -5035,7 +5038,7 @@ function chapter139(n: number): Card[] {
     meaningOf(pick(SHITAGA, 1)[0], SHITAGA, 'g:nishitagatte'), meaningOf(pick(MOBAMO, 1)[0], MOBAMO, 'g:mobamo'), meaningOf(pick(KOTODA, 1)[0], KOTODA, 'g:kotoda'), meaningOf(pick(NARANAI, 1)[0], NARANAI, 'g:tenaranai'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Mika', 'f', 's_kazoku_wohajime'], ['Kenji', 'm', 's_ikenai_koto'], ['Aya', 'f', 's_ame_mo_fureba'], ['Kenji', 'm', 's_kiku_kotoda']]),
+    HEAR,
     practise(buildLine('s_kisoku_nishitagatte', SHITAGA, 'g:nishitagatte')), buildLine('s_toukyou_wohajime', HAJIME, 'g:wohajime'), buildLine('s_wakaranai_koto', NAIKOTO, 'g:naikotowanai'),
     sayIt({ id: 's_shachou_wohajime', cue: 'Report on the launch party: everyone, starting with the president, was delighted.', scene: 'party', text: true, item: 'g:wohajime' }),
     sayIt({ id: 's_ii_toki_mo', cue: 'Comfort a friend: in life there are good times and bad times.', scene: 'friends', text: true, item: 'g:mobamo' }),
@@ -5071,7 +5074,7 @@ function chapter140(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kankou', 'read', 'Where did Kenji go?', 'Kyoto', ['Osaka', 'Tokyo'])), about('r_kankou', 'read', 'What else is good in Kyoto, besides history?', 'The food', ['The weather', 'The shops']),
     about('r_kankou', 'hear', 'Were there many tourists?', 'Yes, as you’d expect', ['No, it was quiet', 'Only a few']),
-    dialogue('Back from Kyoto.', [['Kenji', 'm', 's_yasui_bakarika'], ['Aya', 'f', 's_benri_ueni'], ['Kenji', 'm', 's_takai_ueni'], ['Aya', 'f', 's_ame_bakarika']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J93, 1)[0]), recallLetter(pick(J93, 1)[0]), writeKana(pick(J93, 1)[0], 'free'),
       spell('kankou', 'audio'), spell('rekishi', 'pic'), spell('kankou', 'pic'),
@@ -5093,7 +5096,7 @@ function chapter141(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kokusai', 'read', 'Why is the town called international?', 'Many foreigners live there', ['It has an airport', 'It is very big'])), about('r_kokusai', 'read', 'What is connected to the world?', 'The economy and politics', ['The trains', 'The schools']),
     about('r_kokusai', 'hear', 'Can everyone in the town speak English?', 'Not necessarily', ['Yes', 'Nobody can']),
-    dialogue('Aya’s essay.', [['Aya', 'f', 's_gaikokujin_kotokara'], ['Kenji', 'm', 's_ryuugaku_dakeatte'], ['Aya', 'f', 's_katachi_kotokara'], ['Kenji', 'm', 's_yuumei_dakeatte']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J94, 1)[0]), recallLetter(pick([...J93, ...J94], 1)[0]), writeKana(pick(J94, 1)[0], 'free'),
       spell('kokusai', 'audio'), spell('keizai', 'pic'), spell('seiji', 'audio'),
@@ -5115,7 +5118,7 @@ function chapter142(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kikai', 'read', 'What did Mika buy?', 'A new machine', ['A new phone', 'A new car'])), about('r_kikai', 'read', 'Is it easy to use?', 'Not really', ['Very easy', 'She hasn’t tried']),
     about('r_kikai', 'hear', 'How long did the manual take?', 'Two hours', ['Ten minutes', 'All day']),
-    dialogue('The coffee machine.', [['Mika', 'f', 's_takai_karatoitte'], ['Kenji', 'm', 's_sensei_kagiranai'], ['Mika', 'f', 's_shippai_karatoitte'], ['Kenji', 'm', 's_kanemochi_kagiranai']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J95, 1)[0]), recallLetter(pick([...J94, ...J95], 1)[0]), writeKana(pick(J95, 1)[0], 'free'),
       spell('kikai', 'audio'), spell('kagirimasu', 'pic'), spell('kokusai', 'audio'),
@@ -5137,7 +5140,7 @@ function chapter143(n: number): Card[] {
     meaningOf(pick(BAKARIKA, 1)[0], BAKARIKA, 'g:bakarika'), meaningOf(pick(KOTOKARA, 1)[0], KOTOKARA, 'g:kotokara'), meaningOf(pick(KARATO, 1)[0], KARATO, 'g:karatoitte'), meaningOf(pick(KAGIRANAI, 1)[0], KAGIRANAI, 'g:towakagiranai'),
   ];
   if (n === 2) return [
-    dialogue('Comparing notes.', [['Kenji', 'm', 's_okureta_bakarika'], ['Aya', 'f', 's_denki_kotokara'], ['Mika', 'f', 's_minna_kagiranai'], ['Kenji', 'm', 's_takai_dakeatte']]),
+    HEAR,
     practise(buildLine('s_yasui_bakarika', BAKARIKA, 'g:bakarika')), buildLine('s_takai_ueni', UENI, 'g:ueni'), buildLine('s_yuumei_dakeatte', DAKEATTE, 'g:dakeatte'),
     sayIt({ id: 's_benri_ueni', cue: 'A friend is thinking of moving to your town. Say it’s convenient, and pretty as well.', scene: 'town', text: true, item: 'g:ueni' }),
     sayIt({ id: 's_gaikokujin_kotokara', cue: 'Explain to a visitor: because there are many foreigners, it’s called an international town.', scene: 'international', text: true, item: 'g:kotokara' }),
@@ -5173,7 +5176,7 @@ function chapter144(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kyouto', 'read', 'Why did Aya move to Kyoto?', 'For a job', ['To study', 'For family'])), about('r_kyouto', 'read', 'How has Kyoto changed?', 'With the times', ['Not at all', 'It got smaller']),
     about('r_kyouto', 'hear', 'How does Aya feel now?', 'She’s enjoying it', ['Still lonely', 'Homesick']),
-    dialogue('First week in Kyoto.', [['Aya', 'f', 's_shuushoku_kikkake'], ['Kenji', 'm', 's_ryokou_kikkake'], ['Aya', 'f', 's_kazoku_totomoni'], ['Kenji', 'm', 's_haru_totomoni']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J96, 1)[0]), recallLetter(pick(J96, 1)[0]), writeKana(pick(J96, 1)[0], 'free'),
       spell('kyouto', 'audio'), spell('kikkake', 'pic'), spell('machi', 'audio'),
@@ -5195,7 +5198,7 @@ function chapter145(n: number, base: string[]): Card[] {
   return [
     practise(about('r_hikkoshibi', 'read', 'What was the weather on moving day?', 'Rain', ['Snow', 'Sunny'])), about('r_hikkoshibi', 'read', 'Who came to help?', 'Aya’s friends', ['Her mother', 'Nobody']),
     about('r_hikkoshibi', 'hear', 'What could Aya see from the window?', 'The lights of the town', ['The sea', 'A temple']),
-    dialogue('After the move.', [['Aya', 'f', 's_hikkoshita_monono'], ['Kenji', 'm', 's_ame_kakawarazu'], ['Aya', 'f', 's_katta_monono'], ['Kenji', 'm', 's_byouki_kakawarazu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J97, 1)[0]), recallLetter(pick([...J96, ...J97], 1)[0]), writeKana(pick(J97, 1)[0], 'free'),
       spell('hikari', 'audio'), spell('hikkoshimasu', 'pic'), spell('kaerimasu', 'audio'),
@@ -5217,7 +5220,7 @@ function chapter146(n: number, base: string[]): Card[] {
   return [
     practise(about('r_renshuu', 'read', 'What does Kenji practise?', 'The guitar', ['The piano', 'Singing'])), about('r_renshuu', 'read', 'Why is he busy?', 'Work and practice', ['Two jobs', 'Studying']),
     about('r_renshuu', 'hear', 'Why can’t he stop playing?', 'He loves music', ['He has a concert', 'His teacher says so']),
-    dialogue('Late-night guitar.', [['Kenji', 'm', 's_iwanai_irarenai'], ['Mika', 'f', 's_eigo_kuwaete'], ['Kenji', 'm', 's_tabenai_irarenai'], ['Mika', 'f', 's_ame_kuwaete']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J98, 1)[0]), recallLetter(pick([...J97, ...J98], 1)[0]), writeKana(pick(J98, 1)[0], 'free'),
       spell('renshuu', 'audio'), spell('kuwaemasu', 'pic'), spell('keshimasu', 'audio'),
@@ -5239,7 +5242,7 @@ function chapter147(n: number): Card[] {
     meaningOf(pick(KIKKAKE, 1)[0], KIKKAKE, 'g:wokikkakeni'), meaningOf(pick(MONONO, 1)[0], MONONO, 'g:monono'), meaningOf(pick(IRARENAI, 1)[0], IRARENAI, 'g:naidewairarenai'), meaningOf(pick(KUWAETE, 1)[0], KUWAETE, 'g:nikuwaete'),
   ];
   if (n === 2) return [
-    dialogue('A video call.', [['Aya', 'f', 's_toshi_totomoni'], ['Kenji', 'm', 's_wakatte_monono'], ['Mika', 'f', 's_kyuuryou_kuwaete'], ['Kenji', 'm', 's_shinpai_irarenai']]),
+    HEAR,
     practise(buildLine('s_shuushoku_kikkake', KIKKAKE, 'g:wokikkakeni')), buildLine('s_ame_kakawarazu', KAKAWARAZU, 'g:nimokakawarazu'), buildLine('s_warawanai_irarenai', IRARENAI, 'g:naidewairarenai'),
     sayIt({ id: 's_kazoku_totomoni', cue: 'Introduce yourself at a neighbourhood meeting: you live in Kyoto with your family.', scene: 'family', text: true, item: 'g:totomoni' }),
     sayIt({ id: 's_hikkoshita_monono', cue: 'Admit to your mother: you’ve moved, but you don’t have any friends yet.', scene: 'moving', text: true, item: 'g:monono' }),
@@ -5275,7 +5278,7 @@ function chapter148(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shigoto', 'read', 'What does Kenji think you should have at work?', 'Responsibility', ['Fun', 'Free time'])), about('r_shigoto', 'read', 'Does he work weekends?', 'Sometimes', ['Never', 'Every weekend']),
     about('r_shigoto', 'hear', 'What does he do when he should rest?', 'Rests properly', ['Keeps working', 'Goes out']),
-    dialogue('The new team.', [['Kenji', 'm', 's_mamoru_beki'], ['Aya', 'f', 's_eigo_wamochiron'], ['Kenji', 'm', 's_sekinin_beki'], ['Aya', 'f', 's_kodomo_wamochiron']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J99, 1)[0]), recallLetter(pick(J99, 1)[0]), writeKana(pick(J99, 1)[0], 'free'),
       spell('sekinin', 'audio'), spell('jouhou', 'pic'), spell('shigoto', 'audio'),
@@ -5297,7 +5300,7 @@ function chapter149(n: number, base: string[]): Card[] {
   return [
     practise(about('r_semaiheya', 'read', 'What is Mika’s new room like?', 'Very cramped', ['Big', 'Old'])), about('r_semaiheya', 'read', 'What does she compare it to?', 'A box', ['A cupboard', 'A train']),
     about('r_semaiheya', 'hear', 'Why is she in a good mood?', 'It’s five minutes from the station', ['It’s cheap', 'It’s quiet']),
-    dialogue('The tiny flat.', [['Mika', 'f', 's_heya_toittemo'], ['Kenji', 'm', 's_samui_toiuyori'], ['Mika', 'f', 's_heya_toiuyori'], ['Kenji', 'm', 's_ryokou_toittemo']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J100, 1)[0]), recallLetter(pick([...J99, ...J100], 1)[0]), writeKana(pick(J100, 1)[0], 'free'),
       spell('semai', 'audio'), spell('kibun', 'pic'), spell('heya', 'audio'),
@@ -5319,7 +5322,7 @@ function chapter150(n: number, base: string[]): Card[] {
   return [
     practise(about('r_tsuukin', 'read', 'How does Aya get to work?', 'By bicycle, every other day', ['By train', 'On foot every day'])), about('r_tsuukin', 'read', 'Who told her the news?', 'Her senior', ['Her manager', 'Kenji']),
     about('r_tsuukin', 'hear', 'What will start next month?', 'A new bus', ['A new train', 'A new job']),
-    dialogue('Office rumours.', [['Aya', 'f', 's_kaigai_kotoda'], ['Kenji', 'm', 's_kekkon_kotoda'], ['Aya', 'f', 's_ichinichi_okini'], ['Kenji', 'm', 's_gofun_okini']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J101, 1)[0]), recallLetter(pick([...J100, ...J101], 1)[0]), writeKana(pick(J101, 1)[0], 'free'),
       spell('tsuukin', 'audio'), spell('buchou', 'pic'), spell('yume', 'audio'),
@@ -5341,7 +5344,7 @@ function chapter151(n: number): Card[] {
     meaningOf(pick(BEKI, 1)[0], BEKI, 'g:beki'), meaningOf(pick(TOIUYORI, 1)[0], TOIUYORI, 'g:toiuyori'), meaningOf(pick(OKINI, 1)[0], OKINI, 'g:okini'), meaningOf(pick(TOIUKOTO, 1)[0], TOIUKOTO, 'g:toiukotoda'),
   ];
   if (n === 2) return [
-    dialogue('Weekend catch-up.', [['Mika', 'f', 's_ryouri_toittemo'], ['Kenji', 'm', 's_aji_wamochiron'], ['Aya', 'f', 's_isshuukan_okini'], ['Kenji', 'm', 's_iu_beki_dewa']]),
+    HEAR,
     practise(buildLine('s_mamoru_beki', BEKI, 'g:beki')), buildLine('s_eigo_wamochiron', MOCHIRON, 'g:wamochiron'), buildLine('s_heya_toittemo', TOITTEMO, 'g:toittemo'),
     sayIt({ id: 's_sekinin_beki', cue: 'Advise a new colleague: you should take responsibility for your own work.', scene: 'responsibility', text: true, item: 'g:beki' }),
     sayIt({ id: 's_heya_toiuyori', cue: 'Show a friend your tiny new flat. Say it’s less a room than a box.', scene: 'cramped', text: true, item: 'g:toiuyori' }),
@@ -5377,7 +5380,7 @@ function chapter152(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kenji_happyou', 'read', 'What does Kenji have next week?', 'An important presentation', ['A holiday', 'An exam'])), about('r_kenji_happyou', 'read', 'Who laughs at him?', 'His younger brother', ['His manager', 'Aya']),
     about('r_kenji_happyou', 'hear', 'What is Kenji doing about it?', 'Preparing properly', ['Nothing', 'Asking for help']),
-    dialogue('Brothers.', [['Kenji', 'm', 's_shinpai_shouganai'], ['Aya', 'f', 's_heta_kuseni'], ['Kenji', 'm', 's_atsukute_shouganai'], ['Aya', 'f', 's_iya_kuseni']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J102, 1)[0]), recallLetter(pick(J102, 1)[0]), writeKana(pick(J102, 1)[0], 'free'),
       spell('shirimasu', 'audio'), spell('happyou', 'pic'), spell('shigoto', 'audio'),
@@ -5399,7 +5402,7 @@ function chapter153(n: number, base: string[]): Card[] {
   return [
     practise(about('r_tenrankai', 'read', 'Whose exhibition was it?', 'Her friend’s', ['Her own', 'A famous artist’s'])), about('r_tenrankai', 'read', 'How did she feel?', 'So moved she nearly cried', ['Bored', 'Angry']),
     about('r_tenrankai', 'hear', 'Why didn’t she read on the way home?', 'She was too sleepy', ['She forgot her book', 'The train was full']),
-    dialogue('After the gallery.', [['Aya', 'f', 's_naku_hodo'], ['Kenji', 'm', 's_shinu_hodo'], ['Aya', 'f', 's_tabekake'], ['Kenji', 'm', 's_kakikake']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J103, 1)[0]), recallLetter(pick([...J102, ...J103], 1)[0]), writeKana(pick(J103, 1)[0], 'free'),
       spell('tenrankai', 'audio'), spell('sakuhin', 'pic'), spell('bangou', 'audio'),
@@ -5421,7 +5424,7 @@ function chapter154(n: number, base: string[]): Card[] {
   return [
     practise(about('r_katazuke', 'read', 'What was Mika’s room like?', 'Full of rubbish', ['Very clean', 'Empty'])), about('r_katazuke', 'read', 'What is her excuse?', 'She was busy', ['She was ill', 'She was away']),
     about('r_katazuke', 'hear', 'What will she fix?', 'A broken chair', ['A door', 'A window']),
-    dialogue('The big tidy.', [['Mika', 'f', 's_machigai_darake'], ['Kenji', 'm', 's_doro_darake'], ['Mika', 'f', 's_takai_toshitemo'], ['Kenji', 'm', 's_isoida_toshitemo']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J104, 1)[0]), recallLetter(pick([...J103, ...J104], 1)[0]), writeKana(pick(J104, 1)[0], 'free'),
       spell('gomi', 'audio'), spell('hikui', 'pic'), spell('naoshimasu', 'audio'),
@@ -5443,7 +5446,7 @@ function chapter155(n: number): Card[] {
     meaningOf(pick(KUSENI, 1)[0], KUSENI, 'g:kuseni'), meaningOf(pick(HODO2, 1)[0], HODO2, 'g:hodo'), meaningOf(pick(DARAKE, 1)[0], DARAKE, 'g:darake'), meaningOf(pick(TOSHITEMO, 1)[0], TOSHITEMO, 'g:toshitemo'),
   ];
   if (n === 2) return [
-    dialogue('Sunday evening.', [['Mika', 'f', 's_kizu_darake'], ['Kenji', 'm', 's_kodomo_kuseni'], ['Aya', 'f', 's_iikakete'], ['Kenji', 'm', 's_nemukute_shouganai']]),
+    HEAR,
     practise(buildLine('s_naku_hodo', HODO2, 'g:hodo')), buildLine('s_yomikake', KAKE, 'g:kake'), buildLine('s_gomi_darake', DARAKE, 'g:darake'),
     sayIt({ id: 's_iya_kuseni', cue: 'Tease a friend who said they hated karaoke, then sang all night: you said you didn’t want to, yet you looked like you were enjoying it.', scene: 'karaoke', text: true, item: 'g:kuseni' }),
     sayIt({ id: 's_shinpai_shouganai', cue: 'Tell a friend you can’t stop worrying about your presentation.', scene: 'presentation', text: true, item: 'g:teshouganai' }),
@@ -5479,7 +5482,7 @@ function chapter156(n: number, base: string[]): Card[] {
   return [
     practise(about('r_marason', 'read', 'Was this Kenji’s first marathon?', 'Yes', ['No, his second', 'No, his tenth'])), about('r_marason', 'read', 'Did he want to stop?', 'Yes, halfway', ['No, never', 'Yes, at the start']),
     about('r_marason', 'hear', 'Who was waiting at the finish?', 'His family', ['His manager', 'Nobody']),
-    dialogue('After the race.', [['Kenji', 'm', 's_chikara_dashikiru'], ['Aya', 'f', 's_tabekirenai'], ['Kenji', 'm', 's_zannen_kotoni'], ['Aya', 'f', 's_fushigi_kotoni']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J105, 1)[0]), recallLetter(pick(J105, 1)[0]), writeKana(pick(J105, 1)[0], 'free'),
       spell('marason', 'audio'), spell('takarakuji', 'pic'), spell('hiru', 'audio'),
@@ -5501,7 +5504,7 @@ function chapter157(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shuuden', 'read', 'Why did Mika miss the last train?', 'She drank too much with friends', ['She was working late', 'The train was cancelled'])), about('r_shuuden', 'read', 'Why didn’t she take a taxi?', 'It was too expensive', ['There weren’t any', 'She forgot']),
     about('r_shuuden', 'hear', 'How long did she walk?', 'An hour', ['Ten minutes', 'All day']),
-    dialogue('The morning after.', [['Mika', 'f', 's_matsu_hokanai'], ['Kenji', 'm', 's_komu_nikakete'], ['Mika', 'f', 's_tsuyu_nikakete'], ['Kenji', 'm', 's_akirameru_hokanai']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J106, 1)[0]), recallLetter(pick([...J105, ...J106], 1)[0]), writeKana(pick(J106, 1)[0], 'free'),
       spell('tsuyu', 'audio'), spell('shuuden', 'pic'), spell('mimi', 'audio'),
@@ -5523,7 +5526,7 @@ function chapter158(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shizen', 'read', 'What kind of tour did Aya join?', 'A climbing tour for beginners', ['A food tour', 'A city tour'])), about('r_shizen', 'read', 'What was wonderful besides nature?', 'The food on the mountain', ['The hotel', 'The bus']),
     about('r_shizen', 'hear', 'What does she want to do next?', 'Climb a higher mountain', ['Stay home', 'Go to the sea']),
-    dialogue('The mountain tour.', [['Aya', 'f', 's_shizen_dakedenaku'], ['Kenji', 'm', 's_kodomo_muke'], ['Aya', 'f', 's_gaikokujin_muke'], ['Kenji', 'm', 's_gakusei_dakedenaku']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J107, 1)[0]), recallLetter(pick([...J106, ...J107], 1)[0]), writeKana(pick(J107, 1)[0], 'free'),
       spell('shizen', 'audio'), spell('shoshinsha', 'pic'), spell('chikara', 'audio'),
@@ -5545,7 +5548,7 @@ function chapter159(n: number): Card[] {
     meaningOf(pick(KIRU, 1)[0], KIRU, 'g:kiru'), meaningOf(pick(NIKAKETE, 1)[0], NIKAKETE, 'g:nikakete'), meaningOf(pick(DAKEDENAKU, 1)[0], DAKEDENAKU, 'g:dakedenaku'), meaningOf(pick(MUKE, 1)[0], MUKE, 'g:muke'),
   ];
   if (n === 2) return [
-    dialogue('Weekend stories.', [['Kenji', 'm', 's_hashirikiru'], ['Mika', 'f', 's_aruku_hokanai'], ['Aya', 'f', 's_shoshinsha_muke'], ['Kenji', 'm', 's_odoroita_kotoni']]),
+    HEAR,
     practise(buildLine('s_ureshii_kotoni', KOTONI, 'g:kotoni')), buildLine('s_yuki_nikakete', NIKAKETE, 'g:nikakete'), buildLine('s_wakamono_muke', MUKE, 'g:muke'),
     sayIt({ id: 's_tabekirenai', cue: 'Your host keeps bringing food. Say politely you can’t eat all this much.', scene: 'food', text: true, item: 'g:kiru' }),
     sayIt({ id: 's_zannen_kotoni', cue: 'Tell a friend the result of your team’s match: sadly, you lost.', scene: 'football', text: true, item: 'g:kotoni' }),
@@ -5581,7 +5584,7 @@ function chapter160(n: number, base: string[]): Card[] {
   return [
     practise(about('r_panya', 'read', 'What opened near Kenji’s home?', 'A bakery', ['A gym', 'A café'])), about('r_panya', 'read', 'What does he buy every morning?', 'Freshly baked bread', ['Coffee', 'A newspaper']),
     about('r_panya', 'hear', 'What has he decided to do?', 'Go running in the early evening', ['Stop eating bread', 'Move house']),
-    dialogue('The bakery.', [['Kenji', 'm', 's_dekitate'], ['Aya', 'f', 's_kitate'], ['Kenji', 'm', 's_tsukaregimi'], ['Aya', 'f', 's_kazegimi']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J108, 1)[0]), recallLetter(pick(J108, 1)[0]), writeKana(pick(J108, 1)[0], 'free'),
       spell('shinsen', 'audio'), spell('taijuu', 'pic'), spell('yuugata', 'audio'),
@@ -5603,7 +5606,7 @@ function chapter161(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shoubu', 'read', 'What happened yesterday?', 'A football match', ['A concert', 'An exam'])), about('r_shoubu', 'read', 'What did Mika expect?', 'To lose', ['To win', 'A draw']),
     about('r_shoubu', 'hear', 'How did her team do, for beginners?', 'Very well', ['Badly', 'They didn’t play']),
-    dialogue('After the match.', [['Mika', 'f', 's_shoshinsha_nishitewa'], ['Kenji', 'm', 's_uso_kimatte'], ['Mika', 'f', 's_rokugatsu_nishitewa'], ['Kenji', 'm', 's_okureru_kimatte']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J109, 1)[0]), recallLetter(pick([...J108, ...J109], 1)[0]), writeKana(pick(J109, 1)[0], 'free'),
       spell('shoubu', 'audio'), spell('nedan', 'pic'), spell('kuroi', 'audio'),
@@ -5625,7 +5628,7 @@ function chapter162(n: number, base: string[]): Card[] {
   return [
     practise(about('r_meibutsu', 'read', 'Where did Aya go?', 'Hiroshima', ['Kyoto', 'Osaka'])), about('r_meibutsu', 'read', 'What is Hiroshima known for?', 'Okonomiyaki', ['Sushi', 'Ramen']),
     about('r_meibutsu', 'hear', 'Why didn’t she go to the hospital?', 'She took medicine', ['It was closed', 'She was too busy']),
-    dialogue('Weekend away.', [['Aya', 'f', 's_natsu_toieba'], ['Kenji', 'm', 's_kyouto_toieba'], ['Aya', 'f', 's_chuusha_sumu'], ['Kenji', 'm', 's_kawanai_sumu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J110, 1)[0]), recallLetter(pick([...J109, ...J110], 1)[0]), writeKana(pick(J110, 1)[0], 'free'),
       spell('meibutsu', 'audio'), spell('chuusha', 'pic'), spell('aji', 'audio'),
@@ -5647,7 +5650,7 @@ function chapter163(n: number): Card[] {
     meaningOf(pick(TATE, 1)[0], TATE, 'g:tate'), meaningOf(pick(KIMATTE, 1)[0], KIMATTE, 'g:nikimatteiru'), meaningOf(pick(TOIEBA, 1)[0], TOIEBA, 'g:toieba'), meaningOf(pick(SUMU, 1)[0], SUMU, 'g:sumu'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Kenji', 'm', 's_futorigimi'], ['Mika', 'f', 's_hajimete_nishitewa'], ['Aya', 'f', 's_hiroshima_toieba'], ['Kenji', 'm', 's_zangyou_sumu']]),
+    HEAR,
     practise(buildLine('s_yakitate', TATE, 'g:tate')), buildLine('s_kazegimi', GIMI, 'g:kimi'), buildLine('s_nedan_nishitewa', NISHITEWA, 'g:nishitewa'),
     sayIt({ id: 's_nuritate', cue: 'Warn a child near a freshly painted bench: wet paint, please don’t touch.', scene: 'walking', text: true, item: 'g:tate' }),
     sayIt({ id: 's_tsukaregimi', cue: 'Tell your friend you’ve been feeling a bit tired these days.', scene: 'tired', text: true, item: 'g:kimi' }),
@@ -5683,7 +5686,7 @@ function chapter164(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kouhai', 'read', 'What did the junior forget?', 'His things', ['A meeting', 'His lunch'])), about('r_kouhai', 'read', 'What does he say?', 'He thought he’d packed them', ['Sorry, I forgot', 'Someone took them']),
     about('r_kouhai', 'hear', 'What does Kenji admit?', 'He was the same when young', ['He never forgets', 'He is angry']),
-    dialogue('The junior.', [['Kenji', 'm', 's_ayamareba_baiinoni'], ['Aya', 'f', 's_setsumei_tsumori'], ['Kenji', 'm', 's_wakai_tsumori'], ['Aya', 'f', 's_yasumeba_baiinoni']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J111, 1)[0]), recallLetter(pick(J111, 1)[0]), writeKana(pick(J111, 1)[0], 'free'),
       spell('kouhai', 'audio'), spell('mochimono', 'pic'), spell('tooi', 'audio'),
@@ -5705,7 +5708,7 @@ function chapter165(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kouzui', 'read', 'What is the weather tonight?', 'Heavy rain', ['Snow', 'Sunshine'])), about('r_kouzui', 'read', 'What may happen?', 'The river may overflow', ['The trains will be free', 'The office will close']),
     about('r_kouzui', 'hear', 'What will Aya do today?', 'Go home early', ['Work late', 'Go shopping']),
-    dialogue('Storm warning.', [['Aya', 'f', 's_kawa_osore'], ['Kenji', 'm', 's_samuku_ippou'], ['Aya', 'f', 's_densha_osore'], ['Kenji', 'm', 's_shigoto_ippou']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J112, 1)[0]), recallLetter(pick([...J111, ...J112], 1)[0]), writeKana(pick(J112, 1)[0], 'free'),
       spell('kouzui', 'audio'), spell('bukka', 'pic'), spell('tsuyoi', 'audio'),
@@ -5727,7 +5730,7 @@ function chapter166(n: number, base: string[]): Card[] {
   return [
     practise(about('r_chikoku', 'read', 'What was Mika late for?', 'A meeting', ['A train', 'A date'])), about('r_chikoku', 'read', 'What excuse did she give?', 'The train was late', ['She was ill', 'Her child had a fever']),
     about('r_chikoku', 'hear', 'What really happened?', 'She overslept', ['The train was late', 'She got lost']),
-    dialogue('Running late.', [['Mika', 'f', 's_michi_monodakara'], ['Kenji', 'm', 's_gakusei_sugi'], ['Mika', 'f', 's_shiranakatta_monodakara'], ['Kenji', 'm', 's_kaze_sugi']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J113, 1)[0]), recallLetter(pick([...J112, ...J113], 1)[0]), writeKana(pick(J113, 1)[0], 'free'),
       spell('ichibu', 'audio'), spell('chikoku', 'pic'), spell('kangaemasu', 'audio'),
@@ -5749,7 +5752,7 @@ function chapter167(n: number): Card[] {
     meaningOf(pick(BAIINONI, 1)[0], BAIINONI, 'g:baiinoni'), meaningOf(pick(OSORE, 1)[0], OSORE, 'g:osoregaaru'), meaningOf(pick(SUGINAI, 1)[0], SUGINAI, 'g:nisuginai'), meaningOf(pick(MONODAKARA, 1)[0], MONODAKARA, 'g:monodakara'),
   ];
   if (n === 2) return [
-    dialogue('Friday drinks.', [['Kenji', 'm', 's_wakatta_tsumori'], ['Aya', 'f', 's_kodomo_ippou'], ['Mika', 'f', 's_ichibu_sugi'], ['Kenji', 'm', 's_tetsudatte_baiinoni']]),
+    HEAR,
     practise(buildLine('s_kagi_tsumori', TATSUMORI, 'g:tatsumori')), buildLine('s_bukka_ippou', IPPOU, 'g:ippouda'), buildLine('s_densha_monodakara', MONODAKARA, 'g:monodakara'),
     sayIt({ id: 's_yasumeba_baiinoni', cue: 'Your friend keeps yawning at work. Tell them: if you’re tired, you should just rest.', scene: 'tired', text: true, item: 'g:baiinoni' }),
     sayIt({ id: 's_setsumei_tsumori', cue: 'Your team looks confused. Say you believe you explained it properly.', scene: 'meeting', text: true, item: 'g:tatsumori' }),
@@ -5785,7 +5788,7 @@ function chapter168(n: number, base: string[]): Card[] {
   return [
     practise(about('r_konsaato', 'read', 'Whose concert did Aya go to?', 'Her friend’s band’s', ['A famous singer’s', 'Her brother’s'])), about('r_konsaato', 'read', 'How was the band?', 'Very good', ['Terrible', 'OK']),
     about('r_konsaato', 'hear', 'What happened at the end?', 'They sang one more song', ['The lights went out', 'Everyone left']),
-    dialogue('After the concert.', [['Aya', 'f', 's_yohou_hanshite'], ['Kenji', 'm', 's_request_kotaete'], ['Aya', 'f', 's_fan_kotaete'], ['Kenji', 'm', 's_kitai_hanshite']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J114, 1)[0]), recallLetter(pick(J114, 1)[0]), writeKana(pick(J114, 1)[0], 'free'),
       spell('yosou', 'audio'), spell('kibou', 'pic'), spell('koujou', 'audio'),
@@ -5807,7 +5810,7 @@ function chapter169(n: number, base: string[]): Card[] {
   return [
     practise(about('r_borantia', 'read', 'What did Kenji do at the weekend?', 'Volunteered at a conference', ['Went to a concert', 'Worked overtime'])), about('r_borantia', 'read', 'Where was the conference?', 'The city hall', ['A hotel', 'A university']),
     about('r_borantia', 'hear', 'What could he do through the work?', 'Talk with people from many countries', ['Earn money', 'Sleep']),
-    dialogue('The conference.', [['Kenji', 'm', 's_shigoto_tooshite'], ['Aya', 'f', 's_tomodachi_tooshite'], ['Kenji', 'm', 's_bunya_oite'], ['Aya', 'f', 's_gendai_oite']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J115, 1)[0]), recallLetter(pick([...J114, ...J115], 1)[0]), writeKana(pick(J115, 1)[0], 'free'),
       spell('borantia', 'audio'), spell('kaijou', 'pic'), spell('urimasu', 'audio'),
@@ -5829,7 +5832,7 @@ function chapter170(n: number, base: string[]): Card[] {
   return [
     practise(about('r_mokuhyou', 'read', 'What is Mika’s goal this year?', 'Study Japanese every day', ['Run a marathon', 'Move house'])), about('r_mokuhyou', 'read', 'What would she do with magic?', 'Get good in an instant', ['Fly', 'Get rich']),
     about('r_mokuhyou', 'hear', 'How will she study?', 'Little by little', ['All at once', 'Only at weekends']),
-    dialogue('New Year.', [['Mika', 'f', 's_kore_koso'], ['Kenji', 'm', 's_okane_toshitara'], ['Mika', 'f', 's_umarekawaru_toshitara'], ['Kenji', 'm', 's_isogashii_koso']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J116, 1)[0]), recallLetter(pick([...J115, ...J116], 1)[0]), writeKana(pick(J116, 1)[0], 'free'),
       spell('mokuhyou', 'audio'), spell('mahou', 'pic'), spell('norimasu', 'audio'),
@@ -5851,7 +5854,7 @@ function chapter171(n: number): Card[] {
     meaningOf(pick(HANSHITE, 1)[0], HANSHITE, 'g:nihanshite'), meaningOf(pick(TOOSHITE, 1)[0], TOOSHITE, 'g:wotooshite'), meaningOf(pick(KOSO, 1)[0], KOSO, 'g:koso'), meaningOf(pick(TOSHITARA, 1)[0], TOSHITARA, 'g:toshitara'),
   ];
   if (n === 2) return [
-    dialogue('Weekend news.', [['Aya', 'f', 's_yosou_hanshite'], ['Kenji', 'm', 's_borantia_tooshite'], ['Mika', 'f', 's_kotoshi_koso'], ['Kenji', 'm', 's_iku_toshitara']]),
+    HEAR,
     practise(buildLine('s_fan_kotaete', KOTAETE, 'g:nikotaete')), buildLine('s_daigaku_oite', OITE, 'g:nioite'), buildLine('s_mahou_toshitara', TOSHITARA, 'g:toshitara'),
     sayIt({ id: 's_kitai_hanshite', cue: 'Tell a friend about the film everyone was excited about: contrary to their hopes, it was dull.', scene: 'film35', text: true, item: 'g:nihanshite' }),
     sayIt({ id: 's_koe_kotaete', cue: 'You run a café. Tell a regular that in response to customer feedback, you made a new menu.', scene: 'cafemenu', text: true, item: 'g:nikotaete' }),
@@ -5887,7 +5890,7 @@ function chapter172(n: number, base: string[]): Card[] {
   return [
     practise(about('r_yuurei', 'read', 'Where did Mika go?', 'A haunted house', ['A temple', 'A cinema'])), about('r_yuurei', 'read', 'What did she think beforehand?', 'Ghosts don’t exist', ['It would be fun', 'It would be closed']),
     about('r_yuurei', 'hear', 'Will she go again?', 'Never', ['Next week', 'Maybe']),
-    dialogue('The haunted house.', [['Mika', 'f', 's_aeru_nante'], ['Kenji', 'm', 's_shinjiru_monoka'], ['Mika', 'f', 's_makeru_monoka'], ['Kenji', 'm', 's_benkyou_nante']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J117, 1)[0]), recallLetter(pick(J117, 1)[0]), writeKana(pick(J117, 1)[0], 'free'),
       spell('yuurei', 'audio'), spell('nidoto', 'pic'), spell('kotae', 'audio'),
@@ -5909,7 +5912,7 @@ function chapter173(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shucchou', 'read', 'Where is Kenji going?', 'Osaka', ['Kyoto', 'Tokyo'])), about('r_shucchou', 'read', 'Does he want to go?', 'Not really', ['Yes, very much', 'He doesn’t mind']),
     about('r_shucchou', 'hear', 'How is he travelling?', 'By bullet train', ['By plane', 'By car']),
-    dialogue('The business trip.', [['Kenji', 'm', 's_hikiuketa_ijou'], ['Aya', 'f', 's_yasumazaru'], ['Kenji', 'm', 's_yarazaru'], ['Aya', 'f', 's_nihon_ijou']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J118, 1)[0]), recallLetter(pick([...J117, ...J118], 1)[0]), writeKana(pick(J118, 1)[0], 'free'),
       spell('keiyaku', 'audio'), spell('shucchou', 'pic'), spell('karui', 'audio'),
@@ -5931,7 +5934,7 @@ function chapter174(n: number, base: string[]): Card[] {
   return [
     practise(about('r_wagaya', 'read', 'What is Aya’s flat like?', 'Small but warm', ['Big and cold', 'New and expensive'])), about('r_wagaya', 'read', 'What has she given up?', 'Alcohol', ['Coffee', 'Sweets']),
     about('r_wagaya', 'hear', 'Why did she give it up?', 'For her health', ['To save money', 'For a bet']),
-    dialogue('A healthier life.', [['Aya', 'f', 's_chiisai_nagaramo'], ['Kenji', 'm', 's_makenagaramo'], ['Aya', 'f', 's_uso_mai'], ['Kenji', 'm', 's_kare_mai']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J119, 1)[0]), recallLetter(pick([...J118, ...J119], 1)[0]), writeKana(pick(J119, 1)[0], 'free'),
       spell('wagaya', 'audio'), spell('kinshu', 'pic'), spell('yuumei', 'audio'),
@@ -5953,7 +5956,7 @@ function chapter175(n: number): Card[] {
     meaningOf(pick(NANTE, 1)[0], NANTE, 'g:nante'), meaningOf(pick(IJOU, 1)[0], IJOU, 'g:ijouwa'), meaningOf(pick(NAGARAMO, 1)[0], NAGARAMO, 'g:nagaramo'), meaningOf(pick(MAI, 1)[0], MAI, 'g:mai'),
   ];
   if (n === 2) return [
-    dialogue('Sunday lunch.', [['Mika', 'f', 's_yuurei_nante'], ['Kenji', 'm', 's_okizaru'], ['Aya', 'f', 's_osake_mai'], ['Mika', 'f', 's_wasureru_monoka']]),
+    HEAR,
     practise(buildLine('s_nidoto_monoka', MONOKA, 'g:monoka')), buildLine('s_yakusoku_ijou', IJOU, 'g:ijouwa'), buildLine('s_semai_nagaramo', NAGARAMO, 'g:nagaramo'),
     sayIt({ id: 's_benkyou_nante', cue: 'Play a grumpy teenager: say studying is boring.', scene: 'homework', text: true, item: 'g:nante' }),
     sayIt({ id: 's_wasureru_monoka', cue: 'At your wedding, tell your partner you’ll never forget this day.', scene: 'wedding', text: true, item: 'g:monoka' }),
@@ -5989,7 +5992,7 @@ function chapter176(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shakkin', 'read', 'Who did Kenji lend money to?', 'A university friend', ['His brother', 'His boss'])), about('r_shakkin', 'read', 'Has the friend been in touch?', 'No', ['Yes, every day', 'Once']),
     about('r_shakkin', 'hear', 'What can’t Kenji pay?', 'This month’s rent', ['His phone bill', 'For dinner']),
-    dialogue('The missing friend.', [['Kenji', 'm', 's_yasumu_dokoroka'], ['Aya', 'f', 's_ichido_kiri'], ['Kenji', 'm', 's_dekaketa_kiri'], ['Aya', 'f', 's_suzushii_dokoroka']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J120, 1)[0]), recallLetter(pick(J120, 1)[0]), writeKana(pick(J120, 1)[0], 'free'),
       spell('shakkin', 'audio'), spell('renraku', 'pic'), spell('toorimasu', 'audio'),
@@ -6011,7 +6014,7 @@ function chapter177(n: number, base: string[]): Card[] {
   return [
     practise(about('r_saikai', 'read', 'How long since Aya saw her friend?', 'Ten years', ['One year', 'Five years'])), about('r_saikai', 'read', 'Where are they from?', 'The same home town', ['Tokyo', 'Abroad']),
     about('r_saikai', 'hear', 'What does the friend say about the city?', 'Convenient but lonely', ['Cheap and quiet', 'Fun and safe']),
-    dialogue('The reunion.', [['Aya', 'f', 's_matte_kotoka'], ['Kenji', 'm', 's_shigoto_ippoude'], ['Aya', 'f', 's_nando_kotoka'], ['Kenji', 'm', 's_nedan_ippoude']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J121, 1)[0]), recallLetter(pick([...J120, ...J121], 1)[0]), writeKana(pick(J121, 1)[0], 'free'),
       spell('tokai', 'audio'), spell('saikai', 'pic'), spell('sekai', 'audio'),
@@ -6033,7 +6036,7 @@ function chapter178(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kenka', 'read', 'Who did Mika fight with?', 'Her dad', ['Her mum', 'Kenji'])), about('r_kenka', 'read', 'What is the problem?', 'He still smokes', ['He drinks', 'He’s always late']),
     about('r_kenka', 'hear', 'Is anything getting better?', 'Yes, he smokes less', ['No', 'He quit completely']),
-    dialogue('Family visit.', [['Mika', 'f', 's_okaasan_ttara'], ['Kenji', 'm', 's_shiritsutsu'], ['Mika', 'f', 's_anata_ttara'], ['Kenji', 'm', 's_keizai_tsutsu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J122, 1)[0]), recallLetter(pick([...J121, ...J122], 1)[0]), writeKana(pick(J122, 1)[0], 'free'),
       spell('kenka', 'audio'), spell('tabako', 'pic'), spell('ginkou', 'audio'),
@@ -6055,7 +6058,7 @@ function chapter179(n: number): Card[] {
     meaningOf(pick(DOKOROKA, 1)[0], DOKOROKA, 'g:dokoroka'), meaningOf(pick(IPPOUDE, 1)[0], IPPOUDE, 'g:ippoude'), meaningOf(pick(TTARA, 1)[0], TTARA, 'g:ttara'), meaningOf(pick(TSUTSU, 1)[0], TSUTSU, 'g:tsutsu'),
   ];
   if (n === 2) return [
-    dialogue('Weekend catch-up.', [['Kenji', 'm', 's_chokin_dokoroka'], ['Aya', 'f', 's_aitakatta_kotoka'], ['Mika', 'f', 's_kenji_ttara'], ['Kenji', 'm', 's_sumaho_ippoude']]),
+    HEAR,
     practise(buildLine('s_dekaketa_kiri', KIRI, 'g:kiri')), buildLine('s_tokai_ippoude', IPPOUDE, 'g:ippoude'), buildLine('s_musuko_ttara', TTARA, 'g:ttara'),
     sayIt({ id: 's_yasumu_dokoroka', cue: 'A friend asks if your holiday was relaxing. Say far from resting, you got busier than before.', scene: 'busy', text: true, item: 'g:dokoroka' }),
     sayIt({ id: 's_futari_kiri', cue: 'Ask your partner for a quiet word: you want to talk, just the two of you.', scene: 'talk', text: true, item: 'g:kiri' }),
@@ -6091,7 +6094,7 @@ function chapter180(n: number, base: string[]): Card[] {
   return [
     practise(about('r_hitokoto', 'read', 'Where did Kenji say too much?', 'In a meeting', ['At a party', 'On the phone'])), about('r_hitokoto', 'read', 'What did Kenji do in the end?', 'He went to apologise', ['He quit', 'He did nothing']),
     about('r_hitokoto', 'hear', 'How did the manager react?', 'Laughed and forgave him', ['Shouted again', 'Said nothing']),
-    dialogue('After the meeting.', [['Kenji', 'm', 's_nebou_bakarini'], ['Aya', 'f', 's_nijikan_ageku'], ['Kenji', 'm', 's_shinjita_bakarini'], ['Aya', 'f', 's_kenka_ageku']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J123, 1)[0]), recallLetter(pick(J123, 1)[0]), writeKana(pick(J123, 1)[0], 'free'),
       spell('hitokoto', 'audio'), spell('sanzan', 'pic'), spell('chiku', 'audio'),
@@ -6113,7 +6116,7 @@ function chapter181(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kansou', 'read', 'What has Aya decided to do?', 'Run a marathon', ['Quit her job', 'Move house'])), about('r_kansou', 'read', 'How far does she want to run?', 'To the end', ['Halfway', 'Ten kilometres']),
     about('r_kansou', 'hear', 'How does she feel right now?', 'She’d quit if she could', ['Full of energy', 'Bored']),
-    dialogue('Before the race.', [['Aya', 'f', 's_deru_karaniwa'], ['Kenji', 'm', 's_yareru_mononara'], ['Aya', 'f', 's_nihon_karaniwa'], ['Kenji', 'm', 's_modoreru_mononara']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J124, 1)[0]), recallLetter(pick([...J123, ...J124], 1)[0]), writeKana(pick(J124, 1)[0], 'free'),
       spell('kesshin', 'audio'), spell('akirameru', 'pic'), spell('sagyou', 'audio'),
@@ -6135,7 +6138,7 @@ function chapter182(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kenkyuu', 'read', 'What does Mika’s friend do?', 'Research at university', ['Teaches children', 'Works in a shop'])), about('r_kenkyuu', 'read', 'What does she read every day?', 'Papers', ['Novels', 'Manga']),
     about('r_kenkyuu', 'hear', 'What did she decide?', 'To study abroad', ['To quit', 'To get married']),
-    dialogue('The researcher.', [['Mika', 'f', 's_akirameru_kotonaku'], ['Kenji', 'm', 's_yonda_uede'], ['Mika', 'f', 's_kenkyuu_uede'], ['Kenji', 'm', 's_mayou_kotonaku']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J125, 1)[0]), recallLetter(pick([...J124, ...J125], 1)[0]), writeKana(pick(J125, 1)[0], 'free'),
       spell('kenkyuu', 'audio'), spell('ronbun', 'pic'), spell('tokei', 'audio'),
@@ -6157,7 +6160,7 @@ function chapter183(n: number): Card[] {
     meaningOf(pick(BAKARINI, 1)[0], BAKARINI, 'g:bakarini'), meaningOf(pick(KARANIWA, 1)[0], KARANIWA, 'g:karaniwa'), meaningOf(pick(KOTONAKU, 1)[0], KOTONAKU, 'g:kotonaku'), meaningOf(pick(UEDE, 1)[0], UEDE, 'g:uede'),
   ];
   if (n === 2) return [
-    dialogue('Weekend catch-up.', [['Kenji', 'm', 's_okane_bakarini'], ['Aya', 'f', 's_kimeta_karaniwa'], ['Mika', 'f', 's_soudan_uede'], ['Kenji', 'm', 's_aji_kotonaku']]),
+    HEAR,
     practise(buildLine('s_nijikan_ageku', AGEKU, 'g:ageku')), buildLine('s_yakusoku_karaniwa', KARANIWA, 'g:karaniwa'), buildLine('s_yonda_uede', UEDE, 'g:uede'),
     sayIt({ id: 's_nebou_bakarini', cue: 'Your teacher asks why you missed the test. Say just because you overslept, you missed the exam.', scene: 'exam', text: true, item: 'g:bakarini' }),
     sayIt({ id: 's_kenka_ageku', cue: 'Tell a friend about a couple you know: after a long fight, the two of them split up.', scene: 'angry', text: true, item: 'g:ageku' }),
@@ -6193,7 +6196,7 @@ function chapter184(n: number, base: string[]): Card[] {
   return [
     practise(about('r_inaka', 'read', 'Where did Mika go?', 'Her grandparents’ village', ['A big city', 'The sea'])), about('r_inaka', 'read', 'What is increasing in the village?', 'Empty houses', ['Shops', 'Children']),
     about('r_inaka', 'hear', 'What would Mika need to live there?', 'A car', ['A bike', 'A dog']),
-    dialogue('In the village.', [['Mika', 'f', 's_hima_wakedewanai'], ['Kenji', 'm', 's_inaka_nishitemo'], ['Mika', 'f', 's_wakaranai_wakedewanai'], ['Kenji', 'm', 's_joudan_nishitemo']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J126, 1)[0]), recallLetter(pick(J126, 1)[0]), writeKana(pick(J126, 1)[0], 'free'),
       spell('tanbo', 'audio'), spell('akiya', 'pic'), spell('hayashi', 'audio'),
@@ -6215,7 +6218,7 @@ function chapter185(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kouji', 'read', 'What is happening outside Kenji’s place?', 'Construction work', ['A festival', 'A market'])), about('r_kouji', 'read', 'What did Kenji skip?', 'Breakfast', ['Work', 'His shower']),
     about('r_kouji', 'hear', 'What will Kenji do when the work ends?', 'Have a long sleep', ['Move house', 'Go on holiday']),
-    dialogue('The noisy week.', [['Kenji', 'm', 's_tsuki_shidai'], ['Aya', 'f', 's_joudan_nuki'], ['Kenji', 'm', 's_kare_nuki'], ['Aya', 'f', 's_kimari_shidai']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J127, 1)[0]), recallLetter(pick([...J126, ...J127], 1)[0]), writeKana(pick(J127, 1)[0], 'free'),
       spell('kouji', 'audio'), spell('choushoku', 'pic'), spell('youji', 'audio'),
@@ -6237,7 +6240,7 @@ function chapter186(n: number, base: string[]): Card[] {
   return [
     practise(about('r_bijutsukan', 'read', 'Where did Aya go?', 'An art museum', ['A cinema', 'A concert'])), about('r_bijutsukan', 'read', 'What did the painting have?', 'Something that moves people', ['A famous name', 'A high price']),
     about('r_bijutsukan', 'hear', 'Could Aya paint like that?', 'No way', ['Yes, easily', 'Maybe one day']),
-    dialogue('At the museum café.', [['Aya', 'f', 's_natsukashii_mono'], ['Kenji', 'm', 's_owarikkonai'], ['Aya', 'f', 's_wakarikkonai'], ['Kenji', 'm', 's_odoroku_mono']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J128, 1)[0]), recallLetter(pick([...J127, ...J128], 1)[0]), writeKana(pick(J128, 1)[0], 'free'),
       spell('kandou', 'audio'), spell('bijutsukan', 'pic'), spell('kubi', 'audio'),
@@ -6259,7 +6262,7 @@ function chapter187(n: number): Card[] {
     meaningOf(pick(WAKEDEWANAI, 1)[0], WAKEDEWANAI, 'g:wakedewanai'), meaningOf(pick(SHIDAI, 1)[0], SHIDAI, 'g:shidai'), meaningOf(pick(KKONAI, 1)[0], KKONAI, 'g:kkonai'), meaningOf(pick(NUKI, 1)[0], NUKI, 'g:nuki'),
   ];
   if (n === 2) return [
-    dialogue('Weekend catch-up.', [['Mika', 'f', 's_kirai_wakedewanai'], ['Kenji', 'm', 's_owari_shidai'], ['Aya', 'f', 's_kandou_mono'], ['Kenji', 'm', 's_wasabi_nuki']]),
+    HEAR,
     practise(buildLine('s_zenbu_wakedewanai', WAKEDEWANAI, 'g:wakedewanai')), buildLine('s_tsuki_shidai', SHIDAI, 'g:shidai'), buildLine('s_kachikkonai', KKONAI, 'g:kkonai'),
     sayIt({ id: 's_joudan_nishitemo', cue: 'A friend makes a mean joke about your cooking. Say even as a joke, that’s harsh.', scene: 'angry', text: true, item: 'g:nishitemo' }),
     sayIt({ id: 's_kare_nuki', cue: 'Your best colleague wants a week off. Tell your boss you can’t do this job without him.', scene: 'office', text: true, item: 'g:nuki' }),
@@ -6295,7 +6298,7 @@ function chapter188(n: number, base: string[]): Card[] {
   return [
     practise(about('r_juumin', 'read', 'What are residents divided over?', 'A new building', ['A new park', 'A festival'])), about('r_juumin', 'read', 'What does the city say the plan is based on?', 'Data', ['Feelings', 'An old map']),
     about('r_juumin', 'hear', 'What makes Kenji sad?', 'Losing the greenery', ['The noise', 'The price']),
-    dialogue('The town meeting.', [['Kenji', 'm', 's_kankyou_megutte'], ['Aya', 'f', 's_keiken_motozuite'], ['Kenji', 'm', 's_basho_megutte'], ['Aya', 'f', 's_jijitsu_motozuite']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J129, 1)[0]), recallLetter(pick(J129, 1)[0]), writeKana(pick(J129, 1)[0], 'free'),
       spell('juumin', 'audio'), spell('deeta', 'pic'), spell('tatemono', 'audio'),
@@ -6317,7 +6320,7 @@ function chapter189(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shikai', 'read', 'What did Mika do at the party?', 'She hosted it', ['She cooked', 'She sang'])), about('r_shikai', 'read', 'Who was she standing in for?', 'The manager', ['The president', 'A friend']),
     about('r_shikai', 'hear', 'How did Mika feel in the end?', 'Happy', ['Angry', 'Bored']),
-    dialogue('After the party.', [['Mika', 'f', 's_haha_kawatte'], ['Kenji', 'm', 's_wakai_dakeni'], ['Mika', 'f', 's_sensei_kawatte'], ['Kenji', 'm', 's_takai_dakeni']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J130, 1)[0]), recallLetter(pick([...J129, ...J130], 1)[0]), writeKana(pick(J130, 1)[0], 'free'),
       spell('shikai', 'audio'), spell('kitai', 'pic'), spell('mon', 'audio'),
@@ -6339,7 +6342,7 @@ function chapter190(n: number, base: string[]): Card[] {
   return [
     practise(about('r_hitome', 'read', 'Where was Aya’s friend crying?', 'At her wedding', ['At work', 'At the station'])), about('r_hitome', 'read', 'Why was she crying?', 'She was so happy', ['She was sad', 'She was hurt']),
     about('r_hitome', 'hear', 'What did Aya do?', 'She cried too', ['She laughed', 'She left']),
-    dialogue('At the wedding.', [['Aya', 'f', 's_ureshisa_amari'], ['Kenji', 'm', 's_isogu_amari'], ['Aya', 'f', 's_fuku_kamawazu'], ['Kenji', 'm', 's_ame_kamawazu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J131, 1)[0]), recallLetter(pick([...J130, ...J131], 1)[0]), writeKana(pick(J131, 1)[0], 'free'),
       spell('kinchou', 'audio'), spell('hitome', 'pic'), spell('shokudou', 'audio'),
@@ -6361,7 +6364,7 @@ function chapter191(n: number): Card[] {
     meaningOf(pick(WOMEGUTTE, 1)[0], WOMEGUTTE, 'g:womegutte'), meaningOf(pick(NIKAWATTE, 1)[0], NIKAWATTE, 'g:nikawatte'), meaningOf(pick(AMARI, 1)[0], AMARI, 'g:amari'), meaningOf(pick(MOKAMAWAZU, 1)[0], MOKAMAWAZU, 'g:mokamawazu'),
   ];
   if (n === 2) return [
-    dialogue('Weekend catch-up.', [['Kenji', 'm', 's_deeta_motozuite'], ['Mika', 'f', 's_kitai_dakeni'], ['Aya', 'f', 's_hitome_kamawazu'], ['Kenji', 'm', 's_robotto_kawatte']]),
+    HEAR,
     practise(buildLine('s_kisoku_motozuite', NIMOTOZUITE, 'g:nimotozuite')), buildLine('s_haha_kawatte', NIKAWATTE, 'g:nikawatte'), buildLine('s_ureshisa_amari', AMARI, 'g:amari'),
     sayIt({ id: 's_kankyou_megutte', cue: 'On a radio show, say the debate over environmental problems goes on.', scene: 'talk', text: true, item: 'g:womegutte' }),
     sayIt({ id: 's_keiken_motozuite', cue: 'An interviewer asks about your novel. Say you wrote it based on your own experience.', scene: 'study', text: true, item: 'g:nimotozuite' }),
@@ -6397,7 +6400,7 @@ function chapter192(n: number, base: string[]): Card[] {
   return [
     practise(about('r_bokujou', 'read', 'Where was the farm?', 'Hokkaido', ['Kyoto', 'Okinawa'])), about('r_bokujou', 'read', 'How do the farmers raise their cows?', 'With all their heart', ['Quickly', 'With machines only']),
     about('r_bokujou', 'hear', 'What did the farmer say beats everything?', 'Good health', ['Money', 'Big cows']),
-    dialogue('On the farm.', [['Kenji', 'm', 's_hayaku_koshita'], ['Aya', 'f', 's_kansha_komete'], ['Kenji', 'm', 's_junbi_koshita'], ['Aya', 'f', 's_negai_komete']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J132, 1)[0]), recallLetter(pick(J132, 1)[0]), writeKana(pick(J132, 1)[0], 'free'),
       spell('bokujou', 'audio'), spell('gyuunyuu', 'pic'), spell('shimin', 'audio'),
@@ -6419,7 +6422,7 @@ function chapter193(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kaiten', 'read', 'What did Mika’s friend open?', 'A café', ['A bakery', 'A bookshop'])), about('r_kaiten', 'read', 'How long did she save?', 'Three years', ['One year', 'Ten years']),
     about('r_kaiten', 'hear', 'What is the best thing about the café?', 'The atmosphere', ['The prices', 'The size']),
-    dialogue('Opening day.', [['Mika', 'f', 's_tabete_naikotoniwa'], ['Kenji', 'm', 's_hoka_tomokaku'], ['Mika', 'f', 's_atte_naikotoniwa'], ['Kenji', 'm', 's_dezain_tomokaku']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J133, 1)[0]), recallLetter(pick([...J132, ...J133], 1)[0]), writeKana(pick(J133, 1)[0], 'free'),
       spell('kaiten', 'audio'), spell('shikin', 'pic'), spell('ryoushin', 'audio'),
@@ -6441,7 +6444,7 @@ function chapter194(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shimin', 'read', 'What does Aya volunteer at?', 'A Japanese class', ['A hospital', 'A farm'])), about('r_shimin', 'read', 'Who can join?', 'Anyone, any age', ['Only children', 'Only students']),
     about('r_shimin', 'hear', 'Why did everyone improve?', 'Their own effort', ['A new textbook', 'Luck']),
-    dialogue('At the class.', [['Aya', 'f', 's_kisetsu_towazu'], ['Kenji', 'm', 's_ai_hokanaranai'], ['Aya', 'f', 's_danjo_towazu'], ['Kenji', 'm', 's_kowai_hokanaranai']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J134, 1)[0]), recallLetter(pick([...J133, ...J134], 1)[0]), writeKana(pick(J134, 1)[0], 'free'),
       spell('nenrei', 'audio'), spell('shimin', 'pic'), spell('kotoba', 'audio'),
@@ -6463,7 +6466,7 @@ function chapter195(n: number): Card[] {
     meaningOf(pick(WOKOMETE, 1)[0], WOKOMETE, 'g:wokomete'), meaningOf(pick(NAIKOTONIWA, 1)[0], NAIKOTONIWA, 'g:naikotoniwa'), meaningOf(pick(TOWAZU, 1)[0], TOWAZU, 'g:wotowazu'), meaningOf(pick(HOKANARANAI, 1)[0], HOKANARANAI, 'g:nihokanaranai'),
   ];
   if (n === 2) return [
-    dialogue('Weekend catch-up.', [['Kenji', 'm', 's_kenkou_koshita'], ['Mika', 'f', 's_yatte_naikotoniwa'], ['Aya', 'f', 's_nenrei_towazu'], ['Kenji', 'm', 's_kekka_tomokaku']]),
+    HEAR,
     practise(buildLine('s_kansha_komete', WOKOMETE, 'g:wokomete')), buildLine('s_yasui_koshita', KOSHITA, 'g:nikoshitakotowanai'), buildLine('s_hiruyoru_towazu', TOWAZU, 'g:wotowazu'),
     sayIt({ id: 's_negai_komete', cue: 'Describe a school concert: the children sang with a wish for peace.', scene: 'school', text: true, item: 'g:wokomete' }),
     sayIt({ id: 's_tabete_naikotoniwa', cue: 'Your friend asks if the new ramen shop is good. Say you can’t tell until you taste it.', scene: 'friends', text: true, item: 'g:naikotoniwa' }),
@@ -6499,7 +6502,7 @@ function chapter196(n: number, base: string[]): Card[] {
   return [
     practise(about('r_arubamu', 'read', 'Who did Mika look at the album with?', 'Her mother', ['Her brother', 'Kenji'])), about('r_arubamu', 'read', 'What do the photos remind her of?', 'Being little', ['Her wedding', 'Her first job']),
     about('r_arubamu', 'hear', 'Where did they go?', 'The park she played in', ['A café', 'The sea']),
-    dialogue('The album.', [['Mika', 'f', 's_ame_tsuke'], ['Kenji', 'm', 's_osoi_kotodashi'], ['Mika', 'f', 's_kiku_tsuke'], ['Kenji', 'm', 's_minna_kotodashi']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J135, 1)[0]), recallLetter(pick(J135, 1)[0]), writeKana(pick(J135, 1)[0], 'free'),
       spell('arubamu', 'audio'), spell('osanai', 'pic'), spell('oyogu', 'audio'),
@@ -6521,7 +6524,7 @@ function chapter197(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shinjin', 'read', 'What happened to Kenji today?', 'He became a manager', ['He quit', 'He moved house'])), about('r_shinjin', 'read', 'Who did he speak to?', 'His team', ['His parents', 'Customers']),
     about('r_shinjin', 'hear', 'What went wrong?', 'The train was late', ['He got lost', 'He forgot his speech']),
-    dialogue('The first day.', [['Kenji', 'm', 's_kaishi_atatte'], ['Aya', 'f', 's_kasa_kagitte'], ['Kenji', 'm', 's_kyou_kagitte'], ['Aya', 'f', 's_kekkon_atatte']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J136, 1)[0]), recallLetter(pick([...J135, ...J136], 1)[0]), writeKana(pick(J136, 1)[0], 'free'),
       spell('shinjin', 'audio'), spell('buka', 'pic'), spell('kaidan', 'audio'),
@@ -6543,7 +6546,7 @@ function chapter198(n: number, base: string[]): Card[] {
   return [
     practise(about('r_gerende', 'read', 'Where did Aya go?', 'Skiing', ['Swimming', 'Hiking'])), about('r_gerende', 'read', 'What was the weather yesterday?', 'A snowstorm', ['Sunny', 'Rain']),
     about('r_gerende', 'hear', 'What does Aya say about mountain weather?', 'It changes easily', ['It is always sunny', 'It never snows']),
-    dialogue('On the slopes.', [['Aya', 'f', 's_jikan_saeba'], ['Kenji', 'm', 's_muri_toiumono'], ['Aya', 'f', 's_renshuu_saeba'], ['Kenji', 'm', 's_oya_toiumono']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J137, 1)[0]), recallLetter(pick([...J136, ...J137], 1)[0]), writeKana(pick(J137, 1)[0], 'free'),
       spell('gerende', 'audio'), spell('fubuki', 'pic'), spell('furu', 'audio'),
@@ -6565,7 +6568,7 @@ function chapter199(n: number): Card[] {
     meaningOf(pick(NITSUKE, 1)[0], NITSUKE, 'g:nitsuke'), meaningOf(pick(ATATTE, 1)[0], ATATTE, 'g:niatatte'), meaningOf(pick(SAEBA, 1)[0], SAEBA, 'g:saeba'), meaningOf(pick(TOIUMONO, 1)[0], TOIUMONO, 'g:toiumonoda'),
   ];
   if (n === 2) return [
-    dialogue('Chapter 200 catch-up.', [['Mika', 'f', 's_nanigoto_tsuke'], ['Kenji', 'm', 's_ryuugaku_atatte'], ['Aya', 'f', 's_tenki_saeba'], ['Kenji', 'm', 's_jinsei_toiumono']]),
+    HEAR,
     practise(buildLine('s_osoi_kotodashi', KOTODASHI, 'g:kotodashi')), buildLine('s_kasa_kagitte', KAGITTE, 'g:nikagitte'), buildLine('s_jikan_saeba', SAEBA, 'g:saeba'),
     sayIt({ id: 's_ame_tsuke', cue: 'Tell a friend about a sad memory: whenever it rains, you remember that day.', scene: 'rain', text: true, item: 'g:nitsuke' }),
     sayIt({ id: 's_kekkon_atatte', cue: 'A friend asks how you prepared for your wedding. Say before getting married, the two of you talked it through.', scene: 'wedding', text: true, item: 'g:niatatte' }),
@@ -6601,7 +6604,7 @@ function chapter200(n: number, base: string[]): Card[] {
   return [
     practise(about('r_danbooru', 'read', 'What did Mika do?', 'Moved to a new flat', ['Bought a cat', 'Went on holiday'])), about('r_danbooru', 'read', 'What did the cat do?', 'Climbed into a box', ['Ran away', 'Slept on the bed']),
     about('r_danbooru', 'hear', 'When can Mika relax?', 'After unpacking', ['Tonight', 'Never']),
-    dialogue('Moving day.', [['Mika', 'f', 's_kaetta_katoomou'], ['Kenji', 'm', 's_harau_karadenaito'], ['Mika', 'f', 's_neta_katoomou'], ['Kenji', 'm', 's_soudan_karadenaito']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J138, 1)[0]), recallLetter(pick(J138, 1)[0]), writeKana(pick(J138, 1)[0], 'free'),
       spell('danbooru', 'audio'), spell('hikkoshi', 'pic'), spell('komu', 'audio'),
@@ -6623,7 +6626,7 @@ function chapter201(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kossetsu', 'read', 'When did Kenji hurt his leg?', 'Halfway through the marathon', ['At the start', 'After the race'])), about('r_kossetsu', 'read', 'Did he finish?', 'Yes, to the end', ['No', 'He walked back']),
     about('r_kossetsu', 'hear', 'What had happened to his leg?', 'It was broken', ['It was fine', 'It was bruised']),
-    dialogue('In the hospital.', [['Kenji', 'm', 's_yarinuku'], ['Aya', 'f', 's_neyou_younimo'], ['Kenji', 'm', 's_tatakainuku'], ['Aya', 'f', 's_renraku_younimo']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J139, 1)[0]), recallLetter(pick([...J138, ...J139], 1)[0]), writeKana(pick(J139, 1)[0], 'free'),
       spell('kossetsu', 'audio'), spell('rihabiri', 'pic'), spell('utsukushii', 'audio'),
@@ -6645,7 +6648,7 @@ function chapter202(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kekkou', 'read', 'Why was Aya’s flight cancelled?', 'Snow', ['A strike', 'Fog'])), about('r_kekkou', 'read', 'What else went wrong?', 'Her hotel was cancelled', ['She lost her bag', 'She missed a train']),
     about('r_kekkou', 'hear', 'Where might Aya sleep tonight?', 'At the airport', ['At a friend’s', 'On a train']),
-    dialogue('At the airport.', [['Aya', 'f', 's_wasure_gatai'], ['Kenji', 'm', 's_jiko_kanenai'], ['Aya', 'f', 's_rikai_gatai'], ['Kenji', 'm', 's_wasure_kanenai']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J140, 1)[0]), recallLetter(pick([...J139, ...J140], 1)[0]), writeKana(pick(J140, 1)[0], 'free'),
       spell('kekkou', 'audio'), spell('kyanseru', 'pic'), spell('tomaru', 'audio'),
@@ -6667,7 +6670,7 @@ function chapter203(n: number): Card[] {
     meaningOf(pick(KATOOMOU, 1)[0], KATOOMOU, 'g:katoomou'), meaningOf(pick(NUKU, 1)[0], NUKU, 'g:nuku'), meaningOf(pick(GATAI, 1)[0], GATAI, 'g:gatai'), meaningOf(pick(KANENAI, 1)[0], KANENAI, 'g:kanenai'),
   ];
   if (n === 2) return [
-    dialogue('Weekend catch-up.', [['Mika', 'f', 's_naita_katoomou'], ['Kenji', 'm', 's_hashirinuku'], ['Aya', 'f', 's_shinji_gatai'], ['Kenji', 'm', 's_okure_kanenai']]),
+    HEAR,
     practise(buildLine('s_mite_karadenaito', KARADENAITO, 'g:tekaradenaito')), buildLine('s_kaeru_younimo', YOUNIMO, 'g:younimo'), buildLine('s_yurushi_gatai', GATAI, 'g:gatai'),
     sayIt({ id: 's_kaetta_katoomou', cue: 'Describe your kids after school: no sooner had they come home than they went out to play.', scene: 'family', text: true, item: 'g:katoomou' }),
     sayIt({ id: 's_yarinuku', cue: 'Your boss asks if the project is too much. Say even if it’s hard, you want to see this job through.', scene: 'office', text: true, item: 'g:nuku' }),
@@ -6703,7 +6706,7 @@ function chapter204(n: number, base: string[]): Card[] {
   return [
     practise(about('r_dousoukai', 'read', 'What kind of reunion was it?', 'High school', ['University', 'Work'])), about('r_dousoukai', 'read', 'How long since they had met?', 'Ten years', ['Three years', 'One year']),
     about('r_dousoukai', 'hear', 'Who else came?', 'Their homeroom teacher', ['Aya’s parents', 'Nobody else']),
-    dialogue('At the reunion.', [['Aya', 'f', 's_sannen_buri'], ['Kenji', 'm', 's_hitori_hajimete'], ['Aya', 'f', 's_hanashite_hajimete'], ['Kenji', 'm', 's_mikka_buri']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J141, 1)[0]), recallLetter(pick(J141, 1)[0]), writeKana(pick(J141, 1)[0], 'free'),
       spell('dousoukai', 'audio'), spell('tannin', 'pic'), spell('koibito', 'audio'),
@@ -6725,7 +6728,7 @@ function chapter205(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kokuhaku', 'read', 'When did the classmate confess?', 'After the reunion', ['At school', 'At work'])), about('r_kokuhaku', 'read', 'Was he joking?', 'No, he was serious', ['Yes', 'He was drunk']),
     about('r_kokuhaku', 'hear', 'Why can’t Aya say yes?', 'She has a partner', ['She is moving away', 'She doesn’t like him']),
-    dialogue('Aya calls Mika.', [['Aya', 'f', 's_owari_omoikiya'], ['Mika', 'f', 's_suki_wakeganai'], ['Aya', 'f', 's_shiru_wakeganai'], ['Mika', 'f', 's_ame_omoikiya']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J142, 1)[0]), recallLetter(pick([...J141, ...J142], 1)[0]), writeKana(pick(J142, 1)[0], 'free'),
       spell('kokuhaku', 'audio'), spell('shitsuren', 'pic'), spell('aite', 'audio'),
@@ -6747,7 +6750,7 @@ function chapter206(n: number, base: string[]): Card[] {
   return [
     practise(about('r_goukaku', 'read', 'Which company was the interview with?', 'The one he’d always dreamed of', ['His father’s company', 'A small local shop'])), about('r_goukaku', 'read', 'How did Kenji answer?', 'Honestly', ['Very formally', 'Quickly']),
     about('r_goukaku', 'hear', 'Why does Kenji think he got the offer?', 'Because he was honest', ['Because he was lucky', 'Because of his suit']),
-    dialogue('Kenji’s good news.', [['Kenji', 'm', 's_doryoku_karakoso'], ['Mika', 'f', 's_kangaeta_sueni'], ['Kenji', 'm', 's_kurou_sueni'], ['Mika', 'f', 's_shippai_karakoso']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J143, 1)[0]), recallLetter(pick([...J142, ...J143], 1)[0]), writeKana(pick(J143, 1)[0], 'free'),
       spell('goukaku', 'audio'), spell('naitei', 'pic'), spell('ukeru', 'audio'),
@@ -6769,7 +6772,7 @@ function chapter207(n: number): Card[] {
     meaningOf(pick(BURI, 1)[0], BURI, 'g:buri'), meaningOf(pick(OMOIKIYA, 1)[0], OMOIKIYA, 'g:toomoikiya'), meaningOf(pick(KARAKOSO, 1)[0], KARAKOSO, 'g:karakoso'), meaningOf(pick(SUENI, 1)[0], SUENI, 'g:sueni'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Mika', 'f', 's_isshuukan_buri'], ['Kenji', 'm', 's_kantan_omoikiya'], ['Aya', 'f', 's_tomodachi_karakoso'], ['Kenji', 'm', 's_kangaeta_sueni']]),
+    HEAR,
     practise(buildLine('s_hitori_hajimete', HAJIMETE, 'g:tehajimete')), buildLine('s_shiru_wakeganai', WAKEGANAI, 'g:wakeganai'), buildLine('s_kurou_sueni', SUENI, 'g:sueni'),
     sayIt({ id: 's_sannen_buri', cue: 'Tell a colleague about your holiday: you went back to your home town for the first time in three years.', scene: 'family', text: true, item: 'g:buri' }),
     sayIt({ id: 's_hanashite_hajimete', cue: 'Talk about a new neighbour: only after talking to him did you learn how kind he is.', scene: 'talk', text: true, item: 'g:tehajimete' }),
@@ -6805,7 +6808,7 @@ function chapter208(n: number, base: string[]): Card[] {
   return [
     practise(about('r_sakka', 'read', 'What is Aya’s novel based on?', 'Her grandmother’s diary', ['Her own life', 'A film'])), about('r_sakka', 'read', 'Who did she show the manuscript to?', 'A novelist who teaches her', ['Her mother', 'Kenji']),
     about('r_sakka', 'hear', 'How did the teacher look?', 'As if she wanted to say something', ['Angry', 'Bored']),
-    dialogue('Aya’s writing class.', [['Aya', 'f', 's_keiken_womotoni'], ['Kenji', 'm', 's_fuange'], ['Aya', 'f', 's_hanashi_womotoni'], ['Kenji', 'm', 's_iitage']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J144, 1)[0]), recallLetter(pick(J144, 1)[0]), writeKana(pick(J144, 1)[0], 'free'),
       spell('sakka', 'audio'), spell('genkou', 'pic'), spell('nikki', 'audio'),
@@ -6827,7 +6830,7 @@ function chapter209(n: number, base: string[]): Card[] {
   return [
     practise(about('r_joushi', 'read', 'What is Kenji’s section chief like?', 'Strict', ['Lazy', 'Shy'])), about('r_joushi', 'read', 'What does the chief say about being late?', 'He can’t trust you with work', ['It’s fine', 'Call first']),
     about('r_joushi', 'hear', 'When does the chief help Kenji?', 'As long as he makes an effort', ['Never', 'Only on Fridays']),
-    dialogue('After work.', [['Kenji', 'm', 's_naku_youdewa'], ['Mika', 'f', 's_dekiru_kagiri'], ['Kenji', 'm', 's_doryoku_kagiri'], ['Mika', 'f', 's_wasureru_youdewa']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J145, 1)[0]), recallLetter(pick([...J144, ...J145], 1)[0]), writeKana(pick(J145, 1)[0], 'free'),
       spell('joushi', 'audio'), spell('kachou', 'pic'), spell('makaseru', 'audio'),
@@ -6849,7 +6852,7 @@ function chapter210(n: number, base: string[]): Card[] {
   return [
     practise(about('r_chounaikai', 'read', 'What did Mika join?', 'The neighbourhood association', ['A sports club', 'A new company'])), about('r_chounaikai', 'read', 'By when must the rubbish be out?', 'Eight in the morning', ['Noon', 'Midnight']),
     about('r_chounaikai', 'hear', 'What is the town like?', 'Very clean', ['Very noisy', 'Very big']),
-    dialogue('At the association meeting.', [['Head', 'm', 's_ame_nishiro'], ['Mika', 'f', 's_sansei_nishiro'], ['Head', 'm', 's_kimeneba'], ['Mika', 'f', 's_seneba']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J146, 1)[0]), recallLetter(pick([...J145, ...J146], 1)[0]), writeKana(pick(J146, 1)[0], 'free'),
       spell('chounaikai', 'audio'), spell('kairanban', 'pic'), spell('kotowaru', 'audio'),
@@ -6871,7 +6874,7 @@ function chapter211(n: number): Card[] {
     meaningOf(pick(MOTONI, 1)[0], MOTONI, 'g:womotoni'), meaningOf(pick(KAGIRI, 1)[0], KAGIRI, 'g:kagiri'), meaningOf(pick(NISHIRO, 1)[0], NISHIRO, 'g:nishiro'), meaningOf(pick(NEBA, 1)[0], NEBA, 'g:nebanaranai'),
   ];
   if (n === 2) return [
-    dialogue('Sunday lunch.', [['Aya', 'f', 's_jijitsu_womotoni'], ['Kenji', 'm', 's_kikanai_youdewa'], ['Mika', 'f', 's_kau_nishiro'], ['Kenji', 'm', 's_genki_kagiri']]),
+    HEAR,
     practise(buildLine('s_iitage', GE, 'g:ge')), buildLine('s_wasureru_youdewa', YOUDEWA, 'g:youdewa'), buildLine('s_seneba', NEBA, 'g:nebanaranai'),
     sayIt({ id: 's_data_womotoni', cue: 'Your boss asks how you made the plan. Say you drew it up based on the data.', scene: 'office', text: true, item: 'g:womotoni' }),
     sayIt({ id: 's_fuange', cue: 'Describe a friend before an exam: he had an anxious look on his face.', scene: 'talk', text: true, item: 'g:ge' }),
@@ -6907,7 +6910,7 @@ function chapter212(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kensa', 'read', 'What did they say at the health check?', 'His blood pressure is high', ['He is fine', 'He is too thin'])), about('r_kensa', 'read', 'What did Kenji have?', 'A detailed test', ['An operation', 'A day off']),
     about('r_kensa', 'hear', 'When is it best to treat it?', 'Before it gets worse', ['Next year', 'Never']),
-    dialogue('At the clinic.', [['Doctor', 'm', 's_wasurenai_uchini'], ['Kenji', 'm', 's_tenki_kakawarazu'], ['Mika', 'f', 's_furanai_uchini'], ['Kenji', 'm', 's_kekka_kakawarazu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J147, 1)[0]), recallLetter(pick(J147, 1)[0]), writeKana(pick(J147, 1)[0], 'free'),
       spell('kensa', 'audio'), spell('nyuuin', 'pic'), spell('ketsuatsu', 'audio'),
@@ -6929,7 +6932,7 @@ function chapter213(n: number, base: string[]): Card[] {
   return [
     practise(about('r_yatai', 'read', 'Why did Aya go to the town?', 'A business trip', ['A holiday', 'A wedding'])), about('r_yatai', 'read', 'Where did she eat at night?', 'At a food stall', ['At her hotel', 'At a friend’s']),
     about('r_yatai', 'hear', 'Why couldn’t she swim?', 'The waves were high', ['It was too cold', 'She was tired']),
-    dialogue('On the phone from the coast.', [['Aya', 'f', 's_shucchou_gatera'], ['Kenji', 'm', 's_isoida_tokorode'], ['Aya', 'f', 's_kaimono_gatera'], ['Kenji', 'm', 's_ayamatta_tokorode']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J148, 1)[0]), recallLetter(pick([...J147, ...J148], 1)[0]), writeKana(pick(J148, 1)[0], 'free'),
       spell('yatai', 'audio'), spell('nami', 'pic'), spell('hoken', 'audio'),
@@ -6951,7 +6954,7 @@ function chapter214(n: number, base: string[]): Card[] {
   return [
     practise(about('r_jinkou', 'read', 'What is happening in Mika’s home town?', 'The population is falling', ['It is growing fast', 'Nothing has changed'])), about('r_jinkou', 'read', 'What closed?', 'The school', ['The station', 'The hospital']),
     about('r_jinkou', 'hear', 'What will the town build as needed?', 'New houses', ['A new school', 'A big shop']),
-    dialogue('Mika and her mother.', [['Mother', 'f', 's_toshi_tomonatte'], ['Mika', 'f', 's_kibou_oujite'], ['Mother', 'f', 's_machi_tomonatte'], ['Mika', 'f', 's_hitsuyou_oujite']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J149, 1)[0]), recallLetter(pick([...J148, ...J149], 1)[0]), writeKana(pick(J149, 1)[0], 'free'),
       spell('jinkou', 'audio'), spell('kaihatsu', 'pic'), spell('heiwa', 'audio'),
@@ -6973,7 +6976,7 @@ function chapter215(n: number): Card[] {
     meaningOf(pick(NAIUCHI, 1)[0], NAIUCHI, 'g:naiuchini'), meaningOf(pick(GATERA, 1)[0], GATERA, 'g:gatera'), meaningOf(pick(TOMONATTE, 1)[0], TOMONATTE, 'g:nitomonatte'), meaningOf(pick(OUJITE, 1)[0], OUJITE, 'g:nioujite'),
   ];
   if (n === 2) return [
-    dialogue('Back together.', [['Kenji', 'm', 's_kisetsu_kakawarazu'], ['Aya', 'f', 's_omimai_gatera'], ['Mika', 'f', 's_nenrei_oujite'], ['Kenji', 'm', 's_samenai_uchini']]),
+    HEAR,
     practise(buildLine('s_furanai_uchini', NAIUCHI, 'g:naiuchini')), buildLine('s_tenki_kakawarazu', KAKAWARAZU2, 'g:nikakawarazu'), buildLine('s_toshi_tomonatte', TOMONATTE, 'g:nitomonatte'),
     sayIt({ id: 's_wasurenai_uchini', cue: 'A colleague gives you a phone number. Say you’ll write it down before you forget.', scene: 'office', text: true, item: 'g:naiuchini' }),
     sayIt({ id: 's_omimai_gatera', cue: 'Explain why you’re at Kenji’s door: you dropped by to see how he was doing.', scene: 'talk', text: true, item: 'g:gatera' }),
@@ -7009,7 +7012,7 @@ function chapter216(n: number, base: string[]): Card[] {
   return [
     practise(about('r_houshin', 'read', 'What is happening at Kenji’s company?', 'It is changing', ['It is closing', 'Nothing'])), about('r_houshin', 'read', 'What got shorter?', 'Meetings', ['Holidays', 'Lunch breaks']),
     about('r_houshin', 'hear', 'What does Kenji think of the reform?', 'It’s a good change', ['It’s terrible', 'He doesn’t care']),
-    dialogue('After the announcement.', [['Kenji', 'm', 's_houshin_nisotte'], ['Aya', 'f', 's_fue_tsutsuaru'], ['Kenji', 'm', 's_kie_tsutsuaru'], ['Aya', 'f', 's_kibou_nisotte']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J150, 1)[0]), recallLetter(pick(J150, 1)[0]), writeKana(pick(J150, 1)[0], 'free'),
       spell('houshin', 'audio'), spell('kaikaku', 'pic'), spell('nozomu', 'audio'),
@@ -7031,7 +7034,7 @@ function chapter217(n: number, base: string[]): Card[] {
   return [
     practise(about('r_nyuusen', 'read', 'What did Aya enter?', 'A novel contest', ['A race', 'A cooking show'])), about('r_nyuusen', 'read', 'What did she do the day before the deadline?', 'She didn’t sleep', ['She went out', 'She gave up']),
     about('r_nyuusen', 'hear', 'What was the result?', 'She was selected', ['She won first place', 'She failed']),
-    dialogue('The phone call.', [['Mika', 'f', 's_ryouri_nikaketewa'], ['Aya', 'f', 's_nyuusen_dakemashi'], ['Kenji', 'm', 's_kikai_nikaketewa'], ['Aya', 'f', 's_ame_dakemashi']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J151, 1)[0]), recallLetter(pick([...J150, ...J151], 1)[0]), writeKana(pick(J151, 1)[0], 'free'),
       spell('nyuusen', 'audio'), spell('shimekiri', 'pic'), spell('totsuzen', 'audio'),
@@ -7053,7 +7056,7 @@ function chapter218(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kaigo', 'read', 'What has become hard for Mika’s grandmother?', 'Living alone', ['Cooking', 'Sleeping'])), about('r_kaigo', 'read', 'What did the family decide?', 'To ask a care home', ['To move in with her', 'To do nothing']),
     about('r_kaigo', 'hear', 'How often will Mika visit?', 'Every week', ['Every year', 'Every day']),
-    dialogue('The family talks.', [['Mother', 'f', 's_kaisha_nishitara'], ['Mika', 'f', 's_shisetsu_shikanai'], ['Father', 'm', 's_kodomo_nishitara'], ['Mika', 'f', 's_matsu_shikanai']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J152, 1)[0]), recallLetter(pick([...J151, ...J152], 1)[0]), writeKana(pick(J152, 1)[0], 'free'),
       spell('kaigo', 'audio'), spell('shisetsu', 'pic'), spell('roudou', 'audio'),
@@ -7075,7 +7078,7 @@ function chapter219(n: number): Card[] {
     meaningOf(pick(TSUTSUARU, 1)[0], TSUTSUARU, 'g:tsutsuaru'), meaningOf(pick(KAKETE, 1)[0], KAKETE, 'g:nikaketewa'), meaningOf(pick(NISHITARA, 1)[0], NISHITARA, 'g:nishitara'), meaningOf(pick(SHIKANAI, 1)[0], SHIKANAI, 'g:shikanai'),
   ];
   if (n === 2) return [
-    dialogue('Sunday at the care home.', [['Mika', 'f', 's_kawa_nisotte'], ['Kenji', 'm', 's_ashi_nikaketewa'], ['Aya', 'f', 's_kega_dakemashi'], ['Mika', 'f', 's_sobo_nishitara']]),
+    HEAR,
     practise(buildLine('s_fue_tsutsuaru', TSUTSUARU, 'g:tsutsuaru')), buildLine('s_houshin_nisotte', SOTTE, 'g:nisotte'), buildLine('s_ayamaru_shikanai', SHIKANAI, 'g:shikanai'),
     sayIt({ id: 's_kie_tsutsuaru', cue: 'Talk about your home country: old customs are disappearing.', scene: 'talk', text: true, item: 'g:tsutsuaru' }),
     sayIt({ id: 's_ryouri_nikaketewa', cue: 'Boast a little at a party: when it comes to cooking, you’re second to none.', scene: 'friends', text: true, item: 'g:nikaketewa' }),
@@ -7111,7 +7114,7 @@ function chapter220(n: number, base: string[]): Card[] {
   return [
     practise(about('r_mushiba', 'read', 'Why did Kenji go to the dentist?', 'His tooth hurt', ['For a check-up', 'He lost a tooth'])), about('r_mushiba', 'read', 'What was wrong?', 'A cavity', ['A broken tooth', 'Nothing']),
     about('r_mushiba', 'hear', 'What has Kenji hardly eaten since?', 'Sweet things', ['Meat', 'Rice']),
-    dialogue('At the dentist.', [['Dentist', 'm', 's_haisha_irai'], ['Kenji', 'm', 's_uso_temade'], ['Mika', 'f', 's_sotsugyou_irai'], ['Kenji', 'm', 's_shakkin_temade']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J153, 1)[0]), recallLetter(pick(J153, 1)[0]), writeKana(pick(J153, 1)[0], 'free'),
       spell('mushiba', 'audio'), spell('masui', 'pic'), spell('yubi', 'audio'),
@@ -7133,7 +7136,7 @@ function chapter221(n: number, base: string[]): Card[] {
   return [
     practise(about('r_imechen', 'read', 'What did Aya do at the salon?', 'Had her hair cut short', ['Dyed her hair', 'Grew her hair'])), about('r_imechen', 'read', 'How long did she wait?', 'An hour', ['Five minutes', 'All day']),
     about('r_imechen', 'hear', 'What do her friends say?', 'The makeover is a huge success', ['It was a mistake', 'They prefer long hair']),
-    dialogue('After the salon.', [['Aya', 'f', 's_matta_kai'], ['Mika', 'f', 's_kangaekata_shidaide'], ['Kenji', 'm', 's_benkyou_kai'], ['Aya', 'f', 's_doryoku_shidaide']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J154, 1)[0]), recallLetter(pick([...J153, ...J154], 1)[0]), writeKana(pick(J154, 1)[0], 'free'),
       spell('biyouin', 'audio'), spell('imechen', 'pic'), spell('ude', 'audio'),
@@ -7155,7 +7158,7 @@ function chapter222(n: number, base: string[]): Card[] {
   return [
     practise(about('r_reshipi', 'read', 'What is Mika doing?', 'Taking a cooking class', ['Opening a restaurant', 'Writing a recipe book'])), about('r_reshipi', 'read', 'What did she learn to use?', 'Seasonings like soy sauce and miso', ['Knives', 'An oven']),
     about('r_reshipi', 'hear', 'What changes the taste?', 'How you make it', ['The price', 'The plate']),
-    dialogue('In the kitchen.', [['Teacher', 'f', 's_shouyu_toitta'], ['Mika', 'f', 's_fuyu_hodo'], ['Teacher', 'f', 's_kenkou_hodo'], ['Mika', 'f', 's_nara_toitta']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J155, 1)[0]), recallLetter(pick([...J154, ...J155], 1)[0]), writeKana(pick(J155, 1)[0], 'free'),
       spell('reshipi', 'audio'), spell('choumiryou', 'pic'), spell('nigai', 'audio'),
@@ -7177,7 +7180,7 @@ function chapter223(n: number): Card[] {
     meaningOf(pick(IRAI, 1)[0], IRAI, 'g:teirai'), meaningOf(pick(KAIGA, 1)[0], KAIGA, 'g:kaigaaru'), meaningOf(pick(HODONAI, 1)[0], HODONAI, 'g:hodonai'), meaningOf(pick(TOITTA, 1)[0], TOITTA, 'g:toitta'),
   ];
   if (n === 2) return [
-    dialogue('Saturday lunch.', [['Kenji', 'm', 's_kite_irai'], ['Aya', 'f', 's_kita_kai'], ['Mika', 'f', 's_tenisu_toitta'], ['Kenji', 'm', 's_kezutte_made']]),
+    HEAR,
     practise(buildLine('s_sotsugyou_irai', IRAI, 'g:teirai')), buildLine('s_kangaekata_shidaide', SHIDAIDE, 'g:shidaide'), buildLine('s_fuyu_hodo', HODONAI, 'g:hodonai'),
     sayIt({ id: 's_uso_temade', cue: 'A colleague suggests calling in sick to go to the beach. Say you don’t want a day off badly enough to lie for it.', scene: 'office', text: true, item: 'g:temade' }),
     sayIt({ id: 's_matta_kai', cue: 'You finally got into the famous café. Say it was worth waiting three hours.', scene: 'cafe', text: true, item: 'g:kaigaaru' }),
@@ -7213,7 +7216,7 @@ function chapter224(n: number, base: string[]): Card[] {
   return [
     practise(about('r_hatsubai', 'read', 'What is Kenji’s company doing next month?', 'Releasing a new product', ['Moving office', 'Closing down'])), about('r_hatsubai', 'read', 'What happens before the release?', 'A launch event', ['A party', 'A holiday']),
     about('r_hatsubai', 'hear', 'What is wrong with Kenji?', 'His shoulders are very stiff', ['He has a fever', 'He broke a bone']),
-    dialogue('In the office at night.', [['Boss', 'm', 's_hatsubai_saki'], ['Kenji', 'm', 's_terebi_dokoro'], ['Aya', 'f', 's_shuppatsu_saki'], ['Kenji', 'm', 's_shiken_dokoro']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J156, 1)[0]), recallLetter(pick(J156, 1)[0]), writeKana(pick(J156, 1)[0], 'free'),
       spell('hatsubai', 'audio'), spell('katakori', 'pic'), spell('hone', 'audio'),
@@ -7235,7 +7238,7 @@ function chapter225(n: number, base: string[]): Card[] {
   return [
     practise(about('r_nizukuri', 'read', 'When is Mika moving?', 'Next week', ['Tomorrow', 'Next year'])), about('r_nizukuri', 'read', 'What does she find hard?', 'Throwing old things away', ['Finding a flat', 'Carrying boxes']),
     about('r_nizukuri', 'hear', 'Who will move the heavy things?', 'A moving company', ['Kenji', 'Her mother']),
-    dialogue('Packing day.', [['Mika', 'f', 's_nimotsu_karasuru'], ['Aya', 'f', 's_wakamono_kagirazu'], ['Kenji', 'm', 's_koe_karasuru'], ['Mika', 'f', 's_doyou_kagirazu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J157, 1)[0]), recallLetter(pick([...J156, ...J157], 1)[0]), writeKana(pick(J157, 1)[0], 'free'),
       spell('nizukuri', 'audio'), spell('gyousha', 'pic'), spell('tana', 'audio'),
@@ -7257,7 +7260,7 @@ function chapter226(n: number, base: string[]): Card[] {
   return [
     practise(about('r_souon', 'read', 'What is the manager like?', 'Strict', ['Kind and relaxed', 'Never there'])), about('r_souon', 'read', 'When must rubbish go out?', 'By eight in the morning', ['At night', 'Any time']),
     about('r_souon', 'hear', 'Why is she worried?', 'Building work next door', ['The rent', 'Her new job']),
-    dialogue('At the new building.', [['Manager', 'm', 's_petto_kotoni'], ['Mika', 'f', 's_raishuu_kotoni'], ['Manager', 'm', 's_mikka_watatte'], ['Mika', 'f', 's_yoru_kotoni']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J158, 1)[0]), recallLetter(pick([...J157, ...J158], 1)[0]), writeKana(pick(J158, 1)[0], 'free'),
       spell('kanrinin', 'audio'), spell('souon', 'pic'), spell('kagami', 'audio'),
@@ -7279,7 +7282,7 @@ function chapter227(n: number): Card[] {
     meaningOf(pick(DOKORO, 1)[0], DOKORO, 'g:dokorodewanai'), meaningOf(pick(KAGIRAZU, 1)[0], KAGIRAZU, 'g:nikagirazu'), meaningOf(pick(WATATTE, 1)[0], WATATTE, 'g:niwatatte'), meaningOf(pick(KOTONINATTE, 1)[0], KOTONINATTE, 'g:kotoninatteiru'),
   ];
   if (n === 2) return [
-    dialogue('Housewarming.', [['Mika', 'f', 's_juunen_watatte'], ['Kenji', 'm', 's_ryokou_dokoro'], ['Aya', 'f', 's_nihon_kagirazu'], ['Kenji', 'm', 's_kouji_saki']]),
+    HEAR,
     practise(buildLine('s_shiken_dokoro', DOKORO, 'g:dokorodewanai')), buildLine('s_kotoba_karasuru', KARASURU, 'g:karasuruto'), buildLine('s_zenkoku_watatte', WATATTE, 'g:niwatatte'),
     sayIt({ id: 's_shuppatsu_saki', cue: 'You are a tour guide. Ask everyone to check their passport before departure.', scene: 'station', text: true, item: 'g:nisakidatte' }),
     sayIt({ id: 's_wakamono_kagirazu', cue: 'Your friend says only young people use smartphones. Say older people use them too.', scene: 'talk', text: true, item: 'g:nikagirazu' }),
@@ -7315,7 +7318,7 @@ function chapter228(n: number, base: string[]): Card[] {
   return [
     practise(about('r_harigami', 'read', 'What was on the café door?', 'A notice', ['A menu', 'A photo'])), about('r_harigami', 'read', 'Why is the café closed?', 'Renovation', ['The owner is ill', 'It went bankrupt']),
     about('r_harigami', 'hear', 'When will it reopen?', 'Next month', ['Next week', 'Never']),
-    dialogue('Outside the café.', [['Aya', 'f', 's_kaisou_nitsuki'], ['Kenji', 'm', 's_tenchou_toka'], ['Aya', 'f', 's_kekkon_toka'], ['Kenji', 'm', 's_ame_nitsuki']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J159, 1)[0]), recallLetter(pick(J159, 1)[0]), writeKana(pick(J159, 1)[0], 'free'),
       spell('harigami', 'audio'), spell('kyuugyou', 'pic'), spell('kaisou', 'audio'),
@@ -7337,7 +7340,7 @@ function chapter229(n: number, base: string[]): Card[] {
   return [
     practise(about('r_tetsuya', 'read', 'Why did Aya stay up all night?', 'To study for an exam', ['To finish work', 'To watch a film'])), about('r_tetsuya', 'read', 'What did she know?', 'Cramming is a bad idea', ['The exam was easy', 'She would pass']),
     about('r_tetsuya', 'hear', 'What happened with the last question?', 'She never solved it', ['She got it right', 'She skipped the exam']),
-    dialogue('The morning after.', [['Aya', 'f', 's_mizu_sura'], ['Mika', 'f', 's_sensei_sura'], ['Kenji', 'm', 's_awazu_jimai'], ['Aya', 'f', 's_hiragana_sura']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J160, 1)[0]), recallLetter(pick([...J159, ...J160], 1)[0]), writeKana(pick(J160, 1)[0], 'free'),
       spell('tetsuya', 'audio'), spell('ichiyazuke', 'pic'), spell('namida', 'audio'),
@@ -7359,7 +7362,7 @@ function chapter230(n: number, base: string[]): Card[] {
   return [
     practise(about('r_hayari', 'read', 'How long was Kenji off work?', 'A week', ['A day', 'A month'])), about('r_hayari', 'read', 'What is going around?', 'A cold', ['A rumour', 'A new game']),
     about('r_hayari', 'hear', 'Why is Mika worried?', 'Kenji tends to push himself', ['Kenji lost his job', 'Kenji moved away']),
-    dialogue('At the clinic.', [['Mika', 'f', 's_hitori_kirai'], ['Kenji', 'm', 's_shigoto_yara'], ['Doctor', 'f', 's_neru_kirai'], ['Kenji', 'm', 's_omiyage_yara']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J161, 1)[0]), recallLetter(pick([...J160, ...J161], 1)[0]), writeKana(pick(J161, 1)[0], 'free'),
       spell('hayari', 'audio'), spell('zutsuu', 'pic'), spell('kanja', 'audio'),
@@ -7381,7 +7384,7 @@ function chapter231(n: number): Card[] {
     meaningOf(pick(NITSUKI, 1)[0], NITSUKI, 'g:nitsuki'), meaningOf(pick(SURA, 1)[0], SURA, 'g:sura'), meaningOf(pick(YARA, 1)[0], YARA, 'g:yarayara'), meaningOf(pick(KIRAI, 1)[0], KIRAI, 'g:kiraigaaru'),
   ];
   if (n === 2) return [
-    dialogue('Back at the café.', [['Aya', 'f', 's_open_toka'], ['Kenji', 'm', 's_iezu_jimai'], ['Mika', 'f', 's_kangaesugi_kirai'], ['Kenji', 'm', 's_kinen_nitsuki']]),
+    HEAR,
     practise(buildLine('s_ame_nitsuki', NITSUKI, 'g:nitsuki')), buildLine('s_awazu_jimai', ZUJIMAI, 'g:zujimai'), buildLine('s_omiyage_yara', YARA, 'g:yarayara'),
     sayIt({ id: 's_kekkon_toka', cue: 'Share some office gossip: you hear Yamada is getting married next year.', scene: 'office', text: true, item: 'g:toka_kiku' }),
     sayIt({ id: 's_sensei_sura', cue: 'A classmate is upset about a hard question. Say even the teacher says it’s hard.', scene: 'talk', text: true, item: 'g:sura' }),
@@ -7417,7 +7420,7 @@ function chapter232(n: number, base: string[]): Card[] {
   return [
     practise(about('r_onsengai', 'read', 'Who did Kenji go with?', 'Nobody, he went alone', ['Mika', 'His boss'])), about('r_onsengai', 'read', 'What rises all over town in winter?', 'Steam', ['Smoke', 'Snow']),
     about('r_onsengai', 'hear', 'What did Kenji eat?', 'Eggs boiled in the springs', ['Ramen', 'Sushi']),
-    dialogue('At the inn.', [['Innkeeper', 'f', 's_shuumatsu_tomonaru'], ['Kenji', 'm', 's_kyouto_naradewa'], ['Innkeeper', 'f', 's_tezukuri_naradewa'], ['Kenji', 'm', 's_shachou_tomonaru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J162, 1)[0]), recallLetter(pick(J162, 1)[0]), writeKana(pick(J162, 1)[0], 'free'),
       spell('onsengai', 'audio'), spell('yukemuri', 'pic'), spell('oyu_hot', 'audio'),
@@ -7439,7 +7442,7 @@ function chapter233(n: number, base: string[]): Card[] {
   return [
     practise(about('r_oiwai', 'read', 'How old did Mika’s grandmother turn?', 'Eighty', ['Seventy', 'Ninety'])), about('r_oiwai', 'read', 'Who gathered?', 'The relatives', ['Her neighbours', 'Her colleagues']),
     about('r_oiwai', 'hear', 'Who helped with everything?', 'Mika', ['Her brother', 'Nobody']),
-    dialogue('At the party.', [['Mika', 'f', 's_haha_hikikae'], ['Uncle', 'm', 's_kyonen_hikikae'], ['Mika', 'f', 's_oishisa_toittara'], ['Uncle', 'm', 's_mae_hikikae']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J163, 1)[0]), recallLetter(pick([...J162, ...J163], 1)[0]), writeKana(pick(J163, 1)[0], 'free'),
       spell('shinseki', 'audio'), spell('oiwai', 'pic'), spell('mago', 'audio'),
@@ -7461,7 +7464,7 @@ function chapter234(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kesshousen', 'read', 'What did Kenji go to see?', 'The football final', ['A concert', 'A baseball game'])), about('r_kesshousen', 'read', 'How full was the stadium?', 'Almost overflowing', ['Half empty', 'Closed']),
     about('r_kesshousen', 'hear', 'What did Aya tell Kenji?', 'It’s not the last match ever', ['Let’s go home', 'Buy more tickets']),
-    dialogue('After the final.', [['Kenji', 'm', 's_naku_nbakari'], ['Aya', 'f', 's_saigo_arumai'], ['Kenji', 'm', 's_tobiagaru_nbakari'], ['Aya', 'f', 's_kodomo_arumai']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J164, 1)[0]), recallLetter(pick([...J163, ...J164], 1)[0]), writeKana(pick(J164, 1)[0], 'free'),
       spell('kesshousen', 'audio'), spell('sapootaa', 'pic'), spell('ouen', 'audio'),
@@ -7483,7 +7486,7 @@ function chapter235(n: number): Card[] {
     meaningOf(pick(NARADEWA, 1)[0], NARADEWA, 'g:naradewa'), meaningOf(pick(HIKIKAE, 1)[0], HIKIKAE, 'g:nihikikae'), meaningOf(pick(ARUMAI, 1)[0], ARUMAI, 'g:dewaarumaishi'), meaningOf(pick(NBAKARI, 1)[0], NBAKARI, 'g:nbakarini'),
   ];
   if (n === 2) return [
-    dialogue('A winter catch-up.', [['Kenji', 'm', 's_fuyu_tomonaru'], ['Mika', 'f', 's_sobo_toittara'], ['Aya', 'f', 's_iwan_nbakari'], ['Kenji', 'm', 's_kodomo_naradewa']]),
+    HEAR,
     practise(buildLine('s_kyouto_naradewa', NARADEWA, 'g:naradewa')), buildLine('s_mae_hikikae', HIKIKAE, 'g:nihikikae'), buildLine('s_saigo_arumai', ARUMAI, 'g:dewaarumaishi'),
     sayIt({ id: 's_shuumatsu_tomonaru', cue: 'Warn a friend planning a trip: at the weekend, the hot springs are packed with tourists.', scene: 'onsentown', text: true, item: 'g:tomonaruto' }),
     sayIt({ id: 's_kyonen_hikikae', cue: 'Talk about the weather: in contrast to last year, this winter is warm.', scene: 'park', text: true, item: 'g:nihikikae' }),
@@ -7519,7 +7522,7 @@ function chapter236(n: number, base: string[]): Card[] {
   return [
     practise(about('r_tounan', 'read', 'What happened to Kenji’s bike?', 'It was stolen', ['It broke', 'He sold it'])), about('r_tounan', 'read', 'Where did he report it?', 'The police box by the station', ['His office', 'A bike shop']),
     about('r_tounan', 'hear', 'Will the bike be easy to find?', 'Probably not', ['Yes, very easy', 'It was already found']),
-    dialogue('At the police box.', [['Officer', 'm', 's_nenmatsu_toatte'], ['Kenji', 'm', 's_kaoiro_karashite'], ['Haruka', 'f', 's_sale_toatte'], ['Kenji', 'm', 's_hanashikata_karashite']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J165, 1)[0]), recallLetter(pick(J165, 1)[0]), writeKana(pick(J165, 1)[0], 'free'),
       spell('koban', 'audio'), spell('tounan', 'pic'), spell('hannin', 'audio'),
@@ -7541,7 +7544,7 @@ function chapter237(n: number, base: string[]): Card[] {
   return [
     practise(about('r_neage', 'read', 'What did Aya do for the first time?', 'Her own tax return', ['A job interview', 'A house move'])), about('r_neage', 'read', 'What did she think?', 'Isn’t there a better way', ['It was easy', 'She loved paperwork']),
     about('r_neage', 'hear', 'What hasn’t changed?', 'Her pay', ['Prices', 'Taxes']),
-    dialogue('Over coffee.', [['Aya', 'f', 's_bukka_mashite'], ['Kenji', 'm', 's_neage_yosoni'], ['Aya', 'f', 's_hantai_yosoni'], ['Kenji', 'm', 's_nanimo_mashite']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J166, 1)[0]), recallLetter(pick([...J165, ...J166], 1)[0]), writeKana(pick(J166, 1)[0], 'free'),
       spell('kakuteishinkoku', 'audio'), spell('neage', 'pic'), spell('zeikin', 'audio'),
@@ -7563,7 +7566,7 @@ function chapter238(n: number, base: string[]): Card[] {
   return [
     practise(about('r_tsuyu', 'read', 'What is Mika’s flat full of?', 'Damp', ['Boxes', 'Guests'])), about('r_tsuyu', 'read', 'What won’t dry?', 'Her washing', ['Her hair', 'The paint']),
     about('r_tsuyu', 'hear', 'What did Mika buy?', 'A dehumidifier', ['An umbrella', 'A heater']),
-    dialogue('Rainy evening.', [['Mika', 'f', 's_hayaku_naimonoka'], ['Aya', 'f', 's_wasureba_soremade'], ['Mika', 'f', 's_tsuyu_naimonoka'], ['Kenji', 'm', 's_ame_soremade']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J167, 1)[0]), recallLetter(pick([...J166, ...J167], 1)[0]), writeKana(pick(J167, 1)[0], 'free'),
       spell('joshitsuki', 'audio'), spell('kabi', 'pic'), spell('shikke', 'audio'),
@@ -7585,7 +7588,7 @@ function chapter239(n: number): Card[] {
     meaningOf(pick(TOATTE, 1)[0], TOATTE, 'g:toatte'), meaningOf(pick(YOSONI, 1)[0], YOSONI, 'g:woyosoni'), meaningOf(pick(SOREMADE, 1)[0], SOREMADE, 'g:basoremadeda'), meaningOf(pick(NAIMONOKA, 1)[0], NAIMONOKA, 'g:naimonoka'),
   ];
   if (n === 2) return [
-    dialogue('A wet Sunday.', [['Kenji', 'm', 's_kakaku_karashite'], ['Aya', 'f', 's_izen_mashite'], ['Mika', 'f', 's_yasuku_naimonoka'], ['Kenji', 'm', 's_sale_toatte']]),
+    HEAR,
     practise(buildLine('s_nenmatsu_toatte', TOATTE, 'g:toatte')), buildLine('s_hantai_yosoni', YOSONI, 'g:woyosoni'), buildLine('s_ame_soremade', SOREMADE, 'g:basoremadeda'),
     sayIt({ id: 's_kaoiro_karashite', cue: 'Your colleague looks pale. Say even his colour says he’s not well.', scene: 'office', text: true, item: 'g:karashite' }),
     sayIt({ id: 's_bukka_mashite', cue: 'Complain about shopping: prices are rising even faster than last month.', scene: 'pricerise', text: true, item: 'g:nimomashite' }),
@@ -7621,7 +7624,7 @@ function chapter240(n: number, base: string[]): Card[] {
   return [
     practise(about('r_butai', 'read', 'Whose play did Aya see?', 'A friend’s', ['Her brother’s', 'A famous actor’s'])), about('r_butai', 'read', 'What did Aya think of the performance?', 'No one else could play that role', ['It was boring', 'It was too long']),
     about('r_butai', 'hear', 'What did Aya do at the end?', 'Stood and clapped', ['Left early', 'Fell asleep']),
-    dialogue('At the interval.', [['Aya', 'f', 's_kare_oite'], ['Rie', 'f', 's_iwazu_sumanai'], ['Kenji', 'm', 's_dezu_sumanai'], ['Aya', 'f', 's_ima_oite']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J168, 1)[0]), recallLetter(pick(J168, 1)[0]), writeKana(pick(J168, 1)[0], 'free'),
       spell('butai', 'audio'), spell('kyakuhon', 'pic'), spell('engeki', 'audio'),
@@ -7643,7 +7646,7 @@ function chapter241(n: number, base: string[]): Card[] {
   return [
     practise(about('r_ensoukai', 'read', 'Who gave the recital?', 'Haruka, Kenji’s coworker', ['Mika', 'Kenji’s boss'])), about('r_ensoukai', 'read', 'What instrument?', 'Piano', ['Violin', 'Guitar']),
     about('r_ensoukai', 'hear', 'How did Haruka speak at the end?', 'In tears', ['Laughing', 'Very fast']),
-    dialogue('After the recital.', [['Kenji', 'm', 's_kiku_tomonaku'], ['Haruka', 'f', 's_namida_nagara'], ['Mika', 'f', 's_dare_tomonaku'], ['Kenji', 'm', 's_mukashi_nagara']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J169, 1)[0]), recallLetter(pick([...J168, ...J169], 1)[0]), writeKana(pick(J169, 1)[0], 'free'),
       spell('ensoukai', 'audio'), spell('gakufu', 'pic'), spell('kyoku', 'audio'),
@@ -7665,7 +7668,7 @@ function chapter242(n: number, base: string[]): Card[] {
   return [
     practise(about('r_tenji', 'read', 'Where did Mika go?', 'A painter’s solo exhibition', ['A concert', 'A cooking class'])), about('r_tenji', 'read', 'How crowded was it?', 'Packed', ['Empty', 'Closed']),
     about('r_tenji', 'hear', 'What did the painter say about one picture?', 'It was painful to look at', ['It was her best', 'It was sold']),
-    dialogue('At the gallery.', [['Owner', 'm', 's_gendai_atte'], ['Mika', 'f', 's_miru_taenai'], ['Painter', 'f', 's_yorokobi_taenai'], ['Mika', 'f', 's_kyuukei_atte']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J170, 1)[0]), recallLetter(pick([...J169, ...J170], 1)[0]), writeKana(pick(J170, 1)[0], 'free'),
       spell('koten', 'audio'), spell('gaka', 'pic'), spell('geijutsu', 'audio'),
@@ -7687,7 +7690,7 @@ function chapter243(n: number): Card[] {
     meaningOf(pick(WOOITE, 1)[0], WOOITE, 'g:woite'), meaningOf(pick(TOMONAKU, 1)[0], TOMONAKU, 'g:tomonaku'), meaningOf(pick(NITAENAI, 1)[0], NITAENAI, 'g:nitaenai'), meaningOf(pick(NIATTE, 1)[0], NIATTE, 'g:niatte'),
   ];
   if (n === 2) return [
-    dialogue('An evening out.', [['Aya', 'f', 's_harawazu_sumanai'], ['Kenji', 'm', 's_miru_tomonaku'], ['Mika', 'f', 's_kiku_taenai'], ['Kenji', 'm', 's_umare_nagara']]),
+    HEAR,
     practise(buildLine('s_kare_oite', WOOITE, 'g:woite')), buildLine('s_mukashi_nagara', NAGARANI, 'g:nagarani'), buildLine('s_gendai_atte', NIATTE, 'g:niatte'),
     sayIt({ id: 's_iwazu_sumanai', cue: 'You found a serious mistake at work. Say it’s important, so you’ll have to tell the manager.', scene: 'office', text: true, item: 'g:zunihasumanai' }),
     sayIt({ id: 's_kiku_tomonaku', cue: 'Admit to a friend you overheard their news: you were half listening to the conversation next to you.', scene: 'cafe', text: true, item: 'g:tomonaku' }),
@@ -7723,7 +7726,7 @@ function chapter244(n: number, base: string[]): Card[] {
   return [
     practise(about('r_hatake', 'read', 'Where did Mika go?', 'Her grandmother’s field', ['A big farm shop', 'An island'])), about('r_hatake', 'read', 'Who else came?', 'Her cousin Ryō', ['Kenji', 'Aya']),
     about('r_hatake', 'hear', 'What happened to Mika and Ryō?', 'They got covered in mud', ['They got lost', 'They fell asleep']),
-    dialogue('In the field.', [['Ryō', 'm', 's_ase_mamire'], ['Fumi', 'f', 's_kekkou_zukume'], ['Mika', 'f', 's_hokori_mamire'], ['Ryō', 'm', 's_kisoku_zukume']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J171, 1)[0]), recallLetter(pick(J171, 1)[0]), writeKana(pick(J171, 1)[0], 'free'),
       spell('nouka', 'audio'), spell('shuukaku', 'pic'), spell('hatake', 'audio'),
@@ -7745,7 +7748,7 @@ function chapter245(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shima', 'read', 'How did they get to the island?', 'By boat', ['By plane', 'They walked'])), about('r_shima', 'read', 'How long did they stay?', 'A week', ['One night', 'A month']),
     about('r_shima', 'hear', 'What made them think of the islanders’ hardships?', 'High waves after a typhoon', ['An empty shop', 'A closed school']),
-    dialogue('At the inn.', [['Kenji', 'm', 's_au_beku'], ['Owner', 'f', 's_sassuru_katakunai'], ['Mika', 'f', 's_kaeru_beku'], ['Kenji', 'm', 's_riyuu_katakunai']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J172, 1)[0]), recallLetter(pick([...J171, ...J172], 1)[0]), writeKana(pick(J172, 1)[0], 'free'),
       spell('ritou', 'audio'), spell('kaisuiyoku', 'pic'), spell('shima', 'audio'),
@@ -7767,7 +7770,7 @@ function chapter246(n: number, base: string[]): Card[] {
   return [
     practise(about('r_hiroen', 'read', 'What arrived from Lin?', 'A wedding invitation', ['A parcel', 'A postcard'])), about('r_hiroen', 'read', 'What did Lin read out?', 'A letter to her parents', ['A poem', 'The menu']),
     about('r_hiroen', 'hear', 'What did the host say at the end?', 'This brings the party to a close', ['Please eat more', 'Time for a photo']),
-    dialogue('At the reception.', [['Host', 'm', 's_kore_motte'], ['Mika', 'f', 's_odoroki_kinjienai'], ['Kenji', 'm', 's_ai_motte'], ['Aya', 'f', 's_doujou_kinjienai']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J173, 1)[0]), recallLetter(pick([...J172, ...J173], 1)[0]), writeKana(pick(J173, 1)[0], 'free'),
       spell('shoutaijou', 'audio'), spell('hiroen', 'pic'), spell('iwau', 'audio'),
@@ -7789,7 +7792,7 @@ function chapter247(n: number): Card[] {
     meaningOf(pick(MAMIRE, 1)[0], MAMIRE, 'g:mamire'), meaningOf(pick(BEKU, 1)[0], BEKU, 'g:beku'), meaningOf(pick(WOMOTTE, 1)[0], WOMOTTE, 'g:womotte'), meaningOf(pick(KINJIENAI, 1)[0], KINJIENAI, 'g:wokinjienai'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Mika', 'f', 's_doro_mamire'], ['Aya', 'f', 's_iikoto_zukume'], ['Kenji', 'm', 's_shiru_beku'], ['Mika', 'f', 's_namida_kinjienai']]),
+    HEAR,
     practise(buildLine('s_ase_mamire', MAMIRE, 'g:mamire')), buildLine('s_kuro_zukume', ZUKUME, 'g:zukume'), buildLine('s_yorokobi_katakunai', KATAKUNAI, 'g:nikatakunai'),
     sayIt({ id: 's_hokori_mamire', cue: 'You cleaned out the attic. Say the boxes were covered in dust.', scene: 'home', text: true, item: 'g:mamire' }),
     sayIt({ id: 's_kaeru_beku', cue: 'Tell a friend about your uncle: he quit his job in order to go back to his hometown.', scene: 'friends', text: true, item: 'g:beku' }),
@@ -7825,7 +7828,7 @@ function chapter248(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kozutsumi', 'read', 'Who sent the parcel?', 'Grandma Fumi', ['Kenji', 'Mika’s mother'])), about('r_kozutsumi', 'read', 'How long did it take?', 'Two weeks', ['One day', 'Two months']),
     about('r_kozutsumi', 'hear', 'How were the vegetables?', 'Fine', ['Rotten', 'Missing']),
-    dialogue('At the post office.', [['Mika', 'f', 's_puro_tomoarou'], ['Clerk', 'm', 's_shinsa_hete'], ['Mika', 'f', 's_kunan_hete'], ['Clerk', 'm', 's_kyouto_hete']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J174, 1)[0]), recallLetter(pick(J174, 1)[0]), writeKana(pick(J174, 1)[0], 'free'),
       spell('kozutsumi', 'audio'), spell('takuhaibin', 'pic'), spell('kaifuu', 'audio'),
@@ -7847,7 +7850,7 @@ function chapter249(n: number, base: string[]): Card[] {
   return [
     practise(about('r_unkyuu', 'read', 'What stopped Kenji’s line?', 'An accident', ['Snow', 'A strike'])), about('r_unkyuu', 'read', 'How did he go instead?', 'By bus', ['By taxi', 'On foot']),
     about('r_unkyuu', 'hear', 'Was he late for the meeting?', 'No, but only just', ['Yes, an hour late', 'He missed it']),
-    dialogue('On the bus.', [['Kenji', 'm', 's_okureta_naimademo'], ['Haruka', 'f', 's_chuushi_yoginaku'], ['Kenji', 'm', 's_tetsudawa_naimademo'], ['Haruka', 'f', 's_hikkoshi_yoginaku']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J175, 1)[0]), recallLetter(pick([...J174, ...J175], 1)[0]), writeKana(pick(J175, 1)[0], 'free'),
       spell('unkyuu', 'audio'), spell('mawarimichi', 'pic'), spell('tetsudou', 'audio'),
@@ -7869,7 +7872,7 @@ function chapter250(n: number, base: string[]): Card[] {
   return [
     practise(about('r_matsuri', 'read', 'Who did Mika go with?', 'Her little brother Yuta', ['Kenji', 'Grandma Fumi'])), about('r_matsuri', 'read', 'What were they wearing?', 'Yukata', ['Suits', 'Raincoats']),
     about('r_matsuri', 'hear', 'What started the Bon dance?', 'Fireworks', ['A speech', 'A drum contest']),
-    dialogue('At the festival.', [['Yuta', 'm', 's_kanpai_kawakiri'], ['Mika', 'f', 's_genzai_itarumade'], ['Stall owner', 'm', 's_osaka_kawakiri'], ['Mika', 'f', 's_saifu_itarumade']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J176, 1)[0]), recallLetter(pick([...J175, ...J176], 1)[0]), writeKana(pick(J176, 1)[0], 'free'),
       spell('bonodori', 'audio'), spell('yukata', 'pic'), spell('matsuri', 'audio'),
@@ -7891,7 +7894,7 @@ function chapter251(n: number): Card[] {
     meaningOf(pick(WOHETE, 1)[0], WOHETE, 'g:wohete'), meaningOf(pick(YOGINAKU, 1)[0], YOGINAKU, 'g:woyoginakusareru'), meaningOf(pick(KAWAKIRI, 1)[0], KAWAKIRI, 'g:wokawakirini'), meaningOf(pick(ITARUMADE, 1)[0], ITARUMADE, 'g:niitarumade'),
   ];
   if (n === 2) return [
-    dialogue('A long week.', [['Mika', 'f', 's_nikagetsu_hete'], ['Kenji', 'm', 's_mawari_yoginaku'], ['Aya', 'f', 's_kanpeki_naimademo'], ['Mika', 'f', 's_kodomo_itarumade']]),
+    HEAR,
     practise(buildLine('s_daijin_tomoarou', TOMOAROU, 'g:tomoarou')), buildLine('s_mainichi_naimademo', NAIMADEMO, 'g:naimademo'), buildLine('s_komakai_itarumade', ITARUMADE, 'g:niitarumade'),
     sayIt({ id: 's_kunan_hete', cue: 'Tell the story of a friend: after a long struggle, he made his dream come true.', scene: 'friends', text: true, item: 'g:wohete' }),
     sayIt({ id: 's_daijin_tomoarou', cue: 'React to the news: for a minister of all people to lie!', scene: 'talk', text: true, item: 'g:tomoarou' }),
@@ -7927,7 +7930,7 @@ function chapter252(n: number, base: string[]): Card[] {
   return [
     practise(about('r_tsuuchou', 'read', 'Where did Kenji go?', 'The bank', ['The post office', 'The station'])), about('r_tsuuchou', 'read', 'What did he make?', 'A new bankbook', ['A credit card', 'A loan']),
     about('r_tsuuchou', 'hear', 'What surprised nobody?', 'The low interest', ['The long queue', 'The high fees']),
-    dialogue('At the bank.', [['Clerk', 'f', 's_shoshinsha_izashirazu'], ['Kenji', 'm', 's_ichien_toiedomo'], ['Clerk', 'f', 's_semeru_ataranai'], ['Kenji', 'm', 's_ichido_izashirazu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J177, 1)[0]), recallLetter(pick(J177, 1)[0]), writeKana(pick(J177, 1)[0], 'free'),
       spell('tsuuchou', 'audio'), spell('genkin', 'pic'), spell('yokin', 'audio'),
@@ -7949,7 +7952,7 @@ function chapter253(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kenshin', 'read', 'What did Kenji have?', 'A health check-up', ['A job interview', 'A driving test'])), about('r_kenshin', 'read', 'Who is Dr Mori?', 'The doctor', ['Kenji’s boss', 'A nurse']),
     about('r_kenshin', 'hear', 'Why is Dr Mori strict?', 'Because the doctor cares about his health', ['Because the doctor is angry', 'Because he was late']),
-    dialogue('In the clinic.', [['Dr Mori', 'f', 's_isha_toiedomo'], ['Kenji', 'm', 's_kenkou_koso'], ['Dr Mori', 'f', 's_shinrai_koso'], ['Kenji', 'm', 's_tomodachi_toiedomo']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J178, 1)[0]), recallLetter(pick(J178, 1)[0]), writeKana(pick(J178, 1)[0], 'free'),
       spell('kenkoushindan', 'audio'), spell('choushinki', 'pic'), spell('kensa', 'audio'),
@@ -7971,7 +7974,7 @@ function chapter254(n: number, base: string[]): Card[] {
   return [
     practise(about('r_bousai', 'read', 'What happened on Sunday?', 'A disaster drill', ['A festival', 'A marathon'])), about('r_bousai', 'read', 'Who led everyone?', 'Mr Sato', ['Kenji', 'A firefighter']),
     about('r_bousai', 'hear', 'What was the weather?', 'Heavy rain', ['Snow', 'Bright sun']),
-    dialogue('At the drill.', [['Mr Sato', 'm', 's_inochi_ngatame'], ['Mika', 'f', 's_nenrei_monotomosezu'], ['Mr Sato', 'm', 's_sawagu_ataranai'], ['Mika', 'f', 's_hantai_monotomosezu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J179, 1)[0]), recallLetter(pick(J179, 1)[0]), writeKana(pick(J179, 1)[0], 'free'),
       spell('bousai', 'audio'), spell('hinanjo', 'pic'), spell('saigai', 'audio'),
@@ -7993,7 +7996,7 @@ function chapter255(n: number): Card[] {
     meaningOf(pick(IZASHIRAZU, 1)[0], IZASHIRAZU, 'g:naraizashirazu'), meaningOf(pick(TOIEDOMO, 1)[0], TOIEDOMO, 'g:toiedomo'), meaningOf(pick(MONOTOMO, 1)[0], MONOTOMO, 'g:womonotomosezu'), meaningOf(pick(NGATAME, 1)[0], NGATAME, 'g:ngatame'),
   ];
   if (n === 2) return [
-    dialogue('A serious week.', [['Kenji', 'm', 's_odoroku_ataranai'], ['Mika', 'f', 's_omoeba_koso'], ['Aya', 'f', 's_kega_monotomosezu'], ['Kenji', 'm', 's_katan_gatame']]),
+    HEAR,
     practise(buildLine('s_mukashi_izashirazu', IZASHIRAZU, 'g:naraizashirazu')), buildLine('s_isha_toiedomo', TOIEDOMO, 'g:toiedomo'), buildLine('s_nenrei_monotomosezu', MONOTOMO, 'g:womonotomosezu'),
     sayIt({ id: 's_ichido_izashirazu', cue: 'Talk to a colleague: once might be fine, but making the same mistake again and again isn’t.', scene: 'office', text: true, item: 'g:naraizashirazu' }),
     sayIt({ id: 's_sawagu_ataranai', cue: 'Calm a friend after a small earthquake: no need to make a fuss.', scene: 'home', text: true, item: 'g:niataranai' }),
@@ -8029,7 +8032,7 @@ function chapter256(n: number, base: string[]): Card[] {
   return [
     practise(about('r_undoukai', 'read', 'Whose sports day was it?', 'Aya’s company’s', ['Yuta’s school’s', 'Kenji’s company’s'])), about('r_undoukai', 'read', 'What was the weather like?', 'Very hot', ['Cold', 'Rainy']),
     about('r_undoukai', 'hear', 'What did Aya’s team lose?', 'The tug of war', ['The relay', 'The quiz']),
-    dialogue('At the sports day.', [['Aya', 'f', 's_asobi_towaie'], ['Haruka', 'f', 's_doryoku_nashini'], ['Kenji', 'm', 's_shinjin_towaie'], ['Aya', 'f', 's_kotowari_nashini']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J180, 1)[0]), recallLetter(pick(J180, 1)[0]), writeKana(pick(J180, 1)[0], 'free'),
       spell('undoukai', 'audio'), spell('tsunahiki', 'pic'), spell('kyousou', 'audio'),
@@ -8051,7 +8054,7 @@ function chapter257(n: number, base: string[]): Card[] {
   return [
     practise(about('r_roke', 'read', 'What did Ryō become?', 'A film extra', ['A director', 'A camera operator'])), about('r_roke', 'read', 'How much was the pay?', 'About a thousand yen', ['Ten thousand yen', 'Nothing']),
     about('r_roke', 'hear', 'When did Ryō go to the location?', 'At five in the morning', ['At noon', 'At night']),
-    dialogue('On set.', [['Ryō', 'm', 's_deban_tokoro'], ['Mika', 'f', 's_aishite_yamanai'], ['Ryō', 'm', 's_shinchoku_tokoro'], ['Mika', 'f', 's_seikou_yamanai']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J181, 1)[0]), recallLetter(pick(J181, 1)[0]), writeKana(pick(J181, 1)[0], 'free'),
       spell('ekisutora', 'audio'), spell('rokechi', 'pic'), spell('kantoku', 'audio'),
@@ -8073,7 +8076,7 @@ function chapter258(n: number, base: string[]): Card[] {
   return [
     practise(about('r_bunbetsu', 'read', 'When was the rubbish put out?', 'At night', ['In the morning', 'On a holiday'])), about('r_bunbetsu', 'read', 'Who was angry?', 'Mr Sato', ['Mika', 'The landlord']),
     about('r_bunbetsu', 'hear', 'What else was wrong?', 'The sorting', ['The bags were too big', 'The bin was broken']),
-    dialogue('At the rubbish point.', [['Mr Sato', 'm', 's_shitsurei_kiwamarinai'], ['Mika', 'f', 's_kakunin_monowo'], ['Mr Sato', 'm', 's_kiite_monowo'], ['Mika', 'f', 's_fuben_kiwamarinai']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J182, 1)[0]), recallLetter(pick(J182, 1)[0]), writeKana(pick(J182, 1)[0], 'free'),
       spell('bunbetsu', 'audio'), spell('risaikuru', 'pic'), spell('shigen', 'audio'),
@@ -8095,7 +8098,7 @@ function chapter259(n: number): Card[] {
     meaningOf(pick(TOWAIE, 1)[0], TOWAIE, 'g:towaie'), meaningOf(pick(YAMANAI, 1)[0], YAMANAI, 'g:teyamanai'), meaningOf(pick(KIWAMARI, 1)[0], KIWAMARI, 'g:kiwamarinai'), meaningOf(pick(MONOWO, 1)[0], MONOWO, 'g:monowo'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Aya', 'f', 's_renshuu_nashini'], ['Kenji', 'm', 's_seiseki_tokoro'], ['Mika', 'f', 's_meiwaku_kiwamarinai'], ['Aya', 'f', 's_hayaku_monowo']]),
+    HEAR,
     practise(buildLine('s_yasumi_towaie', TOWAIE, 'g:towaie')), buildLine('s_aishite_yamanai', YAMANAI, 'g:teyamanai'), buildLine('s_fuben_kiwamarinai', KIWAMARI, 'g:kiwamarinai'),
     sayIt({ id: 's_shinjin_towaie', cue: 'Talk about a new colleague: new or not, this mistake can’t be excused.', scene: 'office', text: true, item: 'g:towaie' }),
     sayIt({ id: 's_kotowari_nashini', cue: 'Your flatmate used your things. Ask them not to use other people’s things without asking.', scene: 'home', text: true, item: 'g:nashini' }),
@@ -8131,7 +8134,7 @@ function chapter260(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shinkyo', 'read', 'What is Aya looking for?', 'A new flat', ['A new job', 'A new car'])), about('r_shinkyo', 'read', 'What matters besides the rent?', 'Distance from the station', ['The colour of the walls', 'The neighbours’ ages']),
     about('r_shinkyo', 'hear', 'Why can’t Aya move back home?', 'She told her parents she’d live alone', ['Her parents moved away', 'Her room is gone']),
-    dialogue('At the estate agent.', [['Agent', 'm', 's_dezain_sarukoto'], ['Aya', 'f', 's_yakusoku_temae'], ['Agent', 'm', 's_aji_sarukoto'], ['Aya', 'f', 's_buka_temae']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J183, 1)[0]), recallLetter(pick(J183, 1)[0]), writeKana(pick(J183, 1)[0], 'free'),
       spell('fudousan', 'audio'), spell('madori', 'pic'), spell('yachin', 'audio'),
@@ -8153,7 +8156,7 @@ function chapter261(n: number, base: string[]): Card[] {
   return [
     practise(about('r_arashi', 'read', 'What caused the power cut?', 'A storm', ['An earthquake', 'A fire'])), about('r_arashi', 'read', 'When did it happen?', 'At night', ['In the morning', 'At lunch']),
     about('r_arashi', 'hear', 'What did Mika tell Kenji?', 'Not to go out, even for a minute', ['To buy candles', 'To call his boss']),
-    dialogue('In the dark.', [['Mika', 'f', 's_hitori_taritomo'], ['Kenji', 'm', 's_kimi_toareba'], ['Mika', 'f', 's_ichien_taritomo'], ['Kenji', 'm', 's_hitsuyou_toareba']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J184, 1)[0]), recallLetter(pick(J184, 1)[0]), writeKana(pick(J184, 1)[0], 'free'),
       spell('tenkiyohou', 'audio'), spell('teiden', 'pic'), spell('arashi', 'audio'),
@@ -8175,7 +8178,7 @@ function chapter262(n: number, base: string[]): Card[] {
   return [
     practise(about('r_furima', 'read', 'Who is clearing out the house?', 'Yōko, Mika’s mother', ['Mika', 'Grandma Fumi'])), about('r_furima', 'read', 'Where is she selling things?', 'On a flea-market app', ['At a shop', 'At school']),
     about('r_furima', 'hear', 'What does Yuta keep doing?', 'Making a mess', ['Selling things', 'Sleeping']),
-    dialogue('At home.', [['Yōko', 'f', 's_oboeru_sobakara'], ['Yuta', 'm', 's_kodomo_narini'], ['Yōko', 'f', 's_kau_sobakara'], ['Mika', 'f', 's_yasui_narini']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J185, 1)[0]), recallLetter(pick(J185, 1)[0]), writeKana(pick(J185, 1)[0], 'free'),
       spell('furima', 'audio'), spell('shuppin', 'pic'), spell('suteru', 'audio'),
@@ -8197,7 +8200,7 @@ function chapter263(n: number): Card[] {
     meaningOf(pick(SARUKOTO, 1)[0], SARUKOTO, 'g:mosarukotonagara'), meaningOf(pick(TARITOMO, 1)[0], TARITOMO, 'g:taritomo'), meaningOf(pick(SOBAKARA, 1)[0], SOBAKARA, 'g:sobakara'), meaningOf(pick(NARINI, 1)[0], NARINI, 'g:narini'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Aya', 'f', 's_oya_temae'], ['Kenji', 'm', 's_shigoto_toareba'], ['Mika', 'f', 's_katazukeru_sobakara'], ['Aya', 'f', 's_jibun_narini']]),
+    HEAR,
     practise(buildLine('s_nouryoku_sarukoto', SARUKOTO, 'g:mosarukotonagara')), buildLine('s_ippun_taritomo', TARITOMO, 'g:taritomo'), buildLine('s_kazoku_toareba', TOAREBA, 'g:toareba'),
     sayIt({ id: 's_aji_sarukoto', cue: 'Review a restaurant: the food is good, of course, but the atmosphere is wonderful.', scene: 'cafe', text: true, item: 'g:mosarukotonagara' }),
     sayIt({ id: 's_buka_temae', cue: 'Explain to a friend why you rush in: in front of your team, you can’t be late.', scene: 'office', text: true, item: 'g:temae' }),
@@ -8233,7 +8236,7 @@ function chapter264(n: number, base: string[]): Card[] {
   return [
     practise(about('r_nabe', 'read', 'Where was the party?', 'At Kenji and Mika’s', ['At Lin’s', 'At a restaurant'])), about('r_nabe', 'read', 'What did Yuta do when the pot boiled?', 'Reached in with his chopsticks', ['Went to sleep', 'Washed the dishes']),
     about('r_nabe', 'hear', 'What was the last course?', 'Udon', ['Rice', 'Ice cream']),
-    dialogue('Round the pot.', [['Kenji', 'm', 's_densha_yainaya'], ['Mika', 'f', 's_hanasu_gasaigo'], ['Kenji', 'm', 's_neru_gasaigo'], ['Mika', 'f', 's_beru_yainaya']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J186, 1)[0]), recallLetter(pick(J186, 1)[0]), writeKana(pick(J186, 1)[0], 'free'),
       spell('nabepaatii', 'audio'), spell('shime', 'pic'), spell('tamago', 'audio'),
@@ -8255,7 +8258,7 @@ function chapter265(n: number, base: string[]): Card[] {
   return [
     practise(about('r_tozan', 'read', 'Who invited everyone?', 'Haruka', ['Mr Ishida', 'Aya'])), about('r_tozan', 'read', 'Why was the map unnecessary?', 'There was only one path', ['Kenji knew the way', 'They had a guide']),
     about('r_tozan', 'hear', 'What did Lin do at the summit?', 'Fell asleep', ['Took photos', 'Ate lunch']),
-    dialogue('On the trail.', [['Haruka', 'f', 's_shiraberu_mademonai'], ['Kenji', 'm', 's_ani_niitattewa'], ['Haruka', 'f', 's_iu_mademonai'], ['Kenji', 'm', 's_kyou_niitattewa']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J187, 1)[0]), recallLetter(pick(J187, 1)[0]), writeKana(pick(J187, 1)[0], 'free'),
       spell('tozan', 'audio'), spell('choujou', 'pic'), spell('mizuumi', 'audio'),
@@ -8277,7 +8280,7 @@ function chapter266(n: number, base: string[]): Card[] {
   return [
     practise(about('r_rasshu', 'read', 'What changed for Mika?', 'Her work hours', ['Her office', 'Her boss'])), about('r_rasshu', 'read', 'How is the morning train now?', 'Packed', ['Empty', 'Late every day']),
     about('r_rasshu', 'hear', 'What does Mr Ishida say?', 'Whatever the reason, being late is not OK', ['Come in at ten', 'Take a taxi']),
-    dialogue('On the platform.', [['Mika', 'f', 's_kaze_gotoki'], ['Mr Ishida', 'm', 's_dare_deare'], ['Mika', 'f', 's_yuki_deare'], ['Mr Ishida', 'm', 's_shigoto_deare']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J188, 1)[0]), recallLetter(pick(J188, 1)[0]), writeKana(pick(J188, 1)[0], 'free'),
       spell('manin', 'audio'), spell('teikiken', 'pic'), spell('konzatsu', 'audio'),
@@ -8299,7 +8302,7 @@ function chapter267(n: number): Card[] {
     meaningOf(pick(YAINAYA, 1)[0], YAINAYA, 'g:yainaya'), meaningOf(pick(MADEMONAI, 1)[0], MADEMONAI, 'g:mademonai'), meaningOf(pick(GOTOKI, 1)[0], GOTOKI, 'g:gotoki'), meaningOf(pick(DEARE, 1)[0], DEARE, 'g:deare'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Lin', 'f', 's_taberu_gasaigo'], ['Kenji', 'm', 's_chizu_mademonai'], ['Mika', 'f', 's_riyuu_deare'], ['Lin', 'f', 's_kao_yainaya']]),
+    HEAR,
     practise(buildLine('s_densha_yainaya', YAINAYA, 'g:yainaya')), buildLine('s_neru_gasaigo', GASAIGO, 'g:gasaigo'), buildLine('s_ani_niitattewa', NIITATTE, 'g:niitattewa'),
     sayIt({ id: 's_beru_yainaya', cue: 'Describe the end of class: as soon as the bell rang, the students left.', scene: 'school', text: true, item: 'g:yainaya' }),
     sayIt({ id: 's_iu_mademonai', cue: 'Give advice to a friend: it goes without saying that health comes first.', scene: 'talk', text: true, item: 'g:mademonai' }),
@@ -8335,7 +8338,7 @@ function chapter268(n: number, base: string[]): Card[] {
   return [
     practise(about('r_onsenryokou', 'read', 'Who went to the hot spring?', 'Mika, her mother and Grandma Fumi', ['Mika and Kenji', 'Mika and Aya'])), about('r_onsenryokou', 'read', 'What did Grandma do the moment they arrived?', 'Got into the open-air bath', ['Went to sleep', 'Ate dinner']),
     about('r_onsenryokou', 'hear', 'What was beautiful at night?', 'The starry sky', ['The town lights', 'The fireworks']),
-    dialogue('At the inn.', [['Yōko', 'f', 's_omimai_katagata'], ['Mika', 'f', 's_kao_nari'], ['Yōko', 'f', 's_sanpo_katagata'], ['Mika', 'f', 's_denwa_nari']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J189, 1)[0]), recallLetter(pick(J189, 1)[0]), writeKana(pick(J189, 1)[0], 'free'),
       spell('rotenburo', 'audio'), spell('hoshizora', 'pic'), spell('ishi', 'audio'),
@@ -8357,7 +8360,7 @@ function chapter269(n: number, base: string[]): Card[] {
   return [
     practise(about('r_oosouji', 'read', 'What did the office do?', 'A big clean-up', ['A party', 'A sports day'])), about('r_oosouji', 'read', 'What did the manager end up doing?', 'Looking at old photos', ['Cleaning windows', 'Going home']),
     about('r_oosouji', 'hear', 'How many rubbish bags did they fill?', 'Twenty', ['Two', 'Twelve']),
-    dialogue('In the office.', [['Haruka', 'f', 's_buchou_tokitara'], ['Kenji', 'm', 's_kowasu_shimatsu'], ['Haruka', 'f', 's_pasokon_tokitara'], ['Kenji', 'm', 's_kagi_shimatsu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J190, 1)[0]), recallLetter(pick(J190, 1)[0]), writeKana(pick(J190, 1)[0], 'free'),
       spell('oosouji', 'audio'), spell('gomibukuro', 'pic'), spell('migaku', 'audio'),
@@ -8379,7 +8382,7 @@ function chapter270(n: number, base: string[]): Card[] {
   return [
     practise(about('r_gasshou', 'read', 'Whose school had a concert?', 'Yuta’s', ['Mika’s', 'Lin’s'])), about('r_gasshou', 'read', 'Where did the voices ring out?', 'Through the hall', ['In the park', 'In the street']),
     about('r_gasshou', 'hear', 'How did the audience react?', 'Big applause', ['Silence', 'They left early']),
-    dialogue('After the concert.', [['Kenji', 'm', 's_hyouka_shikarubeki'], ['Yōko', 'f', 's_kiku_nitaru'], ['Kenji', 'm', 's_manzoku_nitaru'], ['Yōko', 'f', 's_ayamaru_shikarubeki']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J191, 1)[0]), recallLetter(pick(J191, 1)[0]), writeKana(pick(J191, 1)[0], 'free'),
       spell('gasshou', 'audio'), spell('hakushu', 'pic'), spell('yobu', 'audio'),
@@ -8401,7 +8404,7 @@ function chapter271(n: number): Card[] {
     meaningOf(pick(NARI, 1)[0], NARI, 'g:nari'), meaningOf(pick(TOKITARA, 1)[0], TOKITARA, 'g:tokitara'), meaningOf(pick(SHIKARU, 1)[0], SHIKARU, 'g:teshikarubeki'), meaningOf(pick(NITARU, 1)[0], NITARU, 'g:nitaru'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Mika', 'f', 's_tsuku_nari'], ['Kenji', 'm', 's_buchou_tokitara'], ['Mika', 'f', 's_naku_shimatsu'], ['Kenji', 'm', 's_hyouka_shikarubeki']]),
+    HEAR,
     practise(buildLine('s_kao_nari', NARI, 'g:nari')), buildLine('s_aisatsu_katagata', KATAGATA, 'g:katagata'), buildLine('s_kenka_shimatsu', SHIMATSU, 'g:shimatsuda'),
     sayIt({ id: 's_aisatsu_katagata', cue: 'You visit a new neighbour. Say you have come by to say hello.', scene: 'home', text: true, item: 'g:katagata' }),
     sayIt({ id: 's_pasokon_tokitara', cue: 'Complain to a colleague: this computer, honestly, freezes all the time.', scene: 'office', text: true, item: 'g:tokitara' }),
@@ -8437,7 +8440,7 @@ function chapter272(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shougatsu', 'read', 'Where did they go at New Year?', 'To the shrine', ['To the sea', 'To the office'])), about('r_shougatsu', 'read', 'How did the sunshine feel?', 'Like spring', ['Like summer', 'Very cold']),
     about('r_shougatsu', 'hear', 'What did the fortune slip say?', 'Great luck', ['Bad luck', 'Be careful']),
-    dialogue('At the shrine.', [['Yōko', 'f', 's_nazo_meku'], ['Mika', 'f', 's_mise_woitte'], ['Yōko', 'f', 's_ima_woitte'], ['Mika', 'f', 's_himitsu_meku']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J192, 1)[0]), recallLetter(pick(J192, 1)[0]), writeKana(pick(J192, 1)[0], 'free'),
       spell('hatsumoude', 'audio'), spell('omikuji', 'pic'), spell('kome', 'audio'),
@@ -8459,7 +8462,7 @@ function chapter273(n: number, base: string[]): Card[] {
   return [
     practise(about('r_sukii', 'read', 'Where did Kenji and Mika go?', 'A ski resort', ['A beach', 'A museum'])), about('r_sukii', 'read', 'Was it Kenji’s first time?', 'Yes', ['No', 'He is a teacher']),
     about('r_sukii', 'hear', 'What did the child do?', 'Laughed and slid away', ['Helped Kenji up', 'Cried']),
-    dialogue('On the slope.', [['Mika', 'f', 's_hayaku_bakarini'], ['Kenji', 'm', 's_hirou_kiwami'], ['Mika', 'f', 's_shiranai_bakarini'], ['Kenji', 'm', 's_koufuku_kiwami']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J193, 1)[0]), recallLetter(pick(J193, 1)[0]), writeKana(pick(J193, 1)[0], 'free'),
       spell('sukiijou', 'audio'), spell('yukidaruma', 'pic'), spell('koori', 'audio'),
@@ -8481,7 +8484,7 @@ function chapter274(n: number, base: string[]): Card[] {
   return [
     practise(about('r_maigoneko', 'read', 'Whose cat went missing?', 'Mr Sato’s', ['Mika’s', 'Aya’s'])), about('r_maigoneko', 'read', 'How long has it been missing?', 'Three days', ['One day', 'A week']),
     about('r_maigoneko', 'hear', 'What did Mr Sato say?', 'He will find it, no matter what', ['He will get a new cat', 'He doesn’t mind']),
-    dialogue('On the street.', [['Mr Sato', 'm', 's_shiraberu_okanai'], ['Mika', 'f', 's_sukoshi_madashimo'], ['Mr Sato', 'm', 's_kaeru_okanai'], ['Mika', 'f', 's_ame_madashimo']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J194, 1)[0]), recallLetter(pick(J194, 1)[0]), writeKana(pick(J194, 1)[0], 'free'),
       spell('maigo', 'audio'), spell('mitsukaru', 'pic'), spell('neko', 'audio'),
@@ -8503,7 +8506,7 @@ function chapter275(n: number): Card[] {
     meaningOf(pick(MEKU, 1)[0], MEKU, 'g:meku'), meaningOf(pick(KIWAMI, 1)[0], KIWAMI, 'g:kiwami'), meaningOf(pick(ZUNIOKANAI, 1)[0], ZUNIOKANAI, 'g:zuniwaokanai'), meaningOf(pick(MADASHIMO, 1)[0], MADASHIMO, 'g:naramadashimo'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Mika', 'f', 's_haru_meku'], ['Kenji', 'm', 's_zeitaku_kiwami'], ['Mika', 'f', 's_mitsukeru_okanai'], ['Kenji', 'm', 's_ichido_madashimo']]),
+    HEAR,
     practise(buildLine('s_kare_woitte', WOITTE, 'g:woitte')), buildLine('s_iya_bakarini', IWANBAKARI, 'g:iwanbakari'), buildLine('s_kandou_okanai', ZUNIOKANAI, 'g:zuniwaokanai'),
     sayIt({ id: 's_hiniku_meku', cue: 'Tell a friend about the meeting: he said something that sounded a bit sarcastic.', scene: 'office', text: true, item: 'g:meku' }),
     sayIt({ id: 's_mise_woitte', cue: 'Recommend a restaurant: for sushi, there is no place but this one.', scene: 'cafe', text: true, item: 'g:woitte' }),
@@ -8539,7 +8542,7 @@ function chapter276(n: number, base: string[]): Card[] {
   return [
     practise(about('r_okashi', 'read', 'What does Haruka run at weekends?', 'A baking class', ['A running club', 'A shop'])), about('r_okashi', 'read', 'Had Mika baked before?', 'No, not even cookies', ['Yes, often', 'Only cakes']),
     about('r_okashi', 'hear', 'How did it go today?', 'Well', ['Badly', 'She left early']),
-    dialogue('In the kitchen.', [['Haruka', 'f', 's_benkyou_katawara'], ['Mika', 'f', 's_ryouri_haoroka'], ['Haruka', 'f', 's_kosodate_katawara'], ['Mika', 'f', 's_kaigai_haoroka']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J195, 1)[0]), recallLetter(pick(J195, 1)[0]), writeKana(pick(J195, 1)[0], 'free'),
       spell('okashizukuri', 'audio'), spell('keiryou', 'pic'), spell('shio', 'audio'),
@@ -8561,7 +8564,7 @@ function chapter277(n: number, base: string[]): Card[] {
   return [
     practise(about('r_purezen', 'read', 'What was Kenji’s proposal based on?', 'Survey results', ['A dream', 'His boss’s idea'])), about('r_purezen', 'read', 'What depends on the presentation?', 'The plan', ['Kenji’s salary', 'The holiday']),
     about('r_purezen', 'hear', 'What did Kenji do that night?', 'Practised until late', ['Went drinking', 'Slept early']),
-    dialogue('At the office.', [['Mr Ishida', 'm', 's_genjou_fumaete'], ['Kenji', 'm', 's_iken_fumaete'], ['Haruka', 'f', 's_tenki_ikande'], ['Kenji', 'm', 's_keiken_fumaete']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J196, 1)[0]), recallLetter(pick(J196, 1)[0]), writeKana(pick(J196, 1)[0], 'free'),
       spell('purezen', 'audio'), spell('kikakusho', 'pic'), spell('manzoku', 'audio'),
@@ -8583,7 +8586,7 @@ function chapter278(n: number, base: string[]): Card[] {
   return [
     practise(about('r_tsuri', 'read', 'Who went fishing?', 'Kenji, Mika and Ryō', ['Kenji and Haruka', 'Mika and Aya'])), about('r_tsuri', 'read', 'What will they do if they catch nothing?', 'Buy some on the way home', ['Stay all night', 'Go swimming']),
     about('r_tsuri', 'hear', 'What happened to everyone?', 'They got sunburned', ['They got wet', 'They got lost']),
-    dialogue('On the boat.', [['Ryō', 'm', 's_jibun_madeda'], ['Mika', 'f', 's_benri_yueni'], ['Ryō', 'm', 's_shizuka_yueni'], ['Mika', 'f', 's_itta_madeda']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J197, 1)[0]), recallLetter(pick(J197, 1)[0]), writeKana(pick(J197, 1)[0], 'free'),
       spell('umizuri', 'audio'), spell('hiyake', 'pic'), spell('taiyou', 'audio'),
@@ -8605,7 +8608,7 @@ function chapter279(n: number): Card[] {
     meaningOf(pick(KATAWARA, 1)[0], KATAWARA, 'g:katawara'), meaningOf(pick(FUMAETE, 1)[0], FUMAETE, 'g:wofumaete'), meaningOf(pick(MADEDA, 1)[0], MADEDA, 'g:madeda'), meaningOf(pick(YUENI, 1)[0], YUENI, 'g:yueni'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Mika', 'f', 's_kaisha_katawara'], ['Kenji', 'm', 's_kekka_ikande'], ['Mika', 'f', 's_kau_madeda'], ['Kenji', 'm', 's_wakai_yueni']]),
+    HEAR,
     practise(buildLine('s_shigoto_katawara', KATAWARA, 'g:katawara')), buildLine('s_kuruma_haoroka', HAOROKA, 'g:haoroka'), buildLine('s_iken_fumaete', FUMAETE, 'g:wofumaete'),
     sayIt({ id: 's_ryouri_haoroka', cue: 'Tease a friend: let alone cook, he can’t even boil water.', scene: 'home', text: true, item: 'g:haoroka' }),
     sayIt({ id: 's_keiken_fumaete', cue: 'Report to your boss: you prepared, building on last year’s experience.', scene: 'office', text: true, item: 'g:wofumaete' }),
@@ -8641,7 +8644,7 @@ function chapter280(n: number, base: string[]): Card[] {
   return [
     practise(about('r_doubutsuen', 'read', 'What was the excuse for the zoo trip?', 'Yuta’s homework', ['A birthday', 'Rain'])), about('r_doubutsuen', 'read', 'Why was the zoo so crowded?', 'The good weather too', ['A festival', 'A new panda']),
     about('r_doubutsuen', 'hear', 'What did Yuta feed?', 'An elephant', ['A bear', 'A horse']),
-    dialogue('At the zoo.', [['Mika', 'f', 's_ame_kakotsukete'], ['Yōko', 'f', 's_ongaku_aimatte'], ['Mika', 'f', 's_doryoku_aimatte'], ['Yōko', 'f', 's_byouki_kakotsukete']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J198, 1)[0]), recallLetter(pick(J198, 1)[0]), writeKana(pick(J198, 1)[0], 'free'),
       spell('doubutsuen', 'audio'), spell('esa', 'pic'), spell('zou', 'audio'),
@@ -8663,7 +8666,7 @@ function chapter281(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kazanmichi', 'read', 'What did Kenji and Mika visit?', 'A volcano', ['A castle', 'A zoo'])), about('r_kazanmichi', 'read', 'What did the sign say?', 'Do not enter', ['Welcome', 'Shop open']),
     about('r_kazanmichi', 'hear', 'How was the view from the top?', 'Beautiful beyond compare', ['Foggy', 'Boring']),
-    dialogue('At the crater.', [['Kenji', 'm', 's_sawaru_bekarazu'], ['Mika', 'f', 's_kiken_konoue'], ['Kenji', 'm', 's_suteru_bekarazu'], ['Mika', 'f', 's_ureshii_konoue']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J199, 1)[0]), recallLetter(pick(J199, 1)[0]), writeKana(pick(J199, 1)[0], 'free'),
       spell('kazan', 'audio'), spell('yougan', 'pic'), spell('kemuri', 'audio'),
@@ -8685,7 +8688,7 @@ function chapter282(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shayousha', 'read', 'What did Mika drive?', 'The company car', ['A bus', 'A truck'])), about('r_shayousha', 'read', 'What did Mr Ishida tell her?', 'Drive safely, by company rules', ['Drive fast', 'Take a taxi']),
     about('r_shayousha', 'hear', 'What did the client say?', 'Thank you for coming when you’re busy', ['You are late', 'Please leave']),
-    dialogue('At the client’s.', [['Mr Ishida', 'm', 's_genjitsu_sokushite'], ['Mika', 'f', 's_yasumi_tokorowo'], ['Mr Ishida', 'm', 's_jijitsu_sokushite'], ['Mika', 'f', 's_ayauku_tokorowo']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J200, 1)[0]), recallLetter(pick(J200, 1)[0]), writeKana(pick(J200, 1)[0], 'free'),
       spell('shayousha', 'audio'), spell('kitei', 'pic'), spell('chuushajou', 'audio'),
@@ -8707,7 +8710,7 @@ function chapter283(n: number): Card[] {
     meaningOf(pick(KAKOTSUKE, 1)[0], KAKOTSUKE, 'g:nikakotsukete'), meaningOf(pick(BEKARAZU, 1)[0], BEKARAZU, 'g:bekarazu'), meaningOf(pick(SOKUSHITE, 1)[0], SOKUSHITE, 'g:nisokushite'), meaningOf(pick(TOKOROWO, 1)[0], TOKOROWO, 'g:tokorowo'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Mika', 'f', 's_shukudai_kakotsukete'], ['Kenji', 'm', 's_utsukushii_konoue'], ['Mika', 'f', 's_kitei_sokushite'], ['Kenji', 'm', 's_neru_tokorowo']]),
+    HEAR,
     practise(buildLine('s_kankyou_aimatte', AIMATTE, 'g:aimatte')), buildLine('s_mendou_konoue', KONOUE, 'g:kotokonouenai'), buildLine('s_genjitsu_sokushite', SOKUSHITE, 'g:nisokushite'),
     sayIt({ id: 's_byouki_kakotsukete', cue: 'Gossip about a colleague: using illness as an excuse, she skipped work.', scene: 'office', text: true, item: 'g:nikakotsukete' }),
     sayIt({ id: 's_wasureru_bekarazu', cue: 'Quote the old saying to a new colleague: never forget the beginner’s spirit.', scene: 'office', text: true, item: 'g:bekarazu' }),
@@ -8743,7 +8746,7 @@ function chapter284(n: number, base: string[]): Card[] {
   return [
     practise(about('r_youtsuu', 'read', 'Where did Kenji go despite his back?', 'The gym', ['The office', 'The doctor'])), about('r_youtsuu', 'read', 'How did Mika react?', 'She got angry', ['She laughed', 'She went too']),
     about('r_youtsuu', 'hear', 'What happened the next day?', 'He couldn’t get out of bed', ['He ran a marathon', 'He went to work early']),
-    dialogue('At home.', [['Mika', 'f', 's_joudan_hodogaaru'], ['Kenji', 'm', 's_byouki_woshite'], ['Mika', 'f', 's_wagamama_hodogaaru'], ['Kenji', 'm', 's_ame_woshite']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J201, 1)[0]), recallLetter(pick(J201, 1)[0]), writeKana(pick(J201, 1)[0], 'free'),
       spell('jimu', 'audio'), spell('youtsuu', 'pic'), spell('kinniku', 'audio'),
@@ -8765,7 +8768,7 @@ function chapter285(n: number, base: string[]): Card[] {
   return [
     practise(about('r_gekidan', 'read', 'What did Lin join?', 'A theatre company', ['A choir', 'A gym'])), about('r_gekidan', 'read', 'How often does she rehearse?', 'Every night', ['Once a month', 'Never']),
     about('r_gekidan', 'hear', 'What happened when the curtain rose?', 'The hall fell silent', ['People left', 'The lights went out']),
-    dialogue('After the show.', [['Lin', 'f', 's_nihon_karatoiu'], ['Mika', 'f', 's_kiku_hayaika'], ['Lin', 'f', 's_neko_karatoiu'], ['Kenji', 'm', 's_kaeru_hayaika']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J202, 1)[0]), recallLetter(pick(J202, 1)[0]), writeKana(pick(J202, 1)[0], 'free'),
       spell('gekidan', 'audio'), spell('keiko', 'pic'), spell('maku', 'audio'),
@@ -8787,7 +8790,7 @@ function chapter286(n: number, base: string[]): Card[] {
   return [
     practise(about('r_nagagutsu', 'read', 'What did Aya go to buy?', 'Rain boots', ['An umbrella', 'A raincoat'])), about('r_nagagutsu', 'read', 'Will she buy them?', 'Maybe, if they go on sale', ['Never', 'She already did']),
     about('r_nagagutsu', 'hear', 'What does Aya say she doesn’t need?', 'A new umbrella', ['New boots', 'A bag']),
-    dialogue('At the shoe shop.', [['Shop staff', 'f', 's_dekinai_monodemonai'], ['Aya', 'f', 's_isogazu_zutomo'], ['Shop staff', 'f', 's_ikenai_monodemonai'], ['Aya', 'f', 's_iwazu_zutomo']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J203, 1)[0]), recallLetter(pick(J203, 1)[0]), writeKana(pick(J203, 1)[0], 'free'),
       spell('nagagutsu', 'audio'), spell('kasatate', 'pic'), spell('fukuro', 'audio'),
@@ -8809,7 +8812,7 @@ function chapter287(n: number): Card[] {
     meaningOf(pick(WOSHITE, 1)[0], WOSHITE, 'g:woshite'), meaningOf(pick(HAYAIKA, 1)[0], HAYAIKA, 'g:gahayaika'), meaningOf(pick(ZUTOMO, 1)[0], ZUTOMO, 'g:zutomo'), meaningOf(pick(MONODEMONAI, 1)[0], MONODEMONAI, 'g:naimonodemonai'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Mika', 'f', 's_muri_hodogaaru'], ['Lin', 'f', 's_hairu_karatoiu'], ['Aya', 'f', 's_kaenai_monodemonai'], ['Kenji', 'm', 's_itami_woshite']]),
+    HEAR,
     practise(buildLine('s_hantai_woshite', WOSHITE, 'g:woshite')), buildLine('s_beru_hayaika', HAYAIKA, 'g:gahayaika'), buildLine('s_iwazu_zutomo', ZUTOMO, 'g:zutomo'),
     sayIt({ id: 's_wagamama_hodogaaru', cue: 'Complain about a guest: there is a limit to how selfish you can be.', scene: 'home', text: true, item: 'g:nimohodogaaru' }),
     sayIt({ id: 's_nihon_karatoiu', cue: 'Tell a friend: ever since you came to Japan, every day feels new.', scene: 'talk', text: true, item: 'g:tekaratoiumono' }),
@@ -8845,7 +8848,7 @@ function chapter288(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kadan', 'read', 'What did Yōko do this spring?', 'She left work', ['She moved house', 'She started a shop'])), about('r_kadan', 'read', 'When does she tend the flower bed?', 'Every morning, whatever the weather', ['Only when sunny', 'At weekends']),
     about('r_kadan', 'hear', 'What is the garden like now?', 'Full of flowers', ['Empty', 'Covered in snow']),
-    dialogue('In the garden.', [['Yōko', 'f', 's_tenki_ikan'], ['Mika', 'f', 's_haru_kagirini'], ['Yōko', 'f', 's_kongetsu_kagirini'], ['Mika', 'f', 's_kekka_ikan']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J204, 1)[0]), recallLetter(pick(J204, 1)[0]), writeKana(pick(J204, 1)[0], 'free'),
       spell('ueki', 'audio'), spell('kadan', 'pic'), spell('niwa', 'audio'),
@@ -8867,7 +8870,7 @@ function chapter289(n: number, base: string[]): Card[] {
   return [
     practise(about('r_tsukuroi', 'read', 'What did Fumi mend?', 'Mika’s old coat', ['A curtain', 'Yuta’s bag'])), about('r_tsukuroi', 'read', 'Why didn’t Mika throw it away?', 'She couldn’t bear to', ['It was new', 'It was Yōko’s']),
     about('r_tsukuroi', 'hear', 'How did Fumi sew it?', 'By hand', ['With a sewing machine', 'At a shop']),
-    dialogue('At the table.', [['Mika', 'f', 's_suteru_shinobinai'], ['Fumi', 'f', 's_nozomu_bekumonai'], ['Mika', 'f', 's_kuraberu_bekumonai'], ['Fumi', 'f', 's_kiku_shinobinai']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J205, 1)[0]), recallLetter(pick(J205, 1)[0]), writeKana(pick(J205, 1)[0], 'free'),
       spell('mishin', 'audio'), spell('tsukurou', 'pic'), spell('ito', 'audio'),
@@ -8889,7 +8892,7 @@ function chapter290(n: number, base: string[]): Card[] {
   return [
     practise(about('r_houmon', 'read', 'Whose home did Mika visit?', 'Mr Ishida’s', ['Fumi’s', 'Lin’s'])), about('r_houmon', 'read', 'What did Mr Ishida tell her?', 'She could sit comfortably', ['She had to leave', 'She was late']),
     about('r_houmon', 'hear', 'What did the cat do?', 'It hid behind the paper screen', ['It sat on her lap', 'It ran outside']),
-    dialogue('In the tatami room.', [['Mika', 'f', 's_suwatte_sashitsukae'], ['Mr Ishida', 'm', 's_kyaku_miruya'], ['Mika', 'f', 's_shashin_sashitsukae'], ['Mr Ishida', 'm', 's_henji_sashitsukae']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J206, 1)[0]), recallLetter(pick(J206, 1)[0]), writeKana(pick(J206, 1)[0], 'free'),
       spell('zashiki', 'audio'), spell('shouji', 'pic'), spell('tatami', 'audio'),
@@ -8911,7 +8914,7 @@ function chapter291(n: number): Card[] {
     meaningOf(pick(KAGIRINI, 1)[0], KAGIRINI, 'g:wokagirini'), meaningOf(pick(SHINOBINAI, 1)[0], SHINOBINAI, 'g:nishinobinai'), meaningOf(pick(MIRUYA, 1)[0], MIRUYA, 'g:tomiruya'), meaningOf(pick(SASHITSUKAE, 1)[0], SASHITSUKAE, 'g:temosashitsukaenai'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Yōko', 'f', 's_tenki_ikan'], ['Mika', 'f', 's_suteru_shinobinai'], ['Fumi', 'f', 's_kuraberu_bekumonai'], ['Mr Ishida', 'm', 's_ashi_sashitsukae']]),
+    HEAR,
     practise(buildLine('s_kongetsu_kagirini', KAGIRINI, 'g:wokagirini')), buildLine('s_riyuu_ikan', IKAN, 'g:ikanniyorazu'), buildLine('s_kyaku_miruya', MIRUYA, 'g:tomiruya'),
     sayIt({ id: 's_shiru_bekumonai', cue: 'A friend asks why you didn’t warn them. Say you had no way of knowing.', scene: 'talk', text: true, item: 'g:bekumonai' }),
     sayIt({ id: 's_miru_shinobinai', cue: 'Describe a sad scene on the news: it was too painful to look at.', scene: 'home', text: true, item: 'g:nishinobinai' }),
@@ -8947,7 +8950,7 @@ function chapter292(n: number, base: string[]): Card[] {
   return [
     practise(about('r_hondana', 'read', 'Why was Kenji’s room messy?', 'He was too busy with work', ['He was ill', 'He was moving'])), about('r_hondana', 'read', 'What did he decide to build?', 'A bookshelf', ['A desk', 'A bed']),
     about('r_hondana', 'hear', 'What went wrong?', 'He cut the boards without reading the instructions', ['He lost the saw', 'The wood was wet']),
-    dialogue('In Kenji’s room.', [['Mika', 'f', 's_isogashisa_kamakete'], ['Kenji', 'm', 's_okotte_hajimaranai'], ['Mika', 'f', 's_game_kamakete'], ['Kenji', 'm', 's_matte_hajimaranai']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J207, 1)[0]), recallLetter(pick(J207, 1)[0]), writeKana(pick(J207, 1)[0], 'free'),
       spell('hondana', 'audio'), spell('nokogiri', 'pic'), spell('ita', 'audio'),
@@ -8969,7 +8972,7 @@ function chapter293(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shigenbi', 'read', 'What day was it?', 'Recycling day', ['A holiday', 'Sports day'])), about('r_shigenbi', 'read', 'What had someone thrown in the street?', 'An empty can', ['A bag', 'A bottle of oil']),
     about('r_shigenbi', 'hear', 'How did Mr Sato feel?', 'Angry', ['Happy', 'Sleepy']),
-    dialogue('By the bins.', [['Mr Sato', 'm', 's_shakaijin_tarumono'], ['Mika', 'f', 's_iu_majiki'], ['Mr Sato', 'm', 's_oya_tarumono'], ['Mika', 'f', 's_gakusei_tarumono']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J208, 1)[0]), recallLetter(pick(J208, 1)[0]), writeKana(pick(J208, 1)[0], 'free'),
       spell('akikan', 'audio'), spell('pettobotoru', 'pic'), spell('kan', 'audio'),
@@ -8991,7 +8994,7 @@ function chapter294(n: number, base: string[]): Card[] {
   return [
     practise(about('r_tsuribashi', 'read', 'Where did they walk?', 'Along a mountain riverbank', ['On a beach', 'In a city park'])), about('r_tsuribashi', 'read', 'How did Mika feel about crossing alone?', 'Very nervous', ['Excited', 'Bored']),
     about('r_tsuribashi', 'hear', 'How did they cross?', 'Kenji held her hand', ['They swam', 'They took a boat']),
-    dialogue('At the river.', [['Kenji', 'm', 's_ureshii_kagirida'], ['Mika', 'f', 's_tasuke_nakushite'], ['Kenji', 'm', 's_doryoku_nakushite'], ['Mika', 'f', 's_sabishii_kagirida']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J209, 1)[0]), recallLetter(pick(J209, 1)[0]), writeKana(pick(J209, 1)[0], 'free'),
       spell('kawara', 'audio'), spell('tsuribashi', 'pic'), spell('suna', 'audio'),
@@ -9013,7 +9016,7 @@ function chapter295(n: number): Card[] {
     meaningOf(pick(KAMAKETE, 1)[0], KAMAKETE, 'g:nikamakete'), meaningOf(pick(MAJIKI, 1)[0], MAJIKI, 'g:majiki'), meaningOf(pick(KAGIRIDA, 1)[0], KAGIRIDA, 'g:kagirida'), meaningOf(pick(NAKUSHITE, 1)[0], NAKUSHITE, 'g:nakushitewa'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Kenji', 'm', 's_shigoto_kamakete'], ['Mr Sato', 'm', 's_otona_majiki'], ['Mika', 'f', 's_kokorobosoi_kagirida'], ['Kenji', 'm', 's_kuyande_hajimaranai']]),
+    HEAR,
     practise(buildLine('s_kosodate_kamakete', KAMAKETE, 'g:nikamakete')), buildLine('s_yurusu_majiki', MAJIKI, 'g:majiki'), buildLine('s_ai_nakushite', NAKUSHITE, 'g:nakushitewa'),
     sayIt({ id: 's_matte_hajimaranai', cue: 'Your group is waiting for someone else to start. Say waiting won’t help, let’s do it ourselves.', scene: 'talk', text: true, item: 'g:temohajimaranai' }),
     sayIt({ id: 's_gakusei_tarumono', cue: 'Advise a young friend: for a student, study comes first.', scene: 'friends', text: true, item: 'g:tarumono' }),
@@ -9049,7 +9052,7 @@ function chapter296(n: number, base: string[]): Card[] {
   return [
     practise(about('r_ichiba', 'read', 'Where does Ms Tanaka go every morning?', 'The market', ['The gym', 'The station'])), about('r_ichiba', 'read', 'Why does she choose good fruit?', 'Her shop exists for its customers', ['She is hungry', 'It is cheap']),
     about('r_ichiba', 'hear', 'What else did she buy?', 'A bouquet', ['A fish', 'A bag']),
-    dialogue('At the market.', [['Ms Tanaka', 'f', 's_kenkou_atteno'], ['Mika', 'f', 's_ichien_naritomo'], ['Ms Tanaka', 'f', 's_yakuni_naritomo'], ['Mika', 'f', 's_anata_atteno']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J210, 1)[0]), recallLetter(pick(J210, 1)[0]), writeKana(pick(J210, 1)[0], 'free'),
       spell('ichiba', 'audio'), spell('hanataba', 'pic'), spell('kawa', 'audio'),
@@ -9071,7 +9074,7 @@ function chapter297(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kousui', 'read', 'What does Aya say perfume is?', 'Life', ['Expensive', 'Boring'])), about('r_kousui', 'read', 'What does she find frightening to imagine?', 'Life without perfume', ['A big spider', 'Losing her job']),
     about('r_kousui', 'hear', 'Where did she spend an hour?', 'A cosmetics shop', ['A café', 'A bookshop']),
-    dialogue('At the shop.', [['Mika', 'f', 's_tensai_habakaranai'], ['Aya', 'f', 's_kangaeru_dani'], ['Mika', 'f', 's_ichiban_habakaranai'], ['Aya', 'f', 's_yume_dani']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J211, 1)[0]), recallLetter(pick(J211, 1)[0]), writeKana(pick(J211, 1)[0], 'free'),
       spell('kousui', 'audio'), spell('keshouhin', 'pic'), spell('kaori', 'audio'),
@@ -9093,7 +9096,7 @@ function chapter298(n: number, base: string[]): Card[] {
   return [
     practise(about('r_sutoretchi', 'read', 'Who recommended stretching?', 'Dr Mori', ['Mika', 'Mr Sato'])), about('r_sutoretchi', 'read', 'What could Kenji not reach?', 'His feet', ['The shelf', 'The door']),
     about('r_sutoretchi', 'hear', 'What does Kenji lack?', 'Exercise', ['Money', 'Sleep']),
-    dialogue('At the clinic.', [['Dr Mori', 'f', 's_chuui_sumanai'], ['Kenji', 'm', 's_kiseki_nandarou'], ['Dr Mori', 'f', 's_joudan_sumanai'], ['Kenji', 'm', 's_unmei_nandarou']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J212, 1)[0]), recallLetter(pick(J212, 1)[0]), writeKana(pick(J212, 1)[0], 'free'),
       spell('sutoretchi', 'audio'), spell('juunan', 'pic'), spell('nobiru', 'audio'),
@@ -9115,7 +9118,7 @@ function chapter299(n: number): Card[] {
     meaningOf(pick(ATTENO, 1)[0], ATTENO, 'g:atteno'), meaningOf(pick(HABAKARANAI, 1)[0], HABAKARANAI, 'g:tehabakaranai'), meaningOf(pick(SUMANAI, 1)[0], SUMANAI, 'g:dewasumanai'), meaningOf(pick(NANDAROU, 1)[0], NANDAROU, 'g:denakutenandarou'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Ms Tanaka', 'f', 's_kyaku_atteno'], ['Aya', 'f', 's_souzou_dani'], ['Dr Mori', 'f', 's_yasumu_sumanai'], ['Kenji', 'm', 's_undoubusoku_nandarou']]),
+    HEAR,
     practise(buildLine('s_sukoshi_naritomo', NARITOMO, 'g:naritomo')), buildLine('s_hihan_habakaranai', HABAKARANAI, 'g:tehabakaranai'), buildLine('s_ayamaru_sumanai', SUMANAI, 'g:dewasumanai'),
     sayIt({ id: 's_anata_atteno', cue: 'Thank your partner on your anniversary: I am who I am because of you.', scene: 'home', text: true, item: 'g:atteno' }),
     sayIt({ id: 's_kangaeru_dani', cue: 'Someone mentions Monday’s exam. Say you hate even thinking about it.', scene: 'talk', text: true, item: 'g:dani' }),
@@ -9151,7 +9154,7 @@ function chapter300(n: number, base: string[]): Card[] {
   return [
     practise(about('r_futon', 'read', 'Where did Mika and Kenji go?', 'A futon shop', ['A furniture fair', 'A hotel'])), about('r_futon', 'read', 'What did the assistant say was free?', 'Trying them lying down', ['Delivery', 'A pillow']),
     about('r_futon', 'hear', 'What did Kenji do?', 'He fell asleep on a pillow', ['He bought three', 'He left']),
-    dialogue('At the futon shop.', [['Mika', 'f', 's_denwa_narinari'], ['Kenji', 'm', 's_taberu_maiga'], ['Mika', 'f', 's_kouen_narinari'], ['Kenji', 'm', 's_iku_maiga']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J213, 1)[0]), recallLetter(pick(J213, 1)[0]), writeKana(pick(J213, 1)[0], 'free'),
       spell('futon', 'audio'), spell('makura', 'pic'), spell('katai', 'audio'),
@@ -9173,7 +9176,7 @@ function chapter301(n: number, base: string[]): Card[] {
   return [
     practise(about('r_otoshimono', 'read', 'What did Kenji lose?', 'His wallet', ['His phone', 'His umbrella'])), about('r_otoshimono', 'read', 'Did searching the station help?', 'No', ['Yes, at once', 'He didn’t search']),
     about('r_otoshimono', 'hear', 'Where was it the next day?', 'Lost property by the ticket gates', ['In his bag', 'At home']),
-    dialogue('At the station.', [['Mika', 'f', 's_jikan_tameshi'], ['Kenji', 'm', 's_hashitta_kaimonaku'], ['Mika', 'f', 's_yohou_tameshi'], ['Kenji', 'm', 's_benkyou_kaimonaku']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J214, 1)[0]), recallLetter(pick(J214, 1)[0]), writeKana(pick(J214, 1)[0], 'free'),
       spell('otoshimono', 'audio'), spell('kaisatsu', 'pic'), spell('osatsu', 'audio'),
@@ -9195,7 +9198,7 @@ function chapter302(n: number, base: string[]): Card[] {
   return [
     practise(about('r_beiju', 'read', 'How old did Fumi turn?', 'Eighty-eight', ['Seventy', 'Ninety'])), about('r_beiju', 'read', 'What did Ryō do to come?', 'Took time off work', ['Flew from abroad', 'Skipped school']),
     about('r_beiju', 'hear', 'What is Fumi’s secret to a long life?', 'Laughing a lot', ['Eating fish', 'Early nights']),
-    dialogue('At the party.', [['Fumi', 'f', 's_toshi_karekare'], ['Ryō', 'm', 's_tetsuya_madeshite'], ['Fumi', 'f', 's_ooi_karekare'], ['Mika', 'f', 's_yoi_karekare']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J215, 1)[0]), recallLetter(pick(J215, 1)[0]), writeKana(pick(J215, 1)[0], 'free'),
       spell('nagaiki', 'audio'), spell('kinenshashin', 'pic'), spell('minasan', 'audio'),
@@ -9217,7 +9220,7 @@ function chapter303(n: number): Card[] {
     meaningOf(pick(MAIGA, 1)[0], MAIGA, 'g:yougamaiga'), meaningOf(pick(KAIMONAKU, 1)[0], KAIMONAKU, 'g:kaimonaku'), meaningOf(pick(KAREKARE, 1)[0], KAREKARE, 'g:karekare'), meaningOf(pick(MADESHITE, 1)[0], MADESHITE, 'g:madeshite'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Mika', 'f', 's_katai_narinari'], ['Kenji', 'm', 's_sagashita_kaimonaku'], ['Fumi', 'f', 's_osoi_karekare'], ['Ryō', 'm', 's_yasunde_madeshite']]),
+    HEAR,
     practise(buildLine('s_iku_maiga', MAIGA, 'g:yougamaiga')), buildLine('s_jikan_tameshi', TAMESHI, 'g:tameshiganai'), buildLine('s_shakkin_madeshite', MADESHITE, 'g:madeshite'),
     sayIt({ id: 's_sensei_narinari', cue: 'A younger colleague is worried. Tell them to talk to a teacher, a parent, someone.', scene: 'talk', text: true, item: 'g:narinari' }),
     sayIt({ id: 's_kanbyou_kaimonaku', cue: 'Tell a friend sad news: despite all the care, the cat died.', scene: 'home', text: true, item: 'g:kaimonaku' }),
@@ -9253,7 +9256,7 @@ function chapter304(n: number, base: string[]): Card[] {
   return [
     practise(about('r_ezu', 'read', 'Who taught whom to draw?', 'Yuta taught Kenji', ['Kenji taught Yuta', 'Mika taught Yuta'])), about('r_ezu', 'read', 'How did Kenji react to losing?', 'He said Yuta’s picture wasn’t fair', ['He laughed', 'He cried']),
     about('r_ezu', 'hear', 'What did Mika say?', 'Don’t be childish', ['Well done', 'Try again']),
-    dialogue('At the art club.', [['Yuta', 'm', 's_gakusha_buru'], ['Mika', 'f', 's_sekkyou_jimita'], ['Kenji', 'm', 's_joudan_jimita'], ['Mika', 'f', 's_erai_buru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J216, 1)[0]), recallLetter(pick(J216, 1)[0]), writeKana(pick(J216, 1)[0], 'free'),
       spell('sukecchi', 'audio'), spell('enogu', 'pic'), spell('e', 'audio'),
@@ -9275,7 +9278,7 @@ function chapter305(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kage', 'read', 'What does Kenji like to photograph?', 'Evening shadows', ['Birds', 'Food'])), about('r_kage', 'read', 'What did Mika call his advice?', 'Pushy', ['Helpful', 'Funny']),
     about('r_kage', 'hear', 'How were the photos?', 'Beautiful', ['Blurry', 'Too dark']),
-    dialogue('At sunset.', [['Kenji', 'm', 's_yume_gotoku'], ['Mika', 'f', 's_iiwake_gamashii'], ['Kenji', 'm', 's_kage_gotoku'], ['Mika', 'f', 's_sashide_gamashii']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J217, 1)[0]), recallLetter(pick(J217, 1)[0]), writeKana(pick(J217, 1)[0], 'free'),
       spell('shiruetto', 'audio'), spell('nigaoe', 'pic'), spell('kage', 'audio'),
@@ -9297,7 +9300,7 @@ function chapter306(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kunren', 'read', 'What kind of drill was it?', 'A town-wide disaster drill', ['A school fire drill', 'A swimming test'])), about('r_kunren', 'read', 'Who took part?', 'Children and elderly people', ['Only children', 'Only Mr Sato']),
     about('r_kunren', 'hear', 'What did Mr Sato do on time?', 'Sounded the siren', ['Served tea', 'Gave a speech']),
-    dialogue('In the park.', [['Mr Sato', 'm', 's_nihon_nominarazu'], ['Mika', 'f', 's_kazoku_gurumi'], ['Mr Sato', 'm', 's_gakusei_nominarazu'], ['Kenji', 'm', 's_kaisha_gurumi']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J218, 1)[0]), recallLetter(pick(J218, 1)[0]), writeKana(pick(J218, 1)[0], 'free'),
       spell('sairen', 'audio'), spell('shoukaki', 'pic'), spell('kunren', 'audio'),
@@ -9319,7 +9322,7 @@ function chapter307(n: number): Card[] {
     meaningOf(pick(BURU, 1)[0], BURU, 'g:buru'), meaningOf(pick(GOTOKU, 1)[0], GOTOKU, 'g:gotoshi'), meaningOf(pick(GURUMI, 1)[0], GURUMI, 'g:gurumi'), meaningOf(pick(NOMINARAZU, 1)[0], NOMINARAZU, 'g:nominarazu'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Mika', 'f', 's_kodomo_jimita'], ['Kenji', 'm', 's_itsumo_gotoku'], ['Mr Sato', 'm', 's_machi_gurumi'], ['Mika', 'f', 's_oshitsuke_gamashii']]),
+    HEAR,
     practise(buildLine('s_jouhin_buru', BURU, 'g:buru')), buildLine('s_onkise_gamashii', GAMASHII, 'g:gamashii'), buildLine('s_okane_nominarazu', NOMINARAZU, 'g:nominarazu'),
     sayIt({ id: 's_joudan_jimita', cue: 'A rumour sounds unbelievable. Say it sounds almost like a joke.', scene: 'talk', text: true, item: 'g:jimiru' }),
     sayIt({ id: 's_kage_gotoku', cue: 'Describe your dog: it follows you like a shadow.', scene: 'home', text: true, item: 'g:gotoshi' }),
@@ -9355,7 +9358,7 @@ function chapter308(n: number, base: string[]): Card[] {
   return [
     practise(about('r_donabe', 'read', 'Who taught Mika to cook?', 'Grandma Fumi', ['Ms Tanaka', 'Yōko'])), about('r_donabe', 'read', 'What did they cook in the clay pot?', 'Fish', ['Rice', 'Soup']),
     about('r_donabe', 'hear', 'What would Fumi not tell?', 'The secret ingredient', ['Her age', 'The shop name']),
-    dialogue('In Fumi’s kitchen.', [['Fumi', 'f', 's_hanashidashitara_saigo'], ['Mika', 'f', 's_mado_giwa'], ['Fumi', 'f', 's_wakari_kaneru'], ['Mika', 'f', 's_machi_kaneru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J219, 1)[0]), recallLetter(pick(J219, 1)[0]), writeKana(pick(J219, 1)[0], 'free'),
       spell('donabe', 'audio'), spell('seiro', 'pic'), spell('musu', 'audio'),
@@ -9377,7 +9380,7 @@ function chapter309(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shippu', 'read', 'How did Yuta get hurt?', 'Playing football', ['Riding a bike', 'Climbing a tree'])), about('r_shippu', 'read', 'Where else was he hurt?', 'On his arm', ['On his face', 'Nowhere else']),
     about('r_shippu', 'hear', 'What did Dr Mori give him?', 'Compress patches', ['Sweets', 'A crutch']),
-    dialogue('At the clinic.', [['Yōko', 'f', 's_hanashidashitara_saigo'], ['Dr Mori', 'f', 's_ashi_todomarazu'], ['Yuta', 'm', 's_suwattara_saigo'], ['Dr Mori', 'f', 's_shumi_todomarazu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J220, 1)[0]), recallLetter(pick(J220, 1)[0]), writeKana(pick(J220, 1)[0], 'free'),
       spell('nenza', 'audio'), spell('shippu', 'pic'), spell('kizu', 'audio'),
@@ -9399,7 +9402,7 @@ function chapter310(n: number, base: string[]): Card[] {
   return [
     practise(about('r_jitensha_dorobou', 'read', 'What was stolen?', 'Mika’s bicycle', ['Mika’s bag', 'Kenji’s camera'])), about('r_jitensha_dorobou', 'read', 'Where did she report it?', 'To the police', ['At the station office', 'At her company']),
     about('r_jitensha_dorobou', 'hear', 'What caught the thief on camera?', 'A security camera', ['A phone', 'A news crew']),
-    dialogue('At the police box.', [['Mika', 'f', 's_nusumareta_saigo'], ['Ms Tanaka', 'f', 's_kangaeyou_yotte'], ['Mika', 'f', 's_shirabenai_okanai'], ['Kenji', 'm', 's_tsukamaenai_okanai']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J221, 1)[0]), recallLetter(pick(J221, 1)[0]), writeKana(pick(J221, 1)[0], 'free'),
       spell('higaitodoke', 'audio'), spell('bouhankamera', 'pic'), spell('nusumu', 'audio'),
@@ -9421,7 +9424,7 @@ function chapter311(n: number): Card[] {
     meaningOf(pick(GIWA, 1)[0], GIWA, 'g:giwa'), meaningOf(pick(KANERU, 1)[0], KANERU, 'g:kaneru'), meaningOf(pick(TARASAIGO, 1)[0], TARASAIGO, 'g:taraisaigo'), meaningOf(pick(NAIDEWAOKANAI, 1)[0], NAIDEWAOKANAI, 'g:naidewaokanai'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Mika', 'f', 's_kaeri_giwa'], ['Kenji', 'm', 's_ichido_todomarazu'], ['Mika', 'f', 's_nusumareta_saigo'], ['Kenji', 'm', 's_yariyou_yotte']]),
+    HEAR,
     practise(buildLine('s_ne_giwa', GIWA, 'g:giwa')), buildLine('s_mi_kaneru', KANERU, 'g:kaneru'), buildLine('s_shumi_todomarazu', TODOMARAZU, 'g:nitodomarazu'),
     sayIt({ id: 's_wakari_kaneru', cue: 'A customer asks about a product you don’t know. Politely say you can’t say.', scene: 'office', text: true, item: 'g:kaneru' }),
     sayIt({ id: 's_ashi_todomarazu', cue: 'Tell a friend about Yuta: the injuries were not just to his leg, his arm too.', scene: 'clinicbandage', text: true, item: 'g:nitodomarazu' }),
@@ -9457,7 +9460,7 @@ function chapter312(n: number, base: string[]): Card[] {
   return [
     practise(about('r_tsuribune', 'read', 'How many fish did Ryō catch?', 'Three', ['One', 'None'])), about('r_tsuribune', 'read', 'What did Kenji drop?', 'The net', ['His phone', 'The rod']),
     about('r_tsuribune', 'hear', 'What were they in?', 'A small boat', ['A big ship', 'A canoe']),
-    dialogue('On the boat.', [['Ryō', 'm', 's_tsuri_houdai'], ['Mika', 'f', 's_matteita_bakarini'], ['Kenji', 'm', 's_imada_bakarini'], ['Mika', 'f', 's_tabe_houdai']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J222, 1)[0]), recallLetter(pick(J222, 1)[0]), writeKana(pick(J222, 1)[0], 'free'),
       spell('ruaa', 'audio'), spell('kuuraabokkusu', 'pic'), spell('tsuru', 'audio'),
@@ -9479,7 +9482,7 @@ function chapter313(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kakashi', 'read', 'Whose rice did Mika help harvest?', 'Grandma’s neighbours', ['Kenji’s parents', 'Her company’s'])), about('r_kakashi', 'read', 'What is the farmer known for?', 'Being the strongest in the village', ['Being the oldest', 'Singing']),
     about('r_kakashi', 'hear', 'How was the new rice?', 'As good as people said', ['Too hard', 'Not ready']),
-    dialogue('In the rice field.', [['Ryō', 'm', 's_mura_kitteno'], ['Mika', 'f', 's_hyouban_dake'], ['Fumi', 'f', 's_nouka_dake'], ['Ryō', 'm', 's_nihon_kitteno']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J223, 1)[0]), recallLetter(pick(J223, 1)[0]), writeKana(pick(J223, 1)[0], 'free'),
       spell('kakashi', 'audio'), spell('inekari', 'pic'), spell('mugicha', 'audio'),
@@ -9501,7 +9504,7 @@ function chapter314(n: number, base: string[]): Card[] {
   return [
     practise(about('r_baryuumu', 'read', 'What did Mika drink?', 'Barium', ['Barley tea', 'Medicine'])), about('r_baryuumu', 'read', 'How were her stomach and intestines?', 'Fine', ['Not good', 'Not checked']),
     about('r_baryuumu', 'hear', 'What does Dr Mori say is best when tired?', 'Sleep', ['Coffee', 'A walk']),
-    dialogue('At the clinic.', [['Dr Mori', 'f', 's_joudan_sateoki'], ['Mika', 'f', 's_kekka_sateoki'], ['Dr Mori', 'f', 's_aruku_nikagiru'], ['Mika', 'f', 's_mugicha_nikagiru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J224, 1)[0]), recallLetter(pick(J224, 1)[0]), writeKana(pick(J224, 1)[0], 'free'),
       spell('kenshin', 'audio'), spell('baryuumu', 'pic'), spell('nou', 'audio'),
@@ -9523,7 +9526,7 @@ function chapter315(n: number): Card[] {
     meaningOf(pick(HOUDAI, 1)[0], HOUDAI, 'g:houdai'), meaningOf(pick(KITTENO, 1)[0], KITTENO, 'g:kitteno'), meaningOf(pick(SATEOKI, 1)[0], SATEOKI, 'g:wasateoki'), meaningOf(pick(NIKAGIRU, 1)[0], NIKAGIRU, 'g:nikagiru'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Mika', 'f', 's_mura_kitteno'], ['Kenji', 'm', 's_iitai_houdai'], ['Mika', 'f', 's_neru_nikagiru'], ['Kenji', 'm', 's_renshuu_dake']]),
+    HEAR,
     practise(buildLine('s_chirakashi_houdai', HOUDAI, 'g:houdai')), buildLine('s_deteike_bakarini', TOBAKARINI, 'g:tobakarini'), buildLine('s_kaisha_kitteno', KITTENO, 'g:kitteno'),
     sayIt({ id: 's_iitai_houdai', cue: 'Complain about a rude guest: he said whatever he liked and went home.', scene: 'home', text: true, item: 'g:houdai' }),
     sayIt({ id: 's_hyouban_dake', cue: 'You try the famous new rice. Say it lives up to its reputation.', scene: 'riceharvest', text: true, item: 'g:dakenokotowaaru' }),
@@ -9559,7 +9562,7 @@ function chapter316(n: number, base: string[]): Card[] {
   return [
     practise(about('r_taki', 'read', 'Who went on the hike?', 'Mika, Lin and Kenji', ['Mika and Yuta', 'Kenji and Ryō'])), about('r_taki', 'read', 'Could they phone anyone in the mountains?', 'No', ['Yes', 'Only Lin could']),
     about('r_taki', 'hear', 'How was the view from the ridge?', 'Wonderful', ['Foggy', 'Scary']),
-    dialogue('On the trail.', [['Lin', 'f', 's_sanjussai_nishite'], ['Kenji', 'm', 's_renraku_subeganai'], ['Mika', 'f', 's_isshun_nishite'], ['Lin', 'f', 's_kaesu_subeganai']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J225, 1)[0]), recallLetter(pick(J225, 1)[0]), writeKana(pick(J225, 1)[0], 'free'),
       spell('ryukku', 'audio'), spell('kumasuzu', 'pic'), spell('taki', 'audio'),
@@ -9581,7 +9584,7 @@ function chapter317(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kabu', 'read', 'What did Kenji start?', 'Buying shares', ['A new job', 'A diet'])), about('r_kabu', 'read', 'How much did he lose in the first week?', '10,000 yen', ['100 yen', 'Nothing']),
     about('r_kabu', 'hear', 'What did Mika say?', 'Worrying won’t help', ['Sell everything', 'Buy more']),
-    dialogue('At Kenji’s flat.', [['Kenji', 'm', 's_juuman_nimonaru'], ['Mika', 'f', 's_shinpaishitatte'], ['Kenji', 'm', 's_bai_nimonaru'], ['Mika', 'f', 's_yasuittatte']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J226, 1)[0]), recallLetter(pick(J226, 1)[0]), writeKana(pick(J226, 1)[0], 'free'),
       spell('kabuka', 'audio'), spell('shisan', 'pic'), spell('kabu', 'audio'),
@@ -9603,7 +9606,7 @@ function chapter318(n: number, base: string[]): Card[] {
   return [
     practise(about('r_saibanin', 'read', 'What was Mika chosen as?', 'A lay judge', ['A witness', 'A lawyer'])), about('r_saibanin', 'read', 'What was hard about it?', 'All the difficult words', ['The long trip', 'The early start']),
     about('r_saibanin', 'hear', 'How did Mika feel about the duty?', 'It is important work', ['It is a waste of time', 'She wanted to refuse']),
-    dialogue('On the phone.', [['Mika', 'f', 's_shouko_dano'], ['Yōko', 'f', 's_iya_monanimo'], ['Mika', 'f', 's_junbi_monanimo'], ['Yōko', 'f', 's_kaimono_dano']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J227, 1)[0]), recallLetter(pick(J227, 1)[0]), writeKana(pick(J227, 1)[0], 'free'),
       spell('saibanin', 'audio'), spell('shouko', 'pic'), spell('saiban', 'audio'),
@@ -9625,7 +9628,7 @@ function chapter319(n: number): Card[] {
     meaningOf(pick(NISHITE, 1)[0], NISHITE, 'g:nishite'), meaningOf(pick(NIMONARU, 1)[0], NIMONARU, 'g:nimonaru'), meaningOf(pick(DANO, 1)[0], DANO, 'g:dano'), meaningOf(pick(MONANIMO, 1)[0], MONANIMO, 'g:monanimo'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Lin', 'f', 's_ichinichi_nishite'], ['Kenji', 'm', 's_juuman_nimonaru'], ['Mika', 'f', 's_shouko_dano'], ['Kenji', 'm', 's_ganbattatte']]),
+    HEAR,
     practise(buildLine('s_meijin_nishite', NISHITE, 'g:nishite')), buildLine('s_shiru_subeganai', SUBEGANAI, 'g:subeganai'), buildLine('s_takai_dano', DANO, 'g:dano'),
     sayIt({ id: 's_ichinichi_nishite', cue: 'Tell a friend about the new cake shop: it sold out in a single day.', scene: 'cafe', text: true, item: 'g:nishite' }),
     sayIt({ id: 's_nihyaku_nimonaru', cue: 'Report on the event: as many as two hundred people took part.', scene: 'office', text: true, item: 'g:nimonaru' }),
@@ -9661,7 +9664,7 @@ function chapter320(n: number, base: string[]): Card[] {
   return [
     practise(about('r_misaki', 'read', 'How did they get to the cape?', 'In Ryō’s car', ['By train', 'On foot'])), about('r_misaki', 'read', 'What lit up in the evening?', 'The lighthouse', ['A shop', 'The moon']),
     about('r_misaki', 'hear', 'How do you appreciate the view?', 'By seeing it yourself', ['In photos', 'On the map']),
-    dialogue('At the cape.', [['Ryō', 'm', 's_mite_koso'], ['Mika', 'f', 's_mita_kagiridewa'], ['Kenji', 'm', 's_kiita_kagiridewa'], ['Ryō', 'm', 's_jibun_tekoso']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J228, 1)[0]), recallLetter(pick(J228, 1)[0]), writeKana(pick(J228, 1)[0], 'free'),
       spell('kaigara', 'audio'), spell('bouhatei', 'pic'), spell('misaki', 'audio'),
@@ -9683,7 +9686,7 @@ function chapter321(n: number, base: string[]): Card[] {
   return [
     practise(about('r_sagi', 'read', 'Who did the caller pretend to be?', 'Ryō', ['Yōko', 'A police officer'])), about('r_sagi', 'read', 'What did Fumi do?', 'Called the real Ryō', ['Sent the money', 'Went to the station']),
     about('r_sagi', 'hear', 'What was the call?', 'A scam', ['A real emergency', 'A wrong number']),
-    dialogue('On the phone.', [['Fumi', 'f', 's_ayashii_fushi'], ['Mika', 'f', 's_furikomi_youmono'], ['Fumi', 'f', 's_shitteiru_fushi'], ['Mika', 'f', 's_himitsu_youmono']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J229, 1)[0]), recallLetter(pick(J229, 1)[0]), writeKana(pick(J229, 1)[0], 'free'),
       spell('oreoresagi', 'audio'), spell('furikomi', 'pic'), spell('sagi', 'audio'),
@@ -9705,7 +9708,7 @@ function chapter322(n: number, base: string[]): Card[] {
   return [
     practise(about('r_tougei', 'read', 'Who did Mika go with?', 'Aya', ['Lin', 'Yōko'])), about('r_tougei', 'read', 'What did Mika regret?', 'Wearing white', ['Going at all', 'Paying too much']),
     about('r_tougei', 'hear', 'How is Mika’s dish?', 'A little crooked, but used every day', ['Perfect', 'Broken']),
-    dialogue('At the pottery class.', [['Aya', 'f', 's_narandedemo'], ['Mika', 'f', 's_kuru_njanakatta'], ['Aya', 'f', 's_tetsuyashitedemo'], ['Mika', 'f', 's_iu_njanakatta']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J230, 1)[0]), recallLetter(pick(J230, 1)[0]), writeKana(pick(J230, 1)[0], 'free'),
       spell('rokuro', 'audio'), spell('nendo', 'pic'), spell('utsuwa', 'audio'),
@@ -9727,7 +9730,7 @@ function chapter323(n: number): Card[] {
     meaningOf(pick(TEKOSO, 1)[0], TEKOSO, 'g:tekoso'), meaningOf(pick(FUSHI, 1)[0], FUSHI, 'g:fushigaaru'), meaningOf(pick(YOUMONONARA, 1)[0], YOUMONONARA, 'g:youmononara'), meaningOf(pick(NJANAKATTA, 1)[0], NJANAKATTA, 'g:njanakatta'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Mika', 'f', 's_mite_koso'], ['Kenji', 'm', 's_kiniteiru_fushi'], ['Mika', 'f', 's_kuru_njanakatta'], ['Kenji', 'm', 's_yasundedemo']]),
+    HEAR,
     practise(buildLine('s_kenkou_tekoso', TEKOSO, 'g:tekoso')), buildLine('s_mita_kagiridewa', KAGIRIDEWA, 'g:kagiridewa'), buildLine('s_utagau_fushi', FUSHI, 'g:fushigaaru'),
     sayIt({ id: 's_jibun_tekoso', cue: 'A friend asks how to learn to cook. Say you only understand by doing it yourself.', scene: 'home', text: true, item: 'g:tekoso' }),
     sayIt({ id: 's_shitteiru_fushi', cue: 'Your colleague is acting strangely about a surprise party. Say it seems she knows something.', scene: 'office', text: true, item: 'g:fushigaaru' }),
@@ -9763,7 +9766,7 @@ function chapter324(n: number, base: string[]): Card[] {
   return [
     practise(about('r_aikagi', 'read', 'When was Mika locked out?', 'At ten at night', ['In the morning', 'At lunchtime'])), about('r_aikagi', 'read', 'What did Mika wish she had?', 'A spare key', ['A torch', 'Her phone']),
     about('r_aikagi', 'hear', 'How long did the locksmith take?', 'Ten seconds', ['An hour', 'Ten minutes']),
-    dialogue('Outside the flat.', [['Mika', 'f', 's_motsu_bekidatta'], ['Kenji', 'm', 's_kiku_bekidatta'], ['Mika', 'f', 's_nanishiro_yoru'], ['Kenji', 'm', 's_nanishiro_hajimete']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J231, 1)[0]), recallLetter(pick(J231, 1)[0]), writeKana(pick(J231, 1)[0], 'free'),
       spell('supeakii', 'audio'), spell('kagiya', 'pic'), spell('tobira', 'audio'),
@@ -9785,7 +9788,7 @@ function chapter325(n: number, base: string[]): Card[] {
   return [
     practise(about('r_sekidome', 'read', 'Who caught a cold?', 'Kenji', ['Mika', 'Aya'])), about('r_sekidome', 'read', 'What hurts?', 'His throat', ['His back', 'His ear']),
     about('r_sekidome', 'hear', 'What does Kenji say it is?', 'Just tiredness', ['A bad cold', 'Hay fever']),
-    dialogue('On the phone.', [['Aya', 'f', 's_kaze_ndatte'], ['Mika', 'f', 's_oishii_ndatte'], ['Kenji', 'm', 's_kaze_toiuka'], ['Mika', 'f', 's_tomodachi_toiuka']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J232, 1)[0]), recallLetter(pick(J232, 1)[0]), writeKana(pick(J232, 1)[0], 'free'),
       spell('nodoame', 'audio'), spell('masuku', 'pic'), spell('sekidome', 'audio'),
@@ -9807,7 +9810,7 @@ function chapter326(n: number, base: string[]): Card[] {
   return [
     practise(about('r_yotto', 'read', 'Who took Mika sailing?', 'Ryō', ['Kenji', 'Lin'])), about('r_yotto', 'read', 'Why does Ryō like sailing?', 'The wind feels great', ['It is fast', 'It is cheap']),
     about('r_yotto', 'hear', 'What is the hard part?', 'The tide', ['The cold', 'The noise']),
-    dialogue('At the harbour.', [['Ryō', 'm', 's_naze_katoiuto'], ['Mika', 'f', 's_jouzu_katoiuto'], ['Ryō', 'm', 's_sukunakutomo_jacket'], ['Mika', 'f', 's_dochira_katoiuto']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J233, 1)[0]), recallLetter(pick(J233, 1)[0]), writeKana(pick(J233, 1)[0], 'free'),
       spell('yotto', 'audio'), spell('raifujaketto', 'pic'), spell('shiokaze', 'audio'),
@@ -9829,7 +9832,7 @@ function chapter327(n: number): Card[] {
     meaningOf(pick(BEKIDATTA, 1)[0], BEKIDATTA, 'g:bekidatta'), meaningOf(pick(NDATTE, 1)[0], NDATTE, 'g:ndatte'), meaningOf(pick(KATOIUTO, 1)[0], KATOIUTO, 'g:katoiuto'), meaningOf(pick(SUKUNAKUTOMO, 1)[0], SUKUNAKUTOMO, 'g:sukunakutomo'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Aya', 'f', 's_yasumi_ndatte'], ['Mika', 'f', 's_iu_bekidatta'], ['Kenji', 'm', 's_sukunakutomo_sannin'], ['Mika', 'f', 's_nani_katoiuto']]),
+    HEAR,
     practise(buildLine('s_yameru_bekidatta', BEKIDATTA, 'g:bekidatta')), buildLine('s_nanishiro_hajimete', NANISHIRO, 'g:nanishiro'), buildLine('s_kaze_toiuka', TOIUKA, 'g:toiuka'),
     sayIt({ id: 's_kiku_bekidatta', cue: 'You got lost for an hour. Say you should have asked sooner.', scene: 'talk', text: true, item: 'g:bekidatta' }),
     sayIt({ id: 's_kaze_ndatte', cue: 'Tell Aya some news: you hear Kenji caught a cold.', scene: 'phone', text: true, item: 'g:ndatte' }),
@@ -9865,7 +9868,7 @@ function chapter328(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shiro', 'read', 'Who went to the castle with Mika?', 'Lin', ['Kenji', 'Yōko'])), about('r_shiro', 'read', 'What is the town built around?', 'The castle', ['The station', 'A river']),
     about('r_shiro', 'hear', 'When is the castle closed?', 'On Mondays', ['On Sundays', 'In winter']),
-    dialogue('At the castle.', [['Lin', 'f', 's_shiro_chuushin'], ['Mika', 'f', 's_getsuyou_nozoite'], ['Lin', 'f', 's_wakamono_chuushin'], ['Mika', 'f', 's_hitori_nozoite']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J234, 1)[0]), recallLetter(pick(J234, 1)[0]), writeKana(pick(J234, 1)[0], 'free'),
       spell('ishigaki', 'audio'), spell('tenshukaku', 'pic'), spell('hori', 'audio'),
@@ -9887,7 +9890,7 @@ function chapter329(n: number, base: string[]): Card[] {
   return [
     practise(about('r_daibutsu', 'read', 'Who went with Mika?', 'Her mother', ['Her brother', 'Lin'])), about('r_daibutsu', 'read', 'What surprised Yōko?', 'How big the Buddha was', ['The crowds', 'The price']),
     about('r_daibutsu', 'hear', 'What did they pray for?', 'The family’s health', ['Good weather', 'Money']),
-    dialogue('At the temple.', [['Mika', 'f', 's_sanpai_saishite'], ['Yōko', 'f', 's_konnani_towa'], ['Mika', 'f', 's_kuji_towa'], ['Yōko', 'f', 's_hikkoshi_saishite']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J235, 1)[0]), recallLetter(pick(J235, 1)[0]), writeKana(pick(J235, 1)[0], 'free'),
       spell('saisen', 'audio'), spell('omamori', 'pic'), spell('inoru', 'audio'),
@@ -9909,7 +9912,7 @@ function chapter330(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kyanpu', 'read', 'Who went camping?', 'Mika, Kenji and Yuta', ['Mika and Lin', 'Kenji and Ryō'])), about('r_kyanpu', 'read', 'What did Mika say about insects?', 'Don’t kill them needlessly', ['Kill them all', 'Run away']),
     about('r_kyanpu', 'hear', 'How many bites did Kenji get?', 'Twenty-three', ['Three', 'None']),
-    dialogue('At the campsite.', [['Kenji', 'm', 's_hajimeyou_dewanaika'], ['Mika', 'f', 's_mushi_monodewanai'], ['Kenji', 'm', 's_mamorou_dewanaika'], ['Mika', 'f', 's_suteru_monodewanai']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J236, 1)[0]), recallLetter(pick(J236, 1)[0]), writeKana(pick(J236, 1)[0], 'free'),
       spell('tento', 'audio'), spell('mushiyoke', 'pic'), spell('hachi', 'audio'),
@@ -9931,7 +9934,7 @@ function chapter331(n: number): Card[] {
     meaningOf(pick(CHUUSHIN, 1)[0], CHUUSHIN, 'g:wochuushinni'), meaningOf(pick(SAISHITE, 1)[0], SAISHITE, 'g:nisaishite'), meaningOf(pick(DEWANAIKA, 1)[0], DEWANAIKA, 'g:youdewanaika'), meaningOf(pick(MONODEWANAI, 1)[0], MONODEWANAI, 'g:monodewanai'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Lin', 'f', 's_eki_chuushin'], ['Mika', 'f', 's_konnani_towa'], ['Kenji', 'm', 's_kangaeyou_dewanaika'], ['Mika', 'f', 's_warau_monodewanai']]),
+    HEAR,
     practise(buildLine('s_kanji_chuushin', CHUUSHIN, 'g:wochuushinni')), buildLine('s_getsuyou_nozoite', NOZOITE, 'g:wonozoite'), buildLine('s_yuki_towa', TOWA, 'g:towa'),
     sayIt({ id: 's_wakamono_chuushin', cue: 'Describe a new café: it is popular, mainly among young people.', scene: 'cafe', text: true, item: 'g:wochuushinni' }),
     sayIt({ id: 's_shuppatsu_saishite', cue: 'You are a tour guide. Say there are some notes before departure.', scene: 'talk', text: true, item: 'g:nisaishite' }),
@@ -9967,7 +9970,7 @@ function chapter332(n: number, base: string[]): Card[] {
   return [
     practise(about('r_nara', 'read', 'Who went to Nara with Mika?', 'Aya', ['Lin', 'Yōko'])), about('r_nara', 'read', 'What kept coming?', 'Deer', ['Monkeys', 'Tourists']),
     about('r_nara', 'hear', 'What was Aya doing?', 'Bowing to the deer', ['Running from the deer', 'Feeding a turtle']),
-    dialogue('In the deer park.', [['Aya', 'f', 's_shika_kiriganai'], ['Mika', 'f', 's_aya_tteba'], ['Aya', 'f', 's_yamete_tteba'], ['Mika', 'f', 's_kuraberu_kiriganai']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J237, 1)[0]), recallLetter(pick(J237, 1)[0]), writeKana(pick(J237, 1)[0], 'free'),
       spell('shikasenbei', 'audio'), spell('ojigi', 'pic'), spell('shika_k', 'audio'),
@@ -9989,7 +9992,7 @@ function chapter333(n: number, base: string[]): Card[] {
   return [
     practise(about('r_umeshu', 'read', 'Whose birthday was it?', 'Grandma’s', ['Ryō’s', 'Mika’s'])), about('r_umeshu', 'read', 'What does “pine” mean on the menu?', 'The most expensive course', ['The cheapest course', 'A drink']),
     about('r_umeshu', 'hear', 'Why did Grandma laugh the whole time, maybe?', 'Too much plum wine', ['A funny waiter', 'A present']),
-    dialogue('At the restaurant.', [['Ryō', 'm', 's_matsu_toiunowa'], ['Mika', 'f', 's_kaiseki_toiunowa'], ['Ryō', 'm', 's_tabesugi_seika'], ['Mika', 'f', 's_tomodachi_toiunowa']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J238, 1)[0]), recallLetter(pick(J238, 1)[0]), writeKana(pick(J238, 1)[0], 'free'),
       spell('kaiseki', 'audio'), spell('umeshu', 'pic'), spell('ume_k', 'audio'),
@@ -10011,7 +10014,7 @@ function chapter334(n: number, base: string[]): Card[] {
   return [
     practise(about('r_yamagoya', 'read', 'Where did Mika and Kenji stay?', 'A mountain hut', ['A hotel', 'A tent'])), about('r_yamagoya', 'read', 'What time did they have to get up?', 'Five', ['Seven', 'Nine']),
     about('r_yamagoya', 'hear', 'What was the weather when they set off?', 'Foggy', ['Sunny', 'Snowing']),
-    dialogue('At the mountain hut.', [['Kenji', 'm', 's_okiru_naiwake'], ['Mika', 'f', 's_choujou_mukete'], ['Kenji', 'm', 's_marason_mukete'], ['Mika', 'f', 's_kaesu_naiwake']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J239, 1)[0]), recallLetter(pick(J239, 1)[0]), writeKana(pick(J239, 1)[0], 'free'),
       spell('yamagoya', 'audio'), spell('danro', 'pic'), spell('kiri_k', 'audio'),
@@ -10033,7 +10036,7 @@ function chapter335(n: number): Card[] {
     meaningOf(pick(KIRIGANAI, 1)[0], KIRIGANAI, 'g:kiriganai'), meaningOf(pick(TOIUNOWA, 1)[0], TOIUNOWA, 'g:toiunowa'), meaningOf(pick(NAIWAKE, 1)[0], NAIWAKE, 'g:naiwakeniwaikanai'), meaningOf(pick(MUKETE, 1)[0], MUKETE, 'g:nimukete'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Aya', 'f', 's_shinpai_kiriganai'], ['Mika', 'f', 's_toshi_seika'], ['Kenji', 'm', 's_kekkon_mukete'], ['Mika', 'f', 's_wakatta_tteba']]),
+    HEAR,
     practise(buildLine('s_shigoto_kiriganai', KIRIGANAI, 'g:kiriganai')), buildLine('s_ryokou_toiunowa', TOIUNOWA, 'g:toiunowa'), buildLine('s_okiru_naiwake', NAIWAKE, 'g:naiwakeniwaikanai'),
     sayIt({ id: 's_yamete_tteba', cue: 'Your little brother keeps poking you. Tell him to stop it already.', scene: 'home', text: true, item: 'g:tteba' }),
     sayIt({ id: 's_tabesugi_seika', cue: 'After a big dinner, say maybe because you ate too much, your stomach hurts.', scene: 'kaisekitray', text: true, item: 'g:seika' }),
@@ -10069,7 +10072,7 @@ function chapter336(n: number, base: string[]): Card[] {
   return [
     practise(about('r_samurai', 'read', 'Who went to the museum?', 'Mika, Kenji and Yuta', ['Mika and Lin', 'Kenji and Ryō'])), about('r_samurai', 'read', 'How old is the armour?', 'Four hundred years', ['Forty years', 'A thousand years']),
     about('r_samurai', 'hear', 'What did Yuta look at the whole time?', 'The swords', ['The helmets', 'The gift shop']),
-    dialogue('At the museum.', [['Kenji', 'm', 's_yoroi_tomieru'], ['Mika', 'f', 's_rekishi_karaieba'], ['Kenji', 'm', 's_nedan_karaieba'], ['Mika', 'f', 's_kenji_tomieru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J240, 1)[0]), recallLetter(pick(J240, 1)[0]), writeKana(pick(J240, 1)[0], 'free'),
       spell('yoroi', 'audio'), spell('kabuto', 'pic'), spell('katana_k', 'audio'),
@@ -10091,7 +10094,7 @@ function chapter337(n: number, base: string[]): Card[] {
   return [
     practise(about('r_obake', 'read', 'Who went in with Mika?', 'Lin', ['Aya', 'Yuta'])), about('r_obake', 'read', 'When did Lin scream?', 'The moment they stepped inside', ['At the very end', 'Never']),
     about('r_obake', 'hear', 'What did the staff member say?', 'There’s no need to be scared', ['Please run', 'Please be quiet']),
-    dialogue('At the summer fair.', [['Lin', 'f', 's_hairu_kanaika'], ['Mika', 'f', 's_kowagaru_oyobanai'], ['Lin', 'f', 's_neru_kanaika'], ['Mika', 'f', 's_shinpai_oyobanai']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J241, 1)[0]), recallLetter(pick(J241, 1)[0]), writeKana(pick(J241, 1)[0], 'free'),
       spell('obakeyashiki', 'audio'), spell('kowagari', 'pic'), spell('oni_k', 'audio'),
@@ -10113,7 +10116,7 @@ function chapter338(n: number, base: string[]): Card[] {
   return [
     practise(about('r_makura', 'read', 'Where did the family stay?', 'A hot-spring inn', ['A tent', 'A hotel in Tokyo'])), about('r_makura', 'read', 'How did they find the inn?', 'By following a map', ['By asking people', 'By taxi']),
     about('r_makura', 'hear', 'Who did Mika have a pillow fight with?', 'Yuta', ['Kenji', 'Her mum']),
-    dialogue('At the inn.', [['Yōko', 'f', 's_chizu_tayori'], ['Mika', 'f', 's_takai_monodewanai'], ['Yōko', 'f', 's_akari_tayori'], ['Mika', 'f', 's_hayai_monodewanai']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J242, 1)[0]), recallLetter(pick(J242, 1)[0]), writeKana(pick(J242, 1)[0], 'free'),
       spell('noren', 'audio'), spell('makuranage', 'pic'), spell('makura_k', 'audio'),
@@ -10135,7 +10138,7 @@ function chapter339(n: number): Card[] {
     meaningOf(pick(TOMIERU, 1)[0], TOMIERU, 'g:tomieru'), meaningOf(pick(KANAIKA, 1)[0], KANAIKA, 'g:kanaikanouchini'), meaningOf(pick(TAYORI, 1)[0], TAYORI, 'g:wotayorini'), meaningOf(pick(IUMONODEWA, 1)[0], IUMONODEWA, 'g:toiumonodewanai'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Lin', 'f', 's_kuruma_kanaika'], ['Mika', 'f', 's_neko_tomieru'], ['Kenji', 'm', 's_keiken_karaieba'], ['Mika', 'f', 's_ooi_monodewanai']]),
+    HEAR,
     practise(buildLine('s_rekishi_karaieba', KARAIEBA, 'g:karaieba')), buildLine('s_kowagaru_oyobanai', OYOBANAI, 'g:nioyobanai'), buildLine('s_kioku_tayori', TAYORI, 'g:wotayorini'),
     sayIt({ id: 's_yoroi_tomieru', cue: 'At a museum, guess this armour has been well looked after.', scene: 'samuraiarmor', text: true, item: 'g:tomieru' }),
     sayIt({ id: 's_hairu_kanaika', cue: 'Tell the haunted-house story: you’d barely stepped inside when Lin screamed.', scene: 'ghostpop', text: true, item: 'g:kanaikanouchini' }),
@@ -10171,7 +10174,7 @@ function chapter340(n: number, base: string[]): Card[] {
   return [
     practise(about('r_yozakura', 'read', 'Who went with Mika?', 'Lin', ['Aya', 'Kenji'])), about('r_yozakura', 'read', 'When did they see the blossoms?', 'At night', ['In the morning', 'At lunch']),
     about('r_yozakura', 'hear', 'When can you see flowers in the park?', 'All year round', ['Only in spring', 'Only at night']),
-    dialogue('Under the blossoms.', [['Lin', 'f', 's_sakura_toiuto'], ['Mika', 'f', 's_ichinen_tsuujite'], ['Lin', 'f', 's_natsu_toiuto'], ['Mika', 'f', 's_tomodachi_tsuujite']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J243, 1)[0]), recallLetter(pick(J243, 1)[0]), writeKana(pick(J243, 1)[0], 'free'),
       spell('yozakura', 'audio'), spell('bonsai', 'pic'), spell('sakura_k', 'audio'),
@@ -10193,7 +10196,7 @@ function chapter341(n: number, base: string[]): Card[] {
   return [
     practise(about('r_noujou', 'read', 'Where did they go?', 'A farm', ['A zoo', 'A park'])), about('r_noujou', 'read', 'What did Ryō do again?', 'Overslept', ['Got lost', 'Forgot his bag']),
     about('r_noujou', 'hear', 'What keeps increasing on the farm?', 'The pigs', ['The sheep', 'The visitors']),
-    dialogue('At the farm.', [['Kenji', 'm', 's_ryou_kotodakara'], ['Mika', 'f', 's_buta_bakarida'], ['Kenji', 'm', 's_haha_kotodakara'], ['Mika', 'f', 's_kenji_kotodakara']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J244, 1)[0]), recallLetter(pick(J244, 1)[0]), writeKana(pick(J244, 1)[0], 'free'),
       spell('keito', 'audio'), spell('kobuta', 'pic'), spell('hitsuji', 'audio'),
@@ -10215,7 +10218,7 @@ function chapter342(n: number, base: string[]): Card[] {
   return [
     practise(about('r_nisemono', 'read', 'Where did Aya buy the bag?', 'Online', ['At a market', 'At the airport'])), about('r_nisemono', 'read', 'What is the bag believed to be?', 'A fake', ['Very old', 'Stolen']),
     about('r_nisemono', 'hear', 'What do you need to return it?', 'The receipt', ['The box', 'A photo']),
-    dialogue('At the shop.', [['Aya', 'f', 's_nise_omowareru'], ['Mika', 'f', 's_receipt_kotonashini'], ['Aya', 'f', 's_kiku_kotonashini'], ['Mika', 'f', 's_doryoku_kotonashini']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J245, 1)[0]), recallLetter(pick(J245, 1)[0]), writeKana(pick(J245, 1)[0], 'free'),
       spell('burando', 'audio'), spell('henpin', 'pic'), spell('nisemono', 'audio'),
@@ -10237,7 +10240,7 @@ function chapter343(n: number): Card[] {
     meaningOf(pick(TOIUTO, 1)[0], TOIUTO, 'g:toiuto'), meaningOf(pick(KOTODAKARA, 1)[0], KOTODAKARA, 'g:kotodakara'), meaningOf(pick(OMOWARERU, 1)[0], OMOWARERU, 'g:monotoomowareru'), meaningOf(pick(KOTONASHI, 1)[0], KOTONASHI, 'g:kotonashini'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Lin', 'f', 's_haha_toiuto'], ['Mika', 'f', 's_nimotsu_bakarida'], ['Kenji', 'm', 's_jiko_omowareru'], ['Mika', 'f', 's_yasumu_kotonashini']]),
+    HEAR,
     practise(buildLine('s_ichinen_tsuujite', TSUUJITE, 'g:wotsuujite')), buildLine('s_ryou_kotodakara', KOTODAKARA, 'g:kotodakara'), buildLine('s_receipt_kotonashini', KOTONASHI, 'g:kotonashini'),
     sayIt({ id: 's_sakura_toiuto', cue: 'A visitor asks about spring in Japan. Say cherry blossoms make you think of blossom parties.', scene: 'nightsakura', text: true, item: 'g:toiuto' }),
     sayIt({ id: 's_buta_bakarida', cue: 'As the farmer, say the pigs just keep multiplying.', scene: 'feedpigs', text: true, item: 'g:bakarida' }),
@@ -10273,7 +10276,7 @@ function chapter344(n: number, base: string[]): Card[] {
   return [
     practise(about('r_hanataba', 'read', 'Where did Kenji stop?', 'At the florist', ['At a café', 'At the station'])), about('r_hanataba', 'read', 'What flowers did he ask for?', 'Ones suited to a beginner', ['The cheapest ones', 'Red roses']),
     about('r_hanataba', 'hear', 'Where did he give Mika the bouquet?', 'In the park', ['At home', 'At work']),
-    dialogue('In the park.', [['Kenji', 'm', 's_kenji_tsutsumo'], ['Mika', 'f', 's_warui_tsutsumo'], ['Kenji', 'm', 's_hajimete_muki'], ['Mika', 'f', 's_natsu_muki']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J246, 1)[0]), recallLetter(pick(J246, 1)[0]), writeKana(pick(J246, 1)[0], 'free'),
       spell('hanaya', 'audio'), spell('kinenbi', 'pic'), spell('hana', 'audio'),
@@ -10295,7 +10298,7 @@ function chapter345(n: number, base: string[]): Card[] {
   return [
     practise(about('r_origami', 'read', 'Who taught Yuta?', 'Grandma', ['Mika', 'His teacher'])), about('r_origami', 'read', 'What is the crane made from?', 'One sheet of paper', ['Two sheets', 'Cloth']),
     about('r_origami', 'hear', 'How many cranes does Yuta want to make?', 'A thousand', ['Ten', 'A hundred']),
-    dialogue('At the low table.', [['Fumi', 'f', 's_tsuru_karanaru'], ['Mika', 'f', 's_kimeta_uewa'], ['Fumi', 'f', 's_yakusoku_uewa'], ['Mika', 'f', 's_nihon_karanaru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J247, 1)[0]), recallLetter(pick(J247, 1)[0]), writeKana(pick(J247, 1)[0], 'free'),
       spell('origami', 'audio'), spell('senbazuru', 'pic'), spell('tsuru_k', 'audio'),
@@ -10317,7 +10320,7 @@ function chapter346(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shodou', 'read', 'Whose hobby is calligraphy?', 'Mr Ishida’s', ['Kenji’s', 'Lin’s'])), about('r_shodou', 'read', 'What started it?', 'Being transferred', ['Getting married', 'A trip']),
     about('r_shodou', 'hear', 'Is he good at it?', 'Yes, very', ['No, not really', 'He just started']),
-    dialogue('In Mr Ishida’s room.', [['Ishida', 'm', 's_tenkin_keiki'], ['Mika', 'f', 's_ryokou_keiki'], ['Ishida', 'm', 's_pro_demonan'], ['Mika', 'f', 's_muzukashii_demonan']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J248, 1)[0]), recallLetter(pick(J248, 1)[0]), writeKana(pick(J248, 1)[0], 'free'),
       spell('shodou', 'audio'), spell('kakejiku', 'pic'), spell('kanji_k', 'audio'),
@@ -10339,7 +10342,7 @@ function chapter347(n: number): Card[] {
     meaningOf(pick(MUKI, 1)[0], MUKI, 'g:muki'), meaningOf(pick(KARANARU, 1)[0], KARANARU, 'g:karanaru'), meaningOf(pick(KEIKI, 1)[0], KEIKI, 'g:wokeikini'), meaningOf(pick(DEMONAN, 1)[0], DEMONAN, 'g:demonandemonai'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Kenji', 'm', 's_hitori_muki'], ['Mika', 'f', 's_dame_tsutsumo'], ['Fumi', 'f', 's_kousu_karanaru'], ['Mika', 'f', 's_kita_uewa']]),
+    HEAR,
     practise(buildLine('s_hajimete_muki', MUKI, 'g:muki')), buildLine('s_tsuru_karanaru', KARANARU, 'g:karanaru'), buildLine('s_kekkon_keiki', KEIKI, 'g:wokeikini'),
     sayIt({ id: 's_kenji_tsutsumo', cue: 'Tell Lin what Kenji did: tired as he was, he stopped at the florist.', scene: 'flowershop', text: true, item: 'g:tsutsumo' }),
     sayIt({ id: 's_kimeta_uewa', cue: 'As Yuta, say now that you’ve decided, you’ll see it through.', scene: 'cranestrings', text: true, item: 'g:uewa' }),
@@ -10375,7 +10378,7 @@ function chapter348(n: number, base: string[]): Card[] {
   return [
     practise(about('r_furuhon', 'read', 'Where did Mika go?', 'A second-hand book swap', ['A library', 'A bookshop sale'])), about('r_furuhon', 'read', 'What is good about the books?', 'The content', ['The price', 'The covers']),
     about('r_furuhon', 'hear', 'What would Aya rather do than throw books away?', 'Give them to someone', ['Sell them', 'Keep them']),
-    dialogue('At the book swap.', [['Lin', 'f', 's_nedan_betsu'], ['Aya', 'f', 's_suteru_kurainara'], ['Lin', 'f', 's_shumi_betsu'], ['Aya', 'f', 's_kau_kurainara']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J249, 1)[0]), recallLetter(pick(J249, 1)[0]), writeKana(pick(J249, 1)[0], 'free'),
       spell('furuhon', 'audio'), spell('koukan', 'pic'), spell('issatsu', 'audio'),
@@ -10397,7 +10400,7 @@ function chapter349(n: number, base: string[]): Card[] {
   return [
     practise(about('r_batting', 'read', 'Where did they go?', 'A batting centre', ['A stadium', 'A park'])), about('r_batting', 'read', 'Could Kenji hit the ball?', 'No, not at all', ['Yes, every time', 'Only once']),
     about('r_batting', 'hear', 'What was the only option left?', 'To try again', ['To go home', 'To buy a new bat']),
-    dialogue('At the batting centre.', [['Kenji', 'm', 's_renshuu_iumonono'], ['Mika', 'f', 's_mouichido_yorihoka'], ['Kenji', 'm', 's_daietto_iumonono'], ['Mika', 'f', 's_ayamaru_yorihoka']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J250, 1)[0]), recallLetter(pick(J250, 1)[0]), writeKana(pick(J250, 1)[0], 'free'),
       spell('battingusentaa', 'audio'), spell('herumetto', 'pic'), spell('utsu', 'audio'),
@@ -10419,7 +10422,7 @@ function chapter350(n: number, base: string[]): Card[] {
   return [
     practise(about('r_uchuu', 'read', 'When was Yuta’s test?', 'The next day', ['Next week', 'That morning'])), about('r_uchuu', 'read', 'Where did Yuta want to go?', 'The planetarium', ['The cinema', 'The library']),
     about('r_uchuu', 'hear', 'How did they see the moon?', 'Through the clouds', ['Through a telescope', 'On TV']),
-    dialogue('Outside the planetarium.', [['Yuta', 'm', 's_shiken_hikaete'], ['Mika', 'f', 's_kumo_goshi'], ['Yuta', 'm', 's_shiai_hikaete'], ['Mika', 'f', 's_mado_goshi']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J251, 1)[0]), recallLetter(pick(J251, 1)[0]), writeKana(pick(J251, 1)[0], 'free'),
       spell('puranetariumu', 'audio'), spell('bouenkyou', 'pic'), spell('uchuu', 'audio'),
@@ -10441,7 +10444,7 @@ function chapter351(n: number): Card[] {
     meaningOf(pick(BETSU, 1)[0], BETSU, 'g:wabetsutoshite'), meaningOf(pick(IUMONONO, 1)[0], IUMONONO, 'g:towaiumonono'), meaningOf(pick(HIKAETE, 1)[0], HIKAETE, 'g:wohikaete'), meaningOf(pick(GOSHI, 1)[0], GOSHI, 'g:goshini'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Lin', 'f', 's_aji_betsu'], ['Mika', 'f', 's_matsu_yorihoka'], ['Kenji', 'm', 's_nihongo_iumonono'], ['Mika', 'f', 's_garasu_goshi']]),
+    HEAR,
     practise(buildLine('s_suteru_kurainara', KURAINARA, 'g:kurainara')), buildLine('s_haru_iumonono', IUMONONO, 'g:towaiumonono'), buildLine('s_kumo_goshi', GOSHI, 'g:goshini'),
     sayIt({ id: 's_nedan_betsu', cue: 'Recommend a second-hand book: price aside, the content is very good.', scene: 'bookswap', text: true, item: 'g:wabetsutoshite' }),
     sayIt({ id: 's_mouichido_yorihoka', cue: 'You missed every ball. Say there’s nothing for it but to try again.', scene: 'battingcage', text: true, item: 'g:yorihokanai' }),
@@ -10477,7 +10480,7 @@ function chapter352(n: number, base: string[]): Card[] {
   return [
     practise(about('r_ramen', 'read', 'Who did Mika go with?', 'Ryō', ['Kenji', 'Lin'])), about('r_ramen', 'read', 'What did Ryō drink to the last drop?', 'The soup', ['The tea', 'The beer']),
     about('r_ramen', 'hear', 'What is it no time for, says Ryō?', 'Dieting', ['Working', 'Sleeping']),
-    dialogue('At the ramen counter.', [['Ryō', 'm', 's_soup_tsukusu'], ['Mika', 'f', 's_diet_baai'], ['Ryō', 'm', 's_machi_tsukusu'], ['Mika', 'f', 's_warau_baai']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J252, 1)[0]), recallLetter(pick(J252, 1)[0]), writeKana(pick(J252, 1)[0], 'free'),
       spell('kaedama', 'audio'), spell('renge', 'pic'), spell('hashi_k', 'audio'),
@@ -10499,7 +10502,7 @@ function chapter353(n: number, base: string[]): Card[] {
   return [
     practise(about('r_saien', 'read', 'Who is Mika gardening with?', 'Her mother', ['Kenji', 'Fumi'])), about('r_saien', 'read', 'How does Yōko grow vegetables?', 'The way nature wants', ['With lots of fertiliser', 'In pots indoors']),
     about('r_saien', 'hear', 'What will Mika grow, she says?', 'Tomatoes', ['Potatoes', 'Flowers']),
-    dialogue('In the garden.', [['Yōko', 'f', 's_shizen_makasete'], ['Mika', 'f', 's_sodatete_miseru'], ['Yōko', 'f', 's_un_makasete'], ['Mika', 'f', 's_yasete_miseru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J253, 1)[0]), recallLetter(pick(J253, 1)[0]), writeKana(pick(J253, 1)[0], 'free'),
       spell('kateisaien', 'audio'), spell('hiryou', 'pic'), spell('me_k', 'audio'),
@@ -10521,7 +10524,7 @@ function chapter354(n: number, base: string[]): Card[] {
   return [
     practise(about('r_takoage', 'read', 'Where did they fly the kite?', 'On the riverbank', ['On the beach', 'In the park'])), about('r_takoage', 'read', 'Which way did they run?', 'Into the wind', ['With the wind', 'Down the hill']),
     about('r_takoage', 'hear', 'What could happen to the kite?', 'It could fall in the river', ['It could break', 'It could fly away for ever']),
-    dialogue('On the riverbank.', [['Kenji', 'm', 's_kaze_mukatte'], ['Mika', 'f', 's_ochiru_ariuru'], ['Kenji', 'm', 's_machigai_ariuru'], ['Mika', 'f', 's_umi_mukatte']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J254, 1)[0]), recallLetter(pick(J254, 1)[0]), writeKana(pick(J254, 1)[0], 'free'),
       spell('tako_kite', 'audio'), spell('kazamuki', 'pic'), spell('tobu_k', 'audio'),
@@ -10543,7 +10546,7 @@ function chapter355(n: number): Card[] {
     meaningOf(pick(TSUKUSU, 1)[0], TSUKUSU, 'g:tsukusu'), meaningOf(pick(MAKASETE, 1)[0], MAKASETE, 'g:nimakasete'), meaningOf(pick(ARIURU, 1)[0], ARIURU, 'g:ariuru'), meaningOf(pick(MUKATTE, 1)[0], MUKATTE, 'g:nimukatte'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Ryō', 'm', 's_asobu_baai'], ['Mika', 'f', 's_kimochi_makasete'], ['Kenji', 'm', 's_katte_miseru'], ['Mika', 'f', 's_okureru_ariuru']]),
+    HEAR,
     practise(buildLine('s_soup_tsukusu', TSUKUSU, 'g:tsukusu')), buildLine('s_sodatete_miseru', MISERU, 'g:temiseru'), buildLine('s_kaze_mukatte', MUKATTE, 'g:nimukatte'),
     sayIt({ id: 's_diet_baai', cue: 'At the ramen counter, say this is no time to be dieting.', scene: 'ramenbowl', text: true, item: 'g:baaidewanai' }),
     sayIt({ id: 's_shizen_makasete', cue: 'Explain your gardening style: you let things grow the way nature wants.', scene: 'vegpatch', text: true, item: 'g:nimakasete' }),
@@ -10579,7 +10582,7 @@ function chapter356(n: number, base: string[]): Card[] {
   return [
     practise(about('r_mochitsuki', 'read', 'Where was the mochi pounding?', 'At Mr Sato’s house', ['At a temple', 'At Mika’s school'])), about('r_mochitsuki', 'read', 'Why did Mika have a go?', 'Partly for the exercise', ['Mr Sato asked her', 'She was hungry']),
     about('r_mochitsuki', 'hear', 'What did Mr Sato compare it to?', 'A gym', ['A festival', 'A job']),
-    dialogue('At the mochi pounding.', [['Mr Sato', 'm', 's_gym_douzen'], ['Mika', 'f', 's_undou_kanete'], ['Mr Sato', 'm', 's_kazoku_douzen'], ['Mika', 'f', 's_owatta_douzen']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J255, 1)[0]), recallLetter(pick(J255, 1)[0]), writeKana(pick(J255, 1)[0], 'free'),
       spell('usu', 'audio'), spell('kinako', 'pic'), spell('mochi_k', 'audio'),
@@ -10601,7 +10604,7 @@ function chapter357(n: number, base: string[]): Card[] {
   return [
     practise(about('r_niji', 'read', 'Who climbed the mountain?', 'Kenji and Mika', ['Mika and Lin', 'Kenji and Yuta'])), about('r_niji', 'read', 'What happened halfway up?', 'A sudden shower started', ['Kenji got lost', 'They ran out of water']),
     about('r_niji', 'hear', 'What was at the top?', 'A rainbow', ['A café', 'A shrine']),
-    dialogue('Under a tree, halfway up.', [['Kenji', 'm', 's_itsu_yamu_kotoyara'], ['Mika', 'f', 's_damemoto_nobori'], ['Kenji', 'm', 's_dou_naru_kotoyara'], ['Mika', 'f', 's_dame_motomoto']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J256, 1)[0]), recallLetter(pick(J256, 1)[0]), writeKana(pick(J256, 1)[0], 'free'),
       spell('niwakaame', 'audio'), spell('amayadori', 'pic'), spell('niji_k', 'audio'),
@@ -10623,7 +10626,7 @@ function chapter358(n: number, base: string[]): Card[] {
   return [
     practise(about('r_taue', 'read', 'Whose rice field was it?', 'Grandma’s', ['Mr Sato’s', 'A farmer’s'])), about('r_taue', 'read', 'Did Mika fall over?', 'No', ['Yes, twice', 'Yes, once']),
     about('r_taue', 'hear', 'What did Grandma say about city people?', 'They have no idea how hard it is', ['They work too hard', 'They should move here']),
-    dialogue('In the rice field.', [['Fumi', 'f', 's_kurou_yoshi'], ['Mika', 'f', 's_korobanai_sumu'], ['Fumi', 'f', 's_mukashi_yoshi'], ['Mika', 'f', 's_nurenai_sumu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J257, 1)[0]), recallLetter(pick(J257, 1)[0]), writeKana(pick(J257, 1)[0], 'free'),
       spell('taue', 'audio'), spell('aze', 'pic'), spell('nae_k', 'audio'),
@@ -10645,7 +10648,7 @@ function chapter359(n: number): Card[] {
     meaningOf(pick(KANETE, 1)[0], KANETE, 'g:wokanete'), meaningOf(pick(KOTOYARA, 1)[0], KOTOYARA, 'g:kotoyara'), meaningOf(pick(YOSHI, 1)[0], YOSHI, 'g:yoshimonai'), meaningOf(pick(NAIDESUMU, 1)[0], NAIDESUMU, 'g:naidesumu'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Mr Sato', 'm', 's_tada_douzen'], ['Mika', 'f', 's_ochite_motomoto'], ['Kenji', 'm', 's_nani_kotoyara'], ['Mika', 'f', 's_ikanai_sumu']]),
+    HEAR,
     practise(buildLine('s_owatta_douzen', DOUZEN, 'g:modouzen')), buildLine('s_dame_motomoto', MOTOMOTO, 'g:temotomoto'), buildLine('s_shiru_yoshi', YOSHI, 'g:yoshimonai'),
     sayIt({ id: 's_gym_douzen', cue: 'After pounding mochi, say it’s as good as a gym.', scene: 'mochipound', text: true, item: 'g:modouzen' }),
     sayIt({ id: 's_itsu_yamu_kotoyara', cue: 'Stuck under a tree in the rain, wonder when it will ever stop.', scene: 'rainhike', text: true, item: 'g:kotoyara' }),
@@ -10681,7 +10684,7 @@ function chapter360(n: number, base: string[]): Card[] {
   return [
     practise(about('r_noraneko', 'read', 'Where is the stray cat?', 'Outside Lin’s flat', ['At the station', 'In Mika’s garden'])), about('r_noraneko', 'read', 'What nearly happened yesterday?', 'It was nearly hit by a car', ['It nearly ran away', 'It nearly fell in the river']),
     about('r_noraneko', 'hear', 'Why is it thin?', 'It’s a stray', ['It’s ill', 'It’s old']),
-    dialogue('Outside Lin’s flat.', [['Lin', 'f', 's_yaseteru_wakeda'], ['Mika', 'f', 's_hikkakareru_tokoro'], ['Lin', 'f', 's_hikareru_tokoro'], ['Mika', 'f', 's_samui_wakeda']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J258, 1)[0]), recallLetter(pick(J258, 1)[0]), writeKana(pick(J258, 1)[0], 'free'),
       spell('noraneko', 'audio'), spell('kubiwa', 'pic'), spell('sanpo_k', 'audio'),
@@ -10703,7 +10706,7 @@ function chapter361(n: number, base: string[]): Card[] {
   return [
     practise(about('r_aya_mensetsu', 'read', 'What does Aya have tomorrow?', 'An interview', ['An exam', 'A wedding'])), about('r_aya_mensetsu', 'read', 'What might happen?', 'A strange question', ['She might be late', 'It might be cancelled']),
     about('r_aya_mensetsu', 'hear', 'What is better than lying?', 'Being honest', ['Saying nothing', 'Changing the subject']),
-    dialogue('The night before the interview.', [['Mika', 'f', 's_kikareru_kagiranai'], ['Aya', 'f', 's_shoujiki_mashi'], ['Mika', 'f', 's_ame_kagiranai'], ['Aya', 'f', 's_nanimo_mashi']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J259, 1)[0]), recallLetter(pick(J259, 1)[0]), writeKana(pick(J259, 1)[0], 'free'),
       spell('rirekisho', 'audio'), spell('shiboudouki', 'pic'), spell('mensetsu_kj', 'audio'),
@@ -10725,7 +10728,7 @@ function chapter362(n: number, base: string[]): Card[] {
   return [
     practise(about('r_koushien', 'read', 'Where did Mika go with Ryō?', 'Kōshien', ['A concert', 'The beach'])), about('r_koushien', 'read', 'What did Ryō do the whole time?', 'Shout', ['Sleep', 'Eat']),
     about('r_koushien', 'hear', 'What did Ryō do when the team lost?', 'Burst into tears', ['Left early', 'Laughed']),
-    dialogue('In the stands at Kōshien.', [['Mika', 'f', 's_sakende_bakari'], ['Ryō', 'm', 's_furidasu'], ['Mika', 'f', 's_nakidasu'], ['Ryō', 'm', 's_tabete_bakari']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J260, 1)[0]), recallLetter(pick(J260, 1)[0]), writeKana(pick(J260, 1)[0], 'free'),
       spell('ouendan', 'audio'), spell('kachiwari', 'pic'), spell('yakyuu_k', 'audio'),
@@ -10747,7 +10750,7 @@ function chapter363(n: number): Card[] {
     meaningOf(pick(WAKEDA, 1)[0], WAKEDA, 'g:wakeda'), meaningOf(pick(TOMOKAGI, 1)[0], TOMOKAGI, 'g:naitomokagiranai'), meaningOf(pick(TEBAKARI, 1)[0], TEBAKARI, 'g:tebakari'), meaningOf(pick(DASU, 1)[0], DASU, 'g:dasu'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Lin', 'f', 's_jouzu_wakeda'], ['Mika', 'f', 's_wasureru_tokoro'], ['Aya', 'f', 's_aruku_mashi'], ['Mika', 'f', 's_waraidasu']]),
+    HEAR,
     practise(buildLine('s_hikareru_tokoro', TOKORODATTA, 'g:tokorodatta')), buildLine('s_shoujiki_mashi', HOUMASHI, 'g:hougamashi'), buildLine('s_sakende_bakari', TEBAKARI, 'g:tebakari'),
     sayIt({ id: 's_yaseteru_wakeda', cue: 'Looking at the thin stray cat, say if it’s a stray, no wonder it’s thin.', scene: 'straycat', text: true, item: 'g:wakeda' }),
     sayIt({ id: 's_kikareru_kagiranai', cue: 'Warn a friend before an interview: they might well ask a strange question.', scene: 'cvdesk', text: true, item: 'g:naitomokagiranai' }),
@@ -10783,7 +10786,7 @@ function chapter364(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kekkon', 'read', 'Whose wedding was it?', 'Haruka’s', ['Aya’s', 'Lin’s'])), about('r_kekkon', 'read', 'How was the groom?', 'Shy', ['Late', 'Angry']),
     about('r_kekkon', 'hear', 'Who cried the whole time?', 'The bride’s father', ['Kenji', 'The groom']),
-    dialogue('At the wedding reception.', [['Mika', 'f', 's_hazukashigaru'], ['Kenji', 'm', 's_naki_tsuzuke'], ['Mika', 'f', 's_hanashitsuzuketa'], ['Kenji', 'm', 's_benkyou_tsuzuke']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J261, 1)[0]), recallLetter(pick(J261, 1)[0]), writeKana(pick(J261, 1)[0], 'free'),
       spell('goshuugi', 'audio'), spell('hikidemono', 'pic'), spell('shiawase_k', 'audio'),
@@ -10805,7 +10808,7 @@ function chapter365(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kudamonogari', 'read', 'Who went fruit picking?', 'Mika and Yuta', ['Mika and Ryō', 'Kenji and Lin'])), about('r_kudamonogari', 'read', 'How many can each person pick?', 'Three', ['Five', 'As many as they like']),
     about('r_kudamonogari', 'hear', 'What did Yuta do?', 'Started eating before picking', ['Got lost', 'Fell asleep']),
-    dialogue('In the orchard.', [['Yōko', 'f', 's_hitotsu_zutsu'], ['Mika', 'f', 's_tabehajimeru'], ['Yōko', 'f', 's_iro_hajimeru'], ['Mika', 'f', 's_sukoshi_zutsu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J262, 1)[0]), recallLetter(pick(J262, 1)[0]), writeKana(pick(J262, 1)[0], 'free'),
       spell('kudamonogari', 'audio'), spell('iga', 'pic'), spell('kaki_k', 'audio'),
@@ -10827,7 +10830,7 @@ function chapter366(n: number, base: string[]): Card[] {
   return [
     practise(about('r_amimono', 'read', 'What is Grandma knitting?', 'A scarf', ['A hat', 'Gloves'])), about('r_amimono', 'read', 'How many times did she start again?', 'Once', ['Never', 'Three times']),
     about('r_amimono', 'hear', 'Is the scarf finished?', 'Yes, finally', ['Not yet', 'She gave up']),
-    dialogue('At Grandma’s house.', [['Fumi', 'f', 's_aminaosu'], ['Mika', 'f', 's_yomiowaru'], ['Fumi', 'f', 's_amiowaru'], ['Mika', 'f', 's_minaosu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J263, 1)[0]), recallLetter(pick(J263, 1)[0]), writeKana(pick(J263, 1)[0], 'free'),
       spell('keitodama', 'audio'), spell('amibou', 'pic'), spell('amu_k', 'audio'),
@@ -10849,7 +10852,7 @@ function chapter367(n: number): Card[] {
     meaningOf(pick(GARU, 1)[0], GARU, 'g:garu'), meaningOf(pick(ZUTSU, 1)[0], ZUTSU, 'g:zutsu'), meaningOf(pick(NAOSU, 1)[0], NAOSU, 'g:naosu'), meaningOf(pick(OWARU, 1)[0], OWARU, 'g:owaru'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Kenji', 'm', 's_hanashitsuzuketa'], ['Mika', 'f', 's_sukoshi_zutsu'], ['Yōko', 'f', 's_furihajimeru'], ['Mika', 'f', 's_kakinaosu']]),
+    HEAR,
     practise(buildLine('s_naki_tsuzuke', TSUZUKERU, 'g:tsuzukeru')), buildLine('s_tabehajimeru', HAJIMERU, 'g:hajimeru'), buildLine('s_amiowaru', OWARU, 'g:owaru'),
     sayIt({ id: 's_hazukashigaru', cue: 'At the wedding, say the groom was feeling shy.', scene: 'weddinghall', text: true, item: 'g:garu' }),
     sayIt({ id: 's_hitotsu_zutsu', cue: 'Hand out the baskets: tell everyone to take three each.', scene: 'orchard', text: true, item: 'g:zutsu' }),
@@ -10885,7 +10888,7 @@ function chapter368(n: number, base: string[]): Card[] {
   return [
     practise(about('r_joya', 'read', 'When did they go to the temple?', 'New Year’s Eve', ['New Year’s Day', 'Christmas'])), about('r_joya', 'read', 'What was the queue like?', 'Long', ['Empty', 'Short']),
     about('r_joya', 'hear', 'What did they do in the end?', 'Rang the bell', ['Went home', 'Ate soba']),
-    dialogue('In the temple queue.', [['Kenji', 'm', 's_sekkaku_kita'], ['Mika', 'f', 's_douse_nara'], ['Kenji', 'm', 's_douse_osoi'], ['Mika', 'f', 's_sekkaku_kikai']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J264, 1)[0]), recallLetter(pick(J264, 1)[0]), writeKana(pick(J264, 1)[0], 'free'),
       spell('joyanokane', 'audio'), spell('toshikoshisoba', 'pic'), spell('kane_k', 'audio'),
@@ -10907,7 +10910,7 @@ function chapter369(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shitateya', 'read', 'What tore?', 'The sleeve of Mika’s coat', ['Her bag', 'Her hat'])), about('r_shitateya', 'read', 'Where did she take it?', 'To a tailor', ['To her mother', 'To a shop that sells coats']),
     about('r_shitateya', 'hear', 'How long did the repair take?', 'They fixed it straight away', ['A week', 'A month']),
-    dialogue('At the tailor’s.', [['Mika', 'f', 's_suterarezu'], ['Tailor', 'f', 's_tameshita_tokoro'], ['Mika', 'f', 's_mottetta_tokoro'], ['Tailor', 'f', 's_kimerarezu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J265, 1)[0]), recallLetter(pick(J265, 1)[0]), writeKana(pick(J265, 1)[0], 'free'),
       spell('shitateya', 'audio'), spell('sunpou', 'pic'), spell('sode_k', 'audio'),
@@ -10929,7 +10932,7 @@ function chapter370(n: number, base: string[]): Card[] {
   return [
     practise(about('r_suizokukan', 'read', 'Who went to the aquarium?', 'Mika, Yuta and Lin', ['Mika and Kenji', 'Mika and Fumi'])), about('r_suizokukan', 'read', 'Where is the dolphin show?', 'Outside', ['In a theatre', 'On a boat']),
     about('r_suizokukan', 'hear', 'When is there no show?', 'When it rains', ['On Sundays', 'In winter']),
-    dialogue('At the aquarium.', [['Keeper', 'm', 's_ame_kagiri'], ['Yuta', 'm', 's_sore_tosuruto'], ['Lin', 'f', 's_hontou_tosuruto'], ['Keeper', 'm', 's_yobanai_kagiri']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J266, 1)[0]), recallLetter(pick(J266, 1)[0]), writeKana(pick(J266, 1)[0], 'free'),
       spell('shiikuin', 'audio'), spell('esayari', 'pic'), spell('kujira_k', 'audio'),
@@ -10951,7 +10954,7 @@ function chapter371(n: number): Card[] {
     meaningOf(pick(SEKKAKU, 1)[0], SEKKAKU, 'g:sekkaku'), meaningOf(pick(TATOKORO, 1)[0], TATOKORO, 'g:tatokoro'), meaningOf(pick(NAIKAGIRI, 1)[0], NAIKAGIRI, 'g:naikagiri'), meaningOf(pick(TOSURUTO, 1)[0], TOSURUTO, 'g:tosuruto'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Kenji', 'm', 's_douse_dame'], ['Mika', 'f', 's_sekkaku_kikai'], ['Lin', 'f', 's_kau_tosuruto'], ['Mika', 'f', 's_nerarezu']]),
+    HEAR,
     practise(buildLine('s_douse_nara', DOUSE, 'g:douse')), buildLine('s_suterarezu', ZUNIIRU, 'g:zuniiru'), buildLine('s_ame_kagiri', NAIKAGIRI, 'g:naikagiri'),
     sayIt({ id: 's_sekkaku_kita', cue: 'In the temple queue, say you’ve come all this way, so let’s ring the bell.', scene: 'templebell', text: true, item: 'g:sekkaku' }),
     sayIt({ id: 's_mottetta_tokoro', cue: 'Tell the coat story: when you took it to the tailor, they fixed it straight away.', scene: 'tailorshop', text: true, item: 'g:tatokoro' }),
@@ -10987,7 +10990,7 @@ function chapter372(n: number, base: string[]): Card[] {
   return [
     practise(about('r_hataori', 'read', 'Where did Mika and Lin go?', 'A weaving workshop', ['A temple', 'A tea house'])), about('r_hataori', 'read', 'Which city was it in?', 'Kyoto', ['Osaka', 'Nara']),
     about('r_hataori', 'hear', 'What did Lin say about the weaver?', 'That’s a pro for you', ['She’s too slow', 'She’s very young']),
-    dialogue('In the weaving workshop.', [['Lin', 'f', 's_sasuga_pro'], ['Mika', 'f', 's_wazawaza_kita'], ['Lin', 'f', 's_sasuga_kyouto'], ['Mika', 'f', 's_sasuga_nimo']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J267, 1)[0]), recallLetter(pick(J267, 1)[0]), writeKana(pick(J267, 1)[0], 'free'),
       spell('hataori', 'audio'), spell('tanmono', 'pic'), spell('kinu_k', 'audio'),
@@ -11009,7 +11012,7 @@ function chapter373(n: number, base: string[]): Card[] {
   return [
     practise(about('r_hokkaido', 'read', 'Where was the farm?', 'Hokkaido', ['Kyoto', 'Okinawa'])), about('r_hokkaido', 'read', 'Who went with Mika?', 'Kenji', ['Lin', 'Yuta']),
     about('r_hokkaido', 'hear', 'What surprised Mika?', 'A cow escaped', ['It snowed', 'The milk was free']),
-    dialogue('On the farm.', [['Kenji', 'm', 's_masaka_nigeru'], ['Mika', 'f', 's_kaette_meiwaku'], ['Kenji', 'm', 's_masaka_uso'], ['Mika', 'f', 's_kaette_tsukareta']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J268, 1)[0]), recallLetter(pick(J268, 1)[0]), writeKana(pick(J268, 1)[0], 'free'),
       spell('chichishibori', 'audio'), spell('ushigoya', 'pic'), spell('gyuunyuu_k', 'audio'),
@@ -11031,7 +11034,7 @@ function chapter374(n: number, base: string[]): Card[] {
   return [
     practise(about('r_hinamatsuri', 'read', 'What did Mum get out?', 'The Doll’s Festival dolls', ['The Christmas tree', 'Old photos'])), about('r_hinamatsuri', 'read', 'How often does she put them out?', 'Every year', ['Every ten years', 'Never']),
     about('r_hinamatsuri', 'hear', 'Does she stop now the children are grown up?', 'No, she still puts them out', ['Yes', 'Only sometimes']),
-    dialogue('At home with the dolls.', [['Yōko', 'f', 's_tatoe_ame'], ['Mika', 'f', 's_ikura_yondemo'], ['Yōko', 'f', 's_tatoe_tooku'], ['Mika', 'f', 's_ikura_nete']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J269, 1)[0]), recallLetter(pick(J269, 1)[0]), writeKana(pick(J269, 1)[0], 'free'),
       spell('hinaningyou', 'audio'), spell('amazake', 'pic'), spell('momo_k', 'audio'),
@@ -11053,7 +11056,7 @@ function chapter375(n: number): Card[] {
     meaningOf(pick(SASUGA, 1)[0], SASUGA, 'g:sasuga'), meaningOf(pick(MASAKA, 1)[0], MASAKA, 'g:masaka'), meaningOf(pick(IKURATEMO, 1)[0], IKURATEMO, 'g:ikuratemo'), meaningOf(pick(TATOE, 1)[0], TATOE, 'g:tatoe'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Lin', 'f', 's_wazawaza_kaini'], ['Mika', 'f', 's_kaette_yokatta'], ['Kenji', 'm', 's_ikura_renshuu'], ['Mika', 'f', 's_tatoe_shippai']]),
+    HEAR,
     practise(buildLine('s_wazawaza_kita', WAZAWAZA, 'g:wazawaza')), buildLine('s_kaette_tsukareta', KAETTE, 'g:kaette'), buildLine('s_tatoe_ame', TATOE, 'g:tatoe'),
     sayIt({ id: 's_sasuga_pro', cue: 'Watching the weaver, say that’s a pro for you.', scene: 'weavingloom', text: true, item: 'g:sasuga' }),
     sayIt({ id: 's_masaka_nigeru', cue: 'On the farm, say who’d have thought the cow would escape.', scene: 'milkingcow', text: true, item: 'g:masaka' }),
@@ -11089,7 +11092,7 @@ function chapter376(n: number, base: string[]): Card[] {
   return [
     practise(about('r_teien_fumi', 'read', 'Who went with Mika?', 'Grandma', ['Lin', 'Kenji'])), about('r_teien_fumi', 'read', 'What was the garden shining with?', 'Dew', ['Rain', 'Lights']),
     about('r_teien_fumi', 'hear', 'What did Grandma think of the withered garden?', 'It was, if anything, beautiful', ['It was sad', 'It needed water']),
-    dialogue('In the temple garden.', [['Fumi', 'f', 's_semete_shashin'], ['Mika', 'f', 's_mushiro_fuyu'], ['Fumi', 'f', 's_mushiro_kirei'], ['Mika', 'f', 's_semete_ichinichi']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J270, 1)[0]), recallLetter(pick(J270, 1)[0]), writeKana(pick(J270, 1)[0], 'free'),
       spell('teien', 'audio'), spell('ochiba', 'pic'), spell('tsuyu_k', 'audio'),
@@ -11111,7 +11114,7 @@ function chapter377(n: number, base: string[]): Card[] {
   return [
     practise(about('r_tora_yuta', 'read', 'Where did Mika and Yuta go?', 'The zoo', ['The aquarium', 'A farm'])), about('r_tora_yuta', 'read', 'What was the tiger doing?', 'Sleeping', ['Eating', 'Running']),
     about('r_tora_yuta', 'hear', 'What did Yuta want to know?', 'When it would wake up', ['What its name was', 'How old it was']),
-    dialogue('At the zoo.', [['Mika', 'f', 's_douyara_neteiru'], ['Yuta', 'm', 's_ittai_nanji'], ['Mika', 'f', 's_douyara_ame'], ['Yuta', 'm', 's_ittai_nani']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J271, 1)[0]), recallLetter(pick(J271, 1)[0]), writeKana(pick(J271, 1)[0], 'free'),
       spell('ori', 'audio'), spell('ninkimono', 'pic'), spell('tora_k', 'audio'),
@@ -11133,7 +11136,7 @@ function chapter378(n: number, base: string[]): Card[] {
   return [
     practise(about('r_sanchou', 'read', 'Where did Mika and Kenji stay?', 'A mountain hut', ['A hotel', 'A tent'])), about('r_sanchou', 'read', 'What did they see in the morning?', 'A sea of clouds', ['Snow', 'A bear']),
     about('r_sanchou', 'hear', 'How often can you see it?', 'Hardly ever', ['Every day', 'Every weekend']),
-    dialogue('At the mountain hut.', [['Kenji', 'm', 's_seizei_sanjuppun'], ['Mika', 'f', 's_mettani_konai'], ['Kenji', 'm', 's_seizei_futari'], ['Mika', 'f', 's_seizei_tanoshinde']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J272, 1)[0]), recallLetter(pick(J272, 1)[0]), writeKana(pick(J272, 1)[0], 'free'),
       spell('unkai', 'audio'), spell('hinode', 'pic'), spell('choujou_k', 'audio'),
@@ -11155,7 +11158,7 @@ function chapter379(n: number): Card[] {
     meaningOf(pick(SEMETE, 1)[0], SEMETE, 'g:semete'), meaningOf(pick(DOUYARA, 1)[0], DOUYARA, 'g:douyara'), meaningOf(pick(METTANI, 1)[0], METTANI, 'g:mettani'), meaningOf(pick(SEIZEI, 1)[0], SEIZEI, 'g:seizei'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Fumi', 'f', 's_semete_denwa'], ['Mika', 'f', 's_mushiro_hitori'], ['Yuta', 'm', 's_ittai_doushite'], ['Mika', 'f', 's_douyara_kaze']]),
+    HEAR,
     practise(buildLine('s_semete_shashin', SEMETE, 'g:semete')), buildLine('s_douyara_neteiru', DOUYARA, 'g:douyara'), buildLine('s_mettani_konai', METTANI, 'g:mettani'),
     sayIt({ id: 's_mushiro_kirei', cue: 'In the autumn garden, say a withered garden is, if anything, beautiful.', scene: 'leafsweep', text: true, item: 'g:mushiro' }),
     sayIt({ id: 's_ittai_nani', cue: 'At the snake house, wonder what on earth it eats.', scene: 'snakehandler', text: true, item: 'g:ittai' }),
@@ -11191,7 +11194,7 @@ function chapter380(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shinkansen_aya', 'read', 'How did Mika and Aya travel?', 'By bullet train', ['By bus', 'By car'])), about('r_shinkansen_aya', 'read', 'What was the train like?', 'Fast and quiet', ['Slow and noisy', 'Crowded']),
     about('r_shinkansen_aya', 'hear', 'Why couldn’t they see Mount Fuji?', 'It was cloudy', ['It was night', 'They sat on the wrong side']),
-    dialogue('On the bullet train.', [['Aya', 'f', 's_shikamo_yasui'], ['Mika', 'f', 's_ainiku_kumori'], ['Aya', 'f', 's_ainiku_ame'], ['Mika', 'f', 's_shikamo_ame']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J273, 1)[0]), recallLetter(pick(J273, 1)[0]), writeKana(pick(J273, 1)[0], 'free'),
       spell('jiyuuseki', 'audio'), spell('madogawa', 'pic'), spell('fujisan_k', 'audio'),
@@ -11213,7 +11216,7 @@ function chapter381(n: number, base: string[]): Card[] {
   return [
     practise(about('r_hogoken', 'read', 'What did Yuta’s family decide?', 'To get a dog', ['To move house', 'To get a cat'])), about('r_hogoken', 'read', 'What did Yuta look at every day?', 'Dog photos', ['Train timetables', 'Comics']),
     about('r_hogoken', 'hear', 'How much did Yuta want a dog?', 'Very much', ['Not at all', 'A little']),
-    dialogue('At the shelter.', [['Yuta', 'm', 's_toutou_kau'], ['Yōko', 'f', 's_yohodo_hoshii'], ['Mika', 'f', 's_toutou_owatta'], ['Yōko', 'f', 's_yohodo_tsukareta']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J274, 1)[0]), recallLetter(pick(J274, 1)[0]), writeKana(pick(J274, 1)[0], 'free'),
       spell('hogoken', 'audio'), spell('inugoya', 'pic'), spell('kawa_k', 'audio'),
@@ -11235,7 +11238,7 @@ function chapter382(n: number, base: string[]): Card[] {
   return [
     practise(about('r_roji_ryo', 'read', 'Who was Mika with?', 'Ryō', ['Kenji', 'Aya'])), about('r_roji_ryo', 'read', 'What did Ryō make?', 'Octopus balls', ['Noodles', 'Sushi']),
     about('r_roji_ryo', 'hear', 'How many did Mika eat?', 'Three', ['One', 'Ten']),
-    dialogue('At the stall.', [['Ryō', 'm', 's_marude_natsu'], ['Mika', 'f', 's_marude_puro'], ['Ryō', 'm', 's_omowazu_katta'], ['Mika', 'f', 's_omowazu_waratta']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J275, 1)[0]), recallLetter(pick(J275, 1)[0]), writeKana(pick(J275, 1)[0], 'free'),
       spell('takoyaki', 'audio'), spell('kuidaore', 'pic'), spell('roji_k', 'audio'),
@@ -11257,7 +11260,7 @@ function chapter383(n: number): Card[] {
     meaningOf(pick(SHIKAMO, 1)[0], SHIKAMO, 'g:shikamo'), meaningOf(pick(TOUTOU, 1)[0], TOUTOU, 'g:toutou'), meaningOf(pick(MARUDE, 1)[0], MARUDE, 'g:marude'), meaningOf(pick(OMOWAZU, 1)[0], OMOWAZU, 'g:omowazu'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Aya', 'f', 's_shikamo_futari'], ['Mika', 'f', 's_toutou_naita'], ['Ryō', 'm', 's_yohodo_oishii'], ['Mika', 'f', 's_marude_yume']]),
+    HEAR,
     practise(buildLine('s_ainiku_kumori', AINIKU, 'g:ainiku')), buildLine('s_yohodo_hoshii', YOHODO, 'g:yohodo'), buildLine('s_omowazu_waratta', OMOWAZU, 'g:omowazu'),
     sayIt({ id: 's_shikamo_yasui', cue: 'On the bullet train, say it’s fast, and quiet too.', scene: 'shinkansenseat', text: true, item: 'g:shikamo' }),
     sayIt({ id: 's_toutou_kau', cue: 'At the shelter, say in the end you decided to get a dog.', scene: 'rescuedog', text: true, item: 'g:toutou' }),
@@ -11293,7 +11296,7 @@ function chapter384(n: number, base: string[]): Card[] {
   return [
     practise(about('r_omimai_fumi', 'read', 'Why was Grandma in hospital?', 'A knee operation', ['A cold', 'A broken arm'])), about('r_omimai_fumi', 'read', 'What can she do now?', 'Just about walk', ['Run', 'Nothing']),
     about('r_omimai_fumi', 'hear', 'What did the nurse tell her?', 'Never to push herself', ['To walk every day', 'To go home']),
-    dialogue('Leaving hospital.', [['Fumi', 'f', 's_nantoka_aruketa'], ['Mika', 'f', 's_kesshite_muri'], ['Fumi', 'f', 's_nantoka_naru'], ['Mika', 'f', 's_kesshite_wasurenai']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J276, 1)[0]), recallLetter(pick(J276, 1)[0]), writeKana(pick(J276, 1)[0], 'free'),
       spell('taiin', 'audio'), spell('tsue', 'pic'), spell('hogo_k', 'audio'),
@@ -11315,7 +11318,7 @@ function chapter385(n: number, base: string[]): Card[] {
   return [
     practise(about('r_numa_lin', 'read', 'How did Mika and Lin travel?', 'By bike', ['On foot', 'By bus'])), about('r_numa_lin', 'read', 'Where did they ride?', 'Round a marsh', ['Through the city', 'Along the sea']),
     about('r_numa_lin', 'hear', 'What was the weather like at the end?', 'It cleared up completely', ['It poured', 'It snowed']),
-    dialogue('On the bikes.', [['Lin', 'f', 's_imanimo_ame'], ['Mika', 'f', 's_imanimo_kowaresou'], ['Lin', 'f', 's_sukkari_wasureta'], ['Mika', 'f', 's_sukkari_hareta']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J277, 1)[0]), recallLetter(pick(J277, 1)[0]), writeKana(pick(J277, 1)[0], 'free'),
       spell('saikuringu', 'audio'), spell('kashijitensha', 'pic'), spell('numa_k', 'audio'),
@@ -11337,7 +11340,7 @@ function chapter386(n: number, base: string[]): Card[] {
   return [
     practise(about('r_furisode', 'read', 'What did Mika wear?', 'A long-sleeved kimono', ['A suit', 'A wedding dress'])), about('r_furisode', 'read', 'What did the photographer do?', 'Pulled funny faces', ['Sang a song', 'Left early']),
     about('r_furisode', 'hear', 'Was the photographer’s face an accident?', 'No, it was on purpose', ['Yes', 'He was ill']),
-    dialogue('At the photo studio.', [['Yōko', 'f', 's_ikanimo_takasou'], ['Mika', 'f', 's_wazato_kao'], ['Yōko', 'f', 's_ikanimo_tanoshisou'], ['Mika', 'f', 's_ikanimo_puro']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J278, 1)[0]), recallLetter(pick(J278, 1)[0]), writeKana(pick(J278, 1)[0], 'free'),
       spell('furisode', 'audio'), spell('shashinkan', 'pic'), spell('mayu_k', 'audio'),
@@ -11359,7 +11362,7 @@ function chapter387(n: number): Card[] {
     meaningOf(pick(NANTOKA, 1)[0], NANTOKA, 'g:nantoka'), meaningOf(pick(SUKKARI, 1)[0], SUKKARI, 'g:sukkari'), meaningOf(pick(IKANIMO, 1)[0], IKANIMO, 'g:ikanimo'), meaningOf(pick(WAZATO, 1)[0], WAZATO, 'g:wazato'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Fumi', 'f', 's_sukkari_genki'], ['Mika', 'f', 's_nantoka_maniatta'], ['Lin', 'f', 's_imanimo_taoresou'], ['Mika', 'f', 's_wazato_osoku']]),
+    HEAR,
     practise(buildLine('s_kesshite_yasukunai', KESSHITE, 'g:kesshite')), buildLine('s_imanimo_ame', IMANIMO, 'g:imanimo'), buildLine('s_wazato_maketa', WAZATO, 'g:wazato'),
     sayIt({ id: 's_nantoka_aruketa', cue: 'As Grandma, leaving hospital, say you can just about walk now.', scene: 'kneeward', text: true, item: 'g:nantoka' }),
     sayIt({ id: 's_sukkari_hareta', cue: 'Returning the bikes, say the sky cleared up completely.', scene: 'bikerental', text: true, item: 'g:sukkari' }),
@@ -11395,7 +11398,7 @@ function chapter388(n: number, base: string[]): Card[] {
   return [
     practise(about('r_nenza_mori', 'read', 'How did Mika hurt her ankle?', 'Running', ['Skiing', 'Falling downstairs'])), about('r_nenza_mori', 'read', 'Who did she see?', 'Dr Mori', ['Mr Katō', 'Grandma']),
     about('r_nenza_mori', 'hear', 'When will it heal?', 'Sooner than she thinks', ['Never', 'In a year']),
-    dialogue('At the clinic.', [['Dr Mori', 'f', 's_zuibun_hareta'], ['Mika', 'f', 's_zuibun_matta'], ['Dr Mori', 'f', 's_angai_hayaku'], ['Mika', 'f', 's_angai_kantan']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J279, 1)[0]), recallLetter(pick(J279, 1)[0]), writeKana(pick(J279, 1)[0], 'free'),
       spell('matsubazue', 'audio'), spell('rentogen', 'pic'), spell('ishi_k', 'audio'),
@@ -11417,7 +11420,7 @@ function chapter389(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shanai_undou', 'read', 'Whose sports day was it?', 'Haruka’s company’s', ['Yuta’s school’s', 'Mika’s company’s'])), about('r_shanai_undou', 'read', 'What did Haruka run in?', 'The relay', ['A marathon', 'The sprint']),
     about('r_shanai_undou', 'hear', 'Was Haruka tired?', 'Not in the slightest', ['Very', 'A little']),
-    dialogue('At sports day.', [['Haruka', 'f', 's_chittomo_tsukarete'], ['Mika', 'f', 's_masani_puro'], ['Kenji', 'm', 's_chittomo_shiranakatta'], ['Mika', 'f', 's_masani_ima']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J280, 1)[0]), recallLetter(pick(J280, 1)[0]), writeKana(pick(J280, 1)[0], 'free'),
       spell('baton', 'audio'), spell('tamaire', 'pic'), spell('isshuu_k', 'audio'),
@@ -11439,7 +11442,7 @@ function chapter390(n: number, base: string[]): Card[] {
   return [
     practise(about('r_soubetsu_aya', 'read', 'Whose farewell party was it?', 'Aya’s', ['Kenji’s', 'Lin’s'])), about('r_soubetsu_aya', 'read', 'How late was Aya?', 'Thirty minutes', ['Five minutes', 'Two hours']),
     about('r_soubetsu_aya', 'hear', 'Was Mika angry?', 'No, not really', ['Yes, very', 'She left']),
-    dialogue('At the party.', [['Aya', 'f', 's_sappari_oboete'], ['Mika', 'f', 's_betsuni_okotte'], ['Aya', 'f', 's_sappari_shita'], ['Mika', 'f', 's_betsuni_ii']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J281, 1)[0]), recallLetter(pick(J281, 1)[0]), writeKana(pick(J281, 1)[0], 'free'),
       spell('soubetsukai', 'audio'), spell('nakanaori', 'pic'), spell('yurusu_k', 'audio'),
@@ -11461,7 +11464,7 @@ function chapter391(n: number): Card[] {
     meaningOf(pick(ZUIBUN, 1)[0], ZUIBUN, 'g:zuibun'), meaningOf(pick(CHITTOMO, 1)[0], CHITTOMO, 'g:chittomo'), meaningOf(pick(SAPPARI, 1)[0], SAPPARI, 'g:sappari'), meaningOf(pick(BETSUNI, 1)[0], BETSUNI, 'g:betsuni'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Aya', 'f', 's_zuibun_samui'], ['Mika', 'f', 's_angai_tsuyoi'], ['Haruka', 'f', 's_masani_yume'], ['Mika', 'f', 's_chittomo_kikanai']]),
+    HEAR,
     practise(buildLine('s_angai_hayaku', ANGAI, 'g:angai')), buildLine('s_masani_puro', MASANI, 'g:masani'), buildLine('s_betsuni_okotte', BETSUNI, 'g:betsuni'),
     sayIt({ id: 's_zuibun_hareta', cue: 'As Dr Mori, look at the ankle: it’s quite swollen, isn’t it.', scene: 'anklecheck', text: true, item: 'g:zuibun' }),
     sayIt({ id: 's_chittomo_tsukarete', cue: 'As Haruka, after the relay, say you’re not tired in the slightest.', scene: 'relaybaton', text: true, item: 'g:chittomo' }),
@@ -11497,7 +11500,7 @@ function chapter392(n: number, base: string[]): Card[] {
   return [
     practise(about('r_bousai_ishida', 'read', 'What happened at work?', 'A drill', ['A party', 'A meeting'])), about('r_bousai_ishida', 'read', 'Who gave instructions?', 'Mr Ishida', ['Haruka', 'Dr Mori']),
     about('r_bousai_ishida', 'hear', 'How should they walk?', 'As quietly as possible', ['As fast as possible', 'In pairs']),
-    dialogue('During the drill.', [['Mr Ishida', 'm', 's_tonikaku_soto'], ['Mika', 'f', 's_narubeku_shizuka'], ['Mr Ishida', 'm', 's_narubeku_hayaku'], ['Mika', 'f', 's_tonikaku_yatte']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J282, 1)[0]), recallLetter(pick(J282, 1)[0]), writeKana(pick(J282, 1)[0], 'free'),
       spell('hijouguchi', 'audio'), spell('bousaizukin', 'pic'), spell('jishin_k', 'audio'),
@@ -11519,7 +11522,7 @@ function chapter393(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shiyakusho_lin', 'read', 'Where did Mika and Lin go?', 'City hall', ['The bank', 'A hospital'])), about('r_shiyakusho_lin', 'read', 'How long did they wait?', 'An hour', ['Five minutes', 'All day']),
     about('r_shiyakusho_lin', 'hear', 'What happened in the end?', 'Their number was called', ['They gave up', 'The office closed']),
-    dialogue('At city hall.', [['Lin', 'f', 's_toriaezu_suwatte'], ['Mika', 'f', 's_youyaku_owatta'], ['Lin', 'f', 's_youyaku_bangou'], ['Mika', 'f', 's_toriaezu_daijoubu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J283, 1)[0]), recallLetter(pick(J283, 1)[0]), writeKana(pick(J283, 1)[0], 'free'),
       spell('shiyakusho', 'audio'), spell('seiriken', 'pic'), spell('shoumeisho_k', 'audio'),
@@ -11541,7 +11544,7 @@ function chapter394(n: number, base: string[]): Card[] {
   return [
     practise(about('r_touhyou', 'read', 'What did Mika and Kenji go to do?', 'Vote', ['Shop', 'Swim'])), about('r_touhyou', 'read', 'What was the weather?', 'Rainy', ['Sunny', 'Snowy']),
     about('r_touhyou', 'hear', 'What did Kenji guess?', 'There wouldn’t be many people', ['It would be crowded', 'It would be closed']),
-    dialogue('On election day.', [['Kenji', 'm', 's_osoraku_sukunai'], ['Mika', 'f', 's_isso_aruku'], ['Kenji', 'm', 's_isso_jibun'], ['Mika', 'f', 's_osoraku_shiranai']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J284, 1)[0]), recallLetter(pick(J284, 1)[0]), writeKana(pick(J284, 1)[0], 'free'),
       spell('touhyoujo', 'audio'), spell('enzetsu', 'pic'), spell('touhyou_k', 'audio'),
@@ -11563,7 +11566,7 @@ function chapter395(n: number): Card[] {
     meaningOf(pick(TONIKAKU, 1)[0], TONIKAKU, 'g:tonikaku'), meaningOf(pick(TORIAEZU, 1)[0], TORIAEZU, 'g:toriaezu'), meaningOf(pick(OSORAKU, 1)[0], OSORAKU, 'g:osoraku'), meaningOf(pick(ISSO, 1)[0], ISSO, 'g:isso'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Lin', 'f', 's_tonikaku_samui'], ['Mika', 'f', 's_youyaku_wakatte'], ['Kenji', 'm', 's_osoraku_okureru'], ['Mika', 'f', 's_isso_kaou']]),
+    HEAR,
     practise(buildLine('s_narubeku_hayaku', NARUBEKU, 'g:narubeku')), buildLine('s_youyaku_bangou', YOUYAKU, 'g:youyaku'), buildLine('s_osoraku_ame', OSORAKU, 'g:osoraku'),
     sayIt({ id: 's_tonikaku_soto', cue: 'As Mr Ishida, at the emergency exit: anyway, let’s get outside.', scene: 'drillexit', text: true, item: 'g:tonikaku' }),
     sayIt({ id: 's_toriaezu_namae', cue: 'As the city hall officer, ask Lin to just write her name for now.', scene: 'cityhalllobby', text: true, item: 'g:toriaezu' }),
@@ -11599,7 +11602,7 @@ function chapter396(n: number, base: string[]): Card[] {
   return [
     practise(about('r_yokohama', 'read', 'Where did Mika go for work?', 'The port', ['The airport', 'A factory'])), about('r_yokohama', 'read', 'Who went with her?', 'Mr Ishida', ['Kenji', 'Haruka']),
     about('r_yokohama', 'hear', 'What did Mr Ishida do just in case?', 'Checked the cargo list', ['Called the captain', 'Took photos']),
-    dialogue('At the port.', [['Mr Ishida', 'm', 's_iyoiyo_fune'], ['Mika', 'f', 's_iyoiyo_hajimaru'], ['Mr Ishida', 'm', 's_ichiou_kakunin'], ['Mika', 'f', 's_ichiou_owatta']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J285, 1)[0]), recallLetter(pick(J285, 1)[0]), writeKana(pick(J285, 1)[0], 'free'),
       spell('kontena', 'audio'), spell('akarenga', 'pic'), spell('boueki_k', 'audio'),
@@ -11621,7 +11624,7 @@ function chapter397(n: number, base: string[]): Card[] {
   return [
     practise(about('r_quiz_night', 'read', 'Where did Mika go?', 'A quiz night', ['A concert', 'A wedding'])), about('r_quiz_night', 'read', 'Who did she go with?', 'Friends', ['Her boss', 'Her mother']),
     about('r_quiz_night', 'hear', 'Who knew the last answer?', 'Lin, by chance', ['Nobody', 'Kenji']),
-    dialogue('At the quiz.', [['Kenji', 'm', 's_moshika_kateru'], ['Mika', 'f', 's_moshika_shitteru'], ['Lin', 'f', 's_tamatama_shitte'], ['Mika', 'f', 's_tamatama_terebi']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J286, 1)[0]), recallLetter(pick(J286, 1)[0]), writeKana(pick(J286, 1)[0], 'free'),
       spell('kuizu', 'audio'), spell('chiimumei', 'pic'), spell('nakama_k', 'audio'),
@@ -11643,7 +11646,7 @@ function chapter398(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kyuudou', 'read', 'What did Mika and Mum try?', 'Japanese archery', ['Judo', 'Tea ceremony'])), about('r_kyuudou', 'read', 'Had they practised?', 'Not properly', ['Yes, for weeks', 'Every day']),
     about('r_kyuudou', 'hear', 'Did the arrows hit the target?', 'No', ['Yes, every one', 'Only Mika’s']),
-    dialogue('At the archery hall.', [['Yōko', 'f', 's_rokuni_mienai'], ['Mika', 'f', 's_hitomazu_yasumou'], ['Yōko', 'f', 's_rokuni_renshuu'], ['Mika', 'f', 's_hitomazu_anshin']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J287, 1)[0]), recallLetter(pick(J287, 1)[0]), writeKana(pick(J287, 1)[0], 'free'),
       spell('kyuudou', 'audio'), spell('hakama', 'pic'), spell('yumi_k', 'audio'),
@@ -11665,7 +11668,7 @@ function chapter399(n: number): Card[] {
     meaningOf(pick(IYOIYO, 1)[0], IYOIYO, 'g:iyoiyo'), meaningOf(pick(MOSHIKA, 1)[0], MOSHIKA, 'g:moshikashitara'), meaningOf(pick(ROKUNI, 1)[0], ROKUNI, 'g:rokuni'), meaningOf(pick(HITOMAZU, 1)[0], HITOMAZU, 'g:hitomazu'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Haruka', 'f', 's_iyoiyo_samuku'], ['Mika', 'f', 's_rokuni_tabete'], ['Kenji', 'm', 's_moshika_ame'], ['Mika', 'f', 's_ichiou_kasa']]),
+    HEAR,
     practise(buildLine('s_ichiou_kakunin', ICHIOU, 'g:ichiou')), buildLine('s_tamatama_atta', TAMATAMA, 'g:tamatama'), buildLine('s_hitomazu_yasumou', HITOMAZU, 'g:hitomazu'),
     sayIt({ id: 's_iyoiyo_fune', cue: 'At the port, say the ship is finally about to arrive.', scene: 'portcrane', text: true, item: 'g:iyoiyo' }),
     sayIt({ id: 's_moshika_kateru', cue: 'After the first round of the quiz, say you might just win.', scene: 'quiznight', text: true, item: 'g:moshikashitara' }),
@@ -11701,7 +11704,7 @@ function chapter400(n: number, base: string[]): Card[] {
   return [
     practise(about('r_erebeetaa', 'read', 'What stopped?', 'The lift at work', ['The train', 'The clock'])), about('r_erebeetaa', 'read', 'What did Mika press?', 'The emergency button', ['Every floor button', 'The door button']),
     about('r_erebeetaa', 'hear', 'How long until it moved?', 'Twenty minutes', ['Two minutes', 'Two hours']),
-    dialogue('In the lift.', [['Haruka', 'f', 's_tsuini_ugoita'], ['Mika', 'f', 's_sassoku_denwa'], ['Haruka', 'f', 's_tsuini_owatta'], ['Mika', 'f', 's_sassoku_henji']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J288, 1)[0]), recallLetter(pick(J288, 1)[0]), writeKana(pick(J288, 1)[0], 'free'),
       spell('erebeetaa', 'audio'), spell('intaahon', 'pic'), spell('hijou_k', 'audio'),
@@ -11723,7 +11726,7 @@ function chapter401(n: number, base: string[]): Card[] {
   return [
     practise(about('r_okyakusan', 'read', 'When did the guests come?', 'On Sunday', ['On Friday', 'On Monday'])), about('r_okyakusan', 'read', 'What did Mika forget?', 'To cook the rice', ['To buy meat', 'To clean']),
     about('r_okyakusan', 'hear', 'What had Aya done long before?', 'Bought sushi', ['Made a cake', 'Called Kenji']),
-    dialogue('At the door.', [['Mika', 'f', 's_ukkari_wasureta'], ['Aya', 'f', 's_tokkuni_dekite'], ['Kenji', 'm', 's_tokkuni_tsuite'], ['Mika', 'f', 's_ukkari_himitsu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J289, 1)[0]), recallLetter(pick(J289, 1)[0]), writeKana(pick(J289, 1)[0], 'free'),
       spell('temiyage', 'audio'), spell('sukiyaki', 'pic'), spell('okyaku_k', 'audio'),
@@ -11745,7 +11748,7 @@ function chapter402(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shuukatsu', 'read', 'What has Ryō started?', 'Job hunting', ['University', 'A new hobby'])), about('r_shuukatsu', 'read', 'Where does he want to work?', 'Tokyo', ['Osaka', 'Abroad']),
     about('r_shuukatsu', 'hear', 'What happened after the interview?', 'The feeling grew stronger', ['He gave up', 'He went home']),
-    dialogue('At the job fair.', [['Ryō', 'm', 's_futo_kawaritai'], ['Mika', 'f', 's_masumasu_suki'], ['Ryō', 'm', 's_masumasu_fuan'], ['Mika', 'f', 's_futo_omoidashita']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J290, 1)[0]), recallLetter(pick(J290, 1)[0]), writeKana(pick(J290, 1)[0], 'free'),
       spell('shuukatsu', 'audio'), spell('suutsu', 'pic'), spell('kyuujin_k', 'audio'),
@@ -11767,7 +11770,7 @@ function chapter403(n: number): Card[] {
     meaningOf(pick(TSUINI, 1)[0], TSUINI, 'g:tsuini'), meaningOf(pick(UKKARI, 1)[0], UKKARI, 'g:ukkari'), meaningOf(pick(FUTO, 1)[0], FUTO, 'g:futo'), meaningOf(pick(MASUMASU, 1)[0], MASUMASU, 'g:masumasu'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Lin', 'f', 's_tsuini_kekkon'], ['Mika', 'f', 's_sassoku_henji'], ['Kenji', 'm', 's_ukkari_kagi'], ['Mika', 'f', 's_tokkuni_shitte']]),
+    HEAR,
     practise(buildLine('s_sassoku_denwa', SASSOKU, 'g:sassoku')), buildLine('s_tokkuni_tsuite', TOKKUNI, 'g:tokkuni'), buildLine('s_masumasu_suki', MASUMASU, 'g:masumasu'),
     sayIt({ id: 's_tsuini_ugoita', cue: 'In the stuck lift, say it finally moved.', scene: 'liftstuck', text: true, item: 'g:tsuini' }),
     sayIt({ id: 's_ukkari_wasureta', cue: 'The guests are at the door and there is no rice. Say you clean forgot.', scene: 'doorguests', text: true, item: 'g:ukkari' }),
@@ -11803,7 +11806,7 @@ function chapter404(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shuushoku', 'read', 'Who called?', 'Ryō', ['Mr Ishida', 'Aya'])), about('r_shuushoku', 'read', 'Where is the new job?', 'At a company in Tokyo', ['In Osaka', 'Abroad']),
     about('r_shuushoku', 'hear', 'How many interviews were there?', 'Only two', ['Five', 'Ten']),
-    dialogue('Meeting Mr Ishida.', [['Mr Ishida', 'm', 's_kitto_ukaru'], ['Ryō', 'm', 's_tatta_ima'], ['Mika', 'f', 's_kitto_yorokobu'], ['Ryō', 'm', 's_tatta_ichinichi']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J291, 1)[0]), recallLetter(pick(J291, 1)[0]), writeKana(pick(J291, 1)[0], 'free'),
       spell('meishi', 'audio'), spell('nyuushashiki', 'pic'), spell('shuushoku_k', 'audio'),
@@ -11825,7 +11828,7 @@ function chapter405(n: number, base: string[]): Card[] {
   return [
     practise(about('r_hankoya', 'read', 'Where did Mika and Ryō go?', 'A seal shop', ['A bank', 'A post office'])), about('r_hankoya', 'read', 'What did Ryō know about seals?', 'Nothing at all', ['A lot', 'A little']),
     about('r_hankoya', 'hear', 'What did the shopkeeper do?', 'Explained in more detail', ['Closed the shop', 'Gave a discount']),
-    dialogue('At the seal shop.', [['Ryō', 'm', 's_mattaku_wakaranai'], ['Mika', 'f', 's_sarani_hitotsu'], ['Ryō', 'm', 's_mattaku_shiranakatta'], ['Mika', 'f', 's_mattaku_mou']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J292, 1)[0]), recallLetter(pick(J292, 1)[0]), writeKana(pick(J292, 1)[0], 'free'),
       spell('hankoya', 'audio'), spell('shuniku', 'pic'), spell('inkan_k', 'audio'),
@@ -11847,7 +11850,7 @@ function chapter406(n: number, base: string[]): Card[] {
   return [
     practise(about('r_doripu', 'read', 'Whose class was it?', 'Ms Tanaka’s', ['Dr Mori’s', 'Mr Katō’s'])), about('r_doripu', 'read', 'Who went with Mika?', 'Lin', ['Aya', 'Haruka']),
     about('r_doripu', 'hear', 'How was Lin’s heart?', 'Almost perfect', ['Very bad', 'Not finished']),
-    dialogue('At the coffee class.', [['Ms Tanaka', 'f', 's_nakanaka_jouzu'], ['Mika', 'f', 's_nakanaka_dekinai'], ['Lin', 'f', 's_hobo_onaji'], ['Ms Tanaka', 'f', 's_nakanaka_oishii']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J293, 1)[0]), recallLetter(pick(J293, 1)[0]), writeKana(pick(J293, 1)[0], 'free'),
       spell('doripu', 'audio'), spell('rateaato', 'pic'), spell('koi_k', 'audio'),
@@ -11869,7 +11872,7 @@ function chapter407(n: number): Card[] {
     meaningOf(pick(KITTO, 1)[0], KITTO, 'g:kitto'), meaningOf(pick(MATTAKU, 1)[0], MATTAKU, 'g:mattaku'), meaningOf(pick(NAKANAKA, 1)[0], NAKANAKA, 'g:nakanaka'), meaningOf(pick(HOBO, 1)[0], HOBO, 'g:hobo'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Kenji', 'm', 's_hobo_owatta'], ['Mika', 'f', 's_tatta_hitori'], ['Kenji', 'm', 's_sarani_kuwashiku'], ['Mika', 'f', 's_kitto_kuru']]),
+    HEAR,
     practise(buildLine('s_tatta_hyakuen', TATTA, 'g:tatta')), buildLine('s_sarani_hitotsu', SARANI, 'g:sarani'), buildLine('s_hobo_mainichi', HOBO, 'g:hobo'),
     sayIt({ id: 's_kitto_ukaru', cue: 'As Mr Ishida, tell Ryō he’ll be fine for sure.', scene: 'cardswap', text: true, item: 'g:kitto' }),
     sayIt({ id: 's_mattaku_wakaranai', cue: 'In front of a wall of seals, say you have no idea at all.', scene: 'hankoshop', text: true, item: 'g:mattaku' }),
@@ -11905,7 +11908,7 @@ function chapter408(n: number, base: string[]): Card[] {
   return [
     practise(about('r_annai', 'read', 'Who did Mika show around?', 'Ryō', ['Lin', 'Yuta'])), about('r_annai', 'read', 'What was hard at first?', 'Changing trains', ['Buying tickets', 'Finding food']),
     about('r_annai', 'hear', 'How far is Ryō’s office?', 'A mere ten minutes', ['An hour', 'Two hours']),
-    dialogue('At the station.', [['Ryō', 'm', 's_shidaini_nareta'], ['Mika', 'f', 's_wazuka_gofun'], ['Ryō', 'm', 's_shidaini_wakatte'], ['Mika', 'f', 's_wazuka_chigau']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J294, 1)[0]), recallLetter(pick(J294, 1)[0]), writeKana(pick(J294, 1)[0], 'free'),
       spell('rosenzu', 'audio'), spell('norikae', 'pic'), spell('annai_k', 'audio'),
@@ -11927,7 +11930,7 @@ function chapter409(n: number, base: string[]): Card[] {
   return [
     practise(about('r_amamori', 'read', 'What started in the rainy season?', 'A leak from the ceiling', ['A flood in the street', 'A power cut'])), about('r_amamori', 'read', 'Did the bucket stop it?', 'No, it just wouldn’t stop', ['Yes, at once', 'Mika didn’t try']),
     about('r_amamori', 'hear', 'What had the landlord already done?', 'Booked a repair', ['Moved house', 'Gone on holiday']),
-    dialogue('At home.', [['Mika', 'f', 's_doushitemo_tomaranai'], ['Kenji', 'm', 's_sudeni_owatte'], ['Mika', 'f', 's_sudeni_nurete'], ['Kenji', 'm', 's_doushitemo_kyou']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J295, 1)[0]), recallLetter(pick(J295, 1)[0]), writeKana(pick(J295, 1)[0], 'free'),
       spell('amamori', 'audio'), spell('baketsu', 'pic'), spell('fusegu_k', 'audio'),
@@ -11949,7 +11952,7 @@ function chapter410(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shashin_ichi', 'read', 'What did Kenji sell?', 'Postcards of his photos', ['Old books', 'Coffee'])), about('r_shashin_ichi', 'read', 'Where did he sell them?', 'At a market', ['Online', 'At work']),
     about('r_shashin_ichi', 'hear', 'How did Kenji feel?', 'Worried, as ever', ['Very calm', 'Bored']),
-    dialogue('At the market.', [['Mika', 'f', 's_kanarazu_kaesu'], ['Kenji', 'm', 's_aikawarazu_isogashii'], ['Mika', 'f', 's_kanarazu_kuru'], ['Kenji', 'm', 's_aikawarazu_ame']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J296, 1)[0]), recallLetter(pick(J296, 1)[0]), writeKana(pick(J296, 1)[0], 'free'),
       spell('posutokaado', 'audio'), spell('nefuda', 'pic'), spell('hanbai_k', 'audio'),
@@ -11971,7 +11974,7 @@ function chapter411(n: number): Card[] {
     meaningOf(pick(SHIDAINI, 1)[0], SHIDAINI, 'g:shidaini'), meaningOf(pick(DOUSHITEMO, 1)[0], DOUSHITEMO, 'g:doushitemo'), meaningOf(pick(KANARAZU, 1)[0], KANARAZU, 'g:kanarazu'), meaningOf(pick(AIKAWARAZU, 1)[0], AIKAWARAZU, 'g:aikawarazu'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Aya', 'f', 's_aikawarazu_okurete'], ['Mika', 'f', 's_shidaini_hito'], ['Aya', 'f', 's_doushitemo_ikitai'], ['Mika', 'f', 's_kanarazu_renraku']]),
+    HEAR,
     practise(buildLine('s_wazuka_gofun', WAZUKA, 'g:wazuka')), buildLine('s_sudeni_shimatte', SUDENI, 'g:sudeni'), buildLine('s_aikawarazu_genki', AIKAWARAZU, 'g:aikawarazu'),
     sayIt({ id: 's_shidaini_nareta', cue: 'As Ryō, in front of the route map, say you’ve gradually got used to it.', scene: 'routemap', text: true, item: 'g:shidaini' }),
     sayIt({ id: 's_doushitemo_tomaranai', cue: 'Under the drip, say the leak just won’t stop.', scene: 'roofleak', text: true, item: 'g:doushitemo' }),
@@ -12007,7 +12010,7 @@ function chapter412(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kaigi_ishida', 'read', 'Whose meetings are long?', 'Mr Ishida’s', ['Kenji’s', 'Aya’s'])), about('r_kaigi_ishida', 'read', 'Was there a decision today?', 'No, still none', ['Yes, quickly', 'Yes, a vote']),
     about('r_kaigi_ishida', 'hear', 'What does Mika want?', 'Shorter meetings', ['More meetings', 'A new boss']),
-    dialogue('After the meeting.', [['Haruka', 'f', 's_imadani_kimatte'], ['Mika', 'f', 's_naosara_daiji'], ['Haruka', 'f', 's_imadani_shinjirarenai'], ['Mika', 'f', 's_naosara_muzukashii']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J297, 1)[0]), recallLetter(pick(J297, 1)[0]), writeKana(pick(J297, 1)[0], 'free'),
       spell('purojekutaa', 'audio'), spell('gijiroku', 'pic'), spell('kaigi_k', 'audio'),
@@ -12029,7 +12032,7 @@ function chapter413(n: number, base: string[]): Card[] {
   return [
     practise(about('r_pikunikku', 'read', 'Where was the picnic?', 'On top of a hill', ['On a beach', 'In a park café'])), about('r_pikunikku', 'read', 'How was the weather?', 'Just right', ['Too hot', 'Rainy']),
     about('r_pikunikku', 'hear', 'What happened to the sushi rolls?', 'They were gone in no time', ['Nobody ate them', 'Kenji dropped them']),
-    dialogue('On the hill.', [['Yōko', 'f', 's_tachimachi_nakunatta'], ['Kenji', 'm', 's_choudo_ii'], ['Yuta', 'm', 's_tachimachi_hareta'], ['Mika', 'f', 's_choudo_juuniji']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J298, 1)[0]), recallLetter(pick(J298, 1)[0]), writeKana(pick(J298, 1)[0], 'free'),
       spell('rejaashiito', 'audio'), spell('norimaki', 'pic'), spell('oka_k', 'audio'),
@@ -12051,7 +12054,7 @@ function chapter414(n: number, base: string[]): Card[] {
   return [
     practise(about('r_furugi', 'read', 'Where was the clothes swap?', 'At Aya’s place', ['At a shop', 'At Mika’s office'])), about('r_furugi', 'read', 'What did Mika expect?', 'Only plain clothes', ['Only new clothes', 'Nothing at all']),
     about('r_furugi', 'hear', 'What did Mika take in the end?', 'The red coat', ['A blue hat', 'A white shirt']),
-    dialogue('At the swap.', [['Lin', 'f', 's_tekkiri_atarashii'], ['Aya', 'f', 's_yappari_niau'], ['Mika', 'f', 's_tekkiri_kenji'], ['Aya', 'f', 's_yappari_kore']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J299, 1)[0]), recallLetter(pick(J299, 1)[0]), writeKana(pick(J299, 1)[0], 'free'),
       spell('furugi', 'audio'), spell('hangaa', 'pic'), spell('hade_k', 'audio'),
@@ -12073,7 +12076,7 @@ function chapter415(n: number): Card[] {
     meaningOf(pick(IMADANI, 1)[0], IMADANI, 'g:imadani'), meaningOf(pick(TACHIMACHI, 1)[0], TACHIMACHI, 'g:tachimachi'), meaningOf(pick(TEKKIRI, 1)[0], TEKKIRI, 'g:tekkiri'), meaningOf(pick(YAPPARI, 1)[0], YAPPARI, 'g:yappari'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Lin', 'f', 's_tachimachi_nakayoku'], ['Mika', 'f', 's_imadani_wasurerarenai'], ['Kenji', 'm', 's_tekkiri_okotte'], ['Mika', 'f', 's_yappari_niau']]),
+    HEAR,
     practise(buildLine('s_naosara_ikitai', NAOSARA, 'g:naosara')), buildLine('s_choudo_ii', CHOUDO, 'g:choudo'), buildLine('s_yappari_kore', YAPPARI, 'g:yappari'),
     sayIt({ id: 's_imadani_kimatte', cue: 'At the end of the long meeting, say there’s still no decision.', scene: 'weeklymeeting', text: true, item: 'g:imadani' }),
     sayIt({ id: 's_tachimachi_nakunatta', cue: 'On the picnic sheet, say the rice balls were gone in no time.', scene: 'hillpicnic', text: true, item: 'g:tachimachi' }),
@@ -12109,7 +12112,7 @@ function chapter416(n: number, base: string[]): Card[] {
   return [
     practise(about('r_ooyuki', 'read', 'When did the snow start?', 'Yesterday evening', ['Last week', 'This morning'])), about('r_ooyuki', 'read', 'What stopped?', 'The trains', ['The heating', 'The water']),
     about('r_ooyuki', 'hear', 'What did Mika and Kenji do this morning?', 'Cleared the snow', ['Went skiing', 'Stayed in bed']),
-    dialogue('In the snow.', [['Kenji', 'm', 's_ikinari_furidashita'], ['Mika', 'f', 's_dondon_tsumotte'], ['Kenji', 'm', 's_dondon_susumu'], ['Mika', 'f', 's_ikinari_kita']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J300, 1)[0]), recallLetter(pick(J300, 1)[0]), writeKana(pick(J300, 1)[0], 'free'),
       spell('yukikaki', 'audio'), spell('sutoobu', 'pic'), spell('koutsuu_k', 'audio'),
@@ -12131,7 +12134,7 @@ function chapter417(n: number, base: string[]): Card[] {
   return [
     practise(about('r_tsuuyaku', 'read', 'What job did Lin do?', 'Interpreting', ['Cooking', 'Driving'])), about('r_tsuuyaku', 'read', 'Was it her first time?', 'Yes', ['No, her tenth', 'She didn’t say']),
     about('r_tsuuyaku', 'hear', 'How did she do?', 'She was excellent', ['She was late', 'She forgot words']),
-    dialogue('Before the guests arrive.', [['Lin', 'f', 's_jitsuwa_kinchou'], ['Mr Ishida', 'm', 's_tadashi_shashin'], ['Lin', 'f', 's_jitsuwa_hajimete'], ['Mr Ishida', 'm', 's_jitsuwa_onegai']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J301, 1)[0]), recallLetter(pick(J301, 1)[0]), writeKana(pick(J301, 1)[0], 'free'),
       spell('maiku', 'audio'), spell('iyahon', 'pic'), spell('tsuuyaku_k', 'audio'),
@@ -12153,7 +12156,7 @@ function chapter418(n: number, base: string[]): Card[] {
   return [
     practise(about('r_fumi_arashi', 'read', 'Where was the storm?', 'In Osaka', ['In Tokyo', 'In Kyoto'])), about('r_fumi_arashi', 'read', 'What was damaged?', 'Grandma’s garden', ['Her car', 'Her shop']),
     about('r_fumi_arashi', 'hear', 'When should it be fixed?', 'Just about by spring', ['Tomorrow', 'Never']),
-    dialogue('In Fumi’s garden.', [['Ryō', 'm', 's_girigiri_maniatta'], ['Fumi', 'f', 's_ichiichi_shashin'], ['Mika', 'f', 's_ichiichi_kinisuru'], ['Ryō', 'm', 's_girigiri_haitta']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J302, 1)[0]), recallLetter(pick(J302, 1)[0]), writeKana(pick(J302, 1)[0], 'free'),
       spell('burushiito', 'audio'), spell('niwashi', 'pic'), spell('higai_k', 'audio'),
@@ -12175,7 +12178,7 @@ function chapter419(n: number): Card[] {
     meaningOf(pick(IKINARI, 1)[0], IKINARI, 'g:ikinari'), meaningOf(pick(JITSUWA, 1)[0], JITSUWA, 'g:jitsuwa'), meaningOf(pick(GIRIGIRI, 1)[0], GIRIGIRI, 'g:girigiri'), meaningOf(pick(ICHIICHI, 1)[0], ICHIICHI, 'g:ichiichi'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Aya', 'f', 's_ikinari_hashiridashita'], ['Mika', 'f', 's_jitsuwa_onegai'], ['Aya', 'f', 's_tadashi_getsuyou'], ['Mika', 'f', 's_girigiri_maniatta']]),
+    HEAR,
     practise(buildLine('s_dondon_jouzu', DONDON, 'g:dondon')), buildLine('s_tadashi_shashin', TADASHI, 'g:tadashi'), buildLine('s_ichiichi_kiku', ICHIICHI, 'g:ichiichi'),
     sayIt({ id: 's_ikinari_furidashita', cue: 'At the window, say it suddenly started to snow.', scene: 'heaterroom', text: true, item: 'g:ikinari' }),
     sayIt({ id: 's_jitsuwa_hajimete', cue: 'As Lin, at the microphone, admit it’s actually your first time.', scene: 'micstage', text: true, item: 'g:jitsuwa' }),
@@ -12211,7 +12214,7 @@ function chapter420(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kofun', 'read', 'What did they go to see?', 'An ancient burial mound', ['A castle', 'A museum'])), about('r_kofun', 'read', 'Who was the guide?', 'Professor Hayashi', ['Mr Ishida', 'Dr Mori']),
     about('r_kofun', 'hear', 'What was Kenji doing?', 'Sneaking photos', ['Sleeping', 'Reading the map']),
-    dialogue('At the mound.', [['Professor Hayashi', 'f', 's_sotto_sawatte'], ['Kenji', 'm', 's_kossori_shashin'], ['Mika', 'f', 's_kossori_oshiete'], ['Professor Hayashi', 'f', 's_sotto_shiteokou']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J303, 1)[0]), recallLetter(pick(J303, 1)[0]), writeKana(pick(J303, 1)[0], 'free'),
       spell('kofun', 'audio'), spell('gaido', 'pic'), spell('iseki_k', 'audio'),
@@ -12233,7 +12236,7 @@ function chapter421(n: number, base: string[]): Card[] {
   return [
     practise(about('r_katamichi', 'read', 'Who went with Mika?', 'Aya', ['Lin', 'Haruka'])), about('r_katamichi', 'read', 'What kind of trip was it?', 'A slow, relaxed one', ['A business trip', 'A rushed one']),
     about('r_katamichi', 'hear', 'What did Aya say?', 'We’re nearly there', ['We missed the train', 'Let’s go home']),
-    dialogue('On the train.', [['Aya', 'f', 's_nonbiri_densha'], ['Mika', 'f', 's_nonbiri_shitai'], ['Aya', 'f', 's_sorosoro_tsuku'], ['Mika', 'f', 's_sorosoro_samuku']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J304, 1)[0]), recallLetter(pick(J304, 1)[0]), writeKana(pick(J304, 1)[0], 'free'),
       spell('shiteiseki', 'audio'), spell('ekiben', 'pic'), spell('oufuku_k', 'audio'),
@@ -12255,7 +12258,7 @@ function chapter422(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kengaku', 'read', 'What did they tour?', 'A sweet factory', ['A car factory', 'A school'])), about('r_kengaku', 'read', 'Who went with Mika?', 'Yuta', ['Kenji', 'Ryō']),
     about('r_kengaku', 'hear', 'How was Yuta on the train home?', 'Miles away', ['Very loud', 'Asleep at once']),
-    dialogue('At the factory.', [['Yuta', 'm', 's_hakkiri_mieru'], ['Mika', 'f', 's_hakkiri_itte'], ['Yuta', 'm', 's_bonyari_oboete'], ['Mika', 'f', 's_bonyari_mado']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J305, 1)[0]), recallLetter(pick(J305, 1)[0]), writeKana(pick(J305, 1)[0], 'free'),
       spell('konbea', 'audio'), spell('shishoku', 'pic'), spell('seihin_k', 'audio'),
@@ -12277,7 +12280,7 @@ function chapter423(n: number): Card[] {
     meaningOf(pick(KOSSORI, 1)[0], KOSSORI, 'g:kossori'), meaningOf(pick(NONBIRI, 1)[0], NONBIRI, 'g:nonbiri'), meaningOf(pick(HAKKIRI, 1)[0], HAKKIRI, 'g:hakkiri'), meaningOf(pick(BONYARI, 1)[0], BONYARI, 'g:bonyari'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Haruka', 'f', 's_kossori_tabeta'], ['Mika', 'f', 's_nonbiri_shisugita'], ['Haruka', 'f', 's_hakkiri_kimete'], ['Mika', 'f', 's_sorosoro_kaerou']]),
+    HEAR,
     practise(buildLine('s_sotto_oita', SOTTO, 'g:sotto')), buildLine('s_sorosoro_tsuku', SOROSORO, 'g:sorosoro'), buildLine('s_bonyari_mado', BONYARI, 'g:bonyari'),
     sayIt({ id: 's_kossori_shashin', cue: 'As Kenji, admit you sneaked a photo of the mound.', scene: 'burialmound', text: true, item: 'g:kossori' }),
     sayIt({ id: 's_nonbiri_densha', cue: 'Suggest taking the train and taking your time.', scene: 'trainseats', text: true, item: 'g:nonbiri' }),
@@ -12313,7 +12316,7 @@ function chapter424(n: number, base: string[]): Card[] {
   return [
     practise(about('r_haruka_kekkon', 'read', 'Whose wedding was it?', 'Haruka’s', ['Aya’s', 'Lin’s'])), about('r_haruka_kekkon', 'read', 'How did Mika feel at the desk?', 'Excited', ['Bored', 'Angry']),
     about('r_haruka_kekkon', 'hear', 'Why was Kenji nervous?', 'He was giving a speech', ['He was late', 'He lost the gift']),
-    dialogue('At the wedding.', [['Mika', 'f', 's_wakuwaku_suru_ne'], ['Kenji', 'm', 's_dokidoki_supiichi'], ['Haruka', 'f', 's_dokidoki_tomaranai'], ['Kenji', 'm', 's_dokidoki_mune']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J306, 1)[0]), recallLetter(pick(J306, 1)[0]), writeKana(pick(J306, 1)[0], 'free'),
       spell('uketsuke', 'audio'), spell('supiichi', 'pic'), spell('fuufu_k', 'audio'),
@@ -12335,7 +12338,7 @@ function chapter425(n: number, base: string[]): Card[] {
   return [
     practise(about('r_hatsumoude', 'read', 'Who went with Mika?', 'Lin', ['Aya', 'Kenji'])), about('r_hatsumoude', 'read', 'What did they wash first?', 'Their hands', ['Their faces', 'Their shoes']),
     about('r_hatsumoude', 'hear', 'What did they write on?', 'Wooden plaques', ['Paper cups', 'A map']),
-    dialogue('At the shrine.', [['Mika', 'f', 's_chanto_arau'], ['Lin', 'f', 's_chanto_kiite'], ['Mika', 'f', 's_shikkari_motte'], ['Lin', 'f', 's_shikkari_benkyou']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J307, 1)[0]), recallLetter(pick(J307, 1)[0]), writeKana(pick(J307, 1)[0], 'free'),
       spell('osaisen', 'audio'), spell('ema', 'pic'), spell('jinja_k', 'audio'),
@@ -12357,7 +12360,7 @@ function chapter426(n: number, base: string[]): Card[] {
   return [
     practise(about('r_fumi_tanjoubi', 'read', 'Whose birthday was it?', 'Grandma’s', ['Yuta’s', 'Ryō’s'])), about('r_fumi_tanjoubi', 'read', 'How was Grandma all evening?', 'Smiling', ['Tired', 'Quiet']),
     about('r_fumi_tanjoubi', 'hear', 'When were they relieved?', 'When the candles went out', ['When the food came', 'When it stopped raining']),
-    dialogue('At the party.', [['Ryō', 'm', 's_nikoniko_mukaeta'], ['Mika', 'f', 's_nikoniko_obaachan'], ['Yōko', 'f', 's_hotto_shita'], ['Ryō', 'm', 's_hotto_ocha']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J308, 1)[0]), recallLetter(pick(J308, 1)[0]), writeKana(pick(J308, 1)[0], 'free'),
       spell('kanpai', 'audio'), spell('rousoku', 'pic'), spell('tanjoubi_k', 'audio'),
@@ -12379,7 +12382,7 @@ function chapter427(n: number): Card[] {
     meaningOf(pick(WAKUWAKU, 1)[0], WAKUWAKU, 'g:wakuwaku'), meaningOf(pick(CHANTO, 1)[0], CHANTO, 'g:chanto'), meaningOf(pick(NIKONIKO, 1)[0], NIKONIKO, 'g:nikoniko'), meaningOf(pick(HOTTO, 1)[0], HOTTO, 'g:hotto'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Lin', 'f', 's_wakuwaku_hon'], ['Mika', 'f', 's_dokidoki_matsu'], ['Lin', 'f', 's_hotto_kekka'], ['Mika', 'f', 's_chanto_tabete']]),
+    HEAR,
     practise(buildLine('s_dokidoki_supiichi', DOKIDOKI, 'g:dokidoki')), buildLine('s_shikkari_motte', SHIKKARI, 'g:shikkari'), buildLine('s_nikoniko_itsumo', NIKONIKO, 'g:nikoniko'),
     sayIt({ id: 's_wakuwaku_suru_ne', cue: 'At the wedding desk, say this is exciting.', scene: 'weddingdesk', text: true, item: 'g:wakuwaku' }),
     sayIt({ id: 's_chanto_arau', cue: 'At the shrine, tell Lin to wash her hands properly.', scene: 'offeringbox', text: true, item: 'g:chanto' }),
@@ -12415,7 +12418,7 @@ function chapter428(n: number, base: string[]): Card[] {
   return [
     practise(about('r_ryo_binbou', 'read', 'What is Ryō waiting for?', 'Payday', ['A letter', 'A train'])), about('r_ryo_binbou', 'read', 'Where is there plenty of food?', 'At Grandma’s', ['At work', 'At the station']),
     about('r_ryo_binbou', 'hear', 'How long has Ryō been waiting?', 'All this time', ['Five minutes', 'Not at all']),
-    dialogue('Short of money.', [['Ryō', 'm', 's_zutto_matte'], ['Fumi', 'f', 's_tappuri_aru'], ['Ryō', 'm', 's_tappuri_jikan'], ['Fumi', 'f', 's_tappuri_kakete']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J309, 1)[0]), recallLetter(pick(J309, 1)[0]), writeKana(pick(J309, 1)[0], 'free'),
       spell('kyuuryoubi', 'audio'), spell('setsuyaku', 'pic'), spell('binbou_k', 'audio'),
@@ -12437,7 +12440,7 @@ function chapter429(n: number, base: string[]): Card[] {
   return [
     practise(about('r_sato_musume', 'read', 'Who is getting married?', 'Mr Sato’s daughter', ['Mr Sato', 'Aya'])), about('r_sato_musume', 'read', 'How did the ring fit?', 'Perfectly', ['Too big', 'Too small']),
     about('r_sato_musume', 'hear', 'How did they look at the photos?', 'Quickly', ['For hours', 'Not at all']),
-    dialogue('At Mr Sato’s.', [['Mr Sato', 'm', 's_pittari_au'], ['Mika', 'f', 's_pittari_shigoto'], ['Mr Sato', 'm', 's_zatto_mite'], ['Mika', 'f', 's_zatto_hyakunin']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J310, 1)[0]), recallLetter(pick(J310, 1)[0]), writeKana(pick(J310, 1)[0], 'free'),
       spell('yubiwa', 'audio'), spell('doresu', 'pic'), spell('musume_k', 'audio'),
@@ -12459,7 +12462,7 @@ function chapter430(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kenji_enki', 'read', 'How did Kenji travel?', 'By night bus', ['By plane', 'By bullet train'])), about('r_kenji_enki', 'read', 'Why was he irritated?', 'The bus was late', ['He lost his bag', 'It was cold']),
     about('r_kenji_enki', 'hear', 'How did he sleep on the bus?', 'Like a log', ['Not at all', 'Badly']),
-    dialogue('At the bus stop.', [['Kenji', 'm', 's_iraira_suru'], ['Mika', 'f', 's_iraira_shinaide'], ['Kenji', 'm', 's_gussuri_neta'], ['Mika', 'f', 's_gussuri_nemureta']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J311, 1)[0]), recallLetter(pick(J311, 1)[0]), writeKana(pick(J311, 1)[0], 'free'),
       spell('yakoubasu', 'audio'), spell('mezamashi', 'pic'), spell('enki_k', 'audio'),
@@ -12481,7 +12484,7 @@ function chapter431(n: number): Card[] {
     meaningOf(pick(ZUTTO, 1)[0], ZUTTO, 'g:zutto'), meaningOf(pick(PITTARI, 1)[0], PITTARI, 'g:pittari'), meaningOf(pick(IRAIRA, 1)[0], IRAIRA, 'g:iraira'), meaningOf(pick(GUSSURI, 1)[0], GUSSURI, 'g:gussuri'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Aya', 'f', 's_zutto_suki'], ['Mika', 'f', 's_tappuri_neta'], ['Aya', 'f', 's_iraira_asa'], ['Mika', 'f', 's_zatto_yonda']]),
+    HEAR,
     practise(buildLine('s_tappuri_aru', TAPPURI, 'g:tappuri')), buildLine('s_zatto_mite', ZATTO, 'g:zatto'), buildLine('s_gussuri_neta', GUSSURI, 'g:gussuri'),
     sayIt({ id: 's_zutto_matte', cue: 'As Ryō, say you’ve been waiting for payday all this time.', scene: 'paydaywallet', text: true, item: 'g:zutto' }),
     sayIt({ id: 's_pittari_au', cue: 'As Mr Sato, say the ring is exactly the right size.', scene: 'ringbox', text: true, item: 'g:pittari' }),
@@ -12517,7 +12520,7 @@ function chapter432(n: number, base: string[]): Card[] {
   return [
     practise(about('r_lin_shoukai', 'read', 'Where did Lin introduce herself?', 'At Kenji’s company', ['At school', 'At the station'])), about('r_lin_shoukai', 'read', 'Who spoke to her?', 'Mr Ishida', ['Mr Sato', 'Dr Mori']),
     about('r_lin_shoukai', 'hear', 'What did he say about her Japanese?', 'It’s fluent', ['It’s too fast', 'It’s quiet']),
-    dialogue('First day.', [['Mr Ishida', 'm', 's_perapera_nihongo'], ['Lin', 'f', 's_perapera_naritai'], ['Kenji', 'm', 's_pekopeko_onaka'], ['Lin', 'f', 's_pekopeko_hayaku']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J312, 1)[0]), recallLetter(pick(J312, 1)[0]), writeKana(pick(J312, 1)[0], 'free'),
       spell('jikoshoukai', 'audio'), spell('shain', 'pic'), spell('shoukai_k', 'audio'),
@@ -12539,7 +12542,7 @@ function chapter433(n: number, base: string[]): Card[] {
   return [
     practise(about('r_gyoson', 'read', 'Who went with Mika?', 'Aya', ['Lin', 'Yuta'])), about('r_gyoson', 'read', 'Where did they walk around?', 'A harbour town', ['A shopping street', 'A park']),
     about('r_gyoson', 'hear', 'Why were they let down?', 'The fish market was closed', ['It rained', 'They got lost']),
-    dialogue('At the harbour.', [['Aya', 'f', 's_urouro_mise'], ['Mika', 'f', 's_gakkari_yasumi'], ['Aya', 'f', 's_gakkari_shinaide'], ['Mika', 'f', 's_urouro_neko']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J313, 1)[0]), recallLetter(pick(J313, 1)[0]), writeKana(pick(J313, 1)[0], 'free'),
       spell('tsuribune', 'audio'), spell('minato', 'pic'), spell('ryoushi_k', 'audio'),
@@ -12561,7 +12564,7 @@ function chapter434(n: number, base: string[]): Card[] {
   return [
     practise(about('r_yuta_seiseki', 'read', 'Whose room was it?', 'Yuta’s', ['Mika’s', 'Ryō’s'])), about('r_yuta_seiseki', 'read', 'What was scattered?', 'Toys', ['Books', 'Clothes']),
     about('r_yuta_seiseki', 'hear', 'What did Mum say?', 'Tidy it up properly', ['Go to bed', 'Do your homework']),
-    dialogue('At home.', [['Yōko', 'f', 's_kichinto_katazukete'], ['Yuta', 'm', 's_barabara_omocha'], ['Yōko', 'f', 's_kichinto_narabete'], ['Yuta', 'm', 's_barabara_kami']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J314, 1)[0]), recallLetter(pick(J314, 1)[0]), writeKana(pick(J314, 1)[0], 'free'),
       spell('tsuuchihyou', 'audio'), spell('katazuke', 'pic'), spell('seiseki_k', 'audio'),
@@ -12583,7 +12586,7 @@ function chapter435(n: number): Card[] {
     meaningOf(pick(PERAPERA, 1)[0], PERAPERA, 'g:perapera'), meaningOf(pick(UROURO, 1)[0], UROURO, 'g:urouro'), meaningOf(pick(KICHINTO, 1)[0], KICHINTO, 'g:kichinto'), meaningOf(pick(BARABARA, 1)[0], BARABARA, 'g:barabara'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Kenji', 'm', 's_pekopeko_atama'], ['Mika', 'f', 's_gakkari_shita'], ['Kenji', 'm', 's_gakkari_shinaide'], ['Mika', 'f', 's_kichinto_shita']]),
+    HEAR,
     practise(buildLine('s_pekopeko_onaka', PEKOPEKO, 'g:pekopeko')), buildLine('s_gakkari_yasumi', GAKKARI, 'g:gakkari'), buildLine('s_barabara_kaetta', BARABARA, 'g:barabara'),
     sayIt({ id: 's_perapera_nihongo', cue: 'As Mr Ishida, tell Lin her Japanese is fluent.', scene: 'officeintro', text: true, item: 'g:perapera' }),
     sayIt({ id: 's_urouro_mise', cue: 'Say you were wandering round the shop.', scene: 'talk', text: true, item: 'g:urouro' }),
@@ -12619,7 +12622,7 @@ function chapter436(n: number, base: string[]): Card[] {
   return [
     practise(about('r_nouka', 'read', 'Who did Mika work with?', 'Ryō', ['Kenji', 'Aya'])), about('r_nouka', 'read', 'Where did they cut grass?', 'In the rice paddies', ['In a park', 'At school']),
     about('r_nouka', 'hear', 'How was Mika’s throat?', 'Parched', ['Sore', 'Fine']),
-    dialogue('In the paddies.', [['Mika', 'f', 's_furafura_atsusa'], ['Ryō', 'm', 's_karakara_nodo'], ['Mika', 'f', 's_karakara_tenki'], ['Ryō', 'm', 's_karakara_warau']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J315, 1)[0]), recallLetter(pick(J315, 1)[0]), writeKana(pick(J315, 1)[0], 'free'),
       spell('kusakari', 'audio'), spell('suitou', 'pic'), spell('kokumotsu_k', 'audio'),
@@ -12641,7 +12644,7 @@ function chapter437(n: number, base: string[]): Card[] {
   return [
     practise(about('r_aya_kiji', 'read', 'Where is Aya’s article going?', 'In a magazine', ['On the radio', 'In a book'])), about('r_aya_kiji', 'read', 'How were Aya’s eyes?', 'Sparkling', ['Tired', 'Red']),
     about('r_aya_kiji', 'hear', 'How was the deadline?', 'A close shave', ['Easy', 'Next year']),
-    dialogue('At the print shop.', [['Aya', 'f', 's_hiyahiya_shimekiri'], ['Mika', 'f', 's_kirakira_me'], ['Aya', 'f', 's_hiyahiya_shita'], ['Mika', 'f', 's_kirakira_hoshi']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J316, 1)[0]), recallLetter(pick(J316, 1)[0]), writeKana(pick(J316, 1)[0], 'free'),
       spell('hyoushi', 'audio'), spell('insatsu', 'pic'), spell('zasshi_k', 'audio'),
@@ -12663,7 +12666,7 @@ function chapter438(n: number, base: string[]): Card[] {
   return [
     practise(about('r_yuta_teiden', 'read', 'When was the storm?', 'The night before the exam', ['On a Sunday morning', 'During summer holidays'])), about('r_yuta_teiden', 'read', 'What went out?', 'The lights', ['The fire', 'The water']),
     about('r_yuta_teiden', 'hear', 'How did Yuta react?', 'He jumped', ['He laughed', 'He slept']),
-    dialogue('In the dark.', [['Yuta', 'm', 's_gorogoro_kaminari'], ['Yōko', 'f', 's_bikkuri_shita'], ['Yuta', 'm', 's_bikkuri_oto'], ['Yōko', 'f', 's_gorogoro_tetsudatte']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J317, 1)[0]), recallLetter(pick(J317, 1)[0]), writeKana(pick(J317, 1)[0], 'free'),
       spell('kaichuudentou', 'audio'), spell('mondaishuu', 'pic'), spell('hani_k', 'audio'),
@@ -12685,7 +12688,7 @@ function chapter439(n: number): Card[] {
     meaningOf(pick(FURAFURA, 1)[0], FURAFURA, 'g:furafura'), meaningOf(pick(KIRAKIRA, 1)[0], KIRAKIRA, 'g:kirakira'), meaningOf(pick(GOROGORO, 1)[0], GOROGORO, 'g:gorogoro'), meaningOf(pick(BIKKURI, 1)[0], BIKKURI, 'g:bikkuri'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Lin', 'f', 's_gorogoro_ie'], ['Mika', 'f', 's_furafura_atsusa'], ['Lin', 'f', 's_bikkuri_nyuusu'], ['Mika', 'f', 's_hiyahiya_shita']]),
+    HEAR,
     practise(buildLine('s_karakara_nodo', KARAKARA, 'g:karakara')), buildLine('s_hiyahiya_shimekiri', HIYAHIYA, 'g:hiyahiya'), buildLine('s_bikkuri_oto', BIKKURI, 'g:bikkuri'),
     sayIt({ id: 's_furafura_atsusa', cue: 'In the paddy, say it’s so hot you feel dizzy.', scene: 'weedingfield', text: true, item: 'g:furafura' }),
     sayIt({ id: 's_kirakira_yubiwa', cue: 'Say the ring is sparkling.', scene: 'talk', text: true, item: 'g:kirakira' }),
@@ -12721,7 +12724,7 @@ function chapter440(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kato_taishoku', 'read', 'Whose last day was it?', 'Mr Katō’s', ['Mr Sato’s', 'Dr Mori’s'])), about('r_kato_taishoku', 'read', 'How were the students?', 'Restless', ['Asleep', 'Angry']),
     about('r_kato_taishoku', 'hear', 'What were gleaming?', 'His shoes', ['The windows', 'His glasses']),
-    dialogue('The last lesson.', [['Lin', 'f', 's_sowasowa_asa'], ['Mika', 'f', 's_pikapika_kutsu'], ['Lin', 'f', 's_sowasowa_suwatte'], ['Mika', 'f', 's_sowasowa_ochitsukanai']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J318, 1)[0]), recallLetter(pick(J318, 1)[0]), writeKana(pick(J318, 1)[0], 'free'),
       spell('yosegaki', 'audio'), spell('kinenhin', 'pic'), spell('kansha_k', 'audio'),
@@ -12743,7 +12746,7 @@ function chapter441(n: number, base: string[]): Card[] {
   return [
     practise(about('r_tonari_hito', 'read', 'Who moved in next door?', 'Lin', ['Aya', 'Ryō'])), about('r_tonari_hito', 'read', 'What did Lin do?', 'Looked all around', ['Fell asleep', 'Sang']),
     about('r_tonari_hito', 'hear', 'What did Mr Sato do?', 'Stared at her', ['Ignored her', 'Ran away']),
-    dialogue('Next door.', [['Lin', 'f', 's_kyorokyoro_michi'], ['Mika', 'f', 's_kyorokyoro_shinaide'], ['Lin', 'f', 's_jirojiro_mirareta'], ['Mika', 'f', 's_jirojiro_shitsurei']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J319, 1)[0]), recallLetter(pick(J319, 1)[0]), writeKana(pick(J319, 1)[0], 'free'),
       spell('gomidashi', 'audio'), spell('hyousatsu', 'pic'), spell('tonari_k', 'audio'),
@@ -12765,7 +12768,7 @@ function chapter442(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kenji_kensa', 'read', 'What test did Kenji do?', 'A running test', ['A reading test', 'A driving test'])), about('r_kenji_kensa', 'read', 'How wet was he?', 'Dripping with sweat', ['A little damp', 'Dry']),
     about('r_kenji_kensa', 'hear', 'How did he walk afterwards?', 'Tottering', ['Fast', 'Proudly']),
-    dialogue('At the clinic.', [['Dr Mori', 'f', 's_bisshori_shatsu'], ['Kenji', 'm', 's_bisshori_ase'], ['Dr Mori', 'f', 's_yoroyoro_aruita'], ['Kenji', 'm', 's_yoroyoro_tsukarete']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J320, 1)[0]), recallLetter(pick(J320, 1)[0]), writeKana(pick(J320, 1)[0], 'free'),
       spell('taijuukei', 'audio'), spell('shinchou', 'pic'), spell('shinzou_k', 'audio'),
@@ -12787,7 +12790,7 @@ function chapter443(n: number): Card[] {
     meaningOf(pick(SOWASOWA, 1)[0], SOWASOWA, 'g:sowasowa'), meaningOf(pick(KYOROKYORO, 1)[0], KYOROKYORO, 'g:kyorokyoro'), meaningOf(pick(BISSHORI, 1)[0], BISSHORI, 'g:bisshori'), meaningOf(pick(YOROYORO, 1)[0], YOROYORO, 'g:yoroyoro'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Aya', 'f', 's_bisshori_ame'], ['Mika', 'f', 's_pikapika_mado'], ['Aya', 'f', 's_jirojiro_mirareta'], ['Mika', 'f', 's_yoroyoro_ojiisan']]),
+    HEAR,
     practise(buildLine('s_pikapika_kutsu', PIKAPIKA, 'g:pikapika')), buildLine('s_jirojiro_minaide', JIROJIRO, 'g:jirojiro'), buildLine('s_yoroyoro_aruita', YOROYORO, 'g:yoroyoro'),
     sayIt({ id: 's_sowasowa_asa', cue: 'Say the whole class has been restless since the morning.', scene: 'messagecard', text: true, item: 'g:sowasowa' }),
     sayIt({ id: 's_kyorokyoro_mawari', cue: 'As Lin on bin day, say you looked all around.', scene: 'bincorner', text: true, item: 'g:kyorokyoro' }),
@@ -12823,7 +12826,7 @@ function chapter444(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kenji_marason', 'read', 'What did Kenji run?', 'A marathon', ['A relay', 'A short race'])), about('r_kenji_marason', 'read', 'How was he afterwards?', 'Worn out', ['Fresh', 'Angry']),
     about('r_kenji_marason', 'hear', 'How did Mika wait?', 'On tenterhooks', ['Asleep', 'Eating']),
-    dialogue('At the finish.', [['Kenji', 'm', 's_hetoheto_tsukareta'], ['Mika', 'f', 's_harahara_mite'], ['Kenji', 'm', 's_hetoheto_ugokenai'], ['Mika', 'f', 's_harahara_shita']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J321, 1)[0]), recallLetter(pick(J321, 1)[0]), writeKana(pick(J321, 1)[0], 'free'),
       spell('gooru', 'audio'), spell('kyuusuijo', 'pic'), spell('eien_k', 'audio'),
@@ -12845,7 +12848,7 @@ function chapter445(n: number, base: string[]): Card[] {
   return [
     practise(about('r_nomiichi', 'read', 'Where did Mika and Aya go?', 'A flea market', ['A department store', 'A factory'])), about('r_nomiichi', 'read', 'How was the old pan at first?', 'Rough', ['Shiny', 'Broken']),
     about('r_nomiichi', 'hear', 'How was it after polishing?', 'Smooth', ['Rougher', 'Bent']),
-    dialogue('At the market.', [['Aya', 'f', 's_zarazara_te'], ['Mika', 'f', 's_tsurutsuru_nabe'], ['Aya', 'f', 's_zarazara_kami'], ['Mika', 'f', 's_tsurutsuru_hada']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J322, 1)[0]), recallLetter(pick(J322, 1)[0]), writeKana(pick(J322, 1)[0], 'free'),
       spell('nomiichi', 'audio'), spell('houchou', 'pic'), spell('dou_k', 'audio'),
@@ -12867,7 +12870,7 @@ function chapter446(n: number, base: string[]): Card[] {
   return [
     practise(about('r_ryo_yatai', 'read', 'Whose stall was it?', 'Ryō’s', ['Fumi’s', 'Kenji’s'])), about('r_ryo_yatai', 'read', 'What was Yuta doing?', 'Munching away', ['Selling', 'Sleeping']),
     about('r_ryo_yatai', 'hear', 'Why did everyone gulp drinks?', 'It was hot', ['They were sad', 'It was free']),
-    dialogue('At the stall.', [['Ryō', 'm', 's_mogumogu_taberu'], ['Fumi', 'f', 's_mogumogu_hanasanaide'], ['Ryō', 'm', 's_gabugabu_atsui'], ['Fumi', 'f', 's_gabugabu_biiru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J323, 1)[0]), recallLetter(pick(J323, 1)[0]), writeKana(pick(J323, 1)[0], 'free'),
       spell('uchiwa', 'audio'), spell('uriage', 'pic'), spell('rieki_k', 'audio'),
@@ -12889,7 +12892,7 @@ function chapter447(n: number): Card[] {
     meaningOf(pick(HETOHETO, 1)[0], HETOHETO, 'g:hetoheto'), meaningOf(pick(ZARAZARA, 1)[0], ZARAZARA, 'g:zarazara'), meaningOf(pick(MOGUMOGU, 1)[0], MOGUMOGU, 'g:mogumogu'), meaningOf(pick(GABUGABU, 1)[0], GABUGABU, 'g:gabugabu'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Lin', 'f', 's_hetoheto_kaetta'], ['Mika', 'f', 's_harahara_shiai'], ['Lin', 'f', 's_tsurutsuru_hada'], ['Mika', 'f', 's_gabugabu_ocha']]),
+    HEAR,
     practise(buildLine('s_harahara_mite', HARAHARA, 'g:harahara')), buildLine('s_tsurutsuru_nabe', TSURUTSURU, 'g:tsurutsuru'), buildLine('s_gabugabu_mizu', GABUGABU, 'g:gabugabu'),
     sayIt({ id: 's_hetoheto_tsukareta', cue: 'As Kenji past the finish, say you’re worn out.', scene: 'finishline', text: true, item: 'g:hetoheto' }),
     sayIt({ id: 's_zarazara_te', cue: 'After the flea market, say your hands are rough.', scene: 'fleamarket', text: true, item: 'g:zarazara' }),
@@ -12925,7 +12928,7 @@ function chapter448(n: number, base: string[]): Card[] {
   return [
     practise(about('r_mika_kaze', 'read', 'What was wrong with Mika?', 'A cold', ['A broken leg', 'Nothing'])), about('r_mika_kaze', 'read', 'How was her head?', 'Throbbing', ['Fine', 'Itchy']),
     about('r_mika_kaze', 'hear', 'What did Kenji make?', 'Rice porridge', ['Curry', 'Ramen']),
-    dialogue('A sick day.', [['Mika', 'f', 's_zukizuki_atama'], ['Kenji', 'm', 's_guttari_neteiru'], ['Mika', 'f', 's_zukizuki_nemurenai'], ['Kenji', 'm', 's_guttari_atsusa']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J324, 1)[0]), recallLetter(pick(J324, 1)[0]), writeKana(pick(J324, 1)[0], 'free'),
       spell('taionkei', 'audio'), spell('okayu', 'pic'), spell('kenkou_k', 'audio'),
@@ -12947,7 +12950,7 @@ function chapter449(n: number, base: string[]): Card[] {
   return [
     practise(about('r_sakagura', 'read', 'Who did Mika go with?', 'Grandma', ['Kenji', 'Aya'])), about('r_sakagura', 'read', 'How did people talk inside?', 'In whispers', ['Loudly', 'Not at all']),
     about('r_sakagura', 'hear', 'How was the sake?', 'Deeply good', ['Too sweet', 'Bad']),
-    dialogue('At the brewery.', [['Fumi', 'f', 's_hisohiso_kura'], ['Mika', 'f', 's_shimijimi_oishii'], ['Fumi', 'f', 's_shimijimi_omou'], ['Mika', 'f', 's_hisohiso_ushiro']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J325, 1)[0]), recallLetter(pick(J325, 1)[0]), writeKana(pick(J325, 1)[0], 'free'),
       spell('sakagura', 'audio'), spell('kikizake', 'pic'), spell('souko_k', 'audio'),
@@ -12969,7 +12972,7 @@ function chapter450(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kenji_chourei', 'read', 'Where did Kenji doze?', 'On the train', ['At his desk', 'In the park'])), about('r_kenji_chourei', 'read', 'What was the meeting?', 'A morning assembly', ['A party', 'A job interview']),
     about('r_kenji_chourei', 'hear', 'How did everyone listen?', 'Without moving', ['Laughing', 'Talking']),
-    dialogue('Before the assembly.', [['Haruka', 'f', 's_utouto_densha'], ['Kenji', 'm', 's_utouto_kaigi'], ['Haruka', 'f', 's_jitto_shiteite'], ['Kenji', 'm', 's_jitto_matsu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J326, 1)[0]), recallLetter(pick(J326, 1)[0]), writeKana(pick(J326, 1)[0], 'free'),
       spell('inemuri', 'audio'), spell('chourei', 'pic'), spell('meirei_k', 'audio'),
@@ -12991,7 +12994,7 @@ function chapter451(n: number): Card[] {
     meaningOf(pick(ZUKIZUKI, 1)[0], ZUKIZUKI, 'g:zukizuki'), meaningOf(pick(HISOHISO, 1)[0], HISOHISO, 'g:hisohiso'), meaningOf(pick(UTOUTO, 1)[0], UTOUTO, 'g:utouto'), meaningOf(pick(JITTO, 1)[0], JITTO, 'g:jitto'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Lin', 'f', 's_guttari_kaetta'], ['Mika', 'f', 's_shimijimi_hanashita'], ['Lin', 'f', 's_utouto_neko'], ['Mika', 'f', 's_zukizuki_atama']]),
+    HEAR,
     practise(buildLine('s_guttari_neteiru', GUTTARI, 'g:guttari')), buildLine('s_shimijimi_omou', SHIMIJIMI, 'g:shimijimi'), buildLine('s_jitto_matsu', JITTO, 'g:jitto'),
     sayIt({ id: 's_zukizuki_atama', cue: 'As Mika with a fever, say your head is throbbing.', scene: 'feverbed', text: true, item: 'g:zukizuki' }),
     sayIt({ id: 's_hisohiso_kura', cue: 'After the brewery, say you whispered inside the storehouse.', scene: 'sakebrewery', text: true, item: 'g:hisohiso' }),
@@ -13027,7 +13030,7 @@ function chapter452(n: number, base: string[]): Card[] {
   return [
     practise(about('r_okinawa', 'read', 'Where did they go?', 'Okinawa', ['Hokkaido', 'Kyoto'])), about('r_okinawa', 'read', 'How full was the plane?', 'Nearly empty', ['Packed', 'Half full']),
     about('r_okinawa', 'hear', 'What was the weather on arrival?', 'Light rain', ['Snow', 'Strong sun']),
-    dialogue('On the plane.', [['Kenji', 'm', 's_garagara_hikouki'], ['Mika', 'f', 's_parapara_hon'], ['Kenji', 'm', 's_parapara_ame'], ['Mika', 'f', 's_garagara_koe']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J327, 1)[0]), recallLetter(pick(J327, 1)[0]), writeKana(pick(J327, 1)[0], 'free'),
       spell('zaseki', 'audio'), spell('sunahama', 'pic'), spell('gouka_k', 'audio'),
@@ -13049,7 +13052,7 @@ function chapter453(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shunokeru', 'read', 'What did Mika do in the sea?', 'She dived', ['She fished', 'She sailed'])), about('r_shunokeru', 'read', 'How did she feel about the fish?', 'Spellbound', ['Scared', 'Bored']),
     about('r_shunokeru', 'hear', 'How were the rocks?', 'Slimy', ['Hot', 'Sharp']),
-    dialogue('In the bay.', [['Kenji', 'm', 's_nurunuru_iwa'], ['Mika', 'f', 's_uttori_umi'], ['Kenji', 'm', 's_nurunuru_te'], ['Mika', 'f', 's_uttori_mita']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J328, 1)[0]), recallLetter(pick(J328, 1)[0]), writeKana(pick(J328, 1)[0], 'free'),
       spell('shunokeru', 'audio'), spell('nettaigyo', 'pic'), spell('moguru_k', 'audio'),
@@ -13071,7 +13074,7 @@ function chapter454(n: number, base: string[]): Card[] {
   return [
     practise(about('r_yuuhi', 'read', 'When did they watch the sunset?', 'In the evening', ['At dawn', 'At noon'])), about('r_yuuhi', 'read', 'How was the sand?', 'Fine and silky', ['Wet', 'Rocky']),
     about('r_yuuhi', 'hear', 'What prickled?', 'Her sunburnt back', ['Her feet', 'Her eyes']),
-    dialogue('On the beach.', [['Kenji', 'm', 's_chikuchiku_hada'], ['Mika', 'f', 's_sarasara_suna'], ['Kenji', 'm', 's_chikuchiku_me'], ['Mika', 'f', 's_sarasara_kami']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J329, 1)[0]), recallLetter(pick(J329, 1)[0]), writeKana(pick(J329, 1)[0], 'free'),
       spell('ukiwa', 'audio'), spell('yuuhi', 'pic'), spell('tadayou_k', 'audio'),
@@ -13093,7 +13096,7 @@ function chapter455(n: number): Card[] {
     meaningOf(pick(GARAGARA, 1)[0], GARAGARA, 'g:garagara'), meaningOf(pick(NURUNURU, 1)[0], NURUNURU, 'g:nurunuru'), meaningOf(pick(SARASARA, 1)[0], SARASARA, 'g:sarasara'), meaningOf(pick(CHIKUCHIKU, 1)[0], CHIKUCHIKU, 'g:chikuchiku'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Aya', 'f', 's_uttori_umi'], ['Mika', 'f', 's_garagara_hikouki'], ['Aya', 'f', 's_chikuchiku_hada'], ['Mika', 'f', 's_nurunuru_iwa']]),
+    HEAR,
     practise(buildLine('s_parapara_ame', PARAPARA, 'g:parapara')), buildLine('s_uttori_mita', UTTORI, 'g:uttori'), buildLine('s_sarasara_suna', SARASARA, 'g:sarasara'),
     sayIt({ id: 's_garagara_hikouki', cue: 'As Mika on the plane, say it was nearly empty.', scene: 'planewindow', text: true, item: 'g:garagara' }),
     sayIt({ id: 's_nurunuru_iwa', cue: 'As Kenji walking into the bay, say the rocks are slimy.', scene: 'snorkel', text: true, item: 'g:nurunuru' }),
@@ -13129,7 +13132,7 @@ function chapter456(n: number, base: string[]): Card[] {
   return [
     practise(about('r_danshari', 'read', 'What did they do?', 'Tidied the flat', ['Moved house', 'Painted the flat'])), about('r_danshari', 'read', 'How were the rooms before?', 'Cluttered', ['Empty', 'Dirty but tidy']),
     about('r_danshari', 'hear', 'How are they now?', 'Clear', ['Even messier', 'Dark']),
-    dialogue('Tidying up.', [['Mika', 'f', 's_gochagocha_heya'], ['Kenji', 'm', 's_gochagocha_iwanaide'], ['Mika', 'f', 's_sukkiri_heya'], ['Kenji', 'm', 's_sukkiri_kibun']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J330, 1)[0]), recallLetter(pick(J330, 1)[0]), writeKana(pick(J330, 1)[0], 'free'),
       spell('fuyouhin', 'audio'), spell('shuunou', 'pic'), spell('zenbu_k', 'audio'),
@@ -13151,7 +13154,7 @@ function chapter457(n: number, base: string[]): Card[] {
   return [
     practise(about('r_koochi', 'read', 'Whose team does Kenji coach?', 'Yuta’s', ['Haruka’s', 'Ryō’s'])), about('r_koochi', 'read', 'How are the kids doing?', 'Improving fast', ['Getting worse', 'Giving up']),
     about('r_koochi', 'hear', 'What is it like before practice?', 'A scramble', ['Very calm', 'Silent']),
-    dialogue('At practice.', [['Kenji', 'm', 's_gungun_umaku'], ['Yuta', 'm', 's_gungun_hashiru'], ['Kenji', 'm', 's_batabata_hashiru'], ['Mika', 'f', 's_batabata_kesa']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J331, 1)[0]), recallLetter(pick(J331, 1)[0]), writeKana(pick(J331, 1)[0], 'free'),
       spell('koochi', 'audio'), spell('hoissuru', 'pic'), spell('tasukeru_k', 'audio'),
@@ -13173,7 +13176,7 @@ function chapter458(n: number, base: string[]): Card[] {
   return [
     practise(about('r_sutajio', 'read', 'Whose studio did Mika visit?', 'Ms Shimizu’s', ['Kenji’s', 'Aya’s'])), about('r_sutajio', 'read', 'How did Ms Shimizu work?', 'Briskly', ['Slowly', 'Angrily']),
     about('r_sutajio', 'hear', 'How did the old machines move?', 'Sluggishly', ['Quickly', 'Not at all']),
-    dialogue('In the studio.', [['Ms Shimizu', 'f', 's_tekipaki_kotaeta'], ['Mika', 'f', 's_tekipaki_shigoto'], ['Ms Shimizu', 'f', 's_noronoro_pasokon'], ['Mika', 'f', 's_noronoro_kuruma']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J332, 1)[0]), recallLetter(pick(J332, 1)[0]), writeKana(pick(J332, 1)[0], 'free'),
       spell('sutajio', 'audio'), spell('chuukei', 'pic'), spell('seikatsu_k', 'audio'),
@@ -13195,7 +13198,7 @@ function chapter459(n: number): Card[] {
     meaningOf(pick(GOCHAGOCHA, 1)[0], GOCHAGOCHA, 'g:gochagocha'), meaningOf(pick(GUNGUN, 1)[0], GUNGUN, 'g:gungun'), meaningOf(pick(TEKIPAKI, 1)[0], TEKIPAKI, 'g:tekipaki'), meaningOf(pick(NORONORO, 1)[0], NORONORO, 'g:noronoro'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Lin', 'f', 's_batabata_kesa'], ['Mika', 'f', 's_sukkiri_heya'], ['Lin', 'f', 's_gochagocha_atama'], ['Mika', 'f', 's_tekipaki_katazuketa']]),
+    HEAR,
     practise(buildLine('s_sukkiri_kibun', SUKKIRI, 'g:sukkiri')), buildLine('s_batabata_hashiru', BATABATA, 'g:batabata'), buildLine('s_noronoro_kuruma', NORONORO, 'g:noronoro'),
     sayIt({ id: 's_gochagocha_heya', cue: 'Opening the cupboard, say the room is a cluttered mess.', scene: 'messyflat', text: true, item: 'g:gochagocha' }),
     sayIt({ id: 's_gungun_umaku', cue: 'As Coach Kenji, say the kids are improving by leaps and bounds.', scene: 'kidsfootball', text: true, item: 'g:gungun' }),
@@ -13231,7 +13234,7 @@ function chapter460(n: number, base: string[]): Card[] {
   return [
     practise(about('r_fudousan', 'read', 'Where did they go?', 'An estate agent', ['A bank', 'A hotel'])), about('r_fudousan', 'read', 'What did Kenji grumble about?', 'The rents', ['The weather', 'His job']),
     about('r_fudousan', 'hear', 'How did Kenji look on the way home?', 'Dejected', ['Thrilled', 'Angry']),
-    dialogue('At the estate agent.', [['Mika', 'f', 's_butsubutsu_iu'], ['Kenji', 'm', 's_butsubutsu_hitorigoto'], ['Mika', 'f', 's_shonbori_shiteiru'], ['Kenji', 'm', 's_shonbori_kaetta']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J333, 1)[0]), recallLetter(pick(J333, 1)[0]), writeKana(pick(J333, 1)[0], 'free'),
       spell('fudousan', 'audio'), spell('hiatari', 'pic'), spell('kansou_k', 'audio'),
@@ -13253,7 +13256,7 @@ function chapter461(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shoutengai', 'read', 'Where did they walk?', 'A shopping street', ['A beach', 'A forest'])), about('r_shoutengai', 'read', 'How did they walk?', 'They strolled', ['They ran', 'They rushed']),
     about('r_shoutengai', 'hear', 'How were the shops?', 'In a long row', ['Closed', 'Far apart']),
-    dialogue('On the shopping street.', [['Kenji', 'm', 's_burabura_aruku'], ['Mika', 'f', 's_zurari_narabu'], ['Kenji', 'm', 's_zurari_hito'], ['Mika', 'f', 's_burabura_suru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J334, 1)[0]), recallLetter(pick(J334, 1)[0]), writeKana(pick(J334, 1)[0], 'free'),
       spell('shoutengai', 'audio'), spell('korokke', 'pic'), spell('keshiki_k', 'audio'),
@@ -13275,7 +13278,7 @@ function chapter462(n: number, base: string[]): Card[] {
   return [
     practise(about('r_newflat', 'read', 'What day was it?', 'Moving day', ['Her birthday', 'A holiday'])), about('r_newflat', 'read', 'How was Mika at first?', 'In high spirits', ['Dejected', 'Ill']),
     about('r_newflat', 'hear', 'How were they by night?', 'Dead on their feet', ['Wide awake', 'Hungry only']),
-    dialogue('Moving day.', [['Aya', 'f', 's_ukiuki_shiteiru'], ['Mika', 'f', 's_ukiuki_haru'], ['Lin', 'f', 's_kutakuta_tsukareta'], ['Mika', 'f', 's_kutakuta_kaetta']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J335, 1)[0]), recallLetter(pick(J335, 1)[0]), writeKana(pick(J335, 1)[0], 'free'),
       spell('daisha', 'audio'), spell('torakku', 'pic'), spell('fukai_k', 'audio'),
@@ -13297,7 +13300,7 @@ function chapter463(n: number): Card[] {
     meaningOf(pick(BUTSUBUTSU, 1)[0], BUTSUBUTSU, 'g:butsubutsu'), meaningOf(pick(BURABURA, 1)[0], BURABURA, 'g:burabura'), meaningOf(pick(UKIUKI, 1)[0], UKIUKI, 'g:ukiuki'), meaningOf(pick(KUTAKUTA, 1)[0], KUTAKUTA, 'g:kutakuta'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Mr Sato', 'm', 's_burabura_suru'], ['Mika', 'f', 's_ukiuki_haru'], ['Mr Sato', 'm', 's_shonbori_ushiro'], ['Mika', 'f', 's_kutakuta_kaetta']]),
+    HEAR,
     practise(buildLine('s_shonbori_kaetta', SHONBORI, 'g:shonbori')), buildLine('s_zurari_narabu', ZURARI, 'g:zurari'), buildLine('s_kutakuta_tsukareta', KUTAKUTA, 'g:kutakuta'),
     sayIt({ id: 's_butsubutsu_iu', cue: 'At the estate agent’s window, say Kenji is grumbling.', scene: 'estateagent', text: true, item: 'g:butsubutsu' }),
     sayIt({ id: 's_burabura_aruku', cue: 'Say you strolled along the shopping street.', scene: 'shoppingstreet', text: true, item: 'g:burabura' }),
@@ -13333,7 +13336,7 @@ function chapter464(n: number, base: string[]): Card[] {
   return [
     practise(about('r_iwai', 'read', 'What was the party for?', 'The new flat', ['A birthday', 'A wedding'])), about('r_iwai', 'read', 'How many people came?', 'Eight', ['Three', 'Twenty']),
     about('r_iwai', 'hear', 'How were Lin’s pancakes?', 'Fluffy', ['Burnt', 'Crispy']),
-    dialogue('At the party.', [['Mr Sato', 'm', 's_sakusaku_karaage'], ['Aya', 'f', 's_sakusaku_kukkii'], ['Haruka', 'f', 's_fuwafuwa_pankeeki'], ['Lin', 'f', 's_fuwafuwa_kibun']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J336, 1)[0]), recallLetter(pick(J336, 1)[0]), writeKana(pick(J336, 1)[0], 'free'),
       spell('karaage', 'audio'), spell('pankeeki', 'pic'), spell('shinsen_k', 'audio'),
@@ -13355,7 +13358,7 @@ function chapter465(n: number, base: string[]): Card[] {
   return [
     practise(about('r_bonasu', 'read', 'Whose office is tense?', 'Kenji’s', ['Mika’s', 'Aya’s'])), about('r_bonasu', 'read', 'How is the mood there?', 'Tense', ['Relaxed', 'Festive']),
     about('r_bonasu', 'hear', 'How is Kenji’s schedule?', 'Packed', ['Empty', 'Cancelled']),
-    dialogue('At the office.', [['Haruka', 'f', 's_piripiri_kaigi'], ['Kenji', 'm', 's_piripiri_kachou'], ['Haruka', 'f', 's_gisshiri_yotei'], ['Kenji', 'm', 's_gisshiri_densha']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J337, 1)[0]), recallLetter(pick(J337, 1)[0]), writeKana(pick(J337, 1)[0], 'free'),
       spell('yosan', 'audio'), spell('bonasu', 'pic'), spell('keisan_k', 'audio'),
@@ -13377,7 +13380,7 @@ function chapter466(n: number, base: string[]): Card[] {
   return [
     practise(about('r_sapporo', 'read', 'Where were they?', 'Sapporo', ['Okinawa', 'Osaka'])), about('r_sapporo', 'read', 'How was the snow falling?', 'Lightly, a few flakes', ['In a blizzard', 'Not at all']),
     about('r_sapporo', 'hear', 'What kept her hands warm?', 'A hand warmer', ['Gloves', 'A hot drink']),
-    dialogue('In the snow.', [['Mika', 'f', 's_chirachira_yuki'], ['Kenji', 'm', 's_pokapoka_kairo'], ['Mika', 'f', 's_pokapoka_nabe'], ['Kenji', 'm', 's_chirachira_tokei']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J338, 1)[0]), recallLetter(pick(J338, 1)[0]), writeKana(pick(J338, 1)[0], 'free'),
       spell('yukimatsuri', 'audio'), spell('kairo', 'pic'), spell('shucchou_k', 'audio'),
@@ -13399,7 +13402,7 @@ function chapter467(n: number): Card[] {
     meaningOf(pick(SAKUSAKU, 1)[0], SAKUSAKU, 'g:sakusaku'), meaningOf(pick(PIRIPIRI, 1)[0], PIRIPIRI, 'g:piripiri'), meaningOf(pick(CHIRACHIRA, 1)[0], CHIRACHIRA, 'g:chirachira'), meaningOf(pick(POKAPOKA, 1)[0], POKAPOKA, 'g:pokapoka'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Aya', 'f', 's_pokapoka_tenki'], ['Mika', 'f', 's_chirachira_yuki'], ['Aya', 'f', 's_gisshiri_yotei'], ['Mika', 'f', 's_fuwafuwa_pankeeki']]),
+    HEAR,
     practise(buildLine('s_fuwafuwa_kibun', FUWAFUWA, 'g:fuwafuwa')), buildLine('s_gisshiri_densha', GISSHIRI, 'g:gisshiri'), buildLine('s_pokapoka_kairo', POKAPOKA, 'g:pokapoka'),
     sayIt({ id: 's_sakusaku_karaage', cue: 'At the party, say the fried chicken is crispy.', scene: 'partytable', text: true, item: 'g:sakusaku' }),
     sayIt({ id: 's_piripiri_kaigi', cue: 'As Haruka, say the meeting was tense.', scene: 'budgetmeeting', text: true, item: 'g:piripiri' }),
@@ -13435,7 +13438,7 @@ function chapter468(n: number, base: string[]): Card[] {
   return [
     practise(about('r_hanami', 'read', 'Where did they eat?', 'Under the cherry trees', ['In a restaurant', 'At home'])), about('r_hanami', 'read', 'How were the dumplings?', 'Chewy', ['Hard', 'Burnt']),
     about('r_hanami', 'hear', 'What was swaying?', 'Paper lanterns', ['Boats', 'Flags']),
-    dialogue('Under the blossoms.', [['Kenji', 'm', 's_mochimochi_dango'], ['Mika', 'f', 's_yurayura_chouchin'], ['Kenji', 'm', 's_mochimochi_men'], ['Mika', 'f', 's_yurayura_eda']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J339, 1)[0]), recallLetter(pick(J339, 1)[0]), writeKana(pick(J339, 1)[0], 'free'),
       spell('sakuramochi', 'audio'), spell('chouchin', 'pic'), spell('dango_k', 'audio'),
@@ -13457,7 +13460,7 @@ function chapter469(n: number, base: string[]): Card[] {
   return [
     practise(about('r_akachan', 'read', 'Whose niece is the baby?', 'Aya’s', ['Mika’s', 'Lin’s'])), about('r_akachan', 'read', 'What is the baby like?', 'Chubby', ['Tiny and thin', 'Loud']),
     about('r_akachan', 'hear', 'How is she growing?', 'Healthy and strong', ['Slowly', 'Not at all']),
-    dialogue('With the baby.', [['Aya', 'f', 's_korokoro_akachan'], ['Mika', 'f', 's_mochimochi_hoppe'], ['Aya', 'f', 's_sukusuku_sodatsu'], ['Mika', 'f', 's_korokoro_warau']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J340, 1)[0]), recallLetter(pick(J340, 1)[0]), writeKana(pick(J340, 1)[0], 'free'),
       spell('omutsu', 'audio'), spell('bebiikaa', 'pic'), spell('akanbou_k', 'audio'),
@@ -13479,7 +13482,7 @@ function chapter470(n: number, base: string[]): Card[] {
   return [
     practise(about('r_ame_heya', 'read', 'What season was it?', 'The rainy season', ['Winter', 'Autumn'])), about('r_ame_heya', 'read', 'How did the flat feel?', 'Damp', ['Dry', 'Cold']),
     about('r_ame_heya', 'hear', 'What went round all day?', 'The washing machine', ['A fan', 'The cat']),
-    dialogue('A rainy day.', [['Mika', 'f', 's_jimejime_tsuyu'], ['Kenji', 'm', 's_guruguru_mawaru'], ['Mika', 'f', 's_jimejime_sentakumono'], ['Kenji', 'm', 's_guruguru_kangaeru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J341, 1)[0]), recallLetter(pick(J341, 1)[0]), writeKana(pick(J341, 1)[0], 'free'),
       spell('ajisai', 'audio'), spell('teruterubouzu', 'pic'), spell('seiri_k', 'audio'),
@@ -13501,7 +13504,7 @@ function chapter471(n: number): Card[] {
     meaningOf(pick(MOCHIMOCHI, 1)[0], MOCHIMOCHI, 'g:mochimochi'), meaningOf(pick(KOROKORO, 1)[0], KOROKORO, 'g:korokoro'), meaningOf(pick(JIMEJIME, 1)[0], JIMEJIME, 'g:jimejime'), meaningOf(pick(GURUGURU, 1)[0], GURUGURU, 'g:guruguru'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Lin', 'f', 's_jimejime_heya'], ['Mika', 'f', 's_sukusuku_kodomo'], ['Lin', 'f', 's_yurayura_chouchin'], ['Mika', 'f', 's_mochimochi_dango']]),
+    HEAR,
     practise(buildLine('s_yurayura_eda', YURAYURA, 'g:yurayura')), buildLine('s_sukusuku_sodatsu', SUKUSUKU, 'g:sukusuku'), buildLine('s_guruguru_mawaru', GURUGURU, 'g:guruguru'),
     sayIt({ id: 's_mochimochi_dango', cue: 'At the cherry blossom picnic, say the dumplings are chewy.', scene: 'hanamipicnic', text: true, item: 'g:mochimochi' }),
     sayIt({ id: 's_korokoro_akachan', cue: 'Meeting Aya’s niece, say what a chubby little baby she is.', scene: 'newbornvisit', text: true, item: 'g:korokoro' }),
@@ -13537,7 +13540,7 @@ function chapter472(n: number, base: string[]): Card[] {
   return [
     practise(about('r_gekikara', 'read', 'What was the weather like?', 'Muggy', ['Snowy', 'Windy'])), about('r_gekikara', 'read', 'What did they eat?', 'Fiery curry', ['Cold noodles', 'Ice cream']),
     about('r_gekikara', 'hear', 'How did her mouth feel?', 'Burning', ['Numb', 'Sweet']),
-    dialogue('A hot evening.', [['Mika', 'f', 's_mushimushi_kyou'], ['Kenji', 'm', 's_hirihiri_kuchi'], ['Mika', 'f', 's_mushimushi_natsu'], ['Kenji', 'm', 's_hirihiri_karai']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J342, 1)[0]), recallLetter(pick(J342, 1)[0]), writeKana(pick(J342, 1)[0], 'free'),
       spell('senpuuki', 'audio'), spell('supaisu', 'pic'), spell('gekikara_k', 'audio'),
@@ -13559,7 +13562,7 @@ function chapter473(n: number, base: string[]): Card[] {
   return [
     practise(about('r_hanabi', 'read', 'What night was it?', 'Fireworks night', ['New Year', 'A birthday'])), about('r_hanabi', 'read', 'Where did people go?', 'To the river', ['To the station', 'To the beach']),
     about('r_hanabi', 'hear', 'How did they watch?', 'Chatting happily', ['In silence', 'Asleep']),
-    dialogue('By the river.', [['Kenji', 'm', 's_zorozoro_hito'], ['Yuta', 'm', 's_waiwai_sawaida'], ['Mika', 'f', 's_zorozoro_eki'], ['Yuta', 'm', 's_waiwai_tanoshii']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J343, 1)[0]), recallLetter(pick(J343, 1)[0]), writeKana(pick(J343, 1)[0], 'free'),
       spell('bashotori', 'audio'), spell('hanabi', 'pic'), spell('narabu_k', 'audio'),
@@ -13581,7 +13584,7 @@ function chapter474(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kenji_dousoukai', 'read', 'What event was it?', 'Kenji’s school reunion', ['A wedding', 'A festival'])), about('r_kenji_dousoukai', 'read', 'How did everyone laugh?', 'They roared', ['Quietly', 'Not at all']),
     about('r_kenji_dousoukai', 'hear', 'What happened to the teacher?', 'Tears rolled down', ['She left early', 'She sang']),
-    dialogue('At the reunion.', [['Kenji', 'm', 's_geragera_mukashi'], ['Mika', 'f', 's_poroporo_namida'], ['Kenji', 'm', 's_geragera_tomaranai'], ['Mika', 'f', 's_poroporo_naita']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J344, 1)[0]), recallLetter(pick(J344, 1)[0]), writeKana(pick(J344, 1)[0], 'free'),
       spell('sotsugyou_arubamu', 'audio'), spell('nijikai', 'pic'), spell('sotsugyou_k', 'audio'),
@@ -13603,7 +13606,7 @@ function chapter475(n: number): Card[] {
     meaningOf(pick(MUSHIMUSHI, 1)[0], MUSHIMUSHI, 'g:mushimushi'), meaningOf(pick(ZOROZORO, 1)[0], ZOROZORO, 'g:zorozoro'), meaningOf(pick(GERAGERA, 1)[0], GERAGERA, 'g:geragera'), meaningOf(pick(POROPORO, 1)[0], POROPORO, 'g:poroporo'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Lin', 'f', 's_mushimushi_heya'], ['Mika', 'f', 's_waiwai_sawaida'], ['Lin', 'f', 's_geragera_terebi'], ['Mika', 'f', 's_hirihiri_kuchi']]),
+    HEAR,
     practise(buildLine('s_hirihiri_hiyake', HIRIHIRI, 'g:hirihiri')), buildLine('s_waiwai_tabeta', WAIWAI, 'g:waiwai'), buildLine('s_poroporo_namida', POROPORO, 'g:poroporo'),
     sayIt({ id: 's_hirihiri_kuchi', cue: 'At the curry shop, say your mouth is burning.', scene: 'curryshop', text: true, item: 'g:hirihiri' }),
     sayIt({ id: 's_zorozoro_hito', cue: 'On the riverbank, say people are streaming along.', scene: 'spotsaving', text: true, item: 'g:zorozoro' }),
@@ -13639,7 +13642,7 @@ function chapter476(n: number, base: string[]): Card[] {
   return [
     practise(about('r_taifuu_yoru', 'read', 'What hit the city?', 'A typhoon', ['An earthquake', 'Snow'])), about('r_taifuu_yoru', 'read', 'How did she walk in the wind?', 'Only just', ['Easily', 'Not at all']),
     about('r_taifuu_yoru', 'hear', 'What did she do when the umbrella flew?', 'Dodged it on reflex', ['Caught it', 'Ran home']),
-    dialogue('The storm.', [['Kenji', 'm', 's_karoujite_maniatta'], ['Mika', 'f', 's_tossani_kasa'], ['Kenji', 'm', 's_karoujite_kaze'], ['Mika', 'f', 's_tossani_yoketa']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J345, 1)[0]), recallLetter(pick(J345, 1)[0]), writeKana(pick(J345, 1)[0], 'free'),
       spell('amado', 'audio'), spell('hijoushoku', 'pic'), spell('hanareru_k', 'audio'),
@@ -13661,7 +13664,7 @@ function chapter477(n: number, base: string[]): Card[] {
   return [
     practise(about('r_lin_shiken', 'read', 'Who had an exam?', 'Lin', ['Kenji', 'Aya'])), about('r_lin_shiken', 'read', 'How did she study?', 'Single-mindedly every day', ['Only at weekends', 'Not at all']),
     about('r_lin_shiken', 'hear', 'What did she say the day before?', 'There’s no time left', ['It’s easy', 'Let’s go out']),
-    dialogue('Before the exam.', [['Lin', 'f', 's_hitasura_benkyou'], ['Mika', 'f', 's_mohaya_jikan'], ['Lin', 'f', 's_hitasura_matsu'], ['Mika', 'f', 's_mohaya_mukashi']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J346, 1)[0]), recallLetter(pick(J346, 1)[0]), writeKana(pick(J346, 1)[0], 'free'),
       spell('kakomon', 'audio'), spell('fusen', 'pic'), spell('tango_k', 'audio'),
@@ -13683,7 +13686,7 @@ function chapter478(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kenji_torihiki', 'read', 'Who spoke?', 'Mr Ishida', ['Kenji', 'Lin'])), about('r_kenji_torihiki', 'read', 'What did he think of the price?', 'A little high', ['Very cheap', 'Just right']),
     about('r_kenji_torihiki', 'hear', 'Whose opinion was it?', 'Strictly his own', ['The company’s', 'Kenji’s']),
-    dialogue('In the meeting.', [['Ishida', 'm', 's_isasaka_takai'], ['Kenji', 'm', 's_akumade_yotei'], ['Ishida', 'm', 's_akumade_kojin'], ['Kenji', 'm', 's_isasaka_odoroita']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J347, 1)[0]), recallLetter(pick(J347, 1)[0]), writeKana(pick(J347, 1)[0], 'free'),
       spell('mitsumori', 'audio'), spell('keiyakusho', 'pic'), spell('tantou_k', 'audio'),
@@ -13705,7 +13708,7 @@ function chapter479(n: number): Card[] {
     meaningOf(pick(KAROUJITE, 1)[0], KAROUJITE, 'g:karoujite'), meaningOf(pick(HITASURA, 1)[0], HITASURA, 'g:hitasura'), meaningOf(pick(ISASAKA, 1)[0], ISASAKA, 'g:isasaka'), meaningOf(pick(AKUMADE, 1)[0], AKUMADE, 'g:akumade'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Aya', 'f', 's_karoujite_maniatta'], ['Mika', 'f', 's_tossani_kasa'], ['Aya', 'f', 's_mohaya_mukashi'], ['Mika', 'f', 's_isasaka_tsukareta']]),
+    HEAR,
     practise(buildLine('s_tossani_kotoba', TOSSANI, 'g:tossani')), buildLine('s_hitasura_benkyou', HITASURA, 'g:hitasura'), buildLine('s_akumade_kojin', AKUMADE, 'g:akumade'),
     sayIt({ id: 's_karoujite_kaze', cue: 'Out in the typhoon, say you could barely walk in the wind.', scene: 'stormshutters', text: true, item: 'g:karoujite' }),
     sayIt({ id: 's_mohaya_jikan', cue: 'As Lin the night before the exam, say there’s no time left.', scene: 'stickynotes', text: true, item: 'g:mohaya' }),
@@ -13741,7 +13744,7 @@ function chapter480(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kenji_shoushin', 'read', 'What did Kenji become?', 'Team leader', ['Manager', 'A teacher'])), about('r_kenji_shoushin', 'read', 'How did he look when praised?', 'Quite pleased', ['Angry', 'Bored']),
     about('r_kenji_shoushin', 'hear', 'Is “Kenji can do it” a lie?', 'Not entirely', ['Yes, completely', 'Nobody said it']),
-    dialogue('The news.', [['Haruka', 'f', 's_manzara_kao'], ['Kenji', 'm', 's_anagachi_muri'], ['Haruka', 'f', 's_manzara_uso'], ['Kenji', 'm', 's_anagachi_machigai']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J348, 1)[0]), recallLetter(pick(J348, 1)[0]), writeKana(pick(J348, 1)[0], 'free'),
       spell('shoushin', 'audio'), spell('katagaki', 'pic'), spell('genzai_k', 'audio'),
@@ -13763,7 +13766,7 @@ function chapter481(n: number, base: string[]): Card[] {
   return [
     practise(about('r_atarashii_sumaho', 'read', 'What is new?', 'A phone', ['A car', 'A flat'])), about('r_atarashii_sumaho', 'read', 'What is there too much of?', 'Settings', ['Photos', 'Games']),
     about('r_atarashii_sumaho', 'hear', 'What did Kenji say?', 'Don’t press buttons at random', ['Buy another one', 'Turn it off']),
-    dialogue('The new phone.', [['Mika', 'f', 's_yatara_settei'], ['Kenji', 'm', 's_muyamini_osu'], ['Mika', 'f', 's_yatara_takai'], ['Kenji', 'm', 's_muyamini_shinjiru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J349, 1)[0]), recallLetter(pick(J349, 1)[0]), writeKana(pick(J349, 1)[0], 'free'),
       spell('pasuwaado', 'audio'), spell('juuden', 'pic'), spell('settei_k', 'audio'),
@@ -13785,7 +13788,7 @@ function chapter482(n: number, base: string[]): Card[] {
   return [
     practise(about('r_jidoukan', 'read', 'Where does she go on days off?', 'The children’s centre', ['The office', 'The gym'])), about('r_jidoukan', 'read', 'What does she read?', 'Picture books', ['The news', 'Comics']),
     about('r_jidoukan', 'hear', 'What is the best part?', 'The children’s smiles', ['The money', 'The coffee']),
-    dialogue('Saturday.', [['Lin', 'f', 's_moppara_terebi'], ['Mika', 'f', 's_shiite_aki'], ['Lin', 'f', 's_moppara_kiku'], ['Mika', 'f', 's_shiite_erabu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J350, 1)[0]), recallLetter(pick(J350, 1)[0]), writeKana(pick(J350, 1)[0], 'free'),
       spell('jidoukan', 'audio'), spell('ehon', 'pic'), spell('kodomo_k', 'audio'),
@@ -13807,7 +13810,7 @@ function chapter483(n: number): Card[] {
     meaningOf(pick(MANZARA, 1)[0], MANZARA, 'g:manzara'), meaningOf(pick(YATARA, 1)[0], YATARA, 'g:yatara'), meaningOf(pick(MOPPARA, 1)[0], MOPPARA, 'g:moppara'), meaningOf(pick(SHIITE, 1)[0], SHIITE, 'g:shiite'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Aya', 'f', 's_manzara_warukunai'], ['Mika', 'f', 's_yatara_settei'], ['Aya', 'f', 's_moppara_terebi'], ['Mika', 'f', 's_shiite_aki']]),
+    HEAR,
     practise(buildLine('s_anagachi_machigai', ANAGACHI, 'g:anagachi')), buildLine('s_muyamini_osu', MUYAMINI, 'g:muyamini'), buildLine('s_moppara_jitensha', MOPPARA, 'g:moppara'),
     sayIt({ id: 's_manzara_kao', cue: 'About Kenji at his promotion, say he looked rather pleased.', scene: 'promotionspeech', text: true, item: 'g:manzara' }),
     sayIt({ id: 's_yatara_settei', cue: 'With the new phone, say there are way too many settings.', scene: 'phonesettings', text: true, item: 'g:yatara' }),
@@ -13843,7 +13846,7 @@ function chapter484(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kenji_diet', 'read', 'Who was away?', 'Mika', ['Kenji', 'Aya'])), about('r_kenji_diet', 'read', 'What did Kenji eat?', 'Snacks', ['Salad', 'Soup']),
     about('r_kenji_diet', 'hear', 'How was Kenji the next day?', 'Suspiciously kind', ['Angry', 'Sick']),
-    dialogue('The diet.', [['Mika', 'f', 's_iyani_hayai'], ['Kenji', 'm', 's_iikotoni_rusu'], ['Mika', 'f', 's_iyani_yasashii'], ['Kenji', 'm', 's_iikotoni_yasumi']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J351, 1)[0]), recallLetter(pick(J351, 1)[0]), writeKana(pick(J351, 1)[0], 'free'),
       spell('puroteiin', 'audio'), spell('manpokei', 'pic'), spell('kouka_k', 'audio'),
@@ -13865,7 +13868,7 @@ function chapter485(n: number, base: string[]): Card[] {
   return [
     practise(about('r_ryouri_shippai', 'read', 'Why didn’t she listen?', 'She knew a little', ['She was tired', 'She was late'])), about('r_ryouri_shippai', 'read', 'How many dishes failed?', 'Every one', ['Just one', 'None']),
     about('r_ryouri_shippai', 'hear', 'Whose talk did she ignore?', 'The teacher’s', ['Kenji’s', 'Lin’s']),
-    dialogue('In the class.', [['Aya', 'f', 's_namaji_tetsudau'], ['Mika', 'f', 's_kotogotoku_shippai'], ['Aya', 'f', 's_namaji_shitte'], ['Mika', 'f', 's_kotogotoku_hazureta']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J352, 1)[0]), recallLetter(pick(J352, 1)[0]), writeKana(pick(J352, 1)[0], 'free'),
       spell('ryourikyoushitsu', 'audio'), spell('shiokagen', 'pic'), spell('zairyou_k', 'audio'),
@@ -13887,7 +13890,7 @@ function chapter486(n: number, base: string[]): Card[] {
   return [
     practise(about('r_hayashi_kougi', 'read', 'Whose lecture was it?', 'Professor Hayashi’s', ['Mr Ishida’s', 'Ms Tanaka’s'])), about('r_hayashi_kougi', 'read', 'Is it worth hearing?', 'Yes', ['No', 'Only the end']),
     about('r_hayashi_kougi', 'hear', 'Cutting rubbish helps protect…', 'The planet', ['Your wallet', 'The office']),
-    dialogue('After the lecture.', [['Lin', 'f', 's_ataisuru_kiku'], ['Mika', 'f', 's_hiitewa_chikyuu'], ['Lin', 'f', 's_ataisuru_sonkei'], ['Mika', 'f', 's_hiitewa_kenkou']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J353, 1)[0]), recallLetter(pick(J353, 1)[0]), writeKana(pick(J353, 1)[0], 'free'),
       spell('kougi', 'audio'), spell('rejume', 'pic'), spell('chishiki_k', 'audio'),
@@ -13909,7 +13912,7 @@ function chapter487(n: number): Card[] {
     meaningOf(pick(IYANI, 1)[0], IYANI, 'g:iyani'), meaningOf(pick(NAMAJI, 1)[0], NAMAJI, 'g:namaji'), meaningOf(pick(ATAISURU, 1)[0], ATAISURU, 'g:ataisuru'), meaningOf(pick(HIITEWA, 1)[0], HIITEWA, 'g:hiitewa'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Lin', 'f', 's_iyani_samui'], ['Mika', 'f', 's_kotogotoku_shippai'], ['Lin', 'f', 's_ataisuru_yomu'], ['Mika', 'f', 's_iikotoni_yasumi']]),
+    HEAR,
     practise(buildLine('s_iikotoni_rusu', IIKOTONI, 'g:iikotoni')), buildLine('s_kotogotoku_hazureta', KOTOGOTOKU, 'g:kotogotoku'), buildLine('s_hiitewa_kenkou', HIITEWA, 'g:hiitewa'),
     sayIt({ id: 's_iyani_hayai', cue: 'Seeing Kenji up at six with a shaker, say he’s oddly early.', scene: 'proteinshake', text: true, item: 'g:iyani' }),
     sayIt({ id: 's_namaji_shitte', cue: 'Holding a burnt pan, say you failed because you knew a little.', scene: 'cookingclass', text: true, item: 'g:namaji' }),
@@ -13945,7 +13948,7 @@ function chapter488(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kyuushuu', 'read', 'Where did they go?', 'A hot spring in Kyushu', ['A beach in Okinawa', 'A ski resort'])), about('r_kyuushuu', 'read', 'What did Aya say?', 'That must feel wonderful', ['Come home soon', 'It’s too far']),
     about('r_kyuushuu', 'hear', 'How did Mika feel?', 'Truly glad she came', ['Bored', 'Homesick']),
-    dialogue('At the hot spring.', [['Kenji', 'm', 's_tsukuzuku_nihon'], ['Mika', 'f', 's_sazo_kimochiii'], ['Kenji', 'm', 's_sazo_samui'], ['Mika', 'f', 's_tsukuzuku_shiawase']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J354, 1)[0]), recallLetter(pick(J354, 1)[0]), writeKana(pick(J354, 1)[0], 'free'),
       spell('jigokumeguri', 'audio'), spell('onsentamago', 'pic'), spell('kyuushuu_k', 'audio'),
@@ -13967,7 +13970,7 @@ function chapter489(n: number, base: string[]): Card[] {
   return [
     practise(about('r_saifu_nakushita', 'read', 'What did Kenji lose?', 'His wallet', ['His phone', 'His bag'])), about('r_saifu_nakushita', 'read', 'Where was he?', 'Getting out of a taxi', ['On a plane', 'At the inn']),
     about('r_saifu_nakushita', 'hear', 'When did he phone the company?', 'Right away', ['The next day', 'Never']),
-    dialogue('Outside the airport.', [['Kenji', 'm', 's_douride_nai'], ['Mika', 'f', 's_sukasazu_denwa'], ['Kenji', 'm', 's_douride_shizuka'], ['Mika', 'f', 's_sukasazu_kotaeta']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J355, 1)[0]), recallLetter(pick(J355, 1)[0]), writeKana(pick(J355, 1)[0], 'free'),
       spell('wasuremono', 'audio'), spell('ryoushuusho', 'pic'), spell('hokan_k', 'audio'),
@@ -13989,7 +13992,7 @@ function chapter490(n: number, base: string[]): Card[] {
   return [
     practise(about('r_bounenkai', 'read', 'What was Kenji made?', 'Party organiser', ['Manager', 'Bingo winner'])), about('r_bounenkai', 'read', 'Can he do it alone?', 'No, utterly impossible', ['Yes, easily', 'He hasn’t tried']),
     about('r_bounenkai', 'hear', 'What did he ask?', 'Why me in the first place?', ['Where is the hotel?', 'Who won?']),
-    dialogue('Planning the party.', [['Kenji', 'm', 's_toutei_muri'], ['Haruka', 'f', 's_somosomo_riyuu'], ['Kenji', 'm', 's_somosomo_naze'], ['Haruka', 'f', 's_toutei_maniawanai']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J356, 1)[0]), recallLetter(pick(J356, 1)[0]), writeKana(pick(J356, 1)[0], 'free'),
       spell('bingo', 'audio'), spell('keihin', 'pic'), spell('kaisai_k', 'audio'),
@@ -14011,7 +14014,7 @@ function chapter491(n: number): Card[] {
     meaningOf(pick(SAZO, 1)[0], SAZO, 'g:sazo'), meaningOf(pick(SUKASAZU, 1)[0], SUKASAZU, 'g:sukasazu'), meaningOf(pick(TOUTEI, 1)[0], TOUTEI, 'g:toutei'), meaningOf(pick(SOMOSOMO, 1)[0], SOMOSOMO, 'g:somosomo'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Aya', 'f', 's_sazo_tsukareta'], ['Mika', 'f', 's_tsukuzuku_shiawase'], ['Aya', 'f', 's_douride_shizuka'], ['Mika', 'f', 's_toutei_shinjirarenai']]),
+    HEAR,
     practise(buildLine('s_tsukuzuku_nihon', TSUKUZUKU, 'g:tsukuzuku')), buildLine('s_douride_nai', DOURIDE, 'g:douride'), buildLine('s_somosomo_riyuu', SOMOSOMO, 'g:somosomo'),
     sayIt({ id: 's_sazo_kimochiii', cue: 'Seeing Mika’s hot-spring photo, say that must feel wonderful.', scene: 'hellspool', text: true, item: 'g:sazo' }),
     sayIt({ id: 's_sukasazu_denwa', cue: 'As Mika, say you phoned the taxi company right away.', scene: 'receiptcall', text: true, item: 'g:sukasazu' }),
@@ -14047,7 +14050,7 @@ function chapter492(n: number, base: string[]): Card[] {
   return [
     practise(about('r_mika_jikka', 'read', 'Where did they go at New Year?', 'Mika’s parents’ house', ['A hotel', 'Kyushu'])), about('r_mika_jikka', 'read', 'What did Kenji do?', 'Greeted them properly again', ['Slept all day', 'Cooked']),
     about('r_mika_jikka', 'hear', 'What did Mika’s mother say?', 'Please take care of yourselves', ['Come back tomorrow', 'Eat more']),
-    dialogue('At the door.', [['Kenji', 'm', 's_aratamete_aisatsu'], ['Yoko', 'f', 's_kureguremo_yoroshiku'], ['Kenji', 'm', 's_aratamete_kansha'], ['Yoko', 'f', 's_kureguremo_karada']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J357, 1)[0]), recallLetter(pick(J357, 1)[0]), writeKana(pick(J357, 1)[0], 'free'),
       spell('osechi', 'audio'), spell('otoshidama', 'pic'), spell('mukaeru_k', 'audio'),
@@ -14069,7 +14072,7 @@ function chapter493(n: number, base: string[]): Card[] {
   return [
     practise(about('r_lin_kekka', 'read', 'What came for Lin?', 'A letter', ['A parcel', 'A phone call'])), about('r_lin_kekka', 'read', 'Did she pass?', 'Yes, sure enough', ['No', 'It doesn’t say']),
     about('r_lin_kekka', 'hear', 'What did Mika ask?', 'Could it be you passed?', ['Are you hungry?', 'Where is it?']),
-    dialogue('The envelope.', [['Mika', 'f', 's_hyottoshite_goukaku'], ['Lin', 'f', 's_hatashite_kekka'], ['Mika', 'f', 's_hatashite_sono'], ['Lin', 'f', 's_hyottoshite_ame']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J358, 1)[0]), recallLetter(pick(J358, 1)[0]), writeKana(pick(J358, 1)[0], 'free'),
       spell('goukakutsuuchi', 'audio'), spell('ninteisho', 'pic'), spell('doryoku_k', 'audio'),
@@ -14091,7 +14094,7 @@ function chapter494(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kenji_kettei', 'read', 'Whose plan did Kenji choose?', 'The youngest member’s', ['Mr Ishida’s', 'His own'])), about('r_kenji_kettei', 'read', 'Did he choose it by chance?', 'No, deliberately', ['Yes', 'By vote']),
     about('r_kenji_kettei', 'hear', 'What happened to the team?', 'Motivation rose by itself', ['They quit', 'They argued']),
-    dialogue('After the meeting.', [['Haruka', 'f', 's_aete_kiku'], ['Kenji', 'm', 's_aete_erabu'], ['Haruka', 'f', 's_onozuto_yaruki'], ['Kenji', 'm', 's_onozuto_kotae']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J359, 1)[0]), recallLetter(pick(J359, 1)[0]), writeKana(pick(J359, 1)[0], 'free'),
       spell('tasuuketsu', 'audio'), spell('hakushi', 'pic'), spell('kakudai_k', 'audio'),
@@ -14113,7 +14116,7 @@ function chapter495(n: number): Card[] {
     meaningOf(pick(ARATAMETE, 1)[0], ARATAMETE, 'g:aratamete'), meaningOf(pick(HYOTTOSHITE, 1)[0], HYOTTOSHITE, 'g:hyottoshite'), meaningOf(pick(AETE, 1)[0], AETE, 'g:aete'), meaningOf(pick(ONOZUTO, 1)[0], ONOZUTO, 'g:onozuto'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Aya', 'f', 's_hyottoshite_ano'], ['Mika', 'f', 's_aratamete_kizuita'], ['Aya', 'f', 's_kureguremo_yoroshiku'], ['Mika', 'f', 's_onozuto_hito']]),
+    HEAR,
     practise(buildLine('s_kureguremo_karada', KUREGUREMO, 'g:kureguremo')), buildLine('s_hatashite_sono', HATASHITE, 'g:hatashite'), buildLine('s_aete_hitori', AETE, 'g:aete'),
     sayIt({ id: 's_aratamete_aisatsu', cue: 'As Kenji at Mika’s parents’ door, say you’ll greet them properly.', scene: 'osechibox', text: true, item: 'g:aratamete' }),
     sayIt({ id: 's_hyottoshite_goukaku', cue: 'Seeing Lin smile at the letter, ask if she passed.', scene: 'resultletter', text: true, item: 'g:hyottoshite' }),
@@ -14149,7 +14152,7 @@ function chapter496(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shinnyuushain', 'read', 'Who joined Kenji’s team?', 'A new recruit', ['Mr Ishida', 'Lin'])), about('r_shinnyuushain', 'read', 'When did Kenji prepare the materials?', 'In advance', ['Afterwards', 'Never']),
     about('r_shinnyuushain', 'hear', 'When should problems be reported?', 'At once', ['At the end of the year', 'Never']),
-    dialogue('First day.', [['Kenji', 'm', 's_arakajime_junbi'], ['Haruka', 'f', 's_tadachini_kaishi'], ['Kenji', 'm', 's_tadachini_houkoku'], ['Haruka', 'f', 's_arakajime_renraku']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J360, 1)[0]), recallLetter(pick(J360, 1)[0]), writeKana(pick(J360, 1)[0], 'free'),
       spell('shinnyuushain', 'audio'), spell('kenshuu', 'pic'), spell('junban_k', 'audio'),
@@ -14171,7 +14174,7 @@ function chapter497(n: number, base: string[]): Card[] {
   return [
     practise(about('r_menkyo', 'read', 'Where does Mika go?', 'Driving school', ['A cooking class', 'The gym'])), about('r_menkyo', 'read', 'What does the teacher keep saying?', 'Slowly', ['Faster', 'Turn left']),
     about('r_menkyo', 'hear', 'What side fact do we learn?', 'Kenji has no licence', ['Mika has a car', 'Lin can drive']),
-    dialogue('After the lesson.', [['Mika', 'f', 's_shikirini_iu'], ['Kenji', 'm', 's_chinamini_nedan'], ['Mika', 'f', 's_chinamini_kenji'], ['Kenji', 'm', 's_shikirini_homeru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J361, 1)[0]), recallLetter(pick(J361, 1)[0]), writeKana(pick(J361, 1)[0], 'free'),
       spell('kyoushuujo', 'audio'), spell('karimenkyo', 'pic'), spell('kinshi_k', 'audio'),
@@ -14193,7 +14196,7 @@ function chapter498(n: number, base: string[]): Card[] {
   return [
     practise(about('r_fumi_tokyo', 'read', 'Who came to Tokyo?', 'Grandma Fumi', ['Yuta', 'Mr Sato'])), about('r_fumi_tokyo', 'read', 'How long has the shop gone on?', 'A hundred years', ['Ten years', 'A thousand years']),
     about('r_fumi_tokyo', 'hear', 'How did Fumi describe it?', '“Only” a hundred years', ['A long time', 'Too short']),
-    dialogue('At the table.', [['Fumi', 'f', 's_takaga_hyakunen'], ['Kenji', 'm', 's_izure_dochira'], ['Fumi', 'f', 's_izure_oosaka'], ['Kenji', 'm', 's_takaga_shiken']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J362, 1)[0]), recallLetter(pick(J362, 1)[0]), writeKana(pick(J362, 1)[0], 'free'),
       spell('tenugui', 'audio'), spell('jizake', 'pic'), spell('sougyou_k', 'audio'),
@@ -14215,7 +14218,7 @@ function chapter499(n: number): Card[] {
     meaningOf(pick(ARAKAJIME, 1)[0], ARAKAJIME, 'g:arakajime'), meaningOf(pick(SHIKIRINI, 1)[0], SHIKIRINI, 'g:shikirini'), meaningOf(pick(IZURE, 1)[0], IZURE, 'g:izure'), meaningOf(pick(TAKAGA, 1)[0], TAKAGA, 'g:takaga'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Lin', 'f', 's_chinamini_watashi'], ['Mika', 'f', 's_shikirini_iu'], ['Lin', 'f', 's_izure_wakaru'], ['Mika', 'f', 's_takaga_shiken']]),
+    HEAR,
     practise(buildLine('s_arakajime_yoyaku', ARAKAJIME, 'g:arakajime')), buildLine('s_tadachini_kaishi', TADACHINI, 'g:tadachini'), buildLine('s_izure_mata', IZURE, 'g:izure'),
     sayIt({ id: 's_arakajime_junbi', cue: 'As Kenji on the recruit’s first day, say you prepared it in advance.', scene: 'newrecruit', text: true, item: 'g:arakajime' }),
     sayIt({ id: 's_chinamini_kenji', cue: 'At driving school, add that Kenji has no licence.', scene: 'drivingschool', text: true, item: 'g:chinamini' }),
@@ -14251,7 +14254,7 @@ function chapter500(n: number, base: string[]): Card[] {
   return [
     practise(about('r_hajimete_unten', 'read', 'Who drove?', 'Mika', ['Kenji', 'Lin'])), about('r_hajimete_unten', 'read', 'What did she keep saying?', 'We’ll be there soon', ['Let’s go home', 'I’m hungry']),
     about('r_hajimete_unten', 'hear', 'What did she never dream would happen?', 'Getting lost', ['Rain', 'A flat tyre']),
-    dialogue('In the car.', [['Mika', 'f', 's_jikini_tsuku'], ['Kenji', 'm', 's_yomoya_mayou'], ['Mika', 'f', 's_jikini_nareru'], ['Kenji', 'm', 's_yomoya_wasureta']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J363, 1)[0]), recallLetter(pick(J363, 1)[0]), writeKana(pick(J363, 1)[0], 'free'),
       spell('nabi', 'audio'), spell('saabisueria', 'pic'), spell('tochuu_k', 'audio'),
@@ -14273,7 +14276,7 @@ function chapter501(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kenji_kami', 'read', 'What did Kenji do?', 'Cut his hair short', ['Dyed his hair', 'Bought a car'])), about('r_kenji_kami', 'read', 'What did Aya say?', 'It doesn’t suit you', ['It’s perfect', 'Nothing']),
     about('r_kenji_kami', 'hear', 'What is Kenji wearing now?', 'A hat', ['Glasses', 'A scarf']),
-    dialogue('After the barber.', [['Aya', 'f', 's_zubari_iu'], ['Kenji', 'm', 's_genni_umaku'], ['Aya', 'f', 's_genni_kenji'], ['Kenji', 'm', 's_zubari_kiku']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J364, 1)[0]), recallLetter(pick(J364, 1)[0]), writeKana(pick(J364, 1)[0], 'free'),
       spell('maegami', 'audio'), spell('kariage', 'pic'), spell('kezuru_k', 'audio'),
@@ -14295,7 +14298,7 @@ function chapter502(n: number, base: string[]): Card[] {
   return [
     practise(about('r_lin_tenshoku', 'read', 'Where is the company?', 'Osaka', ['Tokyo', 'Kyushu'])), about('r_lin_tenshoku', 'read', 'What will Lin do for now?', 'Stay in her job', ['Move at once', 'Quit']),
     about('r_lin_tenshoku', 'hear', 'Might she go to Osaka?', 'Possibly', ['Never', 'Tomorrow']),
-    dialogue('The big news.', [['Lin', 'f', 's_sashiatari_shigoto'], ['Mika', 'f', 's_kotoniyoruto_kare'], ['Lin', 'f', 's_kotoniyoruto_oosaka'], ['Mika', 'f', 's_sashiatari_mondai']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J365, 1)[0]), recallLetter(pick(J365, 1)[0]), writeKana(pick(J365, 1)[0], 'free'),
       spell('tenshoku', 'audio'), spell('hikitsugi', 'pic'), spell('shourai_k', 'audio'),
@@ -14317,7 +14320,7 @@ function chapter503(n: number): Card[] {
     meaningOf(pick(JIKINI, 1)[0], JIKINI, 'g:jikini'), meaningOf(pick(ZUBARI, 1)[0], ZUBARI, 'g:zubari'), meaningOf(pick(SASHIATARI, 1)[0], SASHIATARI, 'g:sashiatari'), meaningOf(pick(KOTONIYORUTO, 1)[0], KOTONIYORUTO, 'g:kotoniyoruto'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Aya', 'f', 's_yomoya_kare'], ['Mika', 'f', 's_jikini_haru'], ['Aya', 'f', 's_zubari_kiku'], ['Mika', 'f', 's_kotoniyoruto_oosaka']]),
+    HEAR,
     practise(buildLine('s_yomoya_mayou', YOMOYA, 'g:yomoya')), buildLine('s_genni_umaku', GENNI, 'g:genni'), buildLine('s_sashiatari_kore', SASHIATARI, 'g:sashiatari'),
     sayIt({ id: 's_jikini_tsuku', cue: 'Driving Kenji to the sea, say you’ll be there soon.', scene: 'firstdrive', text: true, item: 'g:jikini' }),
     sayIt({ id: 's_zubari_iu', cue: 'As Aya, tell Kenji bluntly the haircut doesn’t suit him.', scene: 'mirrorcheck', text: true, item: 'g:zubari' }),
@@ -14353,7 +14356,7 @@ function chapter504(n: number, base: string[]): Card[] {
   return [
     practise(about('r_lin_kettei', 'read', 'Where is Lin going?', 'Osaka', ['Taiwan', 'Kyushu'])), about('r_lin_kettei', 'read', 'Does she have regrets?', 'None at all', ['A few', 'Many']),
     about('r_lin_kettei', 'hear', 'What is tiring?', 'Moving house', ['Her job', 'The train']),
-    dialogue('Packing up.', [['Lin', 'f', 's_tokaku_tsukare'], ['Mika', 'f', 's_nanra_mondai'], ['Lin', 'f', 's_nanra_koukai'], ['Mika', 'f', 's_tokaku_wasure']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J366, 1)[0]), recallLetter(pick(J366, 1)[0]), writeKana(pick(J366, 1)[0], 'free'),
       spell('kaiyaku', 'audio'), spell('shinkyo', 'pic'), spell('kibishii_k', 'audio'),
@@ -14375,7 +14378,7 @@ function chapter505(n: number, base: string[]): Card[] {
   return [
     practise(about('r_hokkaido_hikouki', 'read', 'Where did they fly?', 'Hokkaido', ['Okinawa', 'Osaka'])), about('r_hokkaido_hikouki', 'read', 'What did Kenji say?', 'It’s awfully bumpy', ['It’s too cold', 'I’m hungry']),
     about('r_hokkaido_hikouki', 'hear', 'What shone straight in?', 'The sun', ['A light', 'The moon']),
-    dialogue('On the plane.', [['Kenji', 'm', 's_yakeni_yureru'], ['Mika', 'f', 's_moroni_mieru'], ['Kenji', 'm', 's_yakeni_shizuka'], ['Mika', 'f', 's_moroni_ataru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J367, 1)[0]), recallLetter(pick(J367, 1)[0]), writeKana(pick(J367, 1)[0], 'free'),
       spell('ririku', 'audio'), spell('kinaishoku', 'pic'), spell('koukuu_k', 'audio'),
@@ -14397,7 +14400,7 @@ function chapter506(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kenji_kouen', 'read', 'Who gave a talk?', 'Kenji', ['Mr Ishida', 'Mika'])), about('r_kenji_kouen', 'read', 'What did Mr Ishida say?', 'Ask anything at all', ['Be quiet', 'Thank you']),
     about('r_kenji_kouen', 'hear', 'What did Kenji keep quiet about?', 'Dropping his cue cards', ['Being late', 'Forgetting his bento']),
-    dialogue('After the talk.', [['Ishida', 'm', 's_nannari_kiite'], ['Kenji', 'm', 's_zunioku_iwazu'], ['Ishida', 'm', 's_zunioku_kikazu'], ['Kenji', 'm', 's_nannari_tsukatte']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J368, 1)[0]), recallLetter(pick(J368, 1)[0]), writeKana(pick(J368, 1)[0], 'free'),
       spell('toudan', 'audio'), spell('kanpe', 'pic'), spell('kouen_k', 'audio'),
@@ -14419,7 +14422,7 @@ function chapter507(n: number): Card[] {
     meaningOf(pick(NANRA, 1)[0], NANRA, 'g:nanra'), meaningOf(pick(YAKENI, 1)[0], YAKENI, 'g:yakeni'), meaningOf(pick(NANNARI, 1)[0], NANNARI, 'g:nannari'), meaningOf(pick(ZUNIOKU, 1)[0], ZUNIOKU, 'g:zunioku'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Mika', 'f', 's_yakeni_shizuka'], ['Lin', 'f', 's_tokaku_tsukare'], ['Mika', 'f', 's_zunioku_iwazu'], ['Lin', 'f', 's_nanra_koukai']]),
+    HEAR,
     practise(buildLine('s_tokaku_wasure', TOKAKU, 'g:tokaku')), buildLine('s_moroni_ataru', MORONI, 'g:moroni'), buildLine('s_nannari_kiite', NANNARI, 'g:nannari'),
     sayIt({ id: 's_nanra_koukai', cue: 'As Lin, say you have no regrets at all.', scene: 'lindecides', text: true, item: 'g:nanra' }),
     sayIt({ id: 's_yakeni_yureru', cue: 'As Kenji on the plane, say it’s awfully bumpy today.', scene: 'takeoffseat', text: true, item: 'g:yakeni' }),
@@ -14455,7 +14458,7 @@ function chapter508(n: number, base: string[]): Card[] {
   return [
     practise(about('r_lin_osaka', 'read', 'Where does Lin live now?', 'Osaka', ['Tokyo', 'Kyoto'])), about('r_lin_osaka', 'read', 'Who is like her Osaka grandma?', 'Fumi', ['Yōko', 'Mrs Tanaka']),
     about('r_lin_osaka', 'hear', 'What is especially good?', 'The food', ['The weather', 'The trains']),
-    dialogue('Sunday lunch.', [['Fumi', 'f', 's_iwaba_ie'], ['Lin', 'f', 's_toriwake_tabemono'], ['Fumi', 'f', 's_toriwake_kotoshi'], ['Lin', 'f', 's_iwaba_obaachan']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J369, 1)[0]), recallLetter(pick(J369, 1)[0]), writeKana(pick(J369, 1)[0], 'free'),
       spell('kansaiben', 'audio'), spell('tsukkomi', 'pic'), spell('ataeru_k', 'audio'),
@@ -14477,7 +14480,7 @@ function chapter509(n: number, base: string[]): Card[] {
   return [
     practise(about('r_tokei_sagashi', 'read', 'What did Mika lose?', 'Her watch', ['Her keys', 'Her phone'])), about('r_tokei_sagashi', 'read', 'How did she search?', 'Every corner', ['Only the kitchen', 'Not at all']),
     about('r_tokei_sagashi', 'hear', 'What did Kenji open?', 'The washing machine', ['The fridge', 'The door']),
-    dialogue('The search.', [['Mika', 'f', 's_kumanaku_sagashita'], ['Kenji', 'm', 's_kumanaku_shiraberu'], ['Mika', 'f', 's_omomuroni_akeru'], ['Kenji', 'm', 's_omomuroni_tatsu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J370, 1)[0]), recallLetter(pick(J370, 1)[0]), writeKana(pick(J370, 1)[0], 'free'),
       spell('udedokei', 'audio'), spell('sentakuki', 'pic'), spell('sagasu_k', 'audio'),
@@ -14499,7 +14502,7 @@ function chapter510(n: number, base: string[]): Card[] {
   return [
     practise(about('r_aya_suiei', 'read', 'What is Aya entering?', 'A swimming race', ['A marathon', 'A quiz'])), about('r_aya_suiei', 'read', 'What does the result depend on?', 'Practice', ['Luck', 'The weather']),
     about('r_aya_suiei', 'hear', 'What does she make a point of?', 'Going to bed early', ['Eating a lot', 'Running']),
-    dialogue('Before the race.', [['Aya', 'f', 's_nikakatte_renshuu'], ['Mika', 'f', 's_tsutomete_egao'], ['Aya', 'f', 's_tsutomete_hayaku'], ['Mika', 'f', 's_nikakatte_kimi']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J371, 1)[0]), recallLetter(pick(J371, 1)[0]), writeKana(pick(J371, 1)[0], 'free'),
       spell('suieitaikai', 'audio'), spell('googuru', 'pic'), spell('jouken_k', 'audio'),
@@ -14521,7 +14524,7 @@ function chapter511(n: number): Card[] {
     meaningOf(pick(IWABA, 1)[0], IWABA, 'g:iwaba'), meaningOf(pick(KUMANAKU, 1)[0], KUMANAKU, 'g:kumanaku'), meaningOf(pick(NIKAKATTE, 1)[0], NIKAKATTE, 'g:nikakatteiru'), meaningOf(pick(TSUTOMETE, 1)[0], TSUTOMETE, 'g:tsutomete'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Aya', 'f', 's_tsutomete_egao'], ['Mika', 'f', 's_kumanaku_sagashita'], ['Aya', 'f', 's_toriwake_kotoshi'], ['Mika', 'f', 's_iwaba_ie']]),
+    HEAR,
     practise(buildLine('s_toriwake_kodomo', TORIWAKE, 'g:toriwake')), buildLine('s_omomuroni_akeru', OMOMURONI, 'g:omomuroni'), buildLine('s_nikakatte_yaruki', NIKAKATTE, 'g:nikakatteiru'),
     sayIt({ id: 's_iwaba_obaachan', cue: 'As Lin, say Fumi is, so to speak, your Osaka grandma.', scene: 'linosaka', text: true, item: 'g:iwaba' }),
     sayIt({ id: 's_kumanaku_sagashita', cue: 'As Mika, say you searched every corner of the room.', scene: 'watchsearch', text: true, item: 'g:kumanaku' }),
@@ -14557,7 +14560,7 @@ function chapter512(n: number, base: string[]): Card[] {
   return [
     practise(about('r_obon', 'read', 'Where did they go for Obon?', 'Osaka', ['Kyushu', 'Hokkaido'])), about('r_obon', 'read', 'How did Fumi tell the stories?', 'With exaggeration', ['Very quietly', 'Not at all']),
     about('r_obon', 'hear', 'What does Fumi say about the house?', 'It’s old', ['It’s new', 'It’s big']),
-    dialogue('At Fumi’s.', [['Fumi', 'f', 's_nanibun_furui'], ['Mika', 'f', 's_kotosara_oogesa'], ['Fumi', 'f', 's_kotosara_kinishinai'], ['Mika', 'f', 's_nanibun_isogashii']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J372, 1)[0]), recallLetter(pick(J372, 1)[0]), writeKana(pick(J372, 1)[0], 'free'),
       spell('ohaka', 'audio'), spell('senkou', 'pic'), spell('dentou_k', 'audio'),
@@ -14579,7 +14582,7 @@ function chapter513(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kenji_koushou', 'read', 'Who did Kenji talk to?', 'A client', ['Mika', 'Lin'])), about('r_kenji_koushou', 'read', 'How long is the contract valid?', 'One year', ['One month', 'Ten years']),
     about('r_kenji_koushou', 'hear', 'What was the chance of a discount?', 'As good as zero', ['Very high', 'Fifty-fifty']),
-    dialogue('The meeting.', [['Kenji', 'm', 's_monotosuru_yuukou'], ['Ishida', 'm', 's_kagirinaku_kuro'], ['Kenji', 'm', 's_kagirinaku_zero'], ['Ishida', 'm', 's_monotosuru_doui']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J373, 1)[0]), recallLetter(pick(J373, 1)[0]), writeKana(pick(J373, 1)[0], 'free'),
       spell('nebiki', 'audio'), spell('shomei', 'pic'), spell('koushou_k', 'audio'),
@@ -14601,7 +14604,7 @@ function chapter514(n: number, base: string[]): Card[] {
   return [
     practise(about('r_yoko_fukugyou', 'read', 'What does Yōko sell?', 'Pickles', ['Cakes', 'Clothes'])), about('r_yoko_fukugyou', 'read', 'What does she promise?', 'They’re delicious', ['They’re cheap', 'They’re fast']),
     about('r_yoko_fukugyou', 'hear', 'What does she tend to do?', 'Make too much', ['Forget to post', 'Sleep late']),
-    dialogue('In the kitchen.', [['Yōko', 'f', 's_ukeai_oishii'], ['Mika', 'f', 's_tomosureba_tsukuri'], ['Yōko', 'f', 's_ukeai_yorokobu'], ['Mika', 'f', 's_tomosureba_nedan']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J374, 1)[0]), recallLetter(pick(J374, 1)[0]), writeKana(pick(J374, 1)[0], 'free'),
       spell('tsukemono', 'audio'), spell('hassou', 'pic'), spell('shimei_k', 'audio'),
@@ -14623,7 +14626,7 @@ function chapter515(n: number): Card[] {
     meaningOf(pick(KOTOSARA, 1)[0], KOTOSARA, 'g:kotosara'), meaningOf(pick(MONOTOSURU, 1)[0], MONOTOSURU, 'g:monotosuru'), meaningOf(pick(UKEAI, 1)[0], UKEAI, 'g:kotoukeai'), meaningOf(pick(TOMOSUREBA, 1)[0], TOMOSUREBA, 'g:tomosureba'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Yōko', 'f', 's_nanibun_isogashii'], ['Mika', 'f', 's_kagirinaku_yasashii'], ['Yōko', 'f', 's_ukeai_ninki'], ['Mika', 'f', 's_kotosara_kirei']]),
+    HEAR,
     practise(buildLine('s_nanibun_furui', NANIBUN, 'g:nanibun')), buildLine('s_kagirinaku_zero', KAGIRINAKU, 'g:kagirinaku'), buildLine('s_tomosureba_tsukuri', TOMOSUREBA, 'g:tomosureba'),
     sayIt({ id: 's_kotosara_oogesa', cue: 'About Grandma, say she deliberately makes stories sound bigger.', scene: 'oldphoto', text: true, item: 'g:kotosara' }),
     sayIt({ id: 's_monotosuru_yuukou', cue: 'As Kenji, read out that the contract shall be valid for one year.', scene: 'kenjideal', text: true, item: 'g:monotosuru' }),
@@ -14659,7 +14662,7 @@ function chapter516(n: number, base: string[]): Card[] {
   return [
     practise(about('r_sato_aki', 'read', 'How has the weather changed?', 'Noticeably cooler', ['Much hotter', 'Rainier'])), about('r_sato_aki', 'read', 'Who turned up?', 'Mr Sato', ['Lin', 'Ryō']),
     about('r_sato_aki', 'hear', 'What did he bring?', 'Chestnuts', ['Flowers', 'Bread']),
-    dialogue('At the door.', [['Mika', 'f', 's_hyokkori_kita'], ['Mr Sato', 'm', 's_mekkiri_suzushii'], ['Mika', 'f', 's_mekkiri_mienaku'], ['Mr Sato', 'm', 's_hyokkori_atta']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J375, 1)[0]), recallLetter(pick(J375, 1)[0]), writeKana(pick(J375, 1)[0], 'free'),
       spell('kurigohan', 'audio'), spell('koromogae', 'pic'), spell('giri_k', 'audio'),
@@ -14681,7 +14684,7 @@ function chapter517(n: number, base: string[]): Card[] {
   return [
     practise(about('r_yuta_itazura', 'read', 'Who played a prank?', 'Yuta', ['Mika', 'Aya'])), about('r_yuta_itazura', 'read', 'Did Kenji fall for it?', 'Completely', ['Not at all', 'A little']),
     about('r_yuta_itazura', 'hear', 'What did Kenji nearly drop?', 'The cake', ['His phone', 'A plate']),
-    dialogue('The prank.', [['Kenji', 'm', 's_manmato_hikkakatta'], ['Mika', 'f', 's_manmato_damasareta'], ['Kenji', 'm', 's_awaya_otosu'], ['Mika', 'f', 's_awaya_jiko']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J376, 1)[0]), recallLetter(pick(J376, 1)[0]), writeKana(pick(J376, 1)[0], 'free'),
       spell('bikkuribako', 'audio'), spell('itazura', 'pic'), spell('taichou_k', 'audio'),
@@ -14703,7 +14706,7 @@ function chapter518(n: number, base: string[]): Card[] {
   return [
     practise(about('r_mika_zatsuon', 'read', 'What is noisy?', 'Building work next door', ['A party', 'A dog'])), about('r_mika_zatsuon', 'read', 'What can’t Mika do in peace?', 'Work', ['Cook', 'Sleep in the bath']),
     about('r_mika_zatsuon', 'hear', 'What did she let slip?', 'Concert tickets', ['A job', 'A train']),
-    dialogue('Working from home.', [['Mika', 'f', 's_ochiochi_shigoto'], ['Kenji', 'm', 's_misumisu_miteiru'], ['Mika', 'f', 's_misumisu_nogashita'], ['Kenji', 'm', 's_ochiochi_yasumenai']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J377, 1)[0]), recallLetter(pick(J377, 1)[0]), writeKana(pick(J377, 1)[0], 'free'),
       spell('zatsuon', 'audio'), spell('urikire', 'pic'), spell('joukyou_k', 'audio'),
@@ -14725,7 +14728,7 @@ function chapter519(n: number): Card[] {
     meaningOf(pick(MEKKIRI, 1)[0], MEKKIRI, 'g:mekkiri'), meaningOf(pick(MANMATO, 1)[0], MANMATO, 'g:manmato'), meaningOf(pick(OCHIOCHI, 1)[0], OCHIOCHI, 'g:ochiochi'), meaningOf(pick(MISUMISU, 1)[0], MISUMISU, 'g:misumisu'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Aya', 'f', 's_mekkiri_toshi'], ['Mika', 'f', 's_hyokkori_atta'], ['Aya', 'f', 's_awaya_jiko'], ['Mika', 'f', 's_ochiochi_dekakeru']]),
+    HEAR,
     practise(buildLine('s_hyokkori_kita', HYOKKORI, 'g:hyokkori')), buildLine('s_awaya_otosu', AWAYA, 'g:awaya'), buildLine('s_misumisu_nogashita', MISUMISU, 'g:misumisu'),
     sayIt({ id: 's_mekkiri_suzushii', cue: 'Putting away summer clothes, say it’s got noticeably cooler.', scene: 'kurigohanbowl', text: true, item: 'g:mekkiri' }),
     sayIt({ id: 's_manmato_hikkakatta', cue: 'As Kenji, admit you fell for the prank completely.', scene: 'yutaprank', text: true, item: 'g:manmato' }),
@@ -14761,7 +14764,7 @@ function chapter520(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kekkonshiki', 'read', 'Whose wedding was it?', 'Mr Sato’s daughter’s', ['Aya’s', 'Lin’s'])), about('r_kekkonshiki', 'read', 'How did Kenji put on his tie?', 'Reluctantly', ['Happily', 'Quickly']),
     about('r_kekkonshiki', 'hear', 'How did Mr Sato laugh?', 'As if having a great time', ['Quietly', 'Sadly']),
-    dialogue('At the wedding.', [['Mika', 'f', 's_samo_tanoshisou'], ['Kenji', 'm', 's_shibushibu_shouchi'], ['Mika', 'f', 's_shibushibu_nekutai'], ['Kenji', 'm', 's_samo_oishisou']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J378, 1)[0]), recallLetter(pick(J378, 1)[0]), writeKana(pick(J378, 1)[0], 'free'),
       spell('hanayome', 'audio'), spell('uedingudoresu', 'pic'), spell('kondate_k', 'audio'),
@@ -14783,7 +14786,7 @@ function chapter521(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kenji_kenkou', 'read', 'Where did Kenji get a warning?', 'At his health check', ['At work', 'At home'])), about('r_kenji_kenkou', 'read', 'What did he say?', 'I’ve had enough', ['I’m fine', 'Thank you']),
     about('r_kenji_kenkou', 'hear', 'What did he give up?', 'Snacks', ['Coffee', 'Running']),
-    dialogue('At the clinic.', [['Kenji', 'm', 's_unzari_mou'], ['Dr Mori', 'f', 's_kippari_iu'], ['Kenji', 'm', 's_kippari_yameru'], ['Dr Mori', 'f', 's_unzari_onaji']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J379, 1)[0]), recallLetter(pick(J379, 1)[0]), writeKana(pick(J379, 1)[0], 'free'),
       spell('saiketsu', 'audio'), spell('oyatsu', 'pic'), spell('kizukai_k', 'audio'),
@@ -14805,7 +14808,7 @@ function chapter522(n: number, base: string[]): Card[] {
   return [
     practise(about('r_lin_tokyo', 'read', 'Why did Lin come to Tokyo?', 'For work', ['For a holiday', 'To move back'])), about('r_lin_tokyo', 'read', 'How did the meeting end?', 'Easily', ['Badly', 'Late at night']),
     about('r_lin_tokyo', 'hear', 'What else did Lin get?', 'Souvenirs', ['A new job', 'A cold']),
-    dialogue('Lunch.', [['Lin', 'f', 's_assari_kimatta'], ['Mika', 'f', 's_chakkari_omiyage'], ['Lin', 'f', 's_chakkari_seki'], ['Mika', 'f', 's_assari_aji']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J380, 1)[0]), recallLetter(pick(J380, 1)[0]), writeKana(pick(J380, 1)[0], 'free'),
       spell('doujitsuuyaku', 'audio'), spell('kaigishitsu', 'pic'), spell('oushuu_k', 'audio'),
@@ -14827,7 +14830,7 @@ function chapter523(n: number): Card[] {
     meaningOf(pick(SAMO, 1)[0], SAMO, 'g:samo'), meaningOf(pick(UNZARI, 1)[0], UNZARI, 'g:unzari'), meaningOf(pick(ASSARI, 1)[0], ASSARI, 'g:assari'), meaningOf(pick(CHAKKARI, 1)[0], CHAKKARI, 'g:chakkari'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Lin', 'f', 's_samo_jibun'], ['Mika', 'f', 's_unzari_kaigi'], ['Lin', 'f', 's_assari_maketa'], ['Mika', 'f', 's_kippari_kotowaru']]),
+    HEAR,
     practise(buildLine('s_shibushibu_nekutai', SHIBUSHIBU, 'g:shibushibu')), buildLine('s_kippari_yameru', KIPPARI, 'g:kippari'), buildLine('s_chakkari_seki', CHAKKARI, 'g:chakkari'),
     sayIt({ id: 's_samo_tanoshisou', cue: 'Watching Mr Sato at the wedding, say he laughs as if having the time of his life.', scene: 'weddingtoast', text: true, item: 'g:samo' }),
     sayIt({ id: 's_unzari_mou', cue: 'As Kenji at the clinic, say you’ve had enough.', scene: 'bloodtest', text: true, item: 'g:unzari' }),
@@ -14863,7 +14866,7 @@ function chapter524(n: number, base: string[]): Card[] {
   return [
     practise(about('r_yoko_niwa', 'read', 'Whose garden was it?', 'Yōko’s', ['Fumi’s', 'Mr Sato’s'])), about('r_yoko_niwa', 'read', 'What did they gather?', 'Fallen leaves', ['Chestnuts', 'Stones']),
     about('r_yoko_niwa', 'hear', 'Who is Yōko at her wits’ end with?', 'Yuta', ['Kenji', 'Mika']),
-    dialogue('In the garden.', [['Yōko', 'f', 's_hotohoto_komaru'], ['Mika', 'f', 's_sesseto_atsumeta'], ['Yōko', 'f', 's_sesseto_ari'], ['Mika', 'f', 's_hotohoto_tsukareta']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J381, 1)[0]), recallLetter(pick(J381, 1)[0]), writeKana(pick(J381, 1)[0], 'free'),
       spell('kumade', 'audio'), spell('yakiimo', 'pic'), spell('gunte_k', 'audio'),
@@ -14885,7 +14888,7 @@ function chapter525(n: number, base: string[]): Card[] {
   return [
     practise(about('r_eiga_yoru', 'read', 'What did Mika watch?', 'An old film', ['A football match', 'The news'])), about('r_eiga_yoru', 'read', 'How did she remember the old days?', 'Vividly', ['Not at all', 'Vaguely']),
     about('r_eiga_yoru', 'hear', 'How did Kenji arrive?', 'Late, without a care', ['Early', 'On time']),
-    dialogue('At the cinema.', [['Mika', 'f', 's_ariari_omoidasu'], ['Kenji', 'm', 's_nokonoko_imasara'], ['Mika', 'f', 's_nokonoko_kita'], ['Kenji', 'm', 's_ariari_oboete']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J382, 1)[0]), recallLetter(pick(J382, 1)[0]), writeKana(pick(J382, 1)[0], 'free'),
       spell('jimaku', 'audio'), spell('popukoon', 'pic'), spell('hihan_k', 'audio'),
@@ -14907,7 +14910,7 @@ function chapter526(n: number, base: string[]): Card[] {
   return [
     practise(about('r_nyuusu', 'read', 'What was formed?', 'A new cabinet', ['A new company', 'A new school'])), about('r_nyuusu', 'read', 'How was it formed?', 'Smoothly', ['After a fight', 'Slowly']),
     about('r_nyuusu', 'hear', 'What can’t Kenji say offhand?', 'Which party is best', ['What to eat', 'Where to go']),
-    dialogue('Watching the news.', [['Mika', 'f', 's_sunnari_naikaku'], ['Kenji', 'm', 's_oisoreto_ienai'], ['Mika', 'f', 's_sunnari_iku'], ['Kenji', 'm', 's_oisoreto_kimeru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J383, 1)[0]), recallLetter(pick(J383, 1)[0]), writeKana(pick(J383, 1)[0], 'free'),
       spell('sokuhou', 'audio'), spell('kaiken', 'pic'), spell('naikaku_k', 'audio'),
@@ -14929,7 +14932,7 @@ function chapter527(n: number): Card[] {
     meaningOf(pick(SESSETO, 1)[0], SESSETO, 'g:sesseto'), meaningOf(pick(ARIARI, 1)[0], ARIARI, 'g:ariarito'), meaningOf(pick(SUNNARI, 1)[0], SUNNARI, 'g:sunnari'), meaningOf(pick(OISORETO, 1)[0], OISORETO, 'g:oisoreto'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Aya', 'f', 's_ariari_ukabu'], ['Mika', 'f', 's_hotohoto_tsukareta'], ['Aya', 'f', 's_sunnari_ukeireta'], ['Mika', 'f', 's_sesseto_nikki']]),
+    HEAR,
     practise(buildLine('s_hotohoto_komaru', HOTOHOTO, 'g:hotohoto')), buildLine('s_nokonoko_kita', NOKONOKO, 'g:nokonoko'), buildLine('s_oisoreto_ienai', OISORETO, 'g:oisoreto'),
     sayIt({ id: 's_sesseto_atsumeta', cue: 'In the garden, say you busily gathered the leaves.', scene: 'leafraking', text: true, item: 'g:sesseto' }),
     sayIt({ id: 's_ariari_omoidasu', cue: 'At the cinema, say you remember the old days vividly.', scene: 'filmnight', text: true, item: 'g:ariarito' }),
@@ -14965,7 +14968,7 @@ function chapter528(n: number, base: string[]): Card[] {
   return [
     practise(about('r_tanaka_kaisou', 'read', 'Whose café is closing?', 'Ms Tanaka’s', ['Aya’s', 'Fumi’s'])), about('r_tanaka_kaisou', 'read', 'Is it closing for good?', 'No, for a while', ['Yes, forever', 'No, never']),
     about('r_tanaka_kaisou', 'hear', 'What did Ms Tanaka thank?', 'Everyone', ['The weather', 'Her staff only']),
-    dialogue('At the café.', [['Ms Tanaka', 'f', 's_hitoeni_minasan'], ['Kenji', 'm', 's_kanegane_iitai'], ['Ms Tanaka', 'f', 's_kanegane_ukagatte'], ['Kenji', 'm', 's_hitoeni_doryoku']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J384, 1)[0]), recallLetter(pick(J384, 1)[0]), writeKana(pick(J384, 1)[0], 'free'),
       spell('heiten', 'audio'), spell('jouren', 'pic'), spell('kyoumi_k', 'audio'),
@@ -14987,7 +14990,7 @@ function chapter529(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kenji_unten', 'read', 'What is Kenji learning?', 'To drive', ['To cook', 'To swim'])), about('r_kenji_unten', 'read', 'What does he say about driving?', 'He’s hopeless', ['He’s great', 'It’s boring']),
     about('r_kenji_unten', 'hear', 'How is he getting used to it?', 'Bit by bit', ['Quickly', 'Not at all']),
-    dialogue('After the lesson.', [['Kenji', 'm', 's_karakishi_unten'], ['Mika', 'f', 's_bochibochi_ikou'], ['Kenji', 'm', 's_bochibochi_nareta'], ['Mika', 'f', 's_karakishi_suugaku']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J385, 1)[0]), recallLetter(pick(J385, 1)[0]), writeKana(pick(J385, 1)[0], 'free'),
       spell('handoru', 'audio'), spell('koon', 'pic'), spell('koshou_k', 'audio'),
@@ -15009,7 +15012,7 @@ function chapter530(n: number, base: string[]): Card[] {
   return [
     practise(about('r_yuki_tokyo', 'read', 'What fell in Tokyo?', 'Snow', ['Rain', 'Leaves'])), about('r_yuki_tokyo', 'read', 'How cold is this winter?', 'Exceptionally cold', ['Warm', 'Normal']),
     about('r_yuki_tokyo', 'hear', 'What was the town just like?', 'Hokkaido', ['Okinawa', 'Osaka']),
-    dialogue('In the snow.', [['Mika', 'f', 's_kotonohoka_samui'], ['Kenji', 'm', 's_sanagara_hokkaido'], ['Mika', 'f', 's_sanagara_eiga'], ['Kenji', 'm', 's_kotonohoka_hayaku']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J386, 1)[0]), recallLetter(pick(J386, 1)[0]), writeKana(pick(J386, 1)[0], 'free'),
       spell('tsurara', 'audio'), spell('yukigassen', 'pic'), spell('yosoku_k', 'audio'),
@@ -15031,7 +15034,7 @@ function chapter531(n: number): Card[] {
     meaningOf(pick(HITOENI, 1)[0], HITOENI, 'g:hitoeni'), meaningOf(pick(KARAKISHI, 1)[0], KARAKISHI, 'g:karakishi'), meaningOf(pick(KOTONOHOKA, 1)[0], KOTONOHOKA, 'g:kotonohoka'), meaningOf(pick(SANAGARA, 1)[0], SANAGARA, 'g:sanagara'),
   ];
   if (n === 2) return [
-    dialogue('Catching up.', [['Aya', 'f', 's_kanegane_mise'], ['Mika', 'f', 's_bochibochi_kaerou'], ['Aya', 'f', 's_kotonohoka_muzukashii'], ['Mika', 'f', 's_karakishi_dekinai']]),
+    HEAR,
     practise(buildLine('s_kanegane_kyoumi', KANEGANE, 'g:kanegane')), buildLine('s_bochibochi_nareta', BOCHIBOCHI, 'g:bochibochi'), buildLine('s_sanagara_eiga', SANAGARA, 'g:sanagara'),
     sayIt({ id: 's_hitoeni_minasan', cue: 'As Ms Tanaka, say this is entirely thanks to everyone.', scene: 'cafeclosing', text: true, item: 'g:hitoeni' }),
     sayIt({ id: 's_karakishi_unten', cue: 'As Kenji, admit you’re hopeless at driving.', scene: 'kenjiwheel', text: true, item: 'g:karakishi' }),
@@ -15067,7 +15070,7 @@ function chapter532(n: number, base: string[]): Card[] {
   return [
     practise(about('r_hatsu_kichi', 'read', 'Where did they go at New Year?', 'A shrine', ['A temple sale', 'The sea'])), about('r_hatsu_kichi', 'read', 'What luck did Mika draw?', 'The best luck', ['Bad luck', 'No luck']),
     about('r_hatsu_kichi', 'hear', 'What does Mika not remember?', 'Her first dream', ['Her wish', 'Her bag']),
-    dialogue('At the gate.', [['Mika', 'f', 's_marukkiri_oboete'], ['Kenji', 'm', 's_ichigaini_ienai'], ['Mika', 'f', 's_ichigaini_uranai'], ['Kenji', 'm', 's_marukkiri_wakaranai']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J387, 1)[0]), recallLetter(pick(J387, 1)[0]), writeKana(pick(J387, 1)[0], 'free'),
       spell('kadomatsu', 'audio'), spell('nengajou', 'pic'), spell('uranai_k', 'audio'),
@@ -15089,7 +15092,7 @@ function chapter533(n: number, base: string[]): Card[] {
   return [
     practise(about('r_sale_fukubukuro', 'read', 'What did they queue for?', 'Lucky bags', ['Concert tickets', 'A new phone'])), about('r_sale_fukubukuro', 'read', 'From what time did they queue?', 'Six in the morning', ['Noon', 'Ten at night']),
     about('r_sale_fukubukuro', 'hear', 'How did Kenji buy?', 'Blindly', ['Carefully', 'Not at all']),
-    dialogue('In the queue.', [['Kenji', 'm', 's_takadaka_gosen'], ['Mika', 'f', 's_yamikumoni_kau'], ['Kenji', 'm', 's_takadaka_jippun'], ['Mika', 'f', 's_yamikumoni_sagasu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J388, 1)[0]), recallLetter(pick(J388, 1)[0]), writeKana(pick(J388, 1)[0], 'free'),
       spell('fukubukuro', 'audio'), spell('gyouretsu', 'pic'), spell('nibai_k', 'audio'),
@@ -15111,7 +15114,7 @@ function chapter534(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kenji_kamera', 'read', 'What broke?', 'Kenji’s camera', ['Mika’s phone', 'The TV'])), about('r_kenji_kamera', 'read', 'Does it work at all?', 'No, not at all', ['Yes, a little', 'Yes, fine']),
     about('r_kenji_kamera', 'hear', 'How did the repair man speak?', 'Bluntly', ['Gently', 'Quietly']),
-    dialogue('At the repair shop.', [['Kenji', 'm', 's_tende_ugokanai'], ['Mika', 'f', 's_zukezuke_iu'], ['Kenji', 'm', 's_tende_wakaranai'], ['Mika', 'f', 's_zukezuke_kiku']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J389, 1)[0]), recallLetter(pick(J389, 1)[0]), writeKana(pick(J389, 1)[0], 'free'),
       spell('renzu', 'audio'), spell('shuuri', 'pic'), spell('kowareru_k', 'audio'),
@@ -15133,7 +15136,7 @@ function chapter535(n: number): Card[] {
     meaningOf(pick(MARUKKIRI, 1)[0], MARUKKIRI, 'g:marukkiri'), meaningOf(pick(YAMIKUMONI, 1)[0], YAMIKUMONI, 'g:yamikumoni'), meaningOf(pick(TENDE, 1)[0], TENDE, 'g:tende'), meaningOf(pick(ZUKEZUKE, 1)[0], ZUKEZUKE, 'g:zukezuke'),
   ];
   if (n === 2) return [
-    dialogue('Arguing about fortunes.', [['Aya', 'f', 's_ichigaini_uranai'], ['Mika', 'f', 's_marukkiri_chigau'], ['Aya', 'f', 's_takadaka_jippun'], ['Mika', 'f', 's_tende_wakaranai']]),
+    HEAR,
     practise(buildLine('s_ichigaini_ienai', ICHIGAINI, 'g:ichigaini')), buildLine('s_takadaka_gosen', TAKADAKA, 'g:takadaka'), buildLine('s_zukezuke_iu', ZUKEZUKE, 'g:zukezuke'),
     sayIt({ id: 's_marukkiri_oboete', cue: 'By the gate, say you don’t remember your first dream at all.', scene: 'newyeargate', text: true, item: 'g:marukkiri' }),
     sayIt({ id: 's_yamikumoni_kau', cue: 'Seeing Kenji with three lucky bags, tell him to stop buying blindly.', scene: 'luckybags', text: true, item: 'g:yamikumoni' }),
@@ -15169,7 +15172,7 @@ function chapter536(n: number, base: string[]): Card[] {
   return [
     practise(about('r_setsubun', 'read', 'Where did they throw beans?', 'At Mum’s house', ['At the shrine', 'At work'])), about('r_setsubun', 'read', 'Who jumped out as the demon?', 'Yuta', ['Kenji', 'Mr Sato']),
     about('r_setsubun', 'hear', 'What was out of the question?', 'Throwing at faces', ['Eating beans', 'Shouting']),
-    dialogue('At Setsubun.', [['Mika', 'f', 's_dashinukeni_tobidashita'], ['Yōko', 'f', 's_mottenohoka_kao'], ['Mika', 'f', 's_dashinukeni_kiku'], ['Yōko', 'f', 's_mottenohoka_yasumu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J390, 1)[0]), recallLetter(pick(J390, 1)[0]), writeKana(pick(J390, 1)[0], 'free'),
       spell('mamemaki', 'audio'), spell('ehoumaki', 'pic'), spell('seiippai_k', 'audio'),
@@ -15191,7 +15194,7 @@ function chapter537(n: number, base: string[]): Card[] {
   return [
     practise(about('r_mika_shiken', 'read', 'What did Mika sit?', 'A mock exam', ['A driving test', 'An interview'])), about('r_mika_shiken', 'read', 'How did she sleep the night before?', 'She hardly slept', ['Very well', 'Ten hours']),
     about('r_mika_shiken', 'hear', 'What did Mr Katō tell her?', 'Never let her guard down', ['Go home', 'Take a break']),
-    dialogue('Before the exam.', [['Mika', 'f', 's_rokusuppo_nete'], ['Mr Katō', 'm', 's_yumeyume_yudan'], ['Mika', 'f', 's_rokusuppo_tabete'], ['Mr Katō', 'm', 's_yumeyume_utagau']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J391, 1)[0]), recallLetter(pick(J391, 1)[0]), writeKana(pick(J391, 1)[0], 'free'),
       spell('mogishiken', 'audio'), spell('kaitouyoushi', 'pic'), spell('choukai_k', 'audio'),
@@ -15213,7 +15216,7 @@ function chapter538(n: number, base: string[]): Card[] {
   return [
     practise(about('r_barentain', 'read', 'What did Mika make?', 'Handmade chocolates', ['A cake', 'Cookies'])), about('r_barentain', 'read', 'What broke?', 'The oven', ['The fridge', 'The phone']),
     about('r_barentain', 'hear', 'How did Kenji look at the chocolates?', 'He stared hard', ['He didn’t look', 'He laughed']),
-    dialogue('In the kitchen.', [['Mika', 'f', 's_yoriniyotte_kyou'], ['Kenji', 'm', 's_majimaji_kagami'], ['Mika', 'f', 's_majimaji_kao'], ['Kenji', 'm', 's_yoriniyotte_ame']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J392, 1)[0]), recallLetter(pick(J392, 1)[0]), writeKana(pick(J392, 1)[0], 'free'),
       spell('tezukuri', 'audio'), spell('girichoko', 'pic'), spell('bakuhatsu_k', 'audio'),
@@ -15235,7 +15238,7 @@ function chapter539(n: number): Card[] {
     meaningOf(pick(DASHINUKENI, 1)[0], DASHINUKENI, 'g:dashinukeni'), meaningOf(pick(ROKUSUPPO, 1)[0], ROKUSUPPO, 'g:rokusuppo'), meaningOf(pick(YORINIYOTTE, 1)[0], YORINIYOTTE, 'g:yoriniyotte'), meaningOf(pick(MAJIMAJI, 1)[0], MAJIMAJI, 'g:majimaji'),
   ];
   if (n === 2) return [
-    dialogue('Telling Aya about February.', [['Mika', 'f', 's_yoriniyotte_kyou'], ['Aya', 'f', 's_dashinukeni_kiku'], ['Mika', 'f', 's_rokusuppo_nete'], ['Aya', 'f', 's_yumeyume_utagau']]),
+    HEAR,
     practise(buildLine('s_mottenohoka_chikoku', MOTTENOHOKA, 'g:mottenohoka')), buildLine('s_yumeyume_yudan', YUMEYUME, 'g:yumeyume'), buildLine('s_majimaji_miru', MAJIMAJI, 'g:majimaji'),
     sayIt({ id: 's_dashinukeni_tobidashita', cue: 'At Setsubun, say Yuta suddenly jumped out.', scene: 'beanthrowing', text: true, item: 'g:dashinukeni' }),
     sayIt({ id: 's_rokusuppo_nete', cue: 'Before the exam, say you’ve hardly slept.', scene: 'mockexam', text: true, item: 'g:rokusuppo' }),
@@ -15271,7 +15274,7 @@ function chapter540(n: number, base: string[]): Card[] {
   return [
     practise(about('r_howaito', 'read', 'What did Kenji pretend?', 'That he forgot', ['That he was ill', 'That he was busy'])), about('r_howaito', 'read', 'What did he buy?', 'Macarons', ['Flowers', 'A cake']),
     about('r_howaito', 'hear', 'How did customers come to the shop?', 'Nonstop', ['Not at all', 'Slowly']),
-    dialogue('On White Day.', [['Mika', 'f', 's_shiretto_wasureta'], ['Kenji', 'm', 's_hikkiri_kyaku'], ['Mika', 'f', 's_shiretto_uso'], ['Kenji', 'm', 's_hikkiri_denwa']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J393, 1)[0]), recallLetter(pick(J393, 1)[0]), writeKana(pick(J393, 1)[0], 'free'),
       spell('okaeshi', 'audio'), spell('makaron', 'pic'), spell('meiwaku_k', 'audio'),
@@ -15293,7 +15296,7 @@ function chapter541(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kenji_shiken', 'read', 'What test is it?', 'Kenji’s driving test', ['Mika’s exam', 'A health check'])), about('r_kenji_shiken', 'read', 'What did Mika say?', 'No time to be careless', ['Go to sleep', 'Give up']),
     about('r_kenji_shiken', 'hear', 'How did Kenji drive?', 'Just like a pro', ['Very badly', 'Too fast']),
-    dialogue('After the test.', [['Kenji', 'm', 's_atakamo_puro'], ['Mika', 'f', 's_ukauka_makeru'], ['Kenji', 'm', 's_atakamo_yume'], ['Mika', 'f', 's_atakamo_shitteiru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J394, 1)[0]), recallLetter(pick(J394, 1)[0]), writeKana(pick(J394, 1)[0], 'free'),
       spell('shikenkan', 'audio'), spell('menkyo', 'pic'), spell('rinji_k', 'audio'),
@@ -15315,7 +15318,7 @@ function chapter542(n: number, base: string[]): Card[] {
   return [
     practise(about('r_ishida_teinen', 'read', 'Who is retiring?', 'Mr Ishida', ['Mr Sato', 'Mr Katō'])), about('r_ishida_teinen', 'read', 'Why is he leaving?', 'He reached retirement age', ['He is moving', 'He is ill']),
     about('r_ishida_teinen', 'hear', 'What did Kenji call him?', 'The company’s treasure', ['A tough boss', 'A good cook']),
-    dialogue('At the farewell.', [['Kenji', 'm', 's_masashiku_takara'], ['Mr Ishida', 'm', 's_masashiku_sono'], ['Haruka', 'f', 's_tsutoni_shirareru'], ['Kenji', 'm', 's_tsutoni_yuumei']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J395, 1)[0]), recallLetter(pick(J395, 1)[0]), writeKana(pick(J395, 1)[0], 'free'),
       spell('teinen', 'audio'), spell('taishoku', 'pic'), spell('douryou_k', 'audio'),
@@ -15337,7 +15340,7 @@ function chapter543(n: number): Card[] {
     meaningOf(pick(SHIRETTO, 1)[0], SHIRETTO, 'g:shiretto'), meaningOf(pick(UKAUKA, 1)[0], UKAUKA, 'g:ukauka'), meaningOf(pick(MASASHIKU, 1)[0], MASASHIKU, 'g:masashiku'), meaningOf(pick(TSUTONI, 1)[0], TSUTONI, 'g:tsutoni'),
   ];
   if (n === 2) return [
-    dialogue('Telling Aya about March.', [['Mika', 'f', 's_atakamo_yume'], ['Aya', 'f', 's_masashiku_sono'], ['Mika', 'f', 's_hikkiri_kyaku'], ['Aya', 'f', 's_shiretto_kaeru']]),
+    HEAR,
     practise(buildLine('s_hikkiri_denwa', HIKKIRI, 'g:hikkirinashini')), buildLine('s_atakamo_puro', ATAKAMO, 'g:atakamo'), buildLine('s_tsutoni_yuumei', TSUTONI, 'g:tsutoni'),
     sayIt({ id: 's_shiretto_wasureta', cue: 'On White Day, say Kenji coolly pretended he’d forgotten.', scene: 'whitedaygift', text: true, item: 'g:shiretto' }),
     sayIt({ id: 's_ukauka_shite', cue: 'The night before the test, say there’s no time to sit around.', scene: 'testcourse', text: true, item: 'g:ukauka' }),
@@ -15373,7 +15376,7 @@ function chapter544(n: number, base: string[]): Card[] {
   return [
     practise(about('r_ohanami_drive', 'read', 'How did they go to see the blossom?', 'By car', ['By train', 'On foot'])), about('r_ohanami_drive', 'read', 'How did Mika get up?', 'Reluctantly', ['Happily', 'She didn’t']),
     about('r_ohanami_drive', 'hear', 'What did Kenji take out in the jam?', 'A map', ['Food', 'A camera']),
-    dialogue('In the jam.', [['Mika', 'f', 's_iyaiya_okita'], ['Kenji', 'm', 's_yaora_kuchi'], ['Mika', 'f', 's_yaora_furimuku'], ['Kenji', 'm', 's_iyaiya_tetsudau']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J396, 1)[0]), recallLetter(pick(J396, 1)[0]), writeKana(pick(J396, 1)[0], 'free'),
       spell('juutai', 'audio'), spell('hanabira', 'pic'), spell('zettai_k', 'audio'),
@@ -15395,7 +15398,7 @@ function chapter545(n: number, base: string[]): Card[] {
   return [
     practise(about('r_fujita', 'read', 'Who is Kenji’s new boss?', 'Ms Fujita', ['Mr Ishida', 'Ms Tanaka'])), about('r_fujita', 'read', 'What did she say about his reports?', 'They were careless', ['They were great', 'They were late']),
     about('r_fujita', 'hear', 'What kind of people does she dislike?', 'People who lie to your face', ['Quiet people', 'Late people']),
-    dialogue('At the office.', [['Kenji', 'm', 's_nukenuke_jibun'], ['Haruka', 'f', 's_zonzai_kaku'], ['Kenji', 'm', 's_nukenuke_iu'], ['Haruka', 'f', 's_zonzai_henji']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J397, 1)[0]), recallLetter(pick(J397, 1)[0]), writeKana(pick(J397, 1)[0], 'free'),
       spell('houkokusho', 'audio'), spell('mendan', 'pic'), spell('yuushuu_k', 'audio'),
@@ -15417,7 +15420,7 @@ function chapter546(n: number, base: string[]): Card[] {
   return [
     practise(about('r_yuta_haru', 'read', 'What is Yuta doing in the holidays?', 'Playing without a care', ['Studying hard', 'Working'])), about('r_yuta_haru', 'read', 'What did he say about his homework?', 'That it was done', ['That he lost it', 'That it was hard']),
     about('r_yuta_haru', 'hear', 'How did he say it?', 'Shamelessly', ['Quietly', 'Sadly']),
-    dialogue('At Mum’s.', [['Yōko', 'f', 's_nounou_asobu'], ['Yuta', 'm', 's_ikesha_iu'], ['Mika', 'f', 's_ikesha_uso'], ['Yōko', 'f', 's_nounou_nete']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J398, 1)[0]), recallLetter(pick(J398, 1)[0]), writeKana(pick(J398, 1)[0], 'free'),
       spell('haruyasumi', 'audio'), spell('kyoukasho', 'pic'), spell('hakubutsukan_k', 'audio'),
@@ -15439,7 +15442,7 @@ function chapter547(n: number): Card[] {
     meaningOf(pick(IYAIYA, 1)[0], IYAIYA, 'g:iyaiya'), meaningOf(pick(ZONZAI, 1)[0], ZONZAI, 'g:zonzai'), meaningOf(pick(NOUNOU, 1)[0], NOUNOU, 'g:nounou'), meaningOf(pick(IKESHA, 1)[0], IKESHA, 'g:ikeshaashaa'),
   ];
   if (n === 2) return [
-    dialogue('Lazy brothers.', [['Aya', 'f', 's_nounou_kurasu'], ['Mika', 'f', 's_ikesha_iu'], ['Aya', 'f', 's_nukenuke_iu'], ['Mika', 'f', 's_iyaiya_taberu']]),
+    HEAR,
     practise(buildLine('s_yaora_kuchi', YAORA, 'g:yaora')), buildLine('s_nukenuke_uso', NUKENUKE, 'g:nukenuke'), buildLine('s_zonzai_kotoba', ZONZAI, 'g:zonzai'),
     sayIt({ id: 's_iyaiya_okita', cue: 'In the jam, say you dragged yourself up at four.', scene: 'blossomjam', text: true, item: 'g:iyaiya' }),
     sayIt({ id: 's_zonzai_kaku', cue: 'As Ms Fujita, say he writes documents carelessly.', scene: 'reportdesk', text: true, item: 'g:zonzai' }),
@@ -15475,7 +15478,7 @@ function chapter548(n: number, base: string[]): Card[] {
   return [
     practise(about('r_nikko', 'read', 'Where did they go?', 'Nikkō', ['Osaka', 'Hokkaido'])), about('r_nikko', 'read', 'How many people were there in the morning?', 'Just a few', ['Thousands', 'None']),
     about('r_nikko', 'hear', 'What were the town’s people like?', 'Kind on the whole', ['Busy', 'Rude']),
-    dialogue('In Nikkō.', [['Kenji', 'm', 's_chirahora_hito'], ['Mika', 'f', 's_oshinabete_yasashii'], ['Kenji', 'm', 's_oshinabete_takai'], ['Mika', 'f', 's_chirahora_mieru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J399, 1)[0]), recallLetter(pick(J399, 1)[0]), writeKana(pick(J399, 1)[0], 'free'),
       spell('renkyuu', 'audio'), spell('kankouchi', 'pic'), spell('souzou_k', 'audio'),
@@ -15497,7 +15500,7 @@ function chapter549(n: number, base: string[]): Card[] {
   return [
     practise(about('r_aya_live', 'read', 'Whose concert was it?', 'Aya’s band’s', ['Kenji’s', 'Lin’s'])), about('r_aya_live', 'read', 'How did Aya come on stage?', 'Timidly', ['Running', 'Laughing']),
     about('r_aya_live', 'hear', 'Why was she wonderful?', 'She practised all the way', ['She was lucky', 'The crowd sang']),
-    dialogue('After the concert.', [['Mika', 'f', 's_ozuozu_deru'], ['Aya', 'f', 's_tokoton_renshuu'], ['Kenji', 'm', 's_tokoton_yaru'], ['Aya', 'f', 's_ozuozu_kiku']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J400, 1)[0]), recallLetter(pick(J400, 1)[0]), writeKana(pick(J400, 1)[0], 'free'),
       spell('raibu', 'audio'), spell('ankooru', 'pic'), spell('seikou_k', 'audio'),
@@ -15519,7 +15522,7 @@ function chapter550(n: number, base: string[]): Card[] {
   return [
     practise(about('r_eakon', 'read', 'What got hot?', 'The flat', ['The car', 'The office'])), about('r_eakon', 'read', 'How did Mika show the catalogue?', 'Casually', ['Angrily', 'She didn’t']),
     about('r_eakon', 'hear', 'What did Kenji do when he saw the price?', 'Hurried out of the shop', ['Bought it', 'Laughed']),
-    dialogue('At the shop.', [['Mika', 'f', 's_soretonaku_miseru'], ['Kenji', 'm', 's_sosokusa_deru'], ['Mika', 'f', 's_soretonaku_kiku'], ['Kenji', 'm', 's_sosokusa_nigeru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J401, 1)[0]), recallLetter(pick(J401, 1)[0]), writeKana(pick(J401, 1)[0], 'free'),
       spell('eakon', 'audio'), spell('denkidai', 'pic'), spell('reibou_k', 'audio'),
@@ -15541,7 +15544,7 @@ function chapter551(n: number): Card[] {
     meaningOf(pick(CHIRAHORA, 1)[0], CHIRAHORA, 'g:chirahora'), meaningOf(pick(OZUOZU, 1)[0], OZUOZU, 'g:ozuozu'), meaningOf(pick(SORETONAKU, 1)[0], SORETONAKU, 'g:soretonaku'), meaningOf(pick(SOSOKUSA, 1)[0], SOSOKUSA, 'g:sosokusa'),
   ];
   if (n === 2) return [
-    dialogue('Lin on the phone.', [['Lin', 'f', 's_chirahora_kikoeru'], ['Aya', 'f', 's_tokoton_yaru'], ['Lin', 'f', 's_oshinabete_hyouban'], ['Aya', 'f', 's_ozuozu_hairu']]),
+    HEAR,
     practise(buildLine('s_oshinabete_yasashii', OSHINABETE, 'g:oshinabete')), buildLine('s_tokoton_hanasu', TOKOTON, 'g:tokoton'), buildLine('s_sosokusa_kaeru', SOSOKUSA, 'g:sosokusa'),
     sayIt({ id: 's_chirahora_hito', cue: 'At six in the morning in Nikkō, say there are just a few people about.', scene: 'holidaycrowd', text: true, item: 'g:chirahora' }),
     sayIt({ id: 's_ozuozu_deru', cue: 'At the club, say Aya stepped timidly onto the stage.', scene: 'livestage', text: true, item: 'g:ozuozu' }),
@@ -15577,7 +15580,7 @@ function chapter552(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kamakura', 'read', 'Where did they go?', 'Kamakura', ['Nikkō', 'Kyoto'])), about('r_kamakura', 'read', 'Which photo was best?', 'One Kenji took without thinking', ['Mika’s selfie', 'None']),
     about('r_kamakura', 'hear', 'What did Kenji say?', 'Let’s come here often', ['Let’s go home', 'Never again']),
-    dialogue('In the rain.', [['Kenji', 'm', 's_chokuchoku_kuru'], ['Mika', 'f', 's_nanigenaku_totta'], ['Kenji', 'm', 's_nanigenaku_mita'], ['Mika', 'f', 's_chokuchoku_aru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J402, 1)[0]), recallLetter(pick(J402, 1)[0]), writeKana(pick(J402, 1)[0], 'free'),
       spell('amagappa', 'audio'), spell('ishidan', 'pic'), spell('ryoukai_k', 'audio'),
@@ -15599,7 +15602,7 @@ function chapter553(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kenji_kikaku', 'read', 'What was Kenji pitching?', 'His plan', ['A new car', 'A party'])), about('r_kenji_kikaku', 'read', 'What was the office like the day before?', 'Chaos', ['Quiet', 'Empty']),
     about('r_kenji_kikaku', 'hear', 'What did Ms Fujita tell him?', 'Stop dawdling', ['Go home', 'Take a break']),
-    dialogue('Before the pitch.', [['Ms Fujita', 'f', 's_guzuguzu_suru'], ['Kenji', 'm', 's_tenyawanya_asa'], ['Haruka', 'f', 's_tenyawanya_ofisu'], ['Kenji', 'm', 's_guzuguzu_maniawanai']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J403, 1)[0]), recallLetter(pick(J403, 1)[0]), writeKana(pick(J403, 1)[0], 'free'),
       spell('kikaku', 'audio'), spell('purezen', 'pic'), spell('tekkai_k', 'audio'),
@@ -15621,7 +15624,7 @@ function chapter554(n: number, base: string[]): Card[] {
   return [
     practise(about('r_lin_shigoto', 'read', 'What job did Lin get?', 'Interpreter', ['Teacher', 'Cook'])), about('r_lin_shigoto', 'read', 'How did she study?', 'With all her heart', ['A little', 'Not at all']),
     about('r_lin_shigoto', 'hear', 'How did they talk in the evening?', 'Quietly, a little wistfully', ['Loudly', 'They didn’t']),
-    dialogue('At dinner.', [['Mika', 'f', 's_hitamuki_doryoku'], ['Lin', 'f', 's_shinmiri_shita'], ['Aya', 'f', 's_hitamuki_sugata'], ['Lin', 'f', 's_shinmiri_yoru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J404, 1)[0]), recallLetter(pick(J404, 1)[0]), writeKana(pick(J404, 1)[0], 'free'),
       spell('tsuuyaku', 'audio'), spell('saiyou', 'pic'), spell('kyoten_k', 'audio'),
@@ -15643,7 +15646,7 @@ function chapter555(n: number): Card[] {
     meaningOf(pick(CHOKUCHOKU, 1)[0], CHOKUCHOKU, 'g:chokuchoku'), meaningOf(pick(GUZUGUZU, 1)[0], GUZUGUZU, 'g:guzuguzu'), meaningOf(pick(HITAMUKI, 1)[0], HITAMUKI, 'g:hitamuki'), meaningOf(pick(SHINMIRI, 1)[0], SHINMIRI, 'g:shinmiri'),
   ];
   if (n === 2) return [
-    dialogue('Fumi on the phone.', [['Fumi', 'f', 's_hitamuki_doryoku'], ['Mika', 'f', 's_tenyawanya_asa'], ['Fumi', 'f', 's_chokuchoku_renraku'], ['Mika', 'f', 's_shinmiri_yoru']]),
+    HEAR,
     practise(buildLine('s_nanigenaku_mita', NANIGENAKU, 'g:nanigenaku')), buildLine('s_tenyawanya_kyaku', TENYAWANYA, 'g:tenyawanya'), buildLine('s_shinmiri_shita', SHINMIRI, 'g:shinmiri'),
     sayIt({ id: 's_chokuchoku_kuru', cue: 'In the rain in Kamakura, say let’s come here often.', scene: 'hydrangeapath', text: true, item: 'g:chokuchoku' }),
     sayIt({ id: 's_guzuguzu_suru', cue: 'As Ms Fujita, tell Kenji to stop dawdling.', scene: 'pitchroom', text: true, item: 'g:guzuguzu' }),
@@ -15679,7 +15682,7 @@ function chapter556(n: number, base: string[]): Card[] {
   return [
     practise(about('r_natsumatsuri', 'read', 'What day was it?', 'The summer festival', ['New Year', 'A holiday trip'])), about('r_natsumatsuri', 'read', 'How did Kenji set off?', 'Eagerly', ['Slowly', 'Angrily']),
     about('r_natsumatsuri', 'hear', 'Who was sitting all alone?', 'A lost child', ['Mr Sato', 'A dog']),
-    dialogue('At the festival.', [['Mika', 'f', 's_isoiso_dekakeru'], ['Kenji', 'm', 's_potsunto_suwaru'], ['Mika', 'f', 's_isoiso_junbi'], ['Kenji', 'm', 's_potsunto_akari']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J405, 1)[0]), recallLetter(pick(J405, 1)[0]), writeKana(pick(J405, 1)[0], 'free'),
       spell('mikoshi', 'audio'), spell('taiko', 'pic'), spell('kyodai_k', 'audio'),
@@ -15701,7 +15704,7 @@ function chapter557(n: number, base: string[]): Card[] {
   return [
     practise(about('r_mousho', 'read', 'What has the weather been like?', 'Hot day after day', ['Rainy', 'Snowy'])), about('r_mousho', 'read', 'How is the town?', 'Hushed', ['Very busy', 'Flooded']),
     about('r_mousho', 'hear', 'How was the office?', 'Empty', ['Crowded', 'Closed for good']),
-    dialogue('In the heat.', [['Kenji', 'm', 's_hissori_machi'], ['Mika', 'f', 's_garanto_reizouko'], ['Kenji', 'm', 's_garanto_ofisu'], ['Mika', 'f', 's_hissori_saku']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J406, 1)[0]), recallLetter(pick(J406, 1)[0]), writeKana(pick(J406, 1)[0], 'free'),
       spell('natsubate', 'audio'), spell('kakigoori', 'pic'), spell('shokuyoku_k', 'audio'),
@@ -15723,7 +15726,7 @@ function chapter558(n: number, base: string[]): Card[] {
   return [
     practise(about('r_hamusutaa', 'read', 'What went missing?', 'Yuta’s hamster', ['Kenji’s camera', 'Mika’s key'])), about('r_hamusutaa', 'read', 'How does the hamster move?', 'It scurries about', ['It sleeps all day', 'It doesn’t move']),
     about('r_hamusutaa', 'hear', 'How did they search?', 'Carefully', ['Quickly', 'They didn’t']),
-    dialogue('At Mum’s.', [['Yuta', 'm', 's_sekaseka_ugoku'], ['Kenji', 'm', 's_jikkuri_sagasu'], ['Yōko', 'f', 's_sekaseka_shinai'], ['Kenji', 'm', 's_jikkuri_kangaeru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J407, 1)[0]), recallLetter(pick(J407, 1)[0]), writeKana(pick(J407, 1)[0], 'free'),
       spell('hamusutaa', 'audio'), spell('kago', 'pic'), spell('sawaru_k', 'audio'),
@@ -15745,7 +15748,7 @@ function chapter559(n: number): Card[] {
     meaningOf(pick(ISOISO, 1)[0], ISOISO, 'g:isoiso'), meaningOf(pick(HISSORI, 1)[0], HISSORI, 'g:hissori'), meaningOf(pick(SEKASEKA, 1)[0], SEKASEKA, 'g:sekaseka'), meaningOf(pick(JIKKURI, 1)[0], JIKKURI, 'g:jikkuri'),
   ];
   if (n === 2) return [
-    dialogue('A hot afternoon.', [['Mika', 'f', 's_hissori_machi'], ['Aya', 'f', 's_garanto_eki'], ['Mika', 'f', 's_isoiso_kigaeru'], ['Aya', 'f', 's_jikkuri_yomu']]),
+    HEAR,
     practise(buildLine('s_potsunto_ie', POTSUNTO, 'g:potsunto')), buildLine('s_garanto_heya', GARANTO, 'g:garanto'), buildLine('s_sekaseka_taberu', SEKASEKA, 'g:sekaseka'),
     sayIt({ id: 's_isoiso_dekakeru', cue: 'On festival day, say Kenji set off eagerly.', scene: 'mikoshiparade', text: true, item: 'g:isoiso' }),
     sayIt({ id: 's_hissori_machi', cue: 'In the heatwave, say the town was hushed.', scene: 'heatstreet', text: true, item: 'g:hissori' }),
@@ -15781,7 +15784,7 @@ function chapter560(n: number, base: string[]): Card[] {
   return [
     practise(about('r_obon_osaka', 'read', 'When did they go to Osaka?', 'At Obon', ['At New Year', 'In spring'])), about('r_obon_osaka', 'read', 'Who dropped in?', 'Ryō', ['Mr Sato', 'Lin']),
     about('r_obon_osaka', 'hear', 'Where did tears well up?', 'In front of the grave', ['On the train', 'At the station']),
-    dialogue('At Grandma’s.', [['Mika', 'f', 's_furari_arawareta'], ['Fumi', 'f', 's_jinwari_atatakai'], ['Mika', 'f', 's_jinwari_namida'], ['Fumi', 'f', 's_furari_yoru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J408, 1)[0]), recallLetter(pick(J408, 1)[0]), writeKana(pick(J408, 1)[0], 'free'),
       spell('kyuuri', 'audio'), spell('mukaebi', 'pic'), spell('ohaka_k', 'audio'),
@@ -15803,7 +15806,7 @@ function chapter561(n: number, base: string[]): Card[] {
   return [
     practise(about('r_bonodori', 'read', 'What was on at night?', 'A Bon dance', ['Fireworks', 'A concert'])), about('r_bonodori', 'read', 'Who danced too?', 'Grandma', ['Mr Katō', 'Nobody']),
     about('r_bonodori', 'hear', 'Where did they laze about?', 'In the garden', ['At the station', 'On the train']),
-    dialogue('At the dance.', [['Fumi', 'f', 's_mattari_shiyou'], ['Kenji', 'm', 's_hokkori_egao'], ['Fumi', 'f', 's_hokkori_hanashi'], ['Kenji', 'm', 's_mattari_sugosu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J409, 1)[0]), recallLetter(pick(J409, 1)[0]), writeKana(pick(J409, 1)[0], 'free'),
       spell('yagura', 'audio'), spell('kingyo', 'pic'), spell('kibou_k', 'audio'),
@@ -15825,7 +15828,7 @@ function chapter562(n: number, base: string[]): Card[] {
   return [
     practise(about('r_nagashi', 'read', 'What was the sun doing?', 'Blazing', ['Hiding', 'Setting'])), about('r_nagashi', 'read', 'What did Ryō make?', 'Flowing noodles', ['Curry', 'A cake']),
     about('r_nagashi', 'hear', 'What happened when they got home?', 'Tiredness hit them', ['They went out again', 'They cooked']),
-    dialogue('In the garden.', [['Kenji', 'm', 's_giragira_taiyou'], ['Mika', 'f', 's_dotto_warau'], ['Kenji', 'm', 's_dotto_tsukare'], ['Mika', 'f', 's_giragira_natsu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J410, 1)[0]), recallLetter(pick(J410, 1)[0]), writeKana(pick(J410, 1)[0], 'free'),
       spell('semi', 'audio'), spell('soumen', 'pic'), spell('kurikaesu_k', 'audio'),
@@ -15847,7 +15850,7 @@ function chapter563(n: number): Card[] {
     meaningOf(pick(FURARI, 1)[0], FURARI, 'g:furari'), meaningOf(pick(MATTARI, 1)[0], MATTARI, 'g:mattari'), meaningOf(pick(GIRAGIRA, 1)[0], GIRAGIRA, 'g:giragira'), meaningOf(pick(DOTTO, 1)[0], DOTTO, 'g:dotto'),
   ];
   if (n === 2) return [
-    dialogue('Back in Tokyo.', [['Mika', 'f', 's_dotto_tsukare'], ['Aya', 'f', 's_hokkori_hanashi'], ['Mika', 'f', 's_jinwari_kotoba'], ['Aya', 'f', 's_mattari_shiyou']]),
+    HEAR,
     practise(buildLine('s_furari_yoru', FURARI, 'g:furari')), buildLine('s_jinwari_atatakai', JINWARI, 'g:jinwari'), buildLine('s_giragira_me', GIRAGIRA, 'g:giragira'),
     sayIt({ id: 's_furari_arawareta', cue: 'At Grandma’s door, say Ryō turned up out of nowhere.', scene: 'cucumberhorse', text: true, item: 'g:furari' }),
     sayIt({ id: 's_hokkori_egao', cue: 'After the dance, say everyone’s smiles warmed your heart.', scene: 'yagurastage', text: true, item: 'g:hokkori' }),
@@ -15883,7 +15886,7 @@ function chapter564(n: number, base: string[]): Card[] {
   return [
     practise(about('r_lin_ame', 'read', 'Why did Lin come to Tokyo?', 'For work', ['For a holiday', 'To move'])), about('r_lin_ame', 'read', 'What was the rain like?', 'Soft and steady', ['A storm', 'Snow']),
     about('r_lin_ame', 'hear', 'What happened to Lin?', 'She got soaked', ['She got lost', 'She caught a cold']),
-    dialogue('At the café.', [['Lin', 'f', 's_shitoshito_furu'], ['Ms Tanaka', 'f', 's_bishobisho_yuka'], ['Lin', 'f', 's_bishobisho_nureta'], ['Ms Tanaka', 'f', 's_shitoshito_tsuzuku']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J411, 1)[0]), recallLetter(pick(J411, 1)[0]), writeKana(pick(J411, 1)[0], 'free'),
       spell('kappa', 'audio'), spell('kasatate', 'pic'), spell('fukuzatsu_k', 'audio'),
@@ -15905,7 +15908,7 @@ function chapter565(n: number, base: string[]): Card[] {
   return [
     practise(about('r_otsukimi', 'read', 'What came out?', 'A perfectly round moon', ['The sun', 'Stars only'])), about('r_otsukimi', 'read', 'Where were they?', 'At Mum’s house', ['At a café', 'At the station']),
     about('r_otsukimi', 'hear', 'What was the evening like?', 'Calm and gentle', ['Noisy', 'Cold and wet']),
-    dialogue('On the veranda.', [['Yuta', 'm', 's_manmaru_tsuki'], ['Yōko', 'f', 's_shittori_yoru'], ['Yuta', 'm', 's_manmaru_dango'], ['Yōko', 'f', 's_shittori_ongaku']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J412, 1)[0]), recallLetter(pick(J412, 1)[0]), writeKana(pick(J412, 1)[0], 'free'),
       spell('susuki', 'audio'), spell('dango', 'pic'), spell('reigi_k', 'audio'),
@@ -15927,7 +15930,7 @@ function chapter566(n: number, base: string[]): Card[] {
   return [
     practise(about('r_sanma_party', 'read', 'What was the weather like?', 'Dry and bright', ['Rainy', 'Snowy'])), about('r_sanma_party', 'read', 'Who grilled the fish?', 'Mr Sato', ['Kenji', 'Yōko']),
     about('r_sanma_party', 'hear', 'How was the fish grilled?', 'Golden brown', ['Burnt black', 'Raw']),
-    dialogue('At the grill.', [['Mr Sato', 'm', 's_kongari_yaku'], ['Kenji', 'm', 's_karatto_hareta'], ['Mr Sato', 'm', 's_karatto_ageru'], ['Kenji', 'm', 's_kongari_iro']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J413, 1)[0]), recallLetter(pick(J413, 1)[0]), writeKana(pick(J413, 1)[0], 'free'),
       spell('sanma', 'audio'), spell('shichirin', 'pic'), spell('keijiban_k', 'audio'),
@@ -15949,7 +15952,7 @@ function chapter567(n: number): Card[] {
     meaningOf(pick(SHITOSHITO, 1)[0], SHITOSHITO, 'g:shitoshito'), meaningOf(pick(MANMARU, 1)[0], MANMARU, 'g:manmaru'), meaningOf(pick(KONGARI, 1)[0], KONGARI, 'g:kongari'), meaningOf(pick(KARATTO, 1)[0], KARATTO, 'g:karatto'),
   ];
   if (n === 2) return [
-    dialogue('An autumn evening.', [['Mika', 'f', 's_shittori_yoru'], ['Aya', 'f', 's_manmaru_tsuki'], ['Mika', 'f', 's_bishobisho_kami'], ['Aya', 'f', 's_karatto_hareta']]),
+    HEAR,
     practise(buildLine('s_shitoshito_tsuzuku', SHITOSHITO, 'g:shitoshito')), buildLine('s_shittori_hada', SHITTORI, 'g:shittori'), buildLine('s_kongari_hiyake', KONGARI, 'g:kongari'),
     sayIt({ id: 's_bishobisho_nureta', cue: 'At the café door, say you got soaked through.', scene: 'soakedlin', text: true, item: 'g:bishobisho' }),
     sayIt({ id: 's_manmaru_tsuki', cue: 'On the veranda, point out the perfectly round moon.', scene: 'moonviewing', text: true, item: 'g:manmaru' }),
@@ -15985,7 +15988,7 @@ function chapter568(n: number, base: string[]): Card[] {
   return [
     practise(about('r_yanaka', 'read', 'When did they go?', 'On Sunday', ['On Friday', 'At New Year'])), about('r_yanaka', 'read', 'How did they walk?', 'At a slow, aimless pace', ['Very fast', 'In the rain']),
     about('r_yanaka', 'hear', 'What did Kenji buy?', 'An old record', ['A new camera', 'A book']),
-    dialogue('In the old streets.', [['Mika', 'f', 's_burari_dekakeru'], ['Kenji', 'm', 's_boroboro_hon'], ['Mika', 'f', 's_burari_yoru'], ['Kenji', 'm', 's_boroboro_kutsu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J414, 1)[0]), recallLetter(pick(J414, 1)[0]), writeKana(pick(J414, 1)[0], 'free'),
       spell('senbei', 'audio'), spell('rekoodo', 'pic'), spell('shoseki_k', 'audio'),
@@ -16007,7 +16010,7 @@ function chapter569(n: number, base: string[]): Card[] {
   return [
     practise(about('r_izu_ryokou', 'read', 'Where were they?', 'Izu', ['Osaka', 'Hokkaido'])), about('r_izu_ryokou', 'read', 'How was the river?', 'Roaring', ['Dry', 'Frozen']),
     about('r_izu_ryokou', 'hear', 'How did Kenji sleep?', 'Like a baby', ['Badly', 'Not at all']),
-    dialogue('By the river.', [['Kenji', 'm', 's_gougou_kawa'], ['Mika', 'f', 's_suyasuya_nemureta'], ['Kenji', 'm', 's_gougou_oto'], ['Mika', 'f', 's_suyasuya_kenji']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J415, 1)[0]), recallLetter(pick(J415, 1)[0]), writeKana(pick(J415, 1)[0], 'free'),
       spell('himono', 'audio'), spell('ashiyu', 'pic'), spell('izu_k', 'audio'),
@@ -16029,7 +16032,7 @@ function chapter570(n: number, base: string[]): Card[] {
   return [
     practise(about('r_tanaka_kanreki', 'read', 'How did Ms Tanaka feel about a party?', 'She hated the idea', ['She loved it', 'She forgot'])), about('r_tanaka_kanreki', 'read', 'What was the weather?', 'Pouring rain', ['Sunny', 'Snow']),
     about('r_tanaka_kanreki', 'hear', 'Did people go home?', 'No, nobody did', ['Yes, early', 'Only Kenji']),
-    dialogue('At the café.', [['Aya', 'f', 's_kankan_datta'], ['Kenji', 'm', 's_zaazaa_furu'], ['Aya', 'f', 's_zaazaa_furidashita'], ['Kenji', 'm', 's_kankan_okoraseta']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J416, 1)[0]), recallLetter(pick(J416, 1)[0]), writeKana(pick(J416, 1)[0], 'free'),
       spell('kabocha', 'audio'), spell('chanchanko', 'pic'), spell('kyohi_k', 'audio'),
@@ -16051,7 +16054,7 @@ function chapter571(n: number): Card[] {
     meaningOf(pick(BURARI, 1)[0], BURARI, 'g:burari'), meaningOf(pick(GOUGOU, 1)[0], GOUGOU, 'g:gougou'), meaningOf(pick(KANKAN, 1)[0], KANKAN, 'g:kankan'), meaningOf(pick(ZAAZAA, 1)[0], ZAAZAA, 'g:zaazaa'),
   ];
   if (n === 2) return [
-    dialogue('After the party.', [['Mika', 'f', 's_boroboro_tsukare'], ['Aya', 'f', 's_zaazaa_yoru'], ['Mika', 'f', 's_suyasuya_nemureta'], ['Aya', 'f', 's_kankan_datta']]),
+    HEAR,
     practise(buildLine('s_burari_yoru', BURARI, 'g:burari')), buildLine('s_boroboro_naku', BOROBORO, 'g:boroboro'), buildLine('s_gougou_hi', GOUGOU, 'g:gougou'),
     sayIt({ id: 's_boroboro_hon', cue: 'In the old shop, point out a tattered old book.', scene: 'recordshop', text: true, item: 'g:boroboro' }),
     sayIt({ id: 's_suyasuya_kenji', cue: 'At breakfast in Izu, say Kenji slept like a baby.', scene: 'footbath', text: true, item: 'g:suyasuya' }),
@@ -16087,7 +16090,7 @@ function chapter572(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kokyo', 'read', 'Who did the team walk with?', 'Ms Fujita', ['Mr Ishida', 'Mr Sato'])), about('r_kokyo', 'read', 'Where did they walk?', 'Round the Imperial Palace', ['By the sea', 'In Osaka']),
     about('r_kokyo', 'hear', 'What did the fallen leaves do?', 'Rustled', ['Glowed', 'Flew away']),
-    dialogue('On the walk.', [['Ms Fujita', 'f', 's_hirahira_ochiru'], ['Kenji', 'm', 's_kasakasa_ochiba'], ['Ms Fujita', 'f', 's_kasakasa_te'], ['Kenji', 'm', 's_hirahira_chou']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J417, 1)[0]), recallLetter(pick(J417, 1)[0]), writeKana(pick(J417, 1)[0], 'free'),
       spell('momiji', 'audio'), spell('ichou', 'pic'), spell('kokyo_k', 'audio'),
@@ -16109,7 +16112,7 @@ function chapter573(n: number, base: string[]): Card[] {
   return [
     practise(about('r_yuta_yakyuu', 'read', 'What did Yuta’s ball hit?', 'The neighbour’s window', ['A car', 'Mr Sato'])), about('r_yuta_yakyuu', 'read', 'How did Yuta apologise?', 'Clearly', ['He mumbled', 'He didn’t']),
     about('r_yuta_yakyuu', 'hear', 'What fell?', 'A tear', ['The ball', 'A leaf']),
-    dialogue('Outside Mum’s.', [['Yōko', 'f', 's_hakihaki_shinasai'], ['Yuta', 'm', 's_porotto_itta'], ['Yōko', 'f', 's_hakihaki_ayamaru'], ['Yuta', 'm', 's_porotto_otoshita']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J418, 1)[0]), recallLetter(pick(J418, 1)[0]), writeKana(pick(J418, 1)[0], 'free'),
       spell('yakyuu', 'audio'), spell('garasu', 'pic'), spell('benshou_k', 'audio'),
@@ -16131,7 +16134,7 @@ function chapter574(n: number, base: string[]): Card[] {
   return [
     practise(about('r_minji', 'read', 'Who did they eat with?', 'Lin’s colleague', ['Mr Sato', 'Yuta'])), about('r_minji', 'read', 'What food was it?', 'Korean food', ['Italian food', 'Sushi']),
     about('r_minji', 'hear', 'How was the floor?', 'Warm and snug', ['Cold', 'Wet']),
-    dialogue('At the restaurant.', [['Lin', 'f', 's_nukunuku_heya'], ['Mika', 'f', 's_hokuhoku_imo'], ['Lin', 'f', 's_hokuhoku_kao'], ['Mika', 'f', 's_nukunuku_kotatsu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J419, 1)[0]), recallLetter(pick(J419, 1)[0]), writeKana(pick(J419, 1)[0], 'free'),
       spell('bibinba', 'audio'), spell('kimuchi', 'pic'), spell('kankoku_k', 'audio'),
@@ -16153,7 +16156,7 @@ function chapter575(n: number): Card[] {
     meaningOf(pick(HIRAHIRA, 1)[0], HIRAHIRA, 'g:hirahira'), meaningOf(pick(HAKIHAKI, 1)[0], HAKIHAKI, 'g:hakihaki'), meaningOf(pick(HOKUHOKU, 1)[0], HOKUHOKU, 'g:hokuhoku'), meaningOf(pick(NUKUNUKU, 1)[0], NUKUNUKU, 'g:nukunuku'),
   ];
   if (n === 2) return [
-    dialogue('A cold evening.', [['Mika', 'f', 's_nukunuku_kotatsu'], ['Aya', 'f', 's_kasakasa_te'], ['Mika', 'f', 's_porotto_itta'], ['Aya', 'f', 's_hokuhoku_kabocha']]),
+    HEAR,
     practise(buildLine('s_hirahira_sukaato', HIRAHIRA, 'g:hirahira')), buildLine('s_hakihaki_kotaeru', HAKIHAKI, 'g:hakihaki'), buildLine('s_nukunuku_heya', NUKUNUKU, 'g:nukunuku'),
     sayIt({ id: 's_kasakasa_ochiba', cue: 'On the ginkgo path, say the dry leaves rustle.', scene: 'ginkgoavenue', text: true, item: 'g:kasakasa' }),
     sayIt({ id: 's_porotto_otoshita', cue: 'Watching Yuta’s game, say he fumbled the ball.', scene: 'baseballkid', text: true, item: 'g:porotto' }),
@@ -16189,7 +16192,7 @@ function chapter576(n: number, base: string[]): Card[] {
   return [
     practise(about('r_n1', 'read', 'What woke Mika up?', 'Coffee', ['A song', 'Cold water'])), about('r_n1', 'read', 'What was the day?', 'Exam day', ['Christmas', 'Her birthday']),
     about('r_n1', 'hear', 'How did everyone work?', 'In silence', ['Loudly', 'In pairs']),
-    dialogue('Before the exam.', [['Mika', 'f', 's_shakitto_me'], ['Kenji', 'm', 's_mokumoku_hataraku'], ['Mika', 'f', 's_shakitto_asa'], ['Kenji', 'm', 's_mokumoku_taberu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J420, 1)[0]), recallLetter(pick(J420, 1)[0]), writeKana(pick(J420, 1)[0], 'free'),
       spell('jukenhyou', 'audio'), spell('kairo_pack', 'pic'), spell('shouten_k', 'audio'),
@@ -16211,7 +16214,7 @@ function chapter577(n: number, base: string[]): Card[] {
   return [
     practise(about('r_xmas_shopping', 'read', 'How was the train?', 'Packed', ['Empty', 'Late'])), about('r_xmas_shopping', 'read', 'When did they eat?', 'After shopping', ['Before shopping', 'On the train']),
     about('r_xmas_shopping', 'hear', 'What were the cakes like?', 'Crispy', ['Cold', 'Soft']),
-    dialogue('On the train.', [['Mika', 'f', 's_gyuugyuu_densha'], ['Kenji', 'm', 's_paripari_kawa'], ['Mika', 'f', 's_gyuugyuu_kaban'], ['Kenji', 'm', 's_paripari_taberu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J421, 1)[0]), recallLetter(pick(J421, 1)[0]), writeKana(pick(J421, 1)[0], 'free'),
       spell('taiyaki', 'audio'), spell('tsurikawa', 'pic'), spell('kantan_k', 'audio'),
@@ -16233,7 +16236,7 @@ function chapter578(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kurisumasu', 'read', 'What was the wind doing?', 'Whistling', ['Nothing', 'Getting warmer'])), about('r_kurisumasu', 'read', 'Whose present was the scarf?', 'Kenji’s', ['Aya’s', 'Yōko’s']),
     about('r_kurisumasu', 'hear', 'What was the scarf like?', 'Soft and fluffy', ['Thin', 'Wet']),
-    dialogue('On Christmas Eve.', [['Kenji', 'm', 's_hyuuhyuu_mado'], ['Mika', 'f', 's_fukafuka_mafuraa'], ['Kenji', 'm', 's_hyuuhyuu_yoru'], ['Mika', 'f', 's_fukafuka_sofa']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J422, 1)[0]), recallLetter(pick(J422, 1)[0]), writeKana(pick(J422, 1)[0], 'free'),
       spell('ribon', 'audio'), spell('kaado', 'pic'), spell('bunshou_k', 'audio'),
@@ -16255,7 +16258,7 @@ function chapter579(n: number): Card[] {
     meaningOf(pick(SHAKITTO, 1)[0], SHAKITTO, 'g:shakitto'), meaningOf(pick(GYUUGYUU, 1)[0], GYUUGYUU, 'g:gyuugyuu'), meaningOf(pick(HYUUHYUU, 1)[0], HYUUHYUU, 'g:hyuuhyuu'), meaningOf(pick(FUKAFUKA, 1)[0], FUKAFUKA, 'g:fukafuka'),
   ];
   if (n === 2) return [
-    dialogue('After the exam.', [['Aya', 'f', 's_mokumoku_hataraku'], ['Mika', 'f', 's_shakitto_me'], ['Aya', 'f', 's_paripari_senbei'], ['Mika', 'f', 's_fukafuka_futon']]),
+    HEAR,
     practise(buildLine('s_mokumoku_kumo', MOKUMOKU, 'g:mokumoku')), buildLine('s_paripari_kawa', PARIPARI, 'g:paripari'), buildLine('s_hyuuhyuu_mado', HYUUHYUU, 'g:hyuuhyuu'),
     sayIt({ id: 's_shakitto_asa', cue: 'On exam morning, say you want to feel sharp.', scene: 'examhall', text: true, item: 'g:shakitto' }),
     sayIt({ id: 's_gyuugyuu_densha', cue: 'Holding the strap, say the train is packed.', scene: 'crowdedcarriage', text: true, item: 'g:gyuugyuu' }),
@@ -16291,7 +16294,7 @@ function chapter580(n: number, base: string[]): Card[] {
   return [
     practise(about('r_hatsuhinode', 'read', 'Did they sleep on New Year’s Eve?', 'No', ['Yes, early', 'Yes, at ten'])), about('r_hatsuhinode', 'read', 'What did they go to see?', 'The first sunrise', ['Fireworks', 'A film']),
     about('r_hatsuhinode', 'hear', 'What happened on the train?', 'They dozed off', ['They argued', 'They sang']),
-    dialogue('After the sunrise.', [['Mika', 'f', 's_utsura_densha'], ['Kenji', 'm', 's_boutto_atama'], ['Mika', 'f', 's_boutto_shiteta'], ['Kenji', 'm', 's_utsura_kotatsu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J423, 1)[0]), recallLetter(pick(J423, 1)[0]), writeKana(pick(J423, 1)[0], 'free'),
       spell('hatsuhinode', 'audio'), spell('moufu', 'pic'), spell('tetsuya_k', 'audio'),
@@ -16313,7 +16316,7 @@ function chapter581(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kenji_sumaho', 'read', 'What did Kenji buy?', 'A new smartphone', ['A camera', 'A car'])), about('r_kenji_sumaho', 'read', 'How did he practise?', 'Bit by bit', ['Not at all', 'Once']),
     about('r_kenji_sumaho', 'hear', 'How does he use it now?', 'With ease', ['Badly', 'Rarely']),
-    dialogue('With the new phone.', [['Aya', 'f', 's_suisui_tsukau'], ['Kenji', 'm', 's_kotsukotsu_tsuzukeru'], ['Aya', 'f', 's_kotsukotsu_benkyou'], ['Kenji', 'm', 's_suisui_susumu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J424, 1)[0]), recallLetter(pick(J424, 1)[0]), writeKana(pick(J424, 1)[0], 'free'),
       spell('keesu', 'audio'), spell('keeburu', 'pic'), spell('keitai_k', 'audio'),
@@ -16335,7 +16338,7 @@ function chapter582(n: number, base: string[]): Card[] {
   return [
     practise(about('r_fumi_tokyo2', 'read', 'Who came to Tokyo?', 'Grandma', ['Ryō', 'Min-ji'])), about('r_fumi_tokyo2', 'read', 'What was the rice like?', 'Steaming hot', ['Cold', 'Burnt']),
     about('r_fumi_tokyo2', 'hear', 'How did she sleep?', 'Soundly', ['Badly', 'Not at all']),
-    dialogue('At home.', [['Fumi', 'f', 's_hokahoka_karada'], ['Mika', 'f', 's_guuguu_neru'], ['Fumi', 'f', 's_hokahoka_gohan'], ['Mika', 'f', 's_guuguu_onaka']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J425, 1)[0]), recallLetter(pick(J425, 1)[0]), writeKana(pick(J425, 1)[0], 'free'),
       spell('tesuri', 'audio'), spell('nikuman', 'pic'), spell('akushu_k', 'audio'),
@@ -16357,7 +16360,7 @@ function chapter583(n: number): Card[] {
     meaningOf(pick(UTSURA, 1)[0], UTSURA, 'g:utsurautsura'), meaningOf(pick(SUISUI, 1)[0], SUISUI, 'g:suisui'), meaningOf(pick(HOKAHOKA, 1)[0], HOKAHOKA, 'g:hokahoka'), meaningOf(pick(GUUGUU, 1)[0], GUUGUU, 'g:guuguu'),
   ];
   if (n === 2) return [
-    dialogue('A January evening.', [['Mika', 'f', 's_hokahoka_ofuro'], ['Aya', 'f', 's_utsura_kotatsu'], ['Mika', 'f', 's_kotsukotsu_benkyou'], ['Aya', 'f', 's_boutto_shiteta']]),
+    HEAR,
     practise(buildLine('s_utsura_shita', UTSURA, 'g:utsurautsura')), buildLine('s_suisui_susumu', SUISUI, 'g:suisui'), buildLine('s_guuguu_onaka', GUUGUU, 'g:guuguu'),
     sayIt({ id: 's_boutto_atama', cue: 'After the all-nighter, say your head feels foggy.', scene: 'blanketwrap', text: true, item: 'g:boutto' }),
     sayIt({ id: 's_kotsukotsu_tsuzukeru', cue: 'About the new phone, say you’ll keep at it steadily.', scene: 'phonecase', text: true, item: 'g:kotsukotsu' }),
@@ -16393,7 +16396,7 @@ function chapter584(n: number, base: string[]): Card[] {
   return [
     practise(about('r_mika_kekka', 'read', 'What came out?', 'Mika’s exam results', ['A new phone', 'A film'])), about('r_mika_kekka', 'read', 'How did she feel looking?', 'A shiver of nerves', ['Bored', 'Angry']),
     about('r_mika_kekka', 'hear', 'What was the result?', 'A pass', ['A fail', 'No result yet']),
-    dialogue('The good news.', [['Mika', 'f', 's_zokuzoku_kekka'], ['Kenji', 'm', 's_bacchiri_dekita'], ['Mika', 'f', 's_bacchiri_me'], ['Kenji', 'm', 's_zokuzoku_kuru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J426, 1)[0]), recallLetter(pick(J426, 1)[0]), writeKana(pick(J426, 1)[0], 'free'),
       spell('tsuuchi', 'audio'), spell('shanpan', 'pic'), spell('kakutoku_k', 'audio'),
@@ -16415,7 +16418,7 @@ function chapter585(n: number, base: string[]): Card[] {
   return [
     practise(about('r_yuta_choko', 'read', 'What did Yuta get?', 'Chocolate', ['A letter', 'Flowers'])), about('r_yuta_choko', 'read', 'Who gave it?', 'A girl in his class', ['His teacher', 'Aya']),
     about('r_yuta_choko', 'hear', 'What did everyone do?', 'They giggled', ['They cried', 'They left']),
-    dialogue('Valentine’s Day.', [['Aya', 'f', 's_mojimoji_naide'], ['Yuta', 'm', 's_mojimoji_ienai'], ['Aya', 'f', 's_kusukusu_warau'], ['Yuta', 'm', 's_kusukusu_ushiro']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J427, 1)[0]), recallLetter(pick(J427, 1)[0]), writeKana(pick(J427, 1)[0], 'free'),
       spell('rappingu', 'audio'), spell('tezukuri_choko', 'pic'), spell('kounyuu_k', 'audio'),
@@ -16437,7 +16440,7 @@ function chapter586(n: number, base: string[]): Card[] {
   return [
     practise(about('r_lin_souru', 'read', 'Where did Lin go?', 'Seoul', ['Osaka', 'Hokkaido'])), about('r_lin_souru', 'read', 'Why did she go?', 'For work', ['On holiday', 'To see family']),
     about('r_lin_souru', 'hear', 'How did she walk around the city?', 'Feeling free', ['Feeling lost', 'In a hurry']),
-    dialogue('Lin, on the phone from Seoul.', [['Lin', 'f', 's_chakuchaku_jouzu'], ['Mika', 'f', 's_nobinobi_kimochi'], ['Lin', 'f', 's_nobinobi_hataraku'], ['Mika', 'f', 's_chakuchaku_junbi']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J428, 1)[0]), recallLetter(pick(J428, 1)[0]), writeKana(pick(J428, 1)[0], 'free'),
       spell('pasupooto', 'audio'), spell('suutsukeesu', 'pic'), spell('chousen_k', 'audio'),
@@ -16459,7 +16462,7 @@ function chapter587(n: number): Card[] {
     meaningOf(pick(BACCHIRI, 1)[0], BACCHIRI, 'g:bacchiri'), meaningOf(pick(MOJIMOJI, 1)[0], MOJIMOJI, 'g:mojimoji'), meaningOf(pick(CHAKUCHAKU, 1)[0], CHAKUCHAKU, 'g:chakuchaku'), meaningOf(pick(NOBINOBI, 1)[0], NOBINOBI, 'g:nobinobi'),
   ];
   if (n === 2) return [
-    dialogue('A February evening.', [['Mika', 'f', 's_bacchiri_dekita'], ['Aya', 'f', 's_kusukusu_futari'], ['Mika', 'f', 's_zokuzoku_kekka'], ['Aya', 'f', 's_mojimoji_naide']]),
+    HEAR,
     practise(buildLine('s_bacchiri_junbi', BACCHIRI, 'g:bacchiri')), buildLine('s_kusukusu_warau', KUSUKUSU, 'g:kusukusu'), buildLine('s_nobinobi_kimochi', NOBINOBI, 'g:nobinobi'),
     sayIt({ id: 's_zokuzoku_senaka', cue: 'Opening the results page, say a shiver runs down your back.', scene: 'resultnotice', text: true, item: 'g:zokuzoku' }),
     sayIt({ id: 's_mojimoji_watasu', cue: 'About Yuta, say he handed it over, fidgeting.', scene: 'homemadechoco', text: true, item: 'g:mojimoji' }),
@@ -16495,7 +16498,7 @@ function chapter588(n: number, base: string[]): Card[] {
   return [
     practise(about('r_hikkoshi4', 'read', 'What did Mika and Kenji do?', 'They moved house', ['They went abroad', 'They bought a car'])), about('r_hikkoshi4', 'read', 'What was the morning like?', 'Chaos', ['Quiet', 'Boring']),
     about('r_hikkoshi4', 'hear', 'What did the truck do?', 'It jolted about', ['It broke down', 'It was late']),
-    dialogue('Moving day.', [['Mika', 'f', 's_dotabata_asa'], ['Kenji', 'm', 's_gatagata_torakku'], ['Mika', 'f', 's_gatagata_mado'], ['Kenji', 'm', 's_dotabata_owatta']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J429, 1)[0]), recallLetter(pick(J429, 1)[0]), writeKana(pick(J429, 1)[0], 'free'),
       spell('gamuteepu', 'audio'), spell('kaaten', 'pic'), spell('hakozume_k', 'audio'),
@@ -16517,7 +16520,7 @@ function chapter589(n: number, base: string[]): Card[] {
   return [
     practise(about('r_yuta_taisou', 'read', 'What did Yuta enter?', 'A gymnastics competition', ['A swimming race', 'A piano contest'])), about('r_yuta_taisou', 'read', 'How was he at first?', 'Stiff with nerves', ['Relaxed', 'Sleepy']),
     about('r_yuta_taisou', 'hear', 'What did he do at the end?', 'Jumped for joy', ['Cried', 'Went home early']),
-    dialogue('At the sports hall.', [['Yuta', 'm', 's_kachikachi_kinchou'], ['Mika', 'f', 's_kachikachi_tokei'], ['Yuta', 'm', 's_pyonpyon_yorokobu'], ['Mika', 'f', 's_pyonpyon_tobu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J430, 1)[0]), recallLetter(pick(J430, 1)[0]), writeKana(pick(J430, 1)[0], 'free'),
       spell('matto', 'audio'), spell('medaru', 'pic'), spell('taisou_k', 'audio'),
@@ -16539,7 +16542,7 @@ function chapter590(n: number, base: string[]): Card[] {
   return [
     practise(about('r_hanami_team', 'read', 'Who went blossom viewing?', 'Kenji’s team', ['Yuta’s class', 'Fumi’s friends'])), about('r_hanami_team', 'read', 'What was the park like?', 'Buzzing', ['Empty', 'Closed']),
     about('r_hanami_team', 'hear', 'What did Ms Fujita do?', 'Grinned the whole time', ['Went home early', 'Shouted']),
-    dialogue('Under the blossoms.', [['Kenji', 'm', 's_zawazawa_hito'], ['Ms Fujita', 'f', 's_herahera_naide'], ['Kenji', 'm', 's_herahera_warau'], ['Ms Fujita', 'f', 's_zawazawa_ki']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J431, 1)[0]), recallLetter(pick(J431, 1)[0]), writeKana(pick(J431, 1)[0], 'free'),
       spell('goza', 'audio'), spell('nonarukooru', 'pic'), spell('hikaeru_k', 'audio'),
@@ -16561,7 +16564,7 @@ function chapter591(n: number): Card[] {
     meaningOf(pick(DOTABATA, 1)[0], DOTABATA, 'g:dotabata'), meaningOf(pick(PYONPYON, 1)[0], PYONPYON, 'g:pyonpyon'), meaningOf(pick(ZAWAZAWA, 1)[0], ZAWAZAWA, 'g:zawazawa'), meaningOf(pick(HERAHERA, 1)[0], HERAHERA, 'g:herahera'),
   ];
   if (n === 2) return [
-    dialogue('A March evening.', [['Mika', 'f', 's_dotabata_owatta'], ['Aya', 'f', 's_pyonpyon_yorokobu'], ['Mika', 'f', 's_gatagata_mado'], ['Aya', 'f', 's_herahera_warau']]),
+    HEAR,
     practise(buildLine('s_dotabata_asa', DOTABATA, 'g:dotabata')), buildLine('s_kachikachi_tokei', KACHIKACHI, 'g:kachikachi'), buildLine('s_zawazawa_hito', ZAWAZAWA, 'g:zawazawa'),
     sayIt({ id: 's_gatagata_torakku', cue: 'On moving day, say the truck jolts about.', scene: 'packingtape', text: true, item: 'g:gatagata' }),
     sayIt({ id: 's_kachikachi_kinchou', cue: 'Before his turn, say Yuta is stiff with nerves.', scene: 'gymmat', text: true, item: 'g:kachikachi' }),
@@ -16597,7 +16600,7 @@ function chapter592(n: number, base: string[]): Card[] {
   return [
     practise(about('r_mika_sensei', 'read', 'What did Mika start doing?', 'Teaching Japanese', ['Learning Korean', 'Working at a café'])), about('r_mika_sensei', 'read', 'Which day?', 'Saturdays', ['Mondays', 'Every day']),
     about('r_mika_sensei', 'hear', 'What did Kenji do?', 'Watched with a smirk', ['Helped her', 'Went out']),
-    dialogue('After class.', [['Mika', 'f', 's_moyamoya_setsumei'], ['Kenji', 'm', 's_niyaniya_warau'], ['Mika', 'f', 's_niyaniya_naide'], ['Kenji', 'm', 's_moyamoya_harenai']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J432, 1)[0]), recallLetter(pick(J432, 1)[0]), writeKana(pick(J432, 1)[0], 'free'),
       spell('howaitoboodo', 'audio'), spell('nafuda', 'pic'), spell('issho_k', 'audio'),
@@ -16619,7 +16622,7 @@ function chapter593(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kenji_shainshou', 'read', 'What did Kenji lose?', 'His staff ID', ['His phone', 'His keys'])), about('r_kenji_shainshou', 'read', 'How did he search?', 'On the quiet', ['With everyone', 'He didn’t']),
     about('r_kenji_shainshou', 'hear', 'How did he go home?', 'He trudged', ['He ran', 'By taxi']),
-    dialogue('At the office.', [['Kenji', 'm', 's_kosokoso_sagasu'], ['Ms Fujita', 'f', 's_kosokoso_naide'], ['Kenji', 'm', 's_tobotobo_eki'], ['Ms Fujita', 'f', 's_kosokoso_hanasu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J433, 1)[0]), recallLetter(pick(J433, 1)[0]), writeKana(pick(J433, 1)[0], 'free'),
       spell('shainshou', 'audio'), spell('hikidashi', 'pic'), spell('funshitsu_k', 'audio'),
@@ -16641,7 +16644,7 @@ function chapter594(n: number, base: string[]): Card[] {
   return [
     practise(about('r_umi_gw', 'read', 'Where did they go?', 'To the sea', ['To the mountains', 'To Osaka'])), about('r_umi_gw', 'read', 'What made their hands sticky?', 'Sunscreen', ['Ice cream', 'Sweets']),
     about('r_umi_gw', 'hear', 'How was Kenji?', 'Full of beans', ['Tired', 'Ill']),
-    dialogue('On the beach.', [['Mika', 'f', 's_betabeta_te'], ['Kenji', 'm', 's_pinpin_shiteiru'], ['Mika', 'f', 's_betabeta_ase'], ['Kenji', 'm', 's_pinpin_sakana']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J434, 1)[0]), recallLetter(pick(J434, 1)[0]), writeKana(pick(J434, 1)[0], 'free'),
       spell('hiyakedome', 'audio'), spell('kurage', 'pic'), spell('hizashi_k', 'audio'),
@@ -16663,7 +16666,7 @@ function chapter595(n: number): Card[] {
     meaningOf(pick(MOYAMOYA, 1)[0], MOYAMOYA, 'g:moyamoya'), meaningOf(pick(KOSOKOSO, 1)[0], KOSOKOSO, 'g:kosokoso'), meaningOf(pick(BETABETA, 1)[0], BETABETA, 'g:betabeta'), meaningOf(pick(PINPIN, 1)[0], PINPIN, 'g:pinpin'),
   ];
   if (n === 2) return [
-    dialogue('An April evening.', [['Mika', 'f', 's_moyamoya_harenai'], ['Aya', 'f', 's_niyaniya_miru'], ['Mika', 'f', 's_tobotobo_kaeru'], ['Aya', 'f', 's_pinpin_shiteiru']]),
+    HEAR,
     practise(buildLine('s_niyaniya_warau', NIYANIYA, 'g:niyaniya')), buildLine('s_tobotobo_aruku', TOBOTOBO, 'g:tobotobo'), buildLine('s_betabeta_te', BETABETA, 'g:betabeta'),
     sayIt({ id: 's_moyamoya_setsumei', cue: 'After class, say you couldn’t explain it well and it bugged you.', scene: 'whiteboardclass', text: true, item: 'g:moyamoya' }),
     sayIt({ id: 's_kosokoso_sagasu', cue: 'About Kenji, say he searched on the quiet.', scene: 'deskdrawer', text: true, item: 'g:kosokoso' }),
@@ -16699,7 +16702,7 @@ function chapter596(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kuro_neko', 'read', 'Whose cat came in?', 'The cat next door', ['Their own cat', 'Yuta’s cat'])), about('r_kuro_neko', 'read', 'What was its fur like?', 'Glossy', ['Dirty', 'Wet']),
     about('r_kuro_neko', 'hear', 'What was empty?', 'The cat’s bowl', ['The fridge', 'The room']),
-    dialogue('The visitor.', [['Mika', 'f', 's_tsuyatsuya_ke'], ['Kenji', 'm', 's_karappo_osara'], ['Mika', 'f', 's_karappo_reizouko'], ['Kenji', 'm', 's_tsuyatsuya_ringo']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J435, 1)[0]), recallLetter(pick(J435, 1)[0]), writeKana(pick(J435, 1)[0], 'free'),
       spell('amido', 'audio'), spell('kyattofuudo', 'pic'), spell('shinnyuu_k', 'audio'),
@@ -16721,7 +16724,7 @@ function chapter597(n: number, base: string[]): Card[] {
   return [
     practise(about('r_yuta_sakkaa', 'read', 'Did Yuta’s team win?', 'No, they lost', ['Yes', 'It was a draw'])), about('r_yuta_sakkaa', 'read', 'How did Yuta feel?', 'Furious', ['Sleepy', 'Happy']),
     about('r_yuta_sakkaa', 'hear', 'What did his friend do?', 'Cried quietly', ['Laughed', 'Went home']),
-    dialogue('After the match.', [['Yuta', 'm', 's_mukamuka_suru'], ['Mika', 'f', 's_mukamuka_osamaru'], ['Yuta', 'm', 's_shikushiku_heya'], ['Mika', 'f', 's_shikushiku_naku']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J436, 1)[0]), recallLetter(pick(J436, 1)[0]), writeKana(pick(J436, 1)[0], 'free'),
       spell('yunifoomu', 'audio'), spell('supaiku', 'pic'), spell('kouken_k', 'audio'),
@@ -16743,7 +16746,7 @@ function chapter598(n: number, base: string[]): Card[] {
   return [
     practise(about('r_fumi_mura', 'read', 'Where did they eat?', 'In Grandma’s village', ['In Tokyo', 'On a train'])), about('r_fumi_mura', 'read', 'What did they eat?', 'Okra', ['Fish', 'Cake']),
     about('r_fumi_mura', 'hear', 'Who was Grandma besotted with?', 'A puppy', ['Kenji', 'A cat']),
-    dialogue('In the village.', [['Fumi', 'f', 's_nebaneba_okura'], ['Mika', 'f', 's_nebaneba_te'], ['Fumi', 'f', 's_meromero_koinu'], ['Mika', 'f', 's_meromero_mago']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J437, 1)[0]), recallLetter(pick(J437, 1)[0]), writeKana(pick(J437, 1)[0], 'free'),
       spell('okura', 'audio'), spell('koinu', 'pic'), spell('chie_k', 'audio'),
@@ -16765,7 +16768,7 @@ function chapter599(n: number): Card[] {
     meaningOf(pick(TSUYATSUYA, 1)[0], TSUYATSUYA, 'g:tsuyatsuya'), meaningOf(pick(MUKAMUKA, 1)[0], MUKAMUKA, 'g:mukamuka'), meaningOf(pick(NEBANEBA, 1)[0], NEBANEBA, 'g:nebaneba'), meaningOf(pick(MEROMERO, 1)[0], MEROMERO, 'g:meromero'),
   ];
   if (n === 2) return [
-    dialogue('A May evening.', [['Mika', 'f', 's_meromero_koinu'], ['Aya', 'f', 's_tsuyatsuya_kami'], ['Mika', 'f', 's_karappo_reizouko'], ['Aya', 'f', 's_mukamuka_osamaru']]),
+    HEAR,
     practise(buildLine('s_karappo_osara', KARAPPO, 'g:karappo')), buildLine('s_shikushiku_naku', SHIKUSHIKU, 'g:shikushiku'), buildLine('s_meromero_mago', MEROMERO, 'g:meromero'),
     sayIt({ id: 's_tsuyatsuya_ke', cue: 'Stroking the cat, say its fur is glossy.', scene: 'windowscreen', text: true, item: 'g:tsuyatsuya' }),
     sayIt({ id: 's_mukamuka_suru', cue: 'As Yuta, after a foul, say it makes you so angry.', scene: 'teamjersey', text: true, item: 'g:mukamuka' }),
@@ -16801,7 +16804,7 @@ function chapter600(n: number, base: string[]): Card[] {
   return [
     practise(about('r_tsuyu4', 'read', 'What season has started?', 'The rainy season', ['Summer holidays', 'Autumn'])), about('r_tsuyu4', 'read', 'What is the sky like?', 'Grey every day', ['Clear blue', 'Red at night']),
     about('r_tsuyu4', 'hear', 'What dripped?', 'Water from Kenji’s umbrella', ['Sweat', 'Juice']),
-    dialogue('Another wet day.', [['Kenji', 'm', 's_potapota_kasa'], ['Mika', 'f', 's_donyori_sora'], ['Kenji', 'm', 's_donyori_kibun'], ['Mika', 'f', 's_potapota_jaguchi']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J438, 1)[0]), recallLetter(pick(J438, 1)[0]), writeKana(pick(J438, 1)[0], 'free'),
       spell('reinkooto', 'audio'), spell('amagumo', 'pic'), spell('toumei_k', 'audio'),
@@ -16823,7 +16826,7 @@ function chapter601(n: number, base: string[]): Card[] {
   return [
     practise(about('r_lin_nayami', 'read', 'What was Lin doing?', 'Brooding over a worry', ['Packing', 'Cooking'])), about('r_lin_nayami', 'read', 'Who did she talk to?', 'Grandma', ['Kenji', 'Ms Fujita']),
     about('r_lin_nayami', 'hear', 'How did she feel after?', 'Better', ['Worse', 'Angry']),
-    dialogue('Lin and Mika on the phone.', [['Mika', 'f', 's_kuyokuyo_naide'], ['Lin', 'f', 's_kuyokuyo_kangaeru'], ['Mika', 'f', 's_pechakucha_denwa'], ['Lin', 'f', 's_kuyokuyo_yameru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J439, 1)[0]), recallLetter(pick(J439, 1)[0]), writeKana(pick(J439, 1)[0], 'free'),
       spell('sukauto', 'audio'), spell('oshaberi', 'pic'), spell('nayamu_k', 'audio'),
@@ -16845,7 +16848,7 @@ function chapter602(n: number, base: string[]): Card[] {
   return [
     practise(about('r_mame', 'read', 'Who came to Grandma’s house?', 'Mame the puppy', ['Lin', 'The cat next door'])), about('r_mame', 'read', 'How did Mame eat?', 'She gobbled it', ['Slowly', 'She didn’t eat']),
     about('r_mame', 'hear', 'What happened to the room?', 'It became a mess', ['It got cleaned', 'It got painted']),
-    dialogue('Mame’s first day.', [['Fumi', 'f', 's_pakupaku_zenbu'], ['Mika', 'f', 's_guchagucha_heya'], ['Fumi', 'f', 's_pakupaku_oishisou'], ['Mika', 'f', 's_guchagucha_atama']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J440, 1)[0]), recallLetter(pick(J440, 1)[0]), writeKana(pick(J440, 1)[0], 'free'),
       spell('riido', 'audio'), spell('inugoya', 'pic'), spell('kaiteki_k', 'audio'),
@@ -16867,7 +16870,7 @@ function chapter603(n: number): Card[] {
     meaningOf(pick(DONYORI, 1)[0], DONYORI, 'g:donyori'), meaningOf(pick(KUYOKUYO, 1)[0], KUYOKUYO, 'g:kuyokuyo'), meaningOf(pick(GUCHAGUCHA, 1)[0], GUCHAGUCHA, 'g:guchagucha'), meaningOf(pick(PAKUPAKU, 1)[0], PAKUPAKU, 'g:pakupaku'),
   ];
   if (n === 2) return [
-    dialogue('A June evening.', [['Mika', 'f', 's_donyori_kumori'], ['Aya', 'f', 's_pechakucha_hanasu'], ['Mika', 'f', 's_kuyokuyo_naide'], ['Aya', 'f', 's_pakupaku_kuchi']]),
+    HEAR,
     practise(buildLine('s_potapota_ochiru', POTAPOTA, 'g:potapota')), buildLine('s_pechakucha_futari', PECHAKUCHA, 'g:pechakucha'), buildLine('s_pakupaku_zenbu', PAKUPAKU, 'g:pakupaku'),
     sayIt({ id: 's_donyori_sora', cue: 'Looking up, say the sky is grey and heavy.', scene: 'rainclouds', text: true, item: 'g:donyori' }),
     sayIt({ id: 's_kuyokuyo_kangaeru', cue: 'As Lin, say you keep worrying over it.', scene: 'scoutcall', text: true, item: 'g:kuyokuyo' }),
@@ -16903,7 +16906,7 @@ function chapter604(n: number, base: string[]): Card[] {
   return [
     practise(about('r_tanabata4', 'read', 'What did the class celebrate?', 'Tanabata', ['New Year', 'A birthday'])), about('r_tanabata4', 'read', 'Who looked blank?', 'The twin students', ['Mika', 'Kenji']),
     about('r_tanabata4', 'hear', 'What happened to their cheeks?', 'They went faintly pink', ['They went pale', 'Nothing']),
-    dialogue('At the Saturday class.', [['Mika', 'f', 's_pokanto_kao'], ['Kenji', 'm', 's_honnori_akai'], ['Mika', 'f', 's_honnori_amai'], ['Kenji', 'm', 's_pokanto_miru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J441, 1)[0]), recallLetter(pick(J441, 1)[0]), writeKana(pick(J441, 1)[0], 'free'),
       spell('tanzaku', 'audio'), spell('sasakazari', 'pic'), spell('kangei_k', 'audio'),
@@ -16925,7 +16928,7 @@ function chapter605(n: number, base: string[]): Card[] {
   return [
     practise(about('r_lin_wakare', 'read', 'Where did Mika meet Lin?', 'At the station', ['At a café', 'At the airport'])), about('r_lin_wakare', 'read', 'Was it planned?', 'No, by chance', ['Yes, for weeks', 'Yes, by Kenji']),
     about('r_lin_wakare', 'hear', 'What was Lin’s bag like?', 'Really heavy', ['Empty', 'Tiny']),
-    dialogue('At the station.', [['Mika', 'f', 's_battari_au'], ['Lin', 'f', 's_zusshiri_kaban'], ['Mika', 'f', 's_zusshiri_omoi'], ['Lin', 'f', 's_battari_mukashi']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J442, 1)[0]), recallLetter(pick(J442, 1)[0]), writeKana(pick(J442, 1)[0], 'free'),
       spell('kuukoubasu', 'audio'), spell('kiihorudaa', 'pic'), spell('touchaku_k', 'audio'),
@@ -16947,7 +16950,7 @@ function chapter606(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kenji_netsu', 'read', 'What was wrong with Kenji?', 'A fever', ['A broken arm', 'A cold nose'])), about('r_kenji_netsu', 'read', 'How was his head?', 'Spinning', ['Clear', 'Itchy']),
     about('r_kenji_netsu', 'hear', 'What poured off him?', 'Sweat', ['Rain', 'Tea']),
-    dialogue('A hot night.', [['Kenji', 'm', 's_guragura_atama'], ['Mika', 'f', 's_daradara_naide'], ['Kenji', 'm', 's_daradara_ase'], ['Mika', 'f', 's_guragura_oyu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J443, 1)[0]), recallLetter(pick(J443, 1)[0]), writeKana(pick(J443, 1)[0], 'free'),
       spell('shoumeishashin', 'audio'), spell('koorimakura', 'pic'), spell('menkyo_k', 'audio'),
@@ -16969,7 +16972,7 @@ function chapter607(n: number): Card[] {
     meaningOf(pick(HONNORI, 1)[0], HONNORI, 'g:honnori'), meaningOf(pick(BATTARI, 1)[0], BATTARI, 'g:battari'), meaningOf(pick(GURAGURA, 1)[0], GURAGURA, 'g:guragura'), meaningOf(pick(DARADARA, 1)[0], DARADARA, 'g:daradara'),
   ];
   if (n === 2) return [
-    dialogue('A July evening.', [['Mika', 'f', 's_battari_mukashi'], ['Aya', 'f', 's_pokanto_suru'], ['Mika', 'f', 's_zusshiri_kokoro'], ['Aya', 'f', 's_daradara_sugosu']]),
+    HEAR,
     practise(buildLine('s_honnori_akai', HONNORI, 'g:honnori')), buildLine('s_zusshiri_kaban', ZUSSHIRI, 'g:zusshiri'), buildLine('s_guragura_atama', GURAGURA, 'g:guragura'),
     sayIt({ id: 's_pokanto_kao', cue: 'About the twins on Tanabata, say they had a blank look.', scene: 'bamboodeco', text: true, item: 'g:pokanto' }),
     sayIt({ id: 's_battari_au', cue: 'About Lin, say you bumped into her at the station.', scene: 'airportbus', text: true, item: 'g:battari' }),
@@ -17005,7 +17008,7 @@ function chapter608(n: number, base: string[]): Card[] {
   return [
     practise(about('r_gasshou2', 'read', 'Where did the class sing?', 'At a recital', ['On a train', 'At a temple'])), about('r_gasshou2', 'read', 'Whose class was it?', 'Mika’s', ['Yuta’s', 'Ms Tanaka’s']),
     about('r_gasshou2', 'hear', 'How is their Japanese?', 'Much better, fast', ['The same', 'Worse']),
-    dialogue('After the show.', [['Kenji', 'm', 's_mekimeki_nihongo'], ['Mika', 'f', 's_chiratto_tokei'], ['Kenji', 'm', 's_chiratto_mieta'], ['Mika', 'f', 's_mekimeki_jouzu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J444, 1)[0]), recallLetter(pick(J444, 1)[0]), writeKana(pick(J444, 1)[0], 'free'),
       spell('shikisha', 'audio'), spell('happyoukai', 'pic'), spell('gasshou_k', 'audio'),
@@ -17027,7 +17030,7 @@ function chapter609(n: number, base: string[]): Card[] {
   return [
     practise(about('r_jishin4', 'read', 'What happened at night?', 'A big earthquake', ['A storm', 'A fire'])), about('r_jishin4', 'read', 'How did they feel at first?', 'A sudden fright', ['Bored', 'Happy']),
     about('r_jishin4', 'hear', 'How were they for days after?', 'Jumpy', ['Calm', 'Sleepy']),
-    dialogue('After the earthquake.', [['Kenji', 'm', 's_hiyatto_shita'], ['Mika', 'f', 's_bikubiku_oto'], ['Kenji', 'm', 's_bikubiku_naide'], ['Mika', 'f', 's_hiyatto_senaka']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J445, 1)[0]), recallLetter(pick(J445, 1)[0]), writeKana(pick(J445, 1)[0], 'free'),
       spell('hijoubukuro', 'audio'), spell('kyuukyuubako', 'pic'), spell('keikai_k', 'audio'),
@@ -17049,7 +17052,7 @@ function chapter610(n: number, base: string[]): Card[] {
   return [
     practise(about('r_obon4', 'read', 'Where were they?', 'Osaka', ['Hokkaido', 'Seoul'])), about('r_obon4', 'read', 'How did the heat feel?', 'Hotter and hotter', ['Cool', 'Cold at night']),
     about('r_obon4', 'hear', 'What did they gulp down?', 'Barley tea', ['Beer', 'Soup']),
-    dialogue('On Grandma’s veranda.', [['Fumi', 'f', 's_gokugoku_mugicha'], ['Kenji', 'm', 's_jiwajiwa_ase'], ['Fumi', 'f', 's_jiwajiwa_semi'], ['Kenji', 'm', 's_gokugoku_ippai']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J446, 1)[0]), recallLetter(pick(J446, 1)[0]), writeKana(pick(J446, 1)[0], 'free'),
       spell('fuurin', 'audio'), spell('senkouhanabi', 'pic'), spell('taizai_k', 'audio'),
@@ -17071,7 +17074,7 @@ function chapter611(n: number): Card[] {
     meaningOf(pick(MEKIMEKI, 1)[0], MEKIMEKI, 'g:mekimeki'), meaningOf(pick(HIYATTO, 1)[0], HIYATTO, 'g:hiyatto'), meaningOf(pick(JIWAJIWA, 1)[0], JIWAJIWA, 'g:jiwajiwa'), meaningOf(pick(GOKUGOKU, 1)[0], GOKUGOKU, 'g:gokugoku'),
   ];
   if (n === 2) return [
-    dialogue('An August evening.', [['Mika', 'f', 's_mekimeki_nihongo'], ['Aya', 'f', 's_bikubiku_suru'], ['Mika', 'f', 's_jiwajiwa_semi'], ['Aya', 'f', 's_gokugoku_oishii']]),
+    HEAR,
     practise(buildLine('s_chiratto_tokei', CHIRATTO, 'g:chiratto')), buildLine('s_bikubiku_oto', BIKUBIKU, 'g:bikubiku'), buildLine('s_gokugoku_mugicha', GOKUGOKU, 'g:gokugoku'),
     sayIt({ id: 's_mekimeki_jouzu', cue: 'About your students, say they got better by leaps and bounds.', scene: 'conductor', text: true, item: 'g:mekimeki' }),
     sayIt({ id: 's_hiyatto_shita', cue: 'After the earthquake, say it gave you a fright.', scene: 'emergencybag', text: true, item: 'g:hiyatto' }),
@@ -17107,7 +17110,7 @@ function chapter612(n: number, base: string[]): Card[] {
   return [
     practise(about('r_lin_seoul2', 'read', 'Where has Lin moved?', 'Seoul', ['Osaka', 'Busan'])), about('r_lin_seoul2', 'read', 'What is the market like?', 'Always buzzing', ['Always empty', 'Closed']),
     about('r_lin_seoul2', 'hear', 'How does Mika feel?', 'Empty inside', ['Angry', 'Excited']),
-    dialogue('A video call.', [['Lin', 'f', 's_gayagaya_ichiba'], ['Mika', 'f', 's_pokkari_ana'], ['Lin', 'f', 's_gayagaya_mise'], ['Mika', 'f', 's_pokkari_jikan']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J447, 1)[0]), recallLetter(pick(J447, 1)[0]), writeKana(pick(J447, 1)[0], 'free'),
       spell('kankokunori', 'audio'), spell('toppokki', 'pic'), spell('bimyou_k', 'audio'),
@@ -17129,7 +17132,7 @@ function chapter613(n: number, base: string[]): Card[] {
   return [
     practise(about('r_undoukai4', 'read', 'What was the event?', 'Yuta’s sports day', ['A concert', 'A wedding'])), about('r_undoukai4', 'read', 'How were the seats?', 'Packed', ['Empty', 'Wet']),
     about('r_undoukai4', 'hear', 'How was Yuta after his team lost?', 'In a huff', ['Happy', 'Asleep']),
-    dialogue('At the sports day.', [['Kenji', 'm', 's_bisshiri_seki'], ['Mika', 'f', 's_punpun_mada'], ['Kenji', 'm', 's_bisshiri_ase'], ['Mika', 'f', 's_punpun_okoru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J448, 1)[0]), recallLetter(pick(J448, 1)[0]), writeKana(pick(J448, 1)[0], 'free'),
       spell('hachimaki', 'audio'), spell('pankui', 'pic'), spell('tsunahiki_k', 'audio'),
@@ -17151,7 +17154,7 @@ function chapter614(n: number, base: string[]): Card[] {
   return [
     practise(about('r_tsukimi4', 'read', 'What kind of moon was it?', 'A full moon', ['A half moon', 'No moon'])), about('r_tsukimi4', 'read', 'Where did they watch it?', 'On the balcony', ['On a boat', 'At a temple']),
     about('r_tsukimi4', 'hear', 'How were the dumplings?', 'Soft and chewy', ['Hard', 'Too sweet']),
-    dialogue('On the balcony.', [['Kenji', 'm', 's_yuttari_sugosu'], ['Mika', 'f', 's_mocchiri_dango'], ['Kenji', 'm', 's_mocchiri_oishii'], ['Mika', 'f', 's_yuttari_heya']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J449, 1)[0]), recallLetter(pick(J449, 1)[0]), writeKana(pick(J449, 1)[0], 'free'),
       spell('mangetsu', 'audio'), spell('tsukimidango', 'pic'), spell('fukushi_k', 'audio'),
@@ -17173,7 +17176,7 @@ function chapter615(n: number): Card[] {
     meaningOf(pick(GAYAGAYA, 1)[0], GAYAGAYA, 'g:gayagaya'), meaningOf(pick(BISSHIRI, 1)[0], BISSHIRI, 'g:bisshiri'), meaningOf(pick(YUTTARI, 1)[0], YUTTARI, 'g:yuttari'), meaningOf(pick(MOCCHIRI, 1)[0], MOCCHIRI, 'g:mocchiri'),
   ];
   if (n === 2) return [
-    dialogue('A September evening.', [['Aya', 'f', 's_pokkari_ana'], ['Mika', 'f', 's_gayagaya_koe'], ['Aya', 'f', 's_punpun_mada'], ['Mika', 'f', 's_mocchiri_oishii']]),
+    HEAR,
     practise(buildLine('s_pokkari_kuchi', POKKARI, 'g:pokkari')), buildLine('s_punpun_okoru', PUNPUN, 'g:punpun'), buildLine('s_mocchiri_dango', MOCCHIRI, 'g:mocchiri'),
     sayIt({ id: 's_gayagaya_ichiba', cue: 'On a call from a market, say it is buzzing.', scene: 'seaweed', text: true, item: 'g:gayagaya' }),
     sayIt({ id: 's_bisshiri_seki', cue: 'At the sports day, say the seats are packed.', scene: 'headband', text: true, item: 'g:bisshiri' }),
@@ -17209,7 +17212,7 @@ function chapter616(n: number, base: string[]): Card[] {
   return [
     practise(about('r_seoul_keikaku', 'read', 'Whose plan did they cut?', 'Kenji’s', ['Lin’s', 'Aya’s'])), about('r_seoul_keikaku', 'read', 'How much did they cut?', 'Half', ['A little', 'All of it']),
     about('r_seoul_keikaku', 'hear', 'What does Kenji want?', 'Big, hearty meals', ['Light salads', 'More sights']),
-    dialogue('Planning the trip.', [['Mika', 'f', 's_bassari_kezuru'], ['Kenji', 'm', 's_gattsuri_niku'], ['Mika', 'f', 's_gattsuri_taberu'], ['Kenji', 'm', 's_bassari_kotowaru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J450, 1)[0]), recallLetter(pick(J450, 1)[0]), writeKana(pick(J450, 1)[0], 'free'),
       spell('gaidobukku', 'audio'), spell('ryougae', 'pic'), spell('yoyuu_k', 'audio'),
@@ -17231,7 +17234,7 @@ function chapter617(n: number, base: string[]): Card[] {
   return [
     practise(about('r_seoul_chijimi', 'read', 'Where did they eat?', 'Seoul', ['Osaka', 'Tokyo'])), about('r_seoul_chijimi', 'read', 'How were the pancake edges?', 'Crispy', ['Soggy', 'Burnt']),
     about('r_seoul_chijimi', 'hear', 'How was the kimchi?', 'Crunchy', ['Too sweet', 'Soft']),
-    dialogue('At a pancake shop.', [['Lin', 'f', 's_karikari_chijimi'], ['Mika', 'f', 's_shakishaki_kimuchi'], ['Lin', 'f', 's_shakishaki_yasai'], ['Mika', 'f', 's_karikari_beekon']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J451, 1)[0]), recallLetter(pick(J451, 1)[0]), writeKana(pick(J451, 1)[0], 'free'),
       spell('chijimi', 'audio'), spell('reimen', 'pic'), spell('suisen_k', 'audio'),
@@ -17253,7 +17256,7 @@ function chapter618(n: number, base: string[]): Card[] {
   return [
     practise(about('r_halloween', 'read', 'What night was it?', 'Halloween', ['New Year’s Eve', 'Christmas'])), about('r_halloween', 'read', 'What was the weather doing?', 'Starting to spit with rain', ['Snowing hard', 'Clear and dry']),
     about('r_halloween', 'hear', 'What is Kenji putting off?', 'The cleaning', ['His homework', 'A phone call']),
-    dialogue('On Halloween night.', [['Aya', 'f', 's_potsupotsu_ame'], ['Mika', 'f', 's_zuruzuru_nobasu'], ['Aya', 'f', 's_potsupotsu_akari'], ['Mika', 'f', 's_zuruzuru_kaban']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J452, 1)[0]), recallLetter(pick(J452, 1)[0]), writeKana(pick(J452, 1)[0], 'free'),
       spell('kasou', 'audio'), spell('jakkuoranta', 'pic'), spell('chuukoku_k', 'audio'),
@@ -17275,7 +17278,7 @@ function chapter619(n: number): Card[] {
     meaningOf(pick(BASSARI, 1)[0], BASSARI, 'g:bassari'), meaningOf(pick(KARIKARI, 1)[0], KARIKARI, 'g:karikari'), meaningOf(pick(POTSUPOTSU, 1)[0], POTSUPOTSU, 'g:potsupotsu'), meaningOf(pick(ZURUZURU, 1)[0], ZURUZURU, 'g:zuruzuru'),
   ];
   if (n === 2) return [
-    dialogue('Back in Tokyo.', [['Aya', 'f', 's_gattsuri_ranchi'], ['Mika', 'f', 's_shakishaki_kimuchi'], ['Aya', 'f', 's_zuruzuru_soba'], ['Mika', 'f', 's_potsupotsu_hanasu']]),
+    HEAR,
     practise(buildLine('s_gattsuri_niku', GATTSURI, 'g:gattsuri')), buildLine('s_shakishaki_ugoku', SHAKISHAKI, 'g:shakishaki'), buildLine('s_zuruzuru_nobasu', ZURUZURU, 'g:zuruzuru'),
     sayIt({ id: 's_bassari_kezuru', cue: 'About a busy trip plan, say you cut it in half.', scene: 'guidebook', text: true, item: 'g:bassari' }),
     sayIt({ id: 's_karikari_chijimi', cue: 'At a Korean restaurant, ask for the pancake with crispy edges.', scene: 'pancake', text: true, item: 'g:karikari' }),
@@ -17311,7 +17314,7 @@ function chapter620(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kenji_tanjoubi3', 'read', 'Whose birthday was it?', 'Kenji’s', ['Mika’s', 'Yuta’s'])), about('r_kenji_tanjoubi3', 'read', 'How did they drink the wine?', 'Slowly, sip by sip', ['In one gulp', 'They didn’t']),
     about('r_kenji_tanjoubi3', 'hear', 'How were the prawns?', 'Plump and springy', ['Dry', 'Burnt']),
-    dialogue('At the birthday dinner.', [['Kenji', 'm', 's_chibichibi_nomu'], ['Mika', 'f', 's_puripuri_ebi'], ['Kenji', 'm', 's_puripuri_sooseeji'], ['Mika', 'f', 's_chibichibi_taberu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J453, 1)[0]), recallLetter(pick(J453, 1)[0]), writeKana(pick(J453, 1)[0], 'free'),
       spell('baasudeekeeki', 'audio'), spell('mannenhitsu', 'pic'), spell('shumi_k', 'audio'),
@@ -17333,7 +17336,7 @@ function chapter621(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kouyou4', 'read', 'Where did they see the leaves?', 'Kyoto', ['Seoul', 'Hokkaido'])), about('r_kouyou4', 'read', 'How was the tofu?', 'Silky soft', ['Hard', 'Cold']),
     about('r_kouyou4', 'hear', 'How was the meat?', 'It fell apart', ['Tough', 'Raw']),
-    dialogue('At the inn.', [['Aya', 'f', 's_torotoro_toufu'], ['Kenji', 'm', 's_horohoro_niku'], ['Aya', 'f', 's_torotoro_tamago'], ['Kenji', 'm', 's_horohoro_kukkii']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J454, 1)[0]), recallLetter(pick(J454, 1)[0]), writeKana(pick(J454, 1)[0], 'free'),
       spell('kouyou', 'audio'), spell('yudoufu', 'pic'), spell('inaka_k', 'audio'),
@@ -17355,7 +17358,7 @@ function chapter622(n: number, base: string[]): Card[] {
   return [
     practise(about('r_haiku', 'read', 'What was trickling?', 'A brook', ['A tap', 'The rain'])), about('r_haiku', 'read', 'What did the students look at?', 'Smooth stones', ['Birds', 'Clouds']),
     about('r_haiku', 'hear', 'What did they write?', 'Haiku', ['Letters', 'Diaries']),
-    dialogue('By the brook.', [['Mika', 'f', 's_chorochoro_ogawa'], ['Mr Sato', 'm', 's_subesube_ishi'], ['Mika', 'f', 's_subesube_kami'], ['Mr Sato', 'm', 's_chorochoro_kodomo']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J455, 1)[0]), recallLetter(pick(J455, 1)[0]), writeKana(pick(J455, 1)[0], 'free'),
       spell('ogawa', 'audio'), spell('koishi', 'pic'), spell('gokai_k', 'audio'),
@@ -17377,7 +17380,7 @@ function chapter623(n: number): Card[] {
     meaningOf(pick(CHIBICHIBI, 1)[0], CHIBICHIBI, 'g:chibichibi'), meaningOf(pick(TOROTORO, 1)[0], TOROTORO, 'g:torotoro'), meaningOf(pick(CHOROCHORO, 1)[0], CHOROCHORO, 'g:chorochoro'), meaningOf(pick(SUBESUBE, 1)[0], SUBESUBE, 'g:subesube'),
   ];
   if (n === 2) return [
-    dialogue('A November evening.', [['Aya', 'f', 's_chibichibi_nomu'], ['Mika', 'f', 's_torotoro_tamago'], ['Aya', 'f', 's_horohoro_kukkii'], ['Mika', 'f', 's_subesube_hada']]),
+    HEAR,
     practise(buildLine('s_puripuri_ebi', PURIPURI, 'g:puripuri')), buildLine('s_horohoro_niku', HOROHORO, 'g:horohoro'), buildLine('s_chorochoro_ogawa', CHOROCHORO, 'g:chorochoro'),
     sayIt({ id: 's_chibichibi_nomu', cue: 'At a birthday dinner, say you sip the wine slowly.', scene: 'bdaycake', text: true, item: 'g:chibichibi' }),
     sayIt({ id: 's_torotoro_toufu', cue: 'At a temple restaurant, say the tofu is silky soft.', scene: 'tofupot', text: true, item: 'g:torotoro' }),
@@ -17413,7 +17416,7 @@ function chapter624(n: number, base: string[]): Card[] {
   return [
     practise(about('r_oosouji4', 'read', 'What had gone mouldy?', 'Old bread', ['The rice', 'The curtains'])), about('r_oosouji4', 'read', 'What did they wash?', 'The curtains', ['The car', 'The dog']),
     about('r_oosouji4', 'hear', 'What was the occasion?', 'The big year-end clean', ['A party', 'A move']),
-    dialogue('Cleaning day.', [['Mika', 'f', 's_kabikabi_pan'], ['Kenji', 'm', 's_zabuzabu_kaaten'], ['Mika', 'f', 's_kabikabi_kabe'], ['Kenji', 'm', 's_zabuzabu_arau']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J456, 1)[0]), recallLetter(pick(J456, 1)[0]), writeKana(pick(J456, 1)[0], 'free'),
       spell('hataki', 'audio'), spell('zoukin', 'pic'), spell('kensaku_k', 'audio'),
@@ -17435,7 +17438,7 @@ function chapter625(n: number, base: string[]): Card[] {
   return [
     practise(about('r_bounenkai4', 'read', 'What did they eat after the party?', 'Rich ramen', ['Salad', 'Cake'])), about('r_bounenkai4', 'read', 'Which party was it?', 'The year-end party', ['A wedding', 'A birthday']),
     about('r_bounenkai4', 'hear', 'How is the mood at the company now?', 'Not tense any more', ['Worse', 'Very tense']),
-    dialogue('After the party.', [['Kenji', 'm', 's_kotteri_raamen'], ['Mika', 'f', 's_gisugisu_kuuki'], ['Kenji', 'm', 's_gisugisu_shinaide'], ['Mika', 'f', 's_kotteri_suki']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J457, 1)[0]), recallLetter(pick(J457, 1)[0]), writeKana(pick(J457, 1)[0], 'free'),
       spell('tonkotsuraamen', 'audio'), spell('kakuteru', 'pic'), spell('nagusameru_k', 'audio'),
@@ -17457,7 +17460,7 @@ function chapter626(n: number, base: string[]): Card[] {
   return [
     practise(about('r_yuzuyu', 'read', 'What kind of bath was it?', 'A yuzu bath', ['A milk bath', 'A cold bath'])), about('r_yuzuyu', 'read', 'What did the yuzu do?', 'Bobbed about', ['Sank', 'Melted']),
     about('r_yuzuyu', 'hear', 'How was Kenji before the bath?', 'Worn out', ['Excited', 'Hungry']),
-    dialogue('At the bath.', [['Mika', 'f', 's_chapuchapu_yuzu'], ['Kenji', 'm', 's_gessori_tsukareta'], ['Mika', 'f', 's_gessori_kao'], ['Kenji', 'm', 's_chapuchapu_ofuro']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J458, 1)[0]), recallLetter(pick(J458, 1)[0]), writeKana(pick(J458, 1)[0], 'free'),
       spell('yuzu', 'audio'), spell('hagaki', 'pic'), spell('nengajou_k', 'audio'),
@@ -17479,7 +17482,7 @@ function chapter627(n: number): Card[] {
     meaningOf(pick(ZABUZABU, 1)[0], ZABUZABU, 'g:zabuzabu'), meaningOf(pick(KOTTERI, 1)[0], KOTTERI, 'g:kotteri'), meaningOf(pick(CHAPUCHAPU, 1)[0], CHAPUCHAPU, 'g:chapuchapu'), meaningOf(pick(GESSORI, 1)[0], GESSORI, 'g:gessori'),
   ];
   if (n === 2) return [
-    dialogue('A December evening.', [['Aya', 'f', 's_gessori_tsukareta'], ['Mika', 'f', 's_kabikabi_pan'], ['Aya', 'f', 's_kotteri_suki'], ['Mika', 'f', 's_chapuchapu_ofuro']]),
+    HEAR,
     practise(buildLine('s_kabikabi_natta', KABIKABI, 'g:kabikabi')), buildLine('s_gisugisu_shokuba', GISUGISU, 'g:gisugisu'), buildLine('s_gessori_kao', GESSORI, 'g:gessori'),
     sayIt({ id: 's_zabuzabu_kaaten', cue: 'During the big clean, say you gave the curtains a good wash.', scene: 'cloth', text: true, item: 'g:zabuzabu' }),
     sayIt({ id: 's_kotteri_raamen', cue: 'After a party, say you want rich ramen.', scene: 'richramen', text: true, item: 'g:kotteri' }),
@@ -17515,7 +17518,7 @@ function chapter628(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shougatsu5', 'read', 'Where were they?', 'At Grandma’s', ['At a hotel', 'In Seoul'])), about('r_shougatsu5', 'read', 'How did they eat?', 'They wolfed it down', ['Slowly', 'They didn’t eat']),
     about('r_shougatsu5', 'hear', 'What was messy?', 'Ryō’s hair', ['The kitchen', 'Kenji’s bag']),
-    dialogue('New Year’s Day.', [['Fumi', 'f', 's_gatsugatsu_shinaide'], ['Kenji', 'm', 's_gatsugatsu_osechi'], ['Fumi', 'f', 's_bosaboso_atama'], ['Kenji', 'm', 's_bosaboso_kami']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J459, 1)[0]), recallLetter(pick(J459, 1)[0]), writeKana(pick(J459, 1)[0], 'free'),
       spell('kagamimochi', 'audio'), spell('zouni', 'pic'), spell('sonkei_k', 'audio'),
@@ -17537,7 +17540,7 @@ function chapter629(n: number, base: string[]): Card[] {
   return [
     practise(about('r_hatsumoude5', 'read', 'What did Ryō draw?', 'A bad fortune', ['A lucky arrow', 'A prize'])), about('r_hatsumoude5', 'read', 'How did he take it?', 'He didn’t care at all', ['He cried', 'He was angry']),
     about('r_hatsumoude5', 'hear', 'What was the weather like?', 'Snow drifting down', ['Heavy rain', 'Strong sun']),
-    dialogue('At the shrine.', [['Mika', 'f', 's_kerorito_shiteiru'], ['Fumi', 'f', 's_fuwatto_yuki'], ['Mika', 'f', 's_fuwatto_kaori'], ['Fumi', 'f', 's_kerorito_waratta']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J460, 1)[0]), recallLetter(pick(J460, 1)[0]), writeKana(pick(J460, 1)[0], 'free'),
       spell('hamaya', 'audio'), spell('daruma', 'pic'), spell('osananajimi_k', 'audio'),
@@ -17559,7 +17562,7 @@ function chapter630(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kakizome', 'read', 'What did the class do?', 'Their first calligraphy of the year', ['A cooking class', 'A dance'])), about('r_kakizome', 'read', 'What happened to Mr Sato?', 'An idea flashed into his head', ['He fell asleep', 'He left early']),
     about('r_kakizome', 'hear', 'What are Mr Sato’s hands like?', 'Rough and knobbly', ['Soft and small', 'Cold']),
-    dialogue('At the class.', [['Mr Sato', 'm', 's_pikatto_hirameita'], ['Mika', 'f', 's_gotsugotsu_te'], ['Mr Sato', 'm', 's_gotsugotsu_michi'], ['Mika', 'f', 's_pikatto_me']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J461, 1)[0]), recallLetter(pick(J461, 1)[0]), writeKana(pick(J461, 1)[0], 'free'),
       spell('suzuri', 'audio'), spell('kakizome', 'pic'), spell('suteki_k', 'audio'),
@@ -17581,7 +17584,7 @@ function chapter631(n: number): Card[] {
     meaningOf(pick(GATSUGATSU, 1)[0], GATSUGATSU, 'g:gatsugatsu'), meaningOf(pick(KERORITO, 1)[0], KERORITO, 'g:kerorito'), meaningOf(pick(PIKATTO, 1)[0], PIKATTO, 'g:pikatto'), meaningOf(pick(GOTSUGOTSU, 1)[0], GOTSUGOTSU, 'g:gotsugotsu'),
   ];
   if (n === 2) return [
-    dialogue('A January evening.', [['Aya', 'f', 's_gatsugatsu_taberu'], ['Mika', 'f', 's_bosaboso_kami'], ['Aya', 'f', 's_fuwatto_yuki'], ['Mika', 'f', 's_pikatto_hirameita']]),
+    HEAR,
     practise(buildLine('s_bosaboso_atama', BOSABOSO, 'g:bosaboso')), buildLine('s_fuwatto_kaori', FUWATTO, 'g:fuwatto'), buildLine('s_gotsugotsu_te', GOTSUGOTSU, 'g:gotsugotsu'),
     sayIt({ id: 's_gatsugatsu_osechi', cue: 'On New Year’s Day, say you wolfed down the New Year food.', scene: 'mirrorcake', text: true, item: 'g:gatsugatsu' }),
     sayIt({ id: 's_kerorito_shiteiru', cue: 'About a friend with a bad fortune, say he’s totally unbothered.', scene: 'luckyarrow', text: true, item: 'g:kerorito' }),
@@ -17617,7 +17620,7 @@ function chapter632(n: number, base: string[]): Card[] {
   return [
     practise(about('r_setsubun5', 'read', 'Who played the ogre?', 'Yuta', ['Kenji', 'Mika'])), about('r_setsubun5', 'read', 'What did they eat?', 'Lucky sushi rolls', ['Cake', 'Noodles']),
     about('r_setsubun5', 'hear', 'How did they eat?', 'Munching away', ['Very slowly', 'They didn’t']),
-    dialogue('Setsubun night.', [['Mika', 'f', 's_mushamusha_ehoumaki'], ['Kenji', 'm', 's_pakatto_mame'], ['Mika', 'f', 's_pakatto_futa'], ['Kenji', 'm', 's_mushamusha_taberu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J462, 1)[0]), recallLetter(pick(J462, 1)[0]), writeKana(pick(J462, 1)[0], 'free'),
       spell('masu', 'audio'), spell('onimen', 'pic'), spell('ganbaru_k', 'audio'),
@@ -17639,7 +17642,7 @@ function chapter633(n: number, base: string[]): Card[] {
   return [
     practise(about('r_ryou_date', 'read', 'Where did Ryō go?', 'The aquarium', ['The zoo', 'A shrine'])), about('r_ryou_date', 'read', 'Who did he go with?', 'Sakura', ['Fumi', 'Mika']),
     about('r_ryou_date', 'hear', 'What made his head spin?', 'Sakura’s smile', ['The heat', 'The dolphins']),
-    dialogue('On the phone.', [['Ryō', 'm', 's_kurakura_egao'], ['Mika', 'f', 's_tsuntsun_suru'], ['Ryō', 'm', 's_tsuntsun_yasashii'], ['Mika', 'f', 's_kurakura_suru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J463, 1)[0]), recallLetter(pick(J463, 1)[0]), writeKana(pick(J463, 1)[0], 'free'),
       spell('iruka', 'audio'), spell('pengin', 'pic'), spell('kodoku_k', 'audio'),
@@ -17661,7 +17664,7 @@ function chapter634(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kenshin5', 'read', 'What was coming up?', 'A health check', ['A wedding', 'An exam'])), about('r_kenshin5', 'read', 'Whose trousers?', 'Kenji’s', ['Yuta’s', 'Ryō’s']),
     about('r_kenshin5', 'hear', 'How were the trousers?', 'Really tight', ['Baggy', 'Torn']),
-    dialogue('Getting dressed.', [['Kenji', 'm', 's_kitsukitsu_zubon'], ['Mika', 'f', 's_dabudabu_zubon'], ['Kenji', 'm', 's_kitsukitsu_kutsu'], ['Mika', 'f', 's_dabudabu_seetaa']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J464, 1)[0]), recallLetter(pick(J464, 1)[0]), writeKana(pick(J464, 1)[0], 'free'),
       spell('ketsuatsukei', 'audio'), spell('umeboshi', 'pic'), spell('ketsueki_k', 'audio'),
@@ -17683,7 +17686,7 @@ function chapter635(n: number): Card[] {
     meaningOf(pick(MUSHAMUSHA, 1)[0], MUSHAMUSHA, 'g:mushamusha'), meaningOf(pick(KURAKURA, 1)[0], KURAKURA, 'g:kurakura'), meaningOf(pick(KITSUKITSU, 1)[0], KITSUKITSU, 'g:kitsukitsu'), meaningOf(pick(DABUDABU, 1)[0], DABUDABU, 'g:dabudabu'),
   ];
   if (n === 2) return [
-    dialogue('A February evening.', [['Aya', 'f', 's_kurakura_egao'], ['Mika', 'f', 's_tsuntsun_yasashii'], ['Aya', 'f', 's_kitsukitsu_zubon'], ['Mika', 'f', 's_mushamusha_taberu']]),
+    HEAR,
     practise(buildLine('s_pakatto_futa', PAKATTO, 'g:pakatto')), buildLine('s_tsuntsun_taido', TSUNTSUN, 'g:tsuntsun'), buildLine('s_dabudabu_fuku', DABUDABU, 'g:dabudabu'),
     sayIt({ id: 's_mushamusha_ehoumaki', cue: 'At Setsubun, say you’re munching a lucky sushi roll.', scene: 'beanbox', text: true, item: 'g:mushamusha' }),
     sayIt({ id: 's_kurakura_egao', cue: 'About a date, say her smile made your head spin.', scene: 'dolphin', text: true, item: 'g:kurakura' }),
@@ -17719,7 +17722,7 @@ function chapter636(n: number, base: string[]): Card[] {
   return [
     practise(about('r_hinamatsuri5', 'read', 'What did the class hold?', 'A Doll Festival', ['A concert', 'A party'])), about('r_hinamatsuri5', 'read', 'How were the dolls?', 'Glossy', ['Broken', 'Dusty']),
     about('r_hinamatsuri5', 'hear', 'How were the kimonos?', 'A little creased', ['Brand new', 'Wet']),
-    dialogue('At the class.', [['Mika', 'f', 's_tekateka_hikaru'], ['Ms Tanaka', 'f', 's_shiwashiwa_shatsu'], ['Mika', 'f', 's_shiwashiwa_te'], ['Ms Tanaka', 'f', 's_tekateka_kutsu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J465, 1)[0]), recallLetter(pick(J465, 1)[0]), writeKana(pick(J465, 1)[0], 'free'),
       spell('hishimochi', 'audio'), spell('chirashizushi', 'pic'), spell('daijin_k', 'audio'),
@@ -17741,7 +17744,7 @@ function chapter637(n: number, base: string[]): Card[] {
   return [
     practise(about('r_suzume', 'read', 'What came to the balcony?', 'A sparrow', ['A cat', 'A crow'])), about('r_suzume', 'read', 'How did it move?', 'It hopped about', ['It flew away', 'It slept']),
     about('r_suzume', 'hear', 'What else did it do?', 'Spun round and round', ['Sang loudly', 'Ate bread']),
-    dialogue('At the window.', [['Mika', 'f', 's_chokochoko_suzume'], ['Kenji', 'm', 's_kurukuru_mawaru'], ['Mika', 'f', 's_chokochoko_kuru'], ['Kenji', 'm', 's_kurukuru_kawaru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J466, 1)[0]), recallLetter(pick(J466, 1)[0]), writeKana(pick(J466, 1)[0], 'free'),
       spell('suzume', 'audio'), spell('torinosu', 'pic'), spell('teikou_k', 'audio'),
@@ -17763,7 +17766,7 @@ function chapter638(n: number, base: string[]): Card[] {
   return [
     practise(about('r_lin_hanami', 'read', 'What was in bloom?', 'Cherry blossom', ['Plum', 'Roses'])), about('r_lin_hanami', 'read', 'What did Lin speak?', 'Korean', ['French', 'English']),
     about('r_lin_hanami', 'hear', 'How did she speak it?', 'Fluently', ['Slowly', 'Badly']),
-    dialogue('Under the blossom.', [['Lin', 'f', 's_funwari_sakura'], ['Mika', 'f', 's_surasura_hanasu'], ['Lin', 'f', 's_surasura_kotaeru'], ['Mika', 'f', 's_funwari_pan']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J467, 1)[0]), recallLetter(pick(J467, 1)[0]), writeKana(pick(J467, 1)[0], 'free'),
       spell('hanamidango', 'audio'), spell('jidoribou', 'pic'), spell('kyori_k', 'audio'),
@@ -17785,7 +17788,7 @@ function chapter639(n: number): Card[] {
     meaningOf(pick(TEKATEKA, 1)[0], TEKATEKA, 'g:tekateka'), meaningOf(pick(CHOKOCHOKO, 1)[0], CHOKOCHOKO, 'g:chokochoko'), meaningOf(pick(FUNWARI, 1)[0], FUNWARI, 'g:funwari'), meaningOf(pick(SURASURA, 1)[0], SURASURA, 'g:surasura'),
   ];
   if (n === 2) return [
-    dialogue('A March evening.', [['Aya', 'f', 's_shiwashiwa_shatsu'], ['Mika', 'f', 's_chokochoko_suzume'], ['Aya', 'f', 's_funwari_sakura'], ['Mika', 'f', 's_surasura_hanasu']]),
+    HEAR,
     practise(buildLine('s_shiwashiwa_te', SHIWASHIWA, 'g:shiwashiwa')), buildLine('s_kurukuru_mawaru', KURUKURU, 'g:kurukuru'), buildLine('s_surasura_kotaeru', SURASURA, 'g:surasura'),
     sayIt({ id: 's_tekateka_hikaru', cue: 'At the Doll Festival, say the dolls shine glossily.', scene: 'diamondcake', text: true, item: 'g:tekateka' }),
     sayIt({ id: 's_chokochoko_suzume', cue: 'At the window, say the sparrow is hopping about.', scene: 'sparrow', text: true, item: 'g:chokochoko' }),
@@ -17821,7 +17824,7 @@ function chapter640(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shingakki5', 'read', 'Who started a new class?', 'Yuta', ['Kenji', 'Mika'])), about('r_shingakki5', 'read', 'How was Yuta?', 'Stiff with nerves', ['Sleepy', 'Angry']),
     about('r_shingakki5', 'hear', 'How was the class?', 'Very loud', ['Very quiet', 'Empty']),
-    dialogue('After school.', [['Yuta', 'm', 's_kachikochi_kinchou'], ['Mika', 'f', 's_gangan_atama'], ['Yuta', 'm', 's_gangan_tataku'], ['Mika', 'f', 's_kachikochi_kata']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J468, 1)[0]), recallLetter(pick(J468, 1)[0]), writeKana(pick(J468, 1)[0], 'free'),
       spell('renrakuchou', 'audio'), spell('uwabaki', 'pic'), spell('kiso_k', 'audio'),
@@ -17843,7 +17846,7 @@ function chapter641(n: number, base: string[]): Card[] {
   return [
     practise(about('r_fumi_niwa5', 'read', 'Who licked Mika’s face?', 'Mame', ['Kenji', 'A cat'])), about('r_fumi_niwa5', 'read', 'What were they doing?', 'Weeding', ['Cooking', 'Swimming']),
     about('r_fumi_niwa5', 'hear', 'How were her hands?', 'Sticky with mud', ['Cold', 'Clean']),
-    dialogue('In the garden.', [['Kenji', 'm', 's_peropero_nameru'], ['Mika', 'f', 's_betobeto_doro'], ['Fumi', 'f', 's_betobeto_te'], ['Kenji', 'm', 's_peropero_sara']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J469, 1)[0]), recallLetter(pick(J469, 1)[0]), writeKana(pick(J469, 1)[0], 'free'),
       spell('zassou', 'audio'), spell('jouro', 'pic'), spell('kusari_k', 'audio'),
@@ -17865,7 +17868,7 @@ function chapter642(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shinjin5', 'read', 'Who joined the team?', 'A new hire', ['A new boss', 'A client'])), about('r_shinjin5', 'read', 'How did everyone treat him?', 'Fussed over him', ['Ignored him', 'Shouted at him']),
     about('r_shinjin5', 'hear', 'What was wrong with Kenji?', 'His nose itched', ['His back hurt', 'He was late']),
-    dialogue('At the office.', [['Ms Fujita', 'f', 's_chiyahoya_shinjin'], ['Kenji', 'm', 's_muzumuzu_hana'], ['Ms Fujita', 'f', 's_chiyahoya_sareru'], ['Kenji', 'm', 's_muzumuzu_me']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J470, 1)[0]), recallLetter(pick(J470, 1)[0]), writeKana(pick(J470, 1)[0], 'free'),
       spell('kafunshou', 'audio'), spell('kangeikai', 'pic'), spell('isshun_k', 'audio'),
@@ -17887,7 +17890,7 @@ function chapter643(n: number): Card[] {
     meaningOf(pick(KACHIKOCHI, 1)[0], KACHIKOCHI, 'g:kachikochi'), meaningOf(pick(PEROPERO, 1)[0], PEROPERO, 'g:peropero'), meaningOf(pick(CHIYAHOYA, 1)[0], CHIYAHOYA, 'g:chiyahoya'), meaningOf(pick(MUZUMUZU, 1)[0], MUZUMUZU, 'g:muzumuzu'),
   ];
   if (n === 2) return [
-    dialogue('An April evening.', [['Aya', 'f', 's_kachikochi_kinchou'], ['Mika', 'f', 's_peropero_nameru'], ['Aya', 'f', 's_chiyahoya_shinjin'], ['Mika', 'f', 's_muzumuzu_hana']]),
+    HEAR,
     practise(buildLine('s_gangan_atama', GANGAN, 'g:gangan')), buildLine('s_betobeto_te', BETOBETO, 'g:betobeto'), buildLine('s_muzumuzu_me', MUZUMUZU, 'g:muzumuzu'),
     sayIt({ id: 's_kachikochi_koori', cue: 'Taking ice out of the freezer, say it froze rock hard.', scene: 'contactbook', text: true, item: 'g:kachikochi' }),
     sayIt({ id: 's_peropero_neko', cue: 'Watching a cat, say it is licking its paw.', scene: 'weeds', text: true, item: 'g:peropero' }),
@@ -17923,7 +17926,7 @@ function chapter644(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shiohigari', 'read', 'Where did they dig?', 'In the shallow sea', ['In a garden', 'On a mountain'])), about('r_shiohigari', 'read', 'What did they dig through?', 'Sand', ['Snow', 'Leaves']),
     about('r_shiohigari', 'hear', 'What got splashed?', 'Their feet', ['Their hair', 'Their bags']),
-    dialogue('At low tide.', [['Kenji', 'm', 's_zakuzaku_horu'], ['Mika', 'f', 's_pichapicha_aruku'], ['Kenji', 'm', 's_zakuzaku_toreru'], ['Mika', 'f', 's_pichapicha_mizu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J471, 1)[0]), recallLetter(pick(J471, 1)[0]), writeKana(pick(J471, 1)[0], 'free'),
       spell('asari', 'audio'), spell('shiohigari', 'pic'), spell('horu_k', 'audio'),
@@ -17945,7 +17948,7 @@ function chapter645(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kodomonohi5', 'read', 'Who was itching to play?', 'Yuta', ['Kenji', 'Fumi'])), about('r_kodomonohi5', 'read', 'What did they eat?', 'Oak-leaf rice cakes', ['Sushi', 'Ice cream']),
     about('r_kodomonohi5', 'hear', 'How were the rice cakes?', 'Soft and wobbly', ['Hard', 'Burnt']),
-    dialogue('On Children’s Day.', [['Yuta', 'm', 's_uzuuzu_asobitai'], ['Kenji', 'm', 's_purupuru_mochi'], ['Yuta', 'm', 's_uzuuzu_hashiritai'], ['Mika', 'f', 's_purupuru_purin']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J472, 1)[0]), recallLetter(pick(J472, 1)[0]), writeKana(pick(J472, 1)[0], 'free'),
       spell('koinobori', 'audio'), spell('kashiwamochi', 'pic'), spell('kagayaku_k', 'audio'),
@@ -17967,7 +17970,7 @@ function chapter646(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kouen_tour', 'read', 'Where did they walk?', 'In the park', ['At the beach', 'In a shop'])), about('r_kouen_tour', 'read', 'What kind of dog was there?', 'A shaggy dog', ['A tiny dog', 'No dog']),
     about('r_kouen_tour', 'hear', 'What was popping up?', 'New shoots', ['Mushrooms', 'Buildings']),
-    dialogue('In the park.', [['Mika', 'f', 's_nyokinyoki_me'], ['A student', 'm', 's_mojamoja_inu'], ['Mika', 'f', 's_mojamoja_hige'], ['A student', 'm', 's_nyokinyoki_takenoko']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J473, 1)[0]), recallLetter(pick(J473, 1)[0]), writeKana(pick(J473, 1)[0], 'free'),
       spell('shibafu', 'audio'), spell('chouchou', 'pic'), spell('funsui_k', 'audio'),
@@ -17989,7 +17992,7 @@ function chapter647(n: number): Card[] {
     meaningOf(pick(ZAKUZAKU, 1)[0], ZAKUZAKU, 'g:zakuzaku'), meaningOf(pick(UZUUZU, 1)[0], UZUUZU, 'g:uzuuzu'), meaningOf(pick(NYOKINYOKI, 1)[0], NYOKINYOKI, 'g:nyokinyoki'), meaningOf(pick(MOJAMOJA, 1)[0], MOJAMOJA, 'g:mojamoja'),
   ];
   if (n === 2) return [
-    dialogue('A May evening.', [['Aya', 'f', 's_zakuzaku_toreru'], ['Mika', 'f', 's_uzuuzu_asobitai'], ['Aya', 'f', 's_purupuru_mochi'], ['Mika', 'f', 's_mojamoja_inu']]),
+    HEAR,
     practise(buildLine('s_pichapicha_aruku', PICHAPICHA, 'g:pichapicha')), buildLine('s_purupuru_purin', PURUPURU, 'g:purupuru'), buildLine('s_mojamoja_hige', MOJAMOJA, 'g:mojamoja'),
     sayIt({ id: 's_zakuzaku_horu', cue: 'At the beach, say you’re digging through the sand.', scene: 'tideflat', text: true, item: 'g:zakuzaku' }),
     sayIt({ id: 's_uzuuzu_hashiritai', cue: 'About a dog on a lead, say it’s itching to run.', scene: 'carpstreamer', text: true, item: 'g:uzuuzu' }),
@@ -18025,7 +18028,7 @@ function chapter648(n: number, base: string[]): Card[] {
   return [
     practise(about('r_tsuyu5', 'read', 'What did they splash through?', 'Puddles', ['The sea', 'A pool'])), about('r_tsuyu5', 'read', 'What did they wash?', 'Their clothes', ['The car', 'The dog']),
     about('r_tsuyu5', 'hear', 'Where did they wash them?', 'At home', ['At a river', 'At work']),
-    dialogue('On a rainy day.', [['Kenji', 'm', 's_bashabasha_mizutamari'], ['Mika', 'f', 's_jabujabu_arau'], ['Kenji', 'm', 's_bashabasha_kuruma'], ['Mika', 'f', 's_jabujabu_yasai']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J474, 1)[0]), recallLetter(pick(J474, 1)[0]), writeKana(pick(J474, 1)[0], 'free'),
       spell('heyaboshi', 'audio'), spell('sentakubasami', 'pic'), spell('mizo_k', 'audio'),
@@ -18047,7 +18050,7 @@ function chapter649(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kekkon_takuya', 'read', 'Whose wedding was it?', 'Takuya’s', ['Ryō’s', 'Lin’s'])), about('r_kekkon_takuya', 'read', 'What did Kenji do?', 'Patted Takuya’s shoulder', ['Sang a song', 'Cried']),
     about('r_kekkon_takuya', 'hear', 'Who chattered on?', 'An aunt', ['The bride', 'A child']),
-    dialogue('At the wedding.', [['Kenji', 'm', 's_ponpon_kata'], ['Mika', 'f', 's_bechabecha_shaberu'], ['Kenji', 'm', 's_ponpon_onaka'], ['Mika', 'f', 's_bechabecha_kutsu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J475, 1)[0]), recallLetter(pick(J475, 1)[0]), writeKana(pick(J475, 1)[0], 'free'),
       spell('uedingukeeki', 'audio'), spell('buuke', 'pic'), spell('chikau_k', 'audio'),
@@ -18069,7 +18072,7 @@ function chapter650(n: number, base: string[]): Card[] {
   return [
     practise(about('r_hotaru', 'read', 'What flickered?', 'Fireflies', ['Candles', 'Phones'])), about('r_hotaru', 'read', 'Where were the leaves?', 'On the river', ['On the road', 'In a bag']),
     about('r_hotaru', 'hear', 'How were the leaves moving?', 'Bobbing on the water', ['Flying away', 'Burning']),
-    dialogue('By the river.', [['Ryō', 'm', 's_chikachika_hikaru'], ['Sakura', 'f', 's_pukapuka_happa'], ['Ryō', 'm', 's_chikachika_hotaru'], ['Sakura', 'f', 's_pukapuka_ukabu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J476, 1)[0]), recallLetter(pick(J476, 1)[0]), writeKana(pick(J476, 1)[0], 'free'),
       spell('kaeru', 'audio'), spell('mushikago', 'pic'), spell('hotaru_k', 'audio'),
@@ -18091,7 +18094,7 @@ function chapter651(n: number): Card[] {
     meaningOf(pick(BASHABASHA, 1)[0], BASHABASHA, 'g:bashabasha'), meaningOf(pick(PONPON, 1)[0], PONPON, 'g:ponpon'), meaningOf(pick(CHIKACHIKA, 1)[0], CHIKACHIKA, 'g:chikachika'), meaningOf(pick(PUKAPUKA, 1)[0], PUKAPUKA, 'g:pukapuka'),
   ];
   if (n === 2) return [
-    dialogue('A June evening.', [['Aya', 'f', 's_bashabasha_mizutamari'], ['Mika', 'f', 's_bechabecha_shaberu'], ['Aya', 'f', 's_chikachika_hotaru'], ['Mika', 'f', 's_pukapuka_happa']]),
+    HEAR,
     practise(buildLine('s_jabujabu_arau', JABUJABU, 'g:jabujabu')), buildLine('s_bechabecha_kutsu', BECHABECHA, 'g:bechabecha'), buildLine('s_pukapuka_ukabu', PUKAPUKA, 'g:pukapuka'),
     sayIt({ id: 's_bashabasha_kuruma', cue: 'Standing at a kerb, say a car sent water splashing.', scene: 'indoorlaundry', text: true, item: 'g:bashabasha' }),
     sayIt({ id: 's_ponpon_kata', cue: 'At a wedding, say you patted the groom on the shoulder.', scene: 'weddingcake', text: true, item: 'g:ponpon' }),
@@ -18127,7 +18130,7 @@ function chapter652(n: number, base: string[]): Card[] {
   return [
     practise(about('r_natsu_keikaku', 'read', 'Where did Mika walk to?', 'The travel agent', ['The beach', 'The office'])), about('r_natsu_keikaku', 'read', 'How did she get there?', 'On foot', ['By taxi', 'By bike']),
     about('r_natsu_keikaku', 'hear', 'What was the sun doing?', 'Beating down', ['Hiding', 'Setting']),
-    dialogue('On a hot afternoon.', [['Mika', 'f', 's_tekuteku_eki'], ['Kenji', 'm', 's_jirijiri_taiyou'], ['Mika', 'f', 's_jirijiri_atsui'], ['Kenji', 'm', 's_tekuteku_aruku']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J477, 1)[0]), recallLetter(pick(J477, 1)[0]), writeKana(pick(J477, 1)[0], 'free'),
       spell('ferii', 'audio'), spell('mugiwaraboushi', 'pic'), spell('techou_k', 'audio'),
@@ -18149,7 +18152,7 @@ function chapter653(n: number, base: string[]): Card[] {
   return [
     practise(about('r_atsui_office', 'read', 'Where was it cold?', 'The meeting room', ['Kenji’s desk', 'The lift'])), about('r_atsui_office', 'read', 'How was the air conditioning there?', 'Blasting cold', ['Broken', 'Off']),
     about('r_atsui_office', 'hear', 'What happened at Kenji’s desk?', 'Sweat beaded up', ['He fell asleep', 'He shivered']),
-    dialogue('At the office.', [['Kenji', 'm', 's_gingin_reibou'], ['Hiroto', 'm', 's_jiwari_ase'], ['Kenji', 'm', 's_gingin_biiru'], ['Hiroto', 'm', 's_jiwari_kiku']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J478, 1)[0]), recallLetter(pick(J478, 1)[0]), writeKana(pick(J478, 1)[0], 'free'),
       spell('reibou', 'audio'), spell('hiyashichuuka', 'pic'), spell('isu_k', 'audio'),
@@ -18171,7 +18174,7 @@ function chapter654(n: number, base: string[]): Card[] {
   return [
     practise(about('r_yuta_kenkyuu', 'read', 'What had little seeds?', 'The watermelon', ['The bread', 'The rice'])), about('r_yuta_kenkyuu', 'read', 'Whose sandwich was dry?', 'Kenji’s', ['Yuta’s', 'Mika’s']),
     about('r_yuta_kenkyuu', 'hear', 'How was the sandwich?', 'Dry', ['Soggy', 'Spicy']),
-    dialogue('By the river.', [['Yuta', 'm', 's_tsubutsubu_tane'], ['Kenji', 'm', 's_pasapasa_pan'], ['Yuta', 'm', 's_tsubutsubu_jamu'], ['Kenji', 'm', 's_pasapasa_kuchi']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J479, 1)[0]), recallLetter(pick(J479, 1)[0]), writeKana(pick(J479, 1)[0], 'free'),
       spell('jiyuukenkyuu', 'audio'), spell('chikyuugi', 'pic'), spell('jiku_k', 'audio'),
@@ -18193,7 +18196,7 @@ function chapter655(n: number): Card[] {
     meaningOf(pick(TEKUTEKU, 1)[0], TEKUTEKU, 'g:tekuteku'), meaningOf(pick(GINGIN, 1)[0], GINGIN, 'g:gingin'), meaningOf(pick(TSUBUTSUBU, 1)[0], TSUBUTSUBU, 'g:tsubutsubu'), meaningOf(pick(PASAPASA, 1)[0], PASAPASA, 'g:pasapasa'),
   ];
   if (n === 2) return [
-    dialogue('A July evening.', [['Aya', 'f', 's_jirijiri_atsui'], ['Mika', 'f', 's_gingin_reibou'], ['Aya', 'f', 's_jiwari_ase'], ['Mika', 'f', 's_tsubutsubu_tane']]),
+    HEAR,
     practise(buildLine('s_tekuteku_eki', TEKUTEKU, 'g:tekuteku')), buildLine('s_jiwari_namida', JIWARI, 'g:jiwari'), buildLine('s_pasapasa_pan', PASAPASA, 'g:pasapasa'),
     sayIt({ id: 's_jirijiri_taiyou', cue: 'On a summer street, say the sun is beating down.', scene: 'strawhat', text: true, item: 'g:jirijiri' }),
     sayIt({ id: 's_gingin_biiru', cue: 'After work in July, ask for an ice-cold beer.', scene: 'chilledramen', text: true, item: 'g:gingin' }),
@@ -18229,7 +18232,7 @@ function chapter656(n: number, base: string[]): Card[] {
   return [
     practise(about('r_nekojima', 'read', 'What did the cats let them do?', 'Stroke them a little', ['Pick them up', 'Feed them'])), about('r_nekojima', 'read', 'Where was one cat?', 'In a hole in the wall', ['On the roof', 'In a box']),
     about('r_nekojima', 'hear', 'How was it in the hole?', 'Squeezed in tight', ['Stretched out', 'Asleep upside down']),
-    dialogue('On the island.', [['Kenji', 'm', 's_choppiri_nadeta'], ['Mika', 'f', 's_gyutto_neko'], ['Kenji', 'm', 's_choppiri_samishii'], ['Mika', 'f', 's_gyutto_tsumeru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J480, 1)[0]), recallLetter(pick(J480, 1)[0]), writeKana(pick(J480, 1)[0], 'free'),
       spell('nekojarashi', 'audio'), spell('minshuku', 'pic'), spell('semai_k', 'audio'),
@@ -18251,7 +18254,7 @@ function chapter657(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shima_jitensha', 'read', 'What was too big?', 'The helmet', ['The bike', 'The shoes'])), about('r_shima_jitensha', 'read', 'What did Kenji climb?', 'A hill', ['A tree', 'A tower']),
     about('r_shima_jitensha', 'hear', 'How was Kenji breathing?', 'Panting hard', ['Calmly', 'Not at all']),
-    dialogue('On the bikes.', [['Kenji', 'm', 's_bukabuka_herumetto'], ['Mika', 'f', 's_zeezee_saka'], ['Kenji', 'm', 's_zeezee_iki'], ['Mika', 'f', 's_bukabuka_kutsu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J481, 1)[0]), recallLetter(pick(J481, 1)[0]), writeKana(pick(J481, 1)[0], 'free'),
       spell('rentasaikuru', 'audio'), spell('noborizaka', 'pic'), spell('yuuki_k', 'audio'),
@@ -18273,7 +18276,7 @@ function chapter658(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shima_saigo', 'read', 'Whose words moved them?', 'The innkeeper’s', ['The fisherman’s', 'A child’s'])), about('r_shima_saigo', 'read', 'Who was sniffling?', 'Kenji', ['Mika', 'The cat']),
     about('r_shima_saigo', 'hear', 'How did the words make them feel?', 'Deeply moved', ['Angry', 'Bored']),
-    dialogue('At the port.', [['Mika', 'f', 's_jiin_kotoba'], ['Mrs Ōno', 'f', 's_gusugusu_naku'], ['Mika', 'f', 's_jiin_kuru'], ['Mrs Ōno', 'f', 's_gusugusu_hana']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J482, 1)[0]), recallLetter(pick(J482, 1)[0]), writeKana(pick(J482, 1)[0], 'free'),
       spell('ramune', 'audio'), spell('katorisenkou', 'pic'), spell('kissaten_k', 'audio'),
@@ -18295,7 +18298,7 @@ function chapter659(n: number): Card[] {
     meaningOf(pick(CHOPPIRI, 1)[0], CHOPPIRI, 'g:choppiri'), meaningOf(pick(BUKABUKA, 1)[0], BUKABUKA, 'g:bukabuka'), meaningOf(pick(JIIN, 1)[0], JIIN, 'g:jiin'), meaningOf(pick(GUSUGUSU, 1)[0], GUSUGUSU, 'g:gusugusu'),
   ];
   if (n === 2) return [
-    dialogue('An August evening.', [['Aya', 'f', 's_choppiri_samishii'], ['Mika', 'f', 's_bukabuka_herumetto'], ['Aya', 'f', 's_zeezee_saka'], ['Mika', 'f', 's_jiin_kotoba']]),
+    HEAR,
     practise(buildLine('s_gyutto_nigiru', GYUTTO, 'g:gyutto')), buildLine('s_zeezee_iki', ZEEZEE, 'g:zeezee'), buildLine('s_gusugusu_naku', GUSUGUSU, 'g:gusugusu'),
     sayIt({ id: 's_choppiri_nadeta', cue: 'About a shy cat, say it let you stroke it just a little.', scene: 'foxtail', text: true, item: 'g:choppiri' }),
     sayIt({ id: 's_bukabuka_kutsu', cue: 'Trying on shoes, say they’re far too big.', scene: 'rentalbike', text: true, item: 'g:bukabuka' }),
@@ -18331,7 +18334,7 @@ function chapter660(n: number, base: string[]): Card[] {
   return [
     practise(about('r_hiroto_miss', 'read', 'How did Hiroto look?', 'Nervous', ['Proud', 'Sleepy'])), about('r_hiroto_miss', 'read', 'What did Kenji say?', 'Don’t panic', ['Go home', 'Try harder']),
     about('r_hiroto_miss', 'hear', 'Who looked nervous?', 'Hiroto', ['Kenji', 'Ms Fujita']),
-    dialogue('At the copier.', [['Kenji', 'm', 's_odoodo_shinjin'], ['Hiroto', 'm', 's_jitabata_suru'], ['Kenji', 'm', 's_jitabata_shinai'], ['Hiroto', 'm', 's_odoodo_hanasu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J483, 1)[0]), recallLetter(pick(J483, 1)[0]), writeKana(pick(J483, 1)[0], 'free'),
       spell('hocchikisu', 'audio'), spell('kopiiki', 'pic'), spell('insatsu_k', 'audio'),
@@ -18353,7 +18356,7 @@ function chapter661(n: number, base: string[]): Card[] {
   return [
     practise(about('r_yama_aya', 'read', 'How did Aya climb?', 'Briskly', ['Slowly', 'By cable car'])), about('r_yama_aya', 'read', 'How did Mika follow?', 'Tottering', ['Running', 'Singing']),
     about('r_yama_aya', 'hear', 'Who was behind?', 'Mika', ['Aya', 'A dog']),
-    dialogue('On the mountain.', [['Mika', 'f', 's_sutasuta_noboru'], ['Aya', 'f', 's_yotayota_tsukareta'], ['Mika', 'f', 's_sutasuta_saki'], ['Aya', 'f', 's_yotayota_aruku']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J484, 1)[0]), recallLetter(pick(J484, 1)[0]), writeKana(pick(J484, 1)[0], 'free'),
       spell('sutokku', 'audio'), spell('tozanguchi', 'pic'), spell('kiseki_k', 'audio'),
@@ -18375,7 +18378,7 @@ function chapter662(n: number, base: string[]): Card[] {
   return [
     practise(about('r_higan5', 'read', 'Where did they go?', 'To the grave', ['To a shop', 'To the sea'])), about('r_higan5', 'read', 'What was the path like?', 'Winding', ['Straight', 'Flooded']),
     about('r_higan5', 'hear', 'Why did Grandma mumble?', 'Her mouth was full of ohagi', ['She was tired', 'She was sad']),
-    dialogue('At Fumi’s house.', [['Fumi', 'f', 's_mogomogo_ohagi'], ['Kenji', 'm', 's_kunekune_michi'], ['Fumi', 'f', 's_mogomogo_iu'], ['Kenji', 'm', 's_kunekune_kawa']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J485, 1)[0]), recallLetter(pick(J485, 1)[0]), writeKana(pick(J485, 1)[0], 'free'),
       spell('ohagi', 'audio'), spell('higanbana', 'pic'), spell('kioku_k', 'audio'),
@@ -18397,7 +18400,7 @@ function chapter663(n: number): Card[] {
     meaningOf(pick(ODOODO, 1)[0], ODOODO, 'g:odoodo'), meaningOf(pick(SUTASUTA, 1)[0], SUTASUTA, 'g:sutasuta'), meaningOf(pick(KUNEKUNE, 1)[0], KUNEKUNE, 'g:kunekune'), meaningOf(pick(MOGOMOGO, 1)[0], MOGOMOGO, 'g:mogomogo'),
   ];
   if (n === 2) return [
-    dialogue('A September evening.', [['Aya', 'f', 's_odoodo_shinjin'], ['Mika', 'f', 's_yotayota_tsukareta'], ['Aya', 'f', 's_sutasuta_noboru'], ['Mika', 'f', 's_mogomogo_ohagi']]),
+    HEAR,
     practise(buildLine('s_jitabata_shinai', JITABATA, 'g:jitabata')), buildLine('s_yotayota_aruku', YOTAYOTA, 'g:yotayota'), buildLine('s_kunekune_michi', KUNEKUNE, 'g:kunekune'),
     sayIt({ id: 's_odoodo_suru', cue: 'About a shy new student, say he is acting nervous.', scene: 'copier', text: true, item: 'g:odoodo' }),
     sayIt({ id: 's_sutasuta_aruku', cue: 'About your fast-walking friend, say she walks briskly.', scene: 'trailhead', text: true, item: 'g:sutasuta' }),
@@ -18433,7 +18436,7 @@ function chapter664(n: number, base: string[]): Card[] {
   return [
     practise(about('r_yuta_juku', 'read', 'How did Yuta look?', 'Crestfallen', ['Excited', 'Angry'])), about('r_yuta_juku', 'read', 'Who had been nagging?', 'His mother', ['His teacher', 'Kenji']),
     about('r_yuta_juku', 'hear', 'Why was Yuta sad?', 'His mother nagged', ['He lost a game', 'He was ill']),
-    dialogue('On the stairs.', [['Yuta', 'm', 's_gamigami_haha'], ['Mika', 'f', 's_shobon_kao'], ['Yuta', 'm', 's_shobon_suru'], ['Mika', 'f', 's_gamigami_iwanaide']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J486, 1)[0]), recallLetter(pick(J486, 1)[0]), writeKana(pick(J486, 1)[0], 'free'),
       spell('doriru', 'audio'), spell('sansuu', 'pic'), spell('juku_k', 'audio'),
@@ -18455,7 +18458,7 @@ function chapter665(n: number, base: string[]): Card[] {
   return [
     practise(about('r_mika_kiji', 'read', 'What did everyone do?', 'Clapped', ['Left', 'Laughed'])), about('r_mika_kiji', 'read', 'How did things go after?', 'Smoothly', ['Badly', 'Slowly']),
     about('r_mika_kiji', 'hear', 'How did they clap?', 'With light quick claps', ['Not at all', 'Very slowly']),
-    dialogue('At the town centre.', [['Kenji', 'm', 's_pachipachi_hakushu'], ['Mika', 'f', 's_tonton_byoushi'], ['Kenji', 'm', 's_tonton_kata'], ['Mika', 'f', 's_pachipachi_shashin']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J487, 1)[0]), recallLetter(pick(J487, 1)[0]), writeKana(pick(J487, 1)[0], 'free'),
       spell('kouhoushi', 'audio'), spell('nootopasokon', 'pic'), spell('hakushu_k', 'audio'),
@@ -18477,7 +18480,7 @@ function chapter666(n: number, base: string[]): Card[] {
   return [
     practise(about('r_taifuu5', 'read', 'What did the wind do?', 'Howled', ['Stopped', 'Whispered'])), about('r_taifuu5', 'read', 'What chirped at night?', 'Insects', ['Birds', 'Phones']),
     about('r_taifuu5', 'hear', 'When did the insects chirp?', 'At night', ['In the morning', 'At noon']),
-    dialogue('At the window.', [['Kenji', 'm', 's_byuubyuu_kaze'], ['Mika', 'f', 's_byuubyuu_mado'], ['Kenji', 'm', 's_rinrin_mushi'], ['Mika', 'f', 's_rinrin_aki']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J488, 1)[0]), recallLetter(pick(J488, 1)[0]), writeKana(pick(J488, 1)[0], 'free'),
       spell('shattaa', 'audio'), spell('donguri', 'pic'), spell('amamori_k', 'audio'),
@@ -18499,7 +18502,7 @@ function chapter667(n: number): Card[] {
     meaningOf(pick(SHOBON, 1)[0], SHOBON, 'g:shobon'), meaningOf(pick(PACHIPACHI, 1)[0], PACHIPACHI, 'g:pachipachi'), meaningOf(pick(BYUUBYUU, 1)[0], BYUUBYUU, 'g:byuubyuu'), meaningOf(pick(RINRIN, 1)[0], RINRIN, 'g:rinrin'),
   ];
   if (n === 2) return [
-    dialogue('An October evening.', [['Aya', 'f', 's_shobon_kao'], ['Mika', 'f', 's_pachipachi_hakushu'], ['Aya', 'f', 's_byuubyuu_kaze'], ['Mika', 'f', 's_rinrin_mushi']]),
+    HEAR,
     practise(buildLine('s_gamigami_haha', GAMIGAMI, 'g:gamigami')), buildLine('s_tonton_byoushi', TONTON, 'g:tonton'), buildLine('s_rinrin_aki', RINRIN, 'g:rinrin'),
     sayIt({ id: 's_shobon_suru', cue: 'About a child who lost a race, say he looks crestfallen.', scene: 'drillbook', text: true, item: 'g:shobon' }),
     sayIt({ id: 's_pachipachi_shashin', cue: 'At a wedding, say everyone is snapping photo after photo.', scene: 'newsletter', text: true, item: 'g:pachipachi' }),
@@ -18535,7 +18538,7 @@ function chapter668(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kenji32', 'read', 'How was Kenji?', 'Full of life', ['Tired', 'Grumpy'])), about('r_kenji32', 'read', 'What happened to the cake?', 'It got squashed flat', ['It was eaten', 'It burned']),
     about('r_kenji32', 'hear', 'What was flat?', 'The cake', ['The tyre', 'The drink']),
-    dialogue('At the door.', [['Ryō', 'm', 's_pechanko_keeki'], ['Mika', 'f', 's_ikiiki_kao'], ['Ryō', 'm', 's_pechanko_onaka'], ['Mika', 'f', 's_ikiiki_kodomo']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J489, 1)[0]), recallLetter(pick(J489, 1)[0]), writeKana(pick(J489, 1)[0], 'free'),
       spell('kurakkaa', 'audio'), spell('epuron', 'pic'), spell('asa_k', 'audio'),
@@ -18557,7 +18560,7 @@ function chapter669(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kaisha_masatsu', 'read', 'What went round the room?', 'A murmur', ['A song', 'A ball'])), about('r_kaisha_masatsu', 'read', 'What did Hiroto do?', 'Shook his head hard', ['Laughed', 'Left']),
     about('r_kaisha_masatsu', 'hear', 'Who shook his head?', 'Hiroto', ['Kenji', 'Ms Fujita']),
-    dialogue('At the office.', [['Kenji', 'm', 's_zawatto_heya'], ['Mika', 'f', 's_bunbun_kubi'], ['Kenji', 'm', 's_bunbun_te'], ['Mika', 'f', 's_zawatto_senaka']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J490, 1)[0]), recallLetter(pick(J490, 1)[0]), writeKana(pick(J490, 1)[0], 'free'),
       spell('shuredda', 'audio'), spell('hocchikisu', 'pic'), spell('masatsu_k', 'audio'),
@@ -18579,7 +18582,7 @@ function chapter670(n: number, base: string[]): Card[] {
   return [
     practise(about('r_takao5', 'read', 'Where did they gasp?', 'On the steps', ['In the car', 'In bed'])), about('r_takao5', 'read', 'How was it at the top?', 'Bitterly cold', ['Hot', 'Rainy']),
     about('r_takao5', 'hear', 'What was cold?', 'The top', ['The tea', 'The train']),
-    dialogue('Halfway up.', [['Mika', 'f', 's_hiihii_kaidan'], ['Kenji', 'm', 's_hiihii_iu'], ['Mika', 'f', 's_shinshin_hieru'], ['Kenji', 'm', 's_shinshin_ashi']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J491, 1)[0]), recallLetter(pick(J491, 1)[0]), writeKana(pick(J491, 1)[0], 'free'),
       spell('keeburukaa', 'audio'), spell('risu', 'pic'), spell('sennin_k', 'audio'),
@@ -18601,7 +18604,7 @@ function chapter671(n: number): Card[] {
     meaningOf(pick(IKIIKI, 1)[0], IKIIKI, 'g:ikiiki'), meaningOf(pick(ZAWATTO, 1)[0], ZAWATTO, 'g:zawatto'), meaningOf(pick(HIIHII, 1)[0], HIIHII, 'g:hiihii'), meaningOf(pick(SHINSHIN, 1)[0], SHINSHIN, 'g:shinshin'),
   ];
   if (n === 2) return [
-    dialogue('A November evening.', [['Aya', 'f', 's_ikiiki_kao'], ['Mika', 'f', 's_zawatto_heya'], ['Aya', 'f', 's_hiihii_kaidan'], ['Mika', 'f', 's_shinshin_hieru']]),
+    HEAR,
     practise(buildLine('s_pechanko_keeki', PECHANKO, 'g:pechanko')), buildLine('s_bunbun_kubi', BUNBUN, 'g:bunbun'), buildLine('s_shinshin_yuki', SHINSHIN, 'g:shinshin'),
     sayIt({ id: 's_ikiiki_kodomo', cue: 'At a school sports day, say the children are lively.', scene: 'partypopper', text: true, item: 'g:ikiiki' }),
     sayIt({ id: 's_zawatto_ki', cue: 'On a windy walk, say the trees rustled.', scene: 'squirrel', text: true, item: 'g:zawatto' }),
@@ -18637,7 +18640,7 @@ function chapter672(n: number, base: string[]): Card[] {
   return [
     practise(about('r_mochuu5', 'read', 'How was Grandma?', 'Quiet and sad', ['Angry', 'Cheerful'])), about('r_mochuu5', 'read', 'What was her friend doing?', 'Weeping softly', ['Laughing', 'Sleeping']),
     about('r_mochuu5', 'hear', 'Who was weeping?', 'Her friend', ['Mika', 'Kenji']),
-    dialogue('At Kazuko’s door.', [['Mika', 'f', 's_shunto_naru'], ['Kenji', 'm', 's_mesomeso_hitori'], ['Mika', 'f', 's_shunto_kao'], ['Kenji', 'm', 's_mesomeso_shinai']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J492, 1)[0]), recallLetter(pick(J492, 1)[0]), writeKana(pick(J492, 1)[0], 'free'),
       spell('juzu', 'audio'), spell('mofuku', 'pic'), spell('soushiki_k', 'audio'),
@@ -18659,7 +18662,7 @@ function chapter673(n: number, base: string[]): Card[] {
   return [
     practise(about('r_yuta_geki', 'read', 'What did everyone do first?', 'Shudder', ['Sing', 'Sleep'])), about('r_yuta_geki', 'read', 'How did it end?', 'Everyone laughed', ['Everyone cried', 'Everyone left']),
     about('r_yuta_geki', 'hear', 'How did they laugh?', 'Out loud', ['Quietly', 'Not at all']),
-    dialogue('After the play.', [['Kenji', 'm', 's_kerakera_kodomo'], ['Mika', 'f', 's_zotto_senaka'], ['Kenji', 'm', 's_kerakera_tomaranai'], ['Mika', 'f', 's_zotto_hanashi']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J493, 1)[0]), recallLetter(pick(J493, 1)[0]), writeKana(pick(J493, 1)[0], 'free'),
       spell('oukan', 'audio'), spell('kasutanetto', 'pic'), spell('koutei_k', 'audio'),
@@ -18681,7 +18684,7 @@ function chapter674(n: number, base: string[]): Card[] {
   return [
     practise(about('r_haisui5', 'read', 'How did the water come out?', 'It gushed', ['It dripped', 'It froze'])), about('r_haisui5', 'read', 'What did Kenji do?', 'Scrubbed the floor', ['Called a plumber', 'Went out']),
     about('r_haisui5', 'hear', 'What did Kenji scrub?', 'The floor', ['The car', 'A pan']),
-    dialogue('In the bathroom.', [['Mika', 'f', 's_dobodobo_mizu'], ['Kenji', 'm', 's_goshigoshi_yuka'], ['Mika', 'f', 's_dobodobo_nagareru'], ['Kenji', 'm', 's_goshigoshi_arau']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J494, 1)[0]), recallLetter(pick(J494, 1)[0]), writeKana(pick(J494, 1)[0], 'free'),
       spell('sentakuki', 'audio'), spell('hoosu', 'pic'), spell('baishou_k', 'audio'),
@@ -18703,7 +18706,7 @@ function chapter675(n: number): Card[] {
     meaningOf(pick(SHUNTO, 1)[0], SHUNTO, 'g:shunto'), meaningOf(pick(ZOTTO, 1)[0], ZOTTO, 'g:zotto'), meaningOf(pick(DOBODOBO, 1)[0], DOBODOBO, 'g:dobodobo'), meaningOf(pick(GOSHIGOSHI, 1)[0], GOSHIGOSHI, 'g:goshigoshi'),
   ];
   if (n === 2) return [
-    dialogue('A December evening.', [['Aya', 'f', 's_shunto_kao'], ['Mika', 'f', 's_kerakera_warau'], ['Aya', 'f', 's_zotto_kangaeru'], ['Mika', 'f', 's_goshigoshi_yuka']]),
+    HEAR,
     practise(buildLine('s_mesomeso_hitori', MESOMESO, 'g:mesomeso')), buildLine('s_kerakera_kodomo', KERAKERA, 'g:kerakera'), buildLine('s_dobodobo_sosogu', DOBODOBO, 'g:dobodobo'),
     sayIt({ id: 's_shunto_kodomo', cue: 'After a teacher raised her voice, say the child went quiet.', scene: 'crown', text: true, item: 'g:shunto' }),
     sayIt({ id: 's_zotto_senaka', cue: 'Walking home alone at night, say a chill ran down your spine.', scene: 'talk', text: true, item: 'g:zotto' }),
@@ -18739,7 +18742,7 @@ function chapter676(n: number, base: string[]): Card[] {
   return [
     practise(about('r_ishii_shougatsu', 'read', 'How was the pot?', 'Simmering gently', ['Empty', 'Cold'])), about('r_ishii_shougatsu', 'read', 'What puffed up?', 'The mochi', ['The bread', 'The cushion']),
     about('r_ishii_shougatsu', 'hear', 'How did the pot sound?', 'Softly bubbling', ['Silent', 'Loud']),
-    dialogue('At the stove.', [['Mrs Ishii', 'f', 's_kotokoto_niru'], ['Kenji', 'm', 's_mukutto_mochi'], ['Mrs Ishii', 'f', 's_kotokoto_yowabi'], ['Kenji', 'm', 's_mukutto_okiru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J495, 1)[0]), recallLetter(pick(J495, 1)[0]), writeKana(pick(J495, 1)[0], 'free'),
       spell('karuta', 'audio'), spell('konro', 'pic'), spell('issei_k', 'audio'),
@@ -18761,7 +18764,7 @@ function chapter677(n: number, base: string[]): Card[] {
   return [
     practise(about('r_sukii6', 'read', 'What was Hiroto’s car like?', 'A wreck', ['Brand new', 'Fast'])), about('r_sukii6', 'read', 'How did Mika ski?', 'Nervously', ['Fast', 'Not at all']),
     about('r_sukii6', 'hear', 'Whose car was it?', 'Hiroto’s', ['Kenji’s', 'Aya’s']),
-    dialogue('In the car park.', [['Aya', 'f', 's_ponkotsu_kuruma'], ['Mika', 'f', 's_kowagowa_aruku'], ['Aya', 'f', 's_ponkotsu_atama'], ['Mika', 'f', 's_kowagowa_nozoku']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J496, 1)[0]), recallLetter(pick(J496, 1)[0]), writeKana(pick(J496, 1)[0], 'free'),
       spell('gondora', 'audio'), spell('rifuto', 'pic'), spell('niigata_k', 'audio'),
@@ -18783,7 +18786,7 @@ function chapter678(n: number, base: string[]): Card[] {
   return [
     practise(about('r_konshinkai6', 'read', 'How was the pot?', 'Bubbling away', ['Cold', 'Empty'])), about('r_konshinkai6', 'read', 'What did Kenji have?', 'Sharp stomach pains', ['A cold', 'A headache']),
     about('r_konshinkai6', 'hear', 'Who had stomach pains?', 'Kenji', ['Hiroto', 'Mr Kubo']),
-    dialogue('Before the party.', [['Hiroto', 'm', 's_gutsugutsu_nabe'], ['Kenji', 'm', 's_kirikiri_itamu'], ['Hiroto', 'm', 's_gutsugutsu_oyu'], ['Kenji', 'm', 's_kirikiri_mai']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J497, 1)[0]), recallLetter(pick(J497, 1)[0]), writeKana(pick(J497, 1)[0], 'free'),
       spell('tokkuri', 'audio'), spell('zabuton', 'pic'), spell('konshinkai_k', 'audio'),
@@ -18805,7 +18808,7 @@ function chapter679(n: number): Card[] {
     meaningOf(pick(KOTOKOTO, 1)[0], KOTOKOTO, 'g:kotokoto'), meaningOf(pick(PONKOTSU, 1)[0], PONKOTSU, 'g:ponkotsu'), meaningOf(pick(GUTSUGUTSU, 1)[0], GUTSUGUTSU, 'g:gutsugutsu'), meaningOf(pick(KIRIKIRI, 1)[0], KIRIKIRI, 'g:kirikiri'),
   ];
   if (n === 2) return [
-    dialogue('A January evening.', [['Aya', 'f', 's_ponkotsu_kuruma'], ['Mika', 'f', 's_kowagowa_aruku'], ['Aya', 'f', 's_gutsugutsu_nabe'], ['Mika', 'f', 's_kotokoto_niru']]),
+    HEAR,
     practise(buildLine('s_mukutto_mochi', MUKUTTO, 'g:mukutto')), buildLine('s_kowagowa_nozoku', KOWAGOWA, 'g:kowagowa'), buildLine('s_kirikiri_itamu', KIRIKIRI, 'g:kirikiri'),
     sayIt({ id: 's_kotokoto_oto', cue: 'In a quiet kitchen, say there is a soft rattling sound.', scene: 'stove', text: true, item: 'g:kotokoto' }),
     sayIt({ id: 's_ponkotsu_naru', cue: 'About your old trainers, say they have got worn out.', scene: 'talk', text: true, item: 'g:ponkotsu' }),
@@ -18841,7 +18844,7 @@ function chapter680(n: number, base: string[]): Card[] {
   return [
     practise(about('r_ishii_setsubun', 'read', 'What sizzled?', 'The sardines', ['The beans', 'The tea'])), about('r_ishii_setsubun', 'read', 'How did the tortoise walk?', 'It plodded', ['It ran', 'It jumped']),
     about('r_ishii_setsubun', 'hear', 'What plodded along?', 'The tortoise', ['The cat', 'Kenji']),
-    dialogue('At the grill.', [['Mr Ishii', 'm', 's_jujuu_yakeru'], ['Mika', 'f', 's_nosonoso_kame'], ['Mr Ishii', 'm', 's_jujuu_oto'], ['Mika', 'f', 's_nosonoso_aruku']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J498, 1)[0]), recallLetter(pick(J498, 1)[0]), writeKana(pick(J498, 1)[0], 'free'),
       spell('iwashi', 'audio'), spell('hiiragi', 'pic'), spell('sumibi_k', 'audio'),
@@ -18863,7 +18866,7 @@ function chapter681(n: number, base: string[]): Card[] {
   return [
     practise(about('r_yuta_sumou', 'read', 'What did Yuta do?', 'Held firm', ['Ran away', 'Cried'])), about('r_yuta_sumou', 'read', 'How did his opponent fall?', 'With a thud', ['Softly', 'He did not fall']),
     about('r_yuta_sumou', 'hear', 'Who fell?', 'His opponent', ['Yuta', 'The teacher']),
-    dialogue('In the crowd.', [['Kenji', 'm', 's_gutto_koraeru'], ['Mika', 'f', 's_dosun_taoreru'], ['Kenji', 'm', 's_gutto_kuru'], ['Mika', 'f', 's_dosun_oto']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J499, 1)[0]), recallLetter(pick(J499, 1)[0]), writeKana(pick(J499, 1)[0], 'free'),
       spell('mawashi', 'audio'), spell('dohyou', 'pic'), spell('sumou_k', 'audio'),
@@ -18885,7 +18888,7 @@ function chapter682(n: number, base: string[]): Card[] {
   return [
     practise(about('r_choco6', 'read', 'What happened to the chocolate?', 'It turned to goo', ['It burned', 'It froze'])), about('r_choco6', 'read', 'What did Mika do?', 'Smiled warmly', ['Got angry', 'Left']),
     about('r_choco6', 'hear', 'Who smiled?', 'Mika', ['Kenji', 'Aya']),
-    dialogue('In the kitchen.', [['Kenji', 'm', 's_dorodoro_choko'], ['Mika', 'f', 's_nikkori_kotaeru'], ['Kenji', 'm', 's_dorodoro_dorama'], ['Mika', 'f', 's_nikkori_warau']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J500, 1)[0]), recallLetter(pick(J500, 1)[0]), writeKana(pick(J500, 1)[0], 'free'),
       spell('kakao', 'audio'), spell('awadateki', 'pic'), spell('kandai_k', 'audio'),
@@ -18907,7 +18910,7 @@ function chapter683(n: number): Card[] {
     meaningOf(pick(JUJUU, 1)[0], JUJUU, 'g:jujuu'), meaningOf(pick(DOSUN, 1)[0], DOSUN, 'g:dosun'), meaningOf(pick(DORODORO, 1)[0], DORODORO, 'g:dorodoro'), meaningOf(pick(NIKKORI, 1)[0], NIKKORI, 'g:nikkori'),
   ];
   if (n === 2) return [
-    dialogue('A February evening.', [['Aya', 'f', 's_jujuu_niku'], ['Mika', 'f', 's_gutto_koraeru'], ['Aya', 'f', 's_dorodoro_choko'], ['Mika', 'f', 's_nikkori_warau']]),
+    HEAR,
     practise(buildLine('s_nosonoso_kame', NOSONOSO, 'g:nosonoso')), buildLine('s_gutto_nigiru', GUTTO, 'g:gutto'), buildLine('s_nikkori_kotaeru', NIKKORI, 'g:nikkori'),
     sayIt({ id: 's_jujuu_teppan', cue: 'At an okonomiyaki restaurant, say it is sizzling on the hotplate.', scene: 'sardine', text: true, item: 'g:jujuu' }),
     sayIt({ id: 's_dosun_ochiru', cue: 'About snow sliding off the roof, say it fell with a thud.', scene: 'talk', text: true, item: 'g:dosun' }),
@@ -18943,7 +18946,7 @@ function chapter684(n: number, base: string[]): Card[] {
   return [
     practise(about('r_hina6', 'read', 'What were the cheeks like?', 'Plump', ['Thin', 'Red'])), about('r_hina6', 'read', 'What pricked her finger?', 'The needle', ['A pin badge', 'A thorn']),
     about('r_hina6', 'hear', 'Where did the needle go?', 'Into her finger', ['Into the doll', 'Onto the floor']),
-    dialogue('At the box.', [['Mika', 'f', 's_fukkura_hoho'], ['Kenji', 'm', 's_chikuri_itamu'], ['Mika', 'f', 's_chikuri_hari'], ['Kenji', 'm', 's_fukkura_futon']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J501, 1)[0]), recallLetter(pick(J501, 1)[0]), writeKana(pick(J501, 1)[0], 'free'),
       spell('furoshiki', 'audio'), spell('kirihako', 'pic'), spell('sousobo_k', 'audio'),
@@ -18965,7 +18968,7 @@ function chapter685(n: number, base: string[]): Card[] {
   return [
     practise(about('r_hyoushou6', 'read', 'What did Hiroto do?', 'Blinked in surprise', ['Cried', 'Left'])), about('r_hyoushou6', 'read', 'How was Mr Kubo?', 'Sulking', ['Cheering', 'Asleep']),
     about('r_hyoushou6', 'hear', 'Who was sulking?', 'Mr Kubo', ['Hiroto', 'Kenji']),
-    dialogue('At the ceremony.', [['Kenji', 'm', 's_pachikuri_me'], ['Hiroto', 'm', 's_muttsuri_kao'], ['Kenji', 'm', 's_muttsuri_suwaru'], ['Hiroto', 'm', 's_pachikuri_kiku']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J502, 1)[0]), recallLetter(pick(J502, 1)[0]), writeKana(pick(J502, 1)[0], 'free'),
       spell('toroffii', 'audio'), spell('kusudama', 'pic'), spell('hyoushou_k', 'audio'),
@@ -18987,7 +18990,7 @@ function chapter686(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kakeibo6', 'read', 'What was Kenji’s plan like?', 'Rigid', ['Lazy', 'Secret'])), about('r_kakeibo6', 'read', 'What did Mika do?', 'Tapped his head lightly', ['Shouted', 'Cried']),
     about('r_kakeibo6', 'hear', 'Whose plan was it?', 'Kenji’s', ['Mika’s', 'Aya’s']),
-    dialogue('At the kitchen table.', [['Mika', 'f', 's_gachigachi_keikaku'], ['Kenji', 'm', 's_kotsun_atama'], ['Mika', 'f', 's_kotsun_tataku'], ['Kenji', 'm', 's_gachigachi_kata']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J503, 1)[0]), recallLetter(pick(J503, 1)[0]), writeKana(pick(J503, 1)[0], 'free'),
       spell('reshiito', 'audio'), spell('dentaku', 'pic'), spell('kakeibo_k', 'audio'),
@@ -19009,7 +19012,7 @@ function chapter687(n: number): Card[] {
     meaningOf(pick(FUKKURA, 1)[0], FUKKURA, 'g:fukkura'), meaningOf(pick(PACHIKURI, 1)[0], PACHIKURI, 'g:pachikuri'), meaningOf(pick(GACHIGACHI, 1)[0], GACHIGACHI, 'g:gachigachi'), meaningOf(pick(KOTSUN, 1)[0], KOTSUN, 'g:kotsun'),
   ];
   if (n === 2) return [
-    dialogue('A March evening.', [['Aya', 'f', 's_fukkura_hoho'], ['Mika', 'f', 's_pachikuri_me'], ['Aya', 'f', 's_gachigachi_keikaku'], ['Mika', 'f', 's_kotsun_atama']]),
+    HEAR,
     practise(buildLine('s_chikuri_hari', CHIKURI, 'g:chikuri')), buildLine('s_muttsuri_damaru', MUTTSURI, 'g:muttsuri'), buildLine('s_kotsun_tataku', KOTSUN, 'g:kotsun'),
     sayIt({ id: 's_fukkura_gohan', cue: 'With a new rice cooker, say the rice cooked up soft and fluffy.', scene: 'woodbox', text: true, item: 'g:fukkura' }),
     sayIt({ id: 's_pachikuri_neko', cue: 'When you turn on the light at night, say the cat blinks.', scene: 'talk', text: true, item: 'g:pachikuri' }),
@@ -19045,7 +19048,7 @@ function chapter688(n: number, base: string[]): Card[] {
   return [
     practise(about('r_ie_sagashi', 'read', 'What was the new house like?', 'Brand new', ['Very old', 'Tiny'])), about('r_ie_sagashi', 'read', 'What did Kenji bang?', 'His head', ['His knee', 'The door']),
     about('r_ie_sagashi', 'hear', 'Who banged his head?', 'Kenji', ['Mika', 'The agent']),
-    dialogue('At the old house.', [['Mika', 'f', 's_hoyahoya_ie'], ['Kenji', 'm', 's_gotsun_atama'], ['Mika', 'f', 's_gotsun_oto'], ['Kenji', 'm', 's_hoyahoya_pan']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J504, 1)[0]), recallLetter(pick(J504, 1)[0]), writeKana(pick(J504, 1)[0], 'free'),
       spell('engawa', 'audio'), spell('ido', 'pic'), spell('danro_k', 'audio'),
@@ -19067,7 +19070,7 @@ function chapter689(n: number, base: string[]): Card[] {
   return [
     practise(about('r_ryou_kon', 'read', 'What split open?', 'Ryō’s trousers', ['The ring box', 'A bag'])), about('r_ryou_kon', 'read', 'How did Sakura feel?', 'Annoyed', ['Sleepy', 'Scared']),
     about('r_ryou_kon', 'hear', 'Whose trousers split?', 'Ryō’s', ['Kenji’s', 'Sakura’s']),
-    dialogue('At the jeweller’s.', [['Ryō', 'm', 's_pakkuri_zubon'], ['Mika', 'f', 's_kachin_kuru'], ['Ryō', 'm', 's_kachin_oto'], ['Mika', 'f', 's_pakkuri_kuchi']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J505, 1)[0]), recallLetter(pick(J505, 1)[0]), writeKana(pick(J505, 1)[0], 'free'),
       spell('shoowindou', 'audio'), spell('daiyamondo', 'pic'), spell('tokushu_k', 'audio'),
@@ -19089,7 +19092,7 @@ function chapter690(n: number, base: string[]): Card[] {
   return [
     practise(about('r_yuta_jousui', 'read', 'How was the water flowing?', 'Rushing and splashing', ['Barely', 'Not at all'])), about('r_yuta_jousui', 'read', 'What were the cells like?', 'Wobbly', ['Hard', 'Sharp']),
     about('r_yuta_jousui', 'hear', 'What was wobbly?', 'The cells', ['The desk', 'The stones']),
-    dialogue('At the plant.', [['Yuta', 'm', 's_jabajaba_nagareru'], ['Kenji', 'm', 's_puyopuyo_zerii'], ['Yuta', 'm', 's_puyopuyo_kurage'], ['Kenji', 'm', 's_jabajaba_tsukau']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J506, 1)[0]), recallLetter(pick(J506, 1)[0]), writeKana(pick(J506, 1)[0], 'free'),
       spell('kenbikyou', 'audio'), spell('suisou', 'pic'), spell('saibou_k', 'audio'),
@@ -19111,7 +19114,7 @@ function chapter691(n: number): Card[] {
     meaningOf(pick(HOYAHOYA, 1)[0], HOYAHOYA, 'g:hoyahoya'), meaningOf(pick(PAKKURI, 1)[0], PAKKURI, 'g:pakkuri'), meaningOf(pick(PUYOPUYO, 1)[0], PUYOPUYO, 'g:puyopuyo'), meaningOf(pick(JABAJABA, 1)[0], JABAJABA, 'g:jabajaba'),
   ];
   if (n === 2) return [
-    dialogue('An April evening.', [['Aya', 'f', 's_hoyahoya_fuufu'], ['Mika', 'f', 's_pakkuri_zubon'], ['Aya', 'f', 's_kachin_kuru'], ['Mika', 'f', 's_gotsun_atama']]),
+    HEAR,
     practise(buildLine('s_gotsun_oto', GOTSUN, 'g:gotsun')), buildLine('s_kachin_kotoba', KACHIN, 'g:kachin'), buildLine('s_jabajaba_nagareru', JABAJABA, 'g:jabajaba'),
     sayIt({ id: 's_hoyahoya_pan', cue: 'At a bakery at seven in the morning, say the bread is fresh from the oven.', scene: 'engawa', text: true, item: 'g:hoyahoya' }),
     sayIt({ id: 's_pakkuri_kawa', cue: 'About a tomato left in the sun, say its skin split open.', scene: 'talk', text: true, item: 'g:pakkuri' }),
@@ -19147,7 +19150,7 @@ function chapter692(n: number, base: string[]): Card[] {
   return [
     practise(about('r_penki6', 'read', 'What was the shirt like?', 'Soaked with sweat', ['Covered in paint', 'Brand new'])), about('r_penki6', 'read', 'How did Kenji fall asleep?', 'Worn out', ['Laughing', 'Reading']),
     about('r_penki6', 'hear', 'Who fell asleep?', 'Kenji', ['Mika', 'Mr Ishii']),
-    dialogue('At the fence.', [['Kenji', 'm', 's_gusshori_ase'], ['Mika', 'f', 's_kuttari_tsukareru'], ['Kenji', 'm', 's_gusshori_shatsu'], ['Mika', 'f', 's_kuttari_suwaru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J507, 1)[0]), recallLetter(pick(J507, 1)[0]), writeKana(pick(J507, 1)[0], 'free'),
       spell('hake', 'audio'), spell('kyatatsu', 'pic'), spell('hikage_k', 'audio'),
@@ -19169,7 +19172,7 @@ function chapter693(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kenji_manga', 'read', 'What kept popping up?', 'Ideas', ['Bubbles', 'Bills'])), about('r_kenji_manga', 'read', 'What was the hero like?', 'Soft and floppy', ['Big and strong', 'Fast']),
     about('r_kenji_manga', 'hear', 'Who was floppy?', 'The hero', ['Kenji', 'Yuta']),
-    dialogue('Late at night.', [['Kenji', 'm', 's_pokopoko_aidea'], ['Mika', 'f', 's_funyafunya_karada'], ['Kenji', 'm', 's_funyafunya_akachan'], ['Mika', 'f', 's_pokopoko_tataku']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J508, 1)[0]), recallLetter(pick(J508, 1)[0]), writeKana(pick(J508, 1)[0], 'free'),
       spell('gapen', 'audio'), spell('sukecchibukku', 'pic'), spell('manga_k', 'audio'),
@@ -19191,7 +19194,7 @@ function chapter694(n: number, base: string[]): Card[] {
   return [
     practise(about('r_ensoku6', 'read', 'What was the path like?', 'Bumpy', ['Flat', 'Icy'])), about('r_ensoku6', 'read', 'How did the tempura come out?', 'Crisp', ['Soggy', 'Burnt']),
     about('r_ensoku6', 'hear', 'What came out crisp?', 'The tempura', ['The bread', 'The biscuits']),
-    dialogue('On the trail.', [['Mr Sato', 'm', 's_bokoboko_michi'], ['Mika', 'f', 's_sakkuri_tenpura'], ['Mr Sato', 'm', 's_bokoboko_oyu'], ['Mika', 'f', 's_sakkuri_kimeru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J509, 1)[0]), recallLetter(pick(J509, 1)[0]), writeKana(pick(J509, 1)[0], 'free'),
       spell('sansai', 'audio'), spell('kinoko', 'pic'), spell('awai_k', 'audio'),
@@ -19213,7 +19216,7 @@ function chapter695(n: number): Card[] {
     meaningOf(pick(GUSSHORI, 1)[0], GUSSHORI, 'g:gusshori'), meaningOf(pick(POKOPOKO, 1)[0], POKOPOKO, 'g:pokopoko'), meaningOf(pick(BOKOBOKO, 1)[0], BOKOBOKO, 'g:bokoboko'), meaningOf(pick(SAKKURI, 1)[0], SAKKURI, 'g:sakkuri'),
   ];
   if (n === 2) return [
-    dialogue('A May evening.', [['Aya', 'f', 's_gusshori_ase'], ['Mika', 'f', 's_kuttari_tsukareru'], ['Aya', 'f', 's_pokopoko_aidea'], ['Mika', 'f', 's_sakkuri_tenpura']]),
+    HEAR,
     practise(buildLine('s_kuttari_neko', KUTTARI, 'g:kuttari')), buildLine('s_funyafunya_men', FUNYAFUNYA, 'g:funyafunya'), buildLine('s_bokoboko_michi', BOKOBOKO, 'g:bokoboko'),
     sayIt({ id: 's_gusshori_kutsushita', cue: 'After walking through a puddle, say your socks are soaking wet.', scene: 'paintbrush', text: true, item: 'g:gusshori' }),
     sayIt({ id: 's_pokopoko_ana', cue: 'About an old jumper, say it is full of little holes.', scene: 'talk', text: true, item: 'g:pokopoko' }),
@@ -19249,7 +19252,7 @@ function chapter696(n: number, base: string[]): Card[] {
   return [
     practise(about('r_hikkoshi6', 'read', 'How did Kenji lift the box?', 'With ease', ['Slowly', 'With Mika'])), about('r_hikkoshi6', 'read', 'What happened to the old box?', 'It crumpled flat', ['It got wet', 'It was lost']),
     about('r_hikkoshi6', 'hear', 'Who lifted the box?', 'Kenji', ['Yuta', 'Mika']),
-    dialogue('In the hall.', [['Kenji', 'm', 's_hyoi_mochiageru'], ['Mika', 'f', 's_gunyari_hako'], ['Kenji', 'm', 's_hyoi_tsumamu'], ['Mika', 'f', 's_gunyari_fumu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J510, 1)[0]), recallLetter(pick(J510, 1)[0]), writeKana(pick(J510, 1)[0], 'free'),
       spell('puchipuchi', 'audio'), spell('nifuda', 'pic'), spell('daitan_k', 'audio'),
@@ -19271,7 +19274,7 @@ function chapter697(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shinkyo6', 'read', 'How did Takashi put the piece down?', 'With a snap', ['Quietly', 'Upside down'])), about('r_shinkyo6', 'read', 'Who spoiled Yuta?', 'Fumi', ['Kenji', 'Mr Ishii']),
     about('r_shinkyo6', 'hear', 'Who did Fumi spoil?', 'Yuta', ['Kenji', 'Mika']),
-    dialogue('On the veranda.', [['Mr Ishii', 'm', 's_pachin_oku'], ['Mika', 'f', 's_amaama_sobo'], ['Mr Ishii', 'm', 's_amaama_keeki'], ['Mika', 'f', 's_pachin_suicchi']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J511, 1)[0]), recallLetter(pick(J511, 1)[0]), writeKana(pick(J511, 1)[0], 'free'),
       spell('hikkoshisoba', 'audio'), spell('shougiban', 'pic'), spell('koma_k', 'audio'),
@@ -19293,7 +19296,7 @@ function chapter698(n: number, base: string[]): Card[] {
   return [
     practise(about('r_tsuyu6', 'read', 'How do the rooms feel?', 'Damp', ['Cold', 'Bright'])), about('r_tsuyu6', 'read', 'What sank into the mud?', 'Yuta’s boots', ['The bike', 'Kenji’s car']),
     about('r_tsuyu6', 'hear', 'Whose boots sank?', 'Yuta’s', ['Mika’s', 'Fumi’s']),
-    dialogue('A wet morning.', [['Mika', 'f', 's_jitojito_heya'], ['Kenji', 'm', 's_zubuzubu_ashi'], ['Mika', 'f', 's_jitojito_sentaku'], ['Kenji', 'm', 's_zubuzubu_doro']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J512, 1)[0]), recallLetter(pick(J512, 1)[0]), writeKana(pick(J512, 1)[0], 'free'),
       spell('katatsumuri', 'audio'), spell('monosashi', 'pic'), spell('chokkei_k', 'audio'),
@@ -19315,7 +19318,7 @@ function chapter699(n: number): Card[] {
     meaningOf(pick(HYOI, 1)[0], HYOI, 'g:hyoi'), meaningOf(pick(PACHIN, 1)[0], PACHIN, 'g:pachin'), meaningOf(pick(JITOJITO, 1)[0], JITOJITO, 'g:jitojito'), meaningOf(pick(ZUBUZUBU, 1)[0], ZUBUZUBU, 'g:zubuzubu'),
   ];
   if (n === 2) return [
-    dialogue('A June evening.', [['Aya', 'f', 's_hyoi_mochiageru'], ['Mika', 'f', 's_gunyari_hako'], ['Aya', 'f', 's_amaama_sobo'], ['Mika', 'f', 's_jitojito_heya']]),
+    HEAR,
     practise(buildLine('s_gunyari_supuun', GUNYARI, 'g:gunyari')), buildLine('s_amaama_keeki', AMAAMA, 'g:amaama'), buildLine('s_zubuzubu_doro', ZUBUZUBU, 'g:zubuzubu'),
     sayIt({ id: 's_hyoi_kao', cue: 'About a neighbour at the gate, say they popped their head in.', scene: 'talk', text: true, item: 'g:hyoi' }),
     sayIt({ id: 's_pachin_hasami', cue: 'Wrapping a present, say you snip the ribbon with scissors.', scene: 'talk', text: true, item: 'g:pachin' }),
@@ -19351,7 +19354,7 @@ function chapter700(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kenji_shou', 'read', 'What did Kenji stare at?', 'Blank paper', ['The TV', 'Yuta'])), about('r_kenji_shou', 'read', 'What happened then?', 'It clicked', ['He fell asleep', 'He gave up']),
     about('r_kenji_shou', 'hear', 'Who stared at the paper?', 'Kenji', ['Mika', 'Hiroto']),
-    dialogue('At the desk.', [['Kenji', 'm', 's_jiitto_miru'], ['Mika', 'f', 's_pinto_kuru'], ['Kenji', 'm', 's_jiitto_kangaeru'], ['Mika', 'f', 's_pinto_senaka']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J513, 1)[0]), recallLetter(pick(J513, 1)[0]), writeKana(pick(J513, 1)[0], 'free'),
       spell('sukuriintoon', 'audio'), spell('fuutou', 'pic'), spell('kuruu_k', 'audio'),
@@ -19373,7 +19376,7 @@ function chapter701(n: number, base: string[]): Card[] {
   return [
     practise(about('r_matsuri6', 'read', 'What fizzed?', 'The ramune', ['The beer', 'The bath'])), about('r_matsuri6', 'read', 'What crackled?', 'The fireworks', ['The radio', 'The fire']),
     about('r_matsuri6', 'hear', 'What made a crackling sound?', 'The fireworks', ['The drums', 'The rain']),
-    dialogue('At the festival.', [['Yuta', 'm', 's_shuwashuwa_ramune'], ['Mika', 'f', 's_bachibachi_hanabi'], ['Yuta', 'm', 's_shuwashuwa_kuchi'], ['Mika', 'f', 's_bachibachi_me']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J514, 1)[0]), recallLetter(pick(J514, 1)[0]), writeKana(pick(J514, 1)[0], 'free'),
       spell('wataame', 'audio'), spell('yooyoo', 'pic'), spell('genkan_k', 'audio'),
@@ -19395,7 +19398,7 @@ function chapter702(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kekkon_junbi', 'read', 'How does Ryō feel about Sakura?', 'Head over heels', ['Nervous', 'Annoyed'])), about('r_kekkon_junbi', 'read', 'How does Sakura settle things?', 'Properly', ['Lazily', 'Never']),
     about('r_kekkon_junbi', 'hear', 'Who settles everything properly?', 'Sakura', ['Ryō', 'Kenji']),
-    dialogue('Over tea.', [['Mika', 'f', 's_zokkon_kanojo'], ['Kenji', 'm', 's_kicchiri_kimeru'], ['Mika', 'f', 's_kicchiri_jikan'], ['Kenji', 'm', 's_zokkon_horeru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J515, 1)[0]), recallLetter(pick(J515, 1)[0]), writeKana(pick(J515, 1)[0], 'free'),
       spell('mizuhiki', 'audio'), spell('sekijihyou', 'pic'), spell('kenkyo_k', 'audio'),
@@ -19417,7 +19420,7 @@ function chapter703(n: number): Card[] {
     meaningOf(pick(JIITTO, 1)[0], JIITTO, 'g:jiitto'), meaningOf(pick(SHUWASHUWA, 1)[0], SHUWASHUWA, 'g:shuwashuwa'), meaningOf(pick(KICCHIRI, 1)[0], KICCHIRI, 'g:kicchiri'), meaningOf(pick(ZOKKON, 1)[0], ZOKKON, 'g:zokkon'),
   ];
   if (n === 2) return [
-    dialogue('A July evening.', [['Aya', 'f', 's_jiitto_matsu'], ['Mika', 'f', 's_pinto_kuru'], ['Aya', 'f', 's_shuwashuwa_ramune'], ['Mika', 'f', 's_zokkon_kanojo']]),
+    HEAR,
     practise(buildLine('s_pinto_senaka', PINTO, 'g:pinto')), buildLine('s_bachibachi_hanabi', BACHIBACHI, 'g:bachibachi'), buildLine('s_kicchiri_jikan', KICCHIRI, 'g:kicchiri'),
     sayIt({ id: 's_jiitto_kangaeru', cue: 'Before a big choice, say you will think it over hard.', scene: 'talk', text: true, item: 'g:jiitto' }),
     sayIt({ id: 's_shuwashuwa_awa', cue: 'Watching a glass of soda, say the bubbles fizz away.', scene: 'candyfloss', text: true, item: 'g:shuwashuwa' }),
@@ -19453,7 +19456,7 @@ function chapter704(n: number, base: string[]): Card[] {
   return [
     practise(about('r_obon6', 'read', 'How were Fumi’s eyes?', 'Bleary', ['Bright', 'Closed'])), about('r_obon6', 'read', 'What stopped dead?', 'The cicadas', ['The rain', 'The clock']),
     about('r_obon6', 'hear', 'Whose eyes went bleary?', 'Fumi’s', ['Yuta’s', 'Kenji’s']),
-    dialogue('In the old house.', [['Fumi', 'f', 's_shoboshobo_me'], ['Yuta', 'm', 's_pitari_tomaru'], ['Fumi', 'f', 's_pitari_ataru'], ['Yuta', 'm', 's_shoboshobo_aruku']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J516, 1)[0]), recallLetter(pick(J516, 1)[0]), writeKana(pick(J516, 1)[0], 'free'),
       spell('binsen', 'audio'), spell('hishaku', 'pic'), spell('zuibun_k', 'audio'),
@@ -19475,7 +19478,7 @@ function chapter705(n: number, base: string[]): Card[] {
   return [
     practise(about('r_yuta_kawa', 'read', 'What did the fish do?', 'Flapped and jumped', ['Slept', 'Swam away slowly'])), about('r_yuta_kawa', 'read', 'What popped out?', 'A frog', ['A crab', 'A snake']),
     about('r_yuta_kawa', 'hear', 'What jumped?', 'The fish', ['The frog', 'Yuta']),
-    dialogue('At the stream.', [['Yuta', 'm', 's_pichipichi_sakana'], ['Fumi', 'f', 's_pyokon_kaeru'], ['Yuta', 'm', 's_pyokon_me'], ['Fumi', 'f', 's_pichipichi_wakai']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J517, 1)[0]), recallLetter(pick(J517, 1)[0]), writeKana(pick(J517, 1)[0], 'free'),
       spell('asagao', 'audio'), spell('tamoami', 'pic'), spell('saibai_k', 'audio'),
@@ -19497,7 +19500,7 @@ function chapter706(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kenji_rensai', 'read', 'How did Kenji work?', 'He got stuck in', ['He gave up', 'He was lazy'])), about('r_kenji_rensai', 'read', 'What happened at night?', 'He nodded off', ['He went out', 'He cooked']),
     about('r_kenji_rensai', 'hear', 'Who nodded off?', 'Kenji', ['Yuta', 'Mika']),
-    dialogue('Late at night.', [['Kenji', 'm', 's_gappuri_torikumu'], ['Mika', 'f', 's_kokkuri_suru'], ['Kenji', 'm', 's_kokkuri_unazuku'], ['Mika', 'f', 's_gappuri_kumu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J518, 1)[0]), recallLetter(pick(J518, 1)[0]), writeKana(pick(J518, 1)[0], 'free'),
       spell('eiyoudorinku', 'audio'), spell('aimasuku', 'pic'), spell('ittan_k', 'audio'),
@@ -19519,7 +19522,7 @@ function chapter707(n: number): Card[] {
     meaningOf(pick(SHOBOSHOBO, 1)[0], SHOBOSHOBO, 'g:shoboshobo'), meaningOf(pick(PICHIPICHI, 1)[0], PICHIPICHI, 'g:pichipichi'), meaningOf(pick(GAPPURI, 1)[0], GAPPURI, 'g:gappuri'), meaningOf(pick(KOKKURI, 1)[0], KOKKURI, 'g:kokkuri'),
   ];
   if (n === 2) return [
-    dialogue('An August evening.', [['Aya', 'f', 's_shoboshobo_me'], ['Mika', 'f', 's_pitari_tomaru'], ['Aya', 'f', 's_pichipichi_shinsen'], ['Mika', 'f', 's_kokkuri_densha']]),
+    HEAR,
     practise(buildLine('s_pitari_yamu', PITARI, 'g:pitari')), buildLine('s_pyokon_kaeru', PYOKON, 'g:pyokon'), buildLine('s_gappuri_yotsu', GAPPURI, 'g:gappuri'),
     sayIt({ id: 's_shoboshobo_hige', cue: 'About a friend’s new look, say it is a thin, scraggly beard.', scene: 'talk', text: true, item: 'g:shoboshobo' }),
     sayIt({ id: 's_pichipichi_shinsen', cue: 'At a seaside restaurant, say the sashimi is so fresh it is almost moving.', scene: 'talk', text: true, item: 'g:pichipichi' }),
@@ -19555,7 +19558,7 @@ function chapter708(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kenji_rensai2', 'read', 'How did Kenji talk?', 'On and on, pleased with himself', ['Quietly', 'Angrily'])), about('r_kenji_rensai2', 'read', 'How did Yuta sit?', 'Small and neat beside him', ['On the floor', 'Far away']),
     about('r_kenji_rensai2', 'hear', 'Who sat beside Kenji?', 'Yuta', ['Mika', 'Hiroto']),
-    dialogue('At dinner.', [['Mika', 'f', 's_tokutoku_hanasu'], ['Kenji', 'm', 's_chokon_suwaru'], ['Mika', 'f', 's_tokutoku_jiman'], ['Kenji', 'm', 's_chokon_neko']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J519, 1)[0]), recallLetter(pick(J519, 1)[0]), writeKana(pick(J519, 1)[0], 'free'),
       spell('netachou', 'audio'), spell('gekkanshi', 'pic'), spell('mubou_k', 'audio'),
@@ -19577,7 +19580,7 @@ function chapter709(n: number, base: string[]): Card[] {
   return [
     practise(about('r_fujita_kodomo', 'read', 'What is Ms Fujita’s belly like?', 'Round and plump', ['Flat', 'Hurt'])), about('r_fujita_kodomo', 'read', 'How has she been lately?', 'Very easygoing', ['Very strict', 'Very busy']),
     about('r_fujita_kodomo', 'hear', 'Who is easygoing lately?', 'Ms Fujita', ['Kenji', 'Hiroto']),
-    dialogue('At the office.', [['Hiroto', 'm', 's_pukkuri_onaka'], ['Ms Fujita', 'f', 's_ottori_kamaeru'], ['Kenji', 'm', 's_ottori_hito'], ['Ms Fujita', 'f', 's_pukkuri_hoppe']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J520, 1)[0]), recallLetter(pick(J520, 1)[0]), writeKana(pick(J520, 1)[0], 'free'),
       spell('boshitechou', 'audio'), spell('bebiikaa', 'pic'), spell('ninshin_k', 'audio'),
@@ -19599,7 +19602,7 @@ function chapter710(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kame_tamago', 'read', 'What flapped?', 'Takashi’s sandals', ['A flag', 'A bird'])), about('r_kame_tamago', 'read', 'How did the tortoise walk?', 'It toddled along', ['It ran fast', 'It did not move']),
     about('r_kame_tamago', 'hear', 'Whose sandals flapped?', 'Takashi’s', ['Yuta’s', 'Kenji’s']),
-    dialogue('In the garden.', [['Mr Ishii', 'm', 's_pakapaka_sandaru'], ['Yuta', 'm', 's_hyokohyoko_kame'], ['Mr Ishii', 'm', 's_pakapaka_kutsu'], ['Yuta', 'm', 's_hyokohyoko_tsuite']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J521, 1)[0]), recallLetter(pick(J521, 1)[0]), writeKana(pick(J521, 1)[0], 'free'),
       spell('koura', 'audio'), spell('sukoppu', 'pic'), spell('dojou_k', 'audio'),
@@ -19621,7 +19624,7 @@ function chapter711(n: number): Card[] {
     meaningOf(pick(TOKUTOKU, 1)[0], TOKUTOKU, 'g:tokutoku'), meaningOf(pick(PUKKURI, 1)[0], PUKKURI, 'g:pukkuri'), meaningOf(pick(PAKAPAKA, 1)[0], PAKAPAKA, 'g:pakapaka'), meaningOf(pick(HYOKOHYOKO, 1)[0], HYOKOHYOKO, 'g:hyokohyoko'),
   ];
   if (n === 2) return [
-    dialogue('A September evening.', [['Aya', 'f', 's_tokutoku_hanasu'], ['Mika', 'f', 's_ottori_hito'], ['Aya', 'f', 's_pukkuri_hoppe'], ['Mika', 'f', 's_hyokohyoko_kame']]),
+    HEAR,
     practise(buildLine('s_chokon_suwaru', CHOKON, 'g:chokon')), buildLine('s_ottori_hanasu', OTTORI, 'g:ottori'), buildLine('s_hyokohyoko_deru', HYOKOHYOKO, 'g:hyokohyoko'),
     sayIt({ id: 's_tokutoku_jiman', cue: 'About an uncle at a family dinner, say he boasted at great length.', scene: 'talk', text: true, item: 'g:tokutoku' }),
     sayIt({ id: 's_chokon_boushi', cue: 'About a snowman, say a little hat is perched on top.', scene: 'talk', text: true, item: 'g:chokon' }),
@@ -19657,7 +19660,7 @@ function chapter712(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kekkon6', 'read', 'How did Ryō stand?', 'Straight and tall', ['Leaning on a wall', 'Sitting down'])), about('r_kekkon6', 'read', 'How were Fumi’s eyes?', 'Welling up', ['Closed', 'Angry']),
     about('r_kekkon6', 'hear', 'Who stood straight and tall?', 'Ryō', ['Kenji', 'Yuta']),
-    dialogue('At the shrine.', [['Fumi', 'f', 's_shanto_suru'], ['Mika', 'f', 's_uruuru_me'], ['Fumi', 'f', 's_uruuru_kuru'], ['Mika', 'f', 's_shanto_sobo']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J522, 1)[0]), recallLetter(pick(J522, 1)[0]), writeKana(pick(J522, 1)[0], 'free'),
       spell('sakazuki', 'audio'), spell('shiromuku', 'pic'), spell('miko_k', 'audio'),
@@ -19679,7 +19682,7 @@ function chapter713(n: number, base: string[]): Card[] {
   return [
     practise(about('r_hiroen6', 'read', 'How was the food laid out?', 'Dish after dish in a row', ['On one plate', 'In boxes'])), about('r_hiroen6', 'read', 'What did Ryō’s father do?', 'Shed a quiet tear', ['Sang', 'Left early']),
     about('r_hiroen6', 'hear', 'Who shed a quiet tear?', 'Ryō’s father', ['Yuta', 'Sakura']),
-    dialogue('At the reception.', [['Yuta', 'm', 's_zuratto_ryouri'], ['Mika', 'f', 's_horori_suru'], ['Kenji', 'm', 's_horori_kuru'], ['Mika', 'f', 's_zuratto_suwaru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J523, 1)[0]), recallLetter(pick(J523, 1)[0]), writeKana(pick(J523, 1)[0], 'free'),
       spell('kyandoru', 'audio'), spell('napukin', 'pic'), spell('kashi_k', 'audio'),
@@ -19701,7 +19704,7 @@ function chapter714(n: number, base: string[]): Card[] {
   return [
     practise(about('r_himeji6', 'read', 'How did Fumi climb?', 'Briskly', ['Slowly', 'With help'])), about('r_himeji6', 'read', 'What fluttered up?', 'A white heron', ['A flag', 'A leaf']),
     about('r_himeji6', 'hear', 'Who climbed briskly?', 'Fumi', ['Kenji', 'Mika']),
-    dialogue('At the castle.', [['Kenji', 'm', 's_sassato_aruku'], ['Yuta', 'm', 's_hirari_tobu'], ['Fumi', 'f', 's_sassato_yaru'], ['Yuta', 'm', 's_hirari_yokeru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J524, 1)[0]), recallLetter(pick(J524, 1)[0]), writeKana(pick(J524, 1)[0], 'free'),
       spell('shirasagi', 'audio'), spell('shachihoko', 'pic'), spell('konniro_k', 'audio'),
@@ -19723,7 +19726,7 @@ function chapter715(n: number): Card[] {
     meaningOf(pick(SHANTO, 1)[0], SHANTO, 'g:shanto'), meaningOf(pick(ZURATTO, 1)[0], ZURATTO, 'g:zuratto'), meaningOf(pick(SASSATO, 1)[0], SASSATO, 'g:sassato'), meaningOf(pick(HIRARI, 1)[0], HIRARI, 'g:hirari'),
   ];
   if (n === 2) return [
-    dialogue('An October evening.', [['Aya', 'f', 's_uruuru_me'], ['Mika', 'f', 's_horori_suru'], ['Aya', 'f', 's_zuratto_ryouri'], ['Mika', 'f', 's_sassato_kaeru']]),
+    HEAR,
     practise(buildLine('s_uruuru_kuru', URUURU, 'g:uruuru')), buildLine('s_horori_naku', HORORI, 'g:horori'), buildLine('s_hirari_tobu', HIRARI, 'g:hirari'),
     sayIt({ id: 's_shanto_fuku', cue: 'Before a job interview, say you want smart, crisp clothes.', scene: 'talk', text: true, item: 'g:shanto' }),
     sayIt({ id: 's_zuratto_narabu', cue: 'Outside a popular ramen shop, say people stand in a long row.', scene: 'talk', text: true, item: 'g:zuratto' }),
@@ -19759,7 +19762,7 @@ function chapter716(n: number, base: string[]): Card[] {
   return [
     practise(about('r_hikitsugi6', 'read', 'What happened to the meeting room?', 'It went silent', ['It got noisy', 'It was empty'])), about('r_hikitsugi6', 'read', 'What changed completely?', 'The mood', ['The room', 'The time']),
     about('r_hikitsugi6', 'hear', 'Where did it go silent?', 'The meeting room', ['The train', 'The garden']),
-    dialogue('In the meeting room.', [['Hiroto', 'm', 's_shiin_heya'], ['Ms Fujita', 'f', 's_garari_funiki'], ['Kenji', 'm', 's_garari_chigau'], ['Ms Fujita', 'f', 's_shiin_suru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J525, 1)[0]), recallLetter(pick(J525, 1)[0]), writeKana(pick(J525, 1)[0], 'free'),
       spell('meishiire', 'audio'), spell('techou', 'pic'), spell('erai_k', 'audio'),
@@ -19781,7 +19784,7 @@ function chapter717(n: number, base: string[]): Card[] {
   return [
     practise(about('r_bunkasai6', 'read', 'How did the play go?', 'It brought the house down', ['Nobody laughed', 'It was cancelled'])), about('r_bunkasai6', 'read', 'What jingled?', 'The tambourines', ['The phones', 'Keys']),
     about('r_bunkasai6', 'hear', 'What brought the house down?', 'The play', ['The song', 'The speech']),
-    dialogue('In the school hall.', [['Yuta', 'm', 's_shanshan_suzu'], ['Kenji', 'm', 's_dokkan_ukeru'], ['Mr Sato', 'm', 's_dokkan_warau'], ['Kenji', 'm', 's_shanshan_shite']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J526, 1)[0]), recallLetter(pick(J526, 1)[0]), writeKana(pick(J526, 1)[0], 'free'),
       spell('tanbarin', 'audio'), spell('puroguramu', 'pic'), spell('guuzen_k', 'audio'),
@@ -19803,7 +19806,7 @@ function chapter718(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kenji33', 'read', 'What did Yuta do?', 'Gave Kenji a tight hug', ['Ran away', 'Fell asleep'])), about('r_kenji33', 'read', 'How did Kenji smile?', 'He grinned', ['He frowned', 'He cried']),
     about('r_kenji33', 'hear', 'Who grinned?', 'Kenji', ['Yuta', 'Mr Ishii']),
-    dialogue('In the garden.', [['Yuta', 'm', 's_kyutto_dakishimeru'], ['Mika', 'f', 's_niyari_suru'], ['Kenji', 'm', 's_niyari_iu'], ['Mika', 'f', 's_kyutto_musubu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J527, 1)[0]), recallLetter(pick(J527, 1)[0]), writeKana(pick(J527, 1)[0], 'free'),
       spell('senteibasami', 'audio'), spell('nekutaipin', 'pic'), spell('eri_k', 'audio'),
@@ -19825,7 +19828,7 @@ function chapter719(n: number): Card[] {
     meaningOf(pick(SHIIN, 1)[0], SHIIN, 'g:shiin'), meaningOf(pick(DOKKAN, 1)[0], DOKKAN, 'g:dokkan'), meaningOf(pick(KYUTTO, 1)[0], KYUTTO, 'g:kyutto'), meaningOf(pick(NIYARI, 1)[0], NIYARI, 'g:niyari'),
   ];
   if (n === 2) return [
-    dialogue('A November evening.', [['Aya', 'f', 's_shiin_heya'], ['Mika', 'f', 's_garari_kawaru'], ['Aya', 'f', 's_dokkan_ukeru'], ['Mika', 'f', 's_niyari_warau']]),
+    HEAR,
     practise(buildLine('s_garari_funiki', GARARI, 'g:garari')), buildLine('s_shanshan_suzu', SHANSHAN, 'g:shanshan'), buildLine('s_kyutto_dakishimeru', KYUTTO, 'g:kyutto'),
     sayIt({ id: 's_shiin_kyoushitsu', cue: 'About a hard question in class, say there was dead silence.', scene: 'talk', text: true, item: 'g:shiin' }),
     sayIt({ id: 's_dokkan_ookii', cue: 'About a giant pumpkin at the market, say it is massively big.', scene: 'talk', text: true, item: 'g:dokkan' }),
@@ -19861,7 +19864,7 @@ function chapter720(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shiwasu6', 'read', 'How many papers were there?', 'A great pile', ['Only one', 'None'])), about('r_shiwasu6', 'read', 'How did Kenji stand up?', 'Smoothly', ['Slowly', 'He fell']),
     about('r_shiwasu6', 'hear', 'Who stood up to speak?', 'Kenji', ['Hiroto', 'Ms Fujita']),
-    dialogue('At the office.', [['Hiroto', 'm', 's_dossari_shiryou'], ['Kenji', 'm', 's_sutto_suru'], ['Ms Fujita', 'f', 's_sutto_tatsu'], ['Hiroto', 'm', 's_dossari_aru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J528, 1)[0]), recallLetter(pick(J528, 1)[0]), writeKana(pick(J528, 1)[0], 'free'),
       spell('fakkusu', 'audio'), spell('deskuraito', 'pic'), spell('muda_k', 'audio'),
@@ -19883,7 +19886,7 @@ function chapter721(n: number, base: string[]): Card[] {
   return [
     practise(about('r_honyaku6', 'read', 'What did Kenji do?', 'Patted Mika on the shoulder', ['Shook her hand', 'Gave her coffee'])), about('r_honyaku6', 'read', 'What did Mika’s heart do?', 'Fluttered', ['Sank', 'Stopped']),
     about('r_honyaku6', 'hear', 'Whose shoulder did Kenji pat?', 'Mika’s', ['Yuta’s', 'Hiroto’s']),
-    dialogue('At the desk.', [['Kenji', 'm', 's_ponto_kata'], ['Mika', 'f', 's_kyun_kotoba'], ['Kenji', 'm', 's_ponto_te'], ['Mika', 'f', 's_kyun_mune']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J529, 1)[0]), recallLetter(pick(J529, 1)[0]), writeKana(pick(J529, 1)[0], 'free'),
       spell('eiwajiten', 'audio'), spell('fukidashi', 'pic'), spell('honyaku_k', 'audio'),
@@ -19905,7 +19908,7 @@ function chapter722(n: number, base: string[]): Card[] {
   return [
     practise(about('r_osaka_nenmatsu', 'read', 'What did Mame do?', 'Barked', ['Slept', 'Ran away'])), about('r_osaka_nenmatsu', 'read', 'What was Mame like?', 'Chubby', ['Thin', 'Wet']),
     about('r_osaka_nenmatsu', 'hear', 'Who barked?', 'Mame', ['Hanako', 'A neighbour’s dog']),
-    dialogue('At Fumi’s house.', [['Fumi', 'f', 's_wanwan_hoeru'], ['Yuta', 'm', 's_pocchari_inu'], ['Fumi', 'f', 's_pocchari_sukoshi'], ['Yuta', 'm', 's_wanwan_iu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J530, 1)[0]), recallLetter(pick(J530, 1)[0]), writeKana(pick(J530, 1)[0], 'free'),
       spell('kotatsu', 'audio'), spell('mikan', 'pic'), spell('naname_k', 'audio'),
@@ -19927,7 +19930,7 @@ function chapter723(n: number): Card[] {
     meaningOf(pick(DOSSARI, 1)[0], DOSSARI, 'g:dossari'), meaningOf(pick(PONTO, 1)[0], PONTO, 'g:ponto'), meaningOf(pick(WANWAN, 1)[0], WANWAN, 'g:wanwan'), meaningOf(pick(POCCHARI, 1)[0], POCCHARI, 'g:pocchari'),
   ];
   if (n === 2) return [
-    dialogue('A December evening.', [['Aya', 'f', 's_dossari_aru'], ['Mika', 'f', 's_sutto_suru'], ['Aya', 'f', 's_kyun_kawaii'], ['Mika', 'f', 's_pocchari_inu']]),
+    HEAR,
     practise(buildLine('s_sutto_tatsu', SUTTO, 'g:sutto')), buildLine('s_kyun_mune', KYUN, 'g:kyun'), buildLine('s_pocchari_hoppe', POCCHARI, 'g:pocchari'),
     sayIt({ id: 's_dossari_omiyage', cue: 'After a trip home, say you got heaps of presents.', scene: 'talk', text: true, item: 'g:dossari' }),
     sayIt({ id: 's_ponto_dasu', cue: 'About a generous uncle, say he handed over the money just like that.', scene: 'talk', text: true, item: 'g:ponto' }),
@@ -19963,7 +19966,7 @@ function chapter724(n: number, base: string[]): Card[] {
   return [
     practise(about('r_asahi7', 'read', 'What did the baby grip?', 'Kenji’s finger', ['Mika’s hair', 'A bottle'])), about('r_asahi7', 'read', 'What did Kenji’s eyes do?', 'Glistened', ['Closed', 'Watered from a cold']),
     about('r_asahi7', 'hear', 'Who gripped tight?', 'The baby', ['Yuta', 'Ms Fujita']),
-    dialogue('At the hospital.', [['Ms Fujita', 'f', 's_kirari_asahi'], ['Kenji', 'm', 's_mugyutto_yubi'], ['Ms Fujita', 'f', 's_kirari_me'], ['Kenji', 'm', 's_kirari_namida']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J531, 1)[0]), recallLetter(pick(J531, 1)[0]), writeKana(pick(J531, 1)[0], 'free'),
       spell('bebiibeddo', 'audio'), spell('honyuubin', 'pic'), spell('hinpan_k', 'audio'),
@@ -19985,7 +19988,7 @@ function chapter725(n: number, base: string[]): Card[] {
   return [
     practise(about('r_leader7', 'read', 'How did Mr Kubo come in?', 'He barged in', ['He knocked', 'He tiptoed'])), about('r_leader7', 'read', 'How did Kenji feel?', 'Slowly filled with happiness', ['Angry', 'Scared']),
     about('r_leader7', 'hear', 'Who came into the room?', 'Mr Kubo', ['Hiroto', 'Ms Fujita']),
-    dialogue('At the office.', [['Hiroto', 'm', 's_zukazuka_heya'], ['Kenji', 'm', 's_zukazuka_iu'], ['Hiroto', 'm', 's_jiwatto_ase'], ['Kenji', 'm', 's_jiwatto_ureshii']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J532, 1)[0]), recallLetter(pick(J532, 1)[0]), writeKana(pick(J532, 1)[0], 'free'),
       spell('kaitenisu', 'audio'), spell('magunetto', 'pic'), spell('kidou_k', 'audio'),
@@ -20007,7 +20010,7 @@ function chapter726(n: number, base: string[]): Card[] {
   return [
     practise(about('r_sansou7', 'read', 'How did the train go?', 'It rattled along', ['It flew', 'It stopped'])), about('r_sansou7', 'read', 'What was walking in the snow?', 'A serow', ['A bear', 'A dog']),
     about('r_sansou7', 'hear', 'How was the serow walking?', 'Lumbering', ['Running', 'Jumping']),
-    dialogue('On the local train.', [['Yuta', 'm', 's_gatagoto_densha'], ['Mika', 'f', 's_gatagoto_yureru'], ['Yuta', 'm', 's_nossori_kuma'], ['Mika', 'f', 's_nossori_aruku']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J533, 1)[0]), recallLetter(pick(J533, 1)[0]), writeKana(pick(J533, 1)[0], 'free'),
       spell('kanjiki', 'audio'), spell('irori', 'pic'), spell('sansou_k', 'audio'),
@@ -20029,7 +20032,7 @@ function chapter727(n: number): Card[] {
     meaningOf(pick(KIRARI, 1)[0], KIRARI, 'g:kirari'), meaningOf(pick(ZUKAZUKA, 1)[0], ZUKAZUKA, 'g:zukazuka'), meaningOf(pick(GATAGOTO, 1)[0], GATAGOTO, 'g:gatagoto'), meaningOf(pick(NOSSORI, 1)[0], NOSSORI, 'g:nossori'),
   ];
   if (n === 2) return [
-    dialogue('A January evening.', [['Aya', 'f', 's_kirari_me'], ['Mika', 'f', 's_mugyutto_daku'], ['Aya', 'f', 's_jiwatto_namida'], ['Mika', 'f', 's_gatagoto_densha']]),
+    HEAR,
     practise(buildLine('s_mugyutto_kaban', MUGYUTTO, 'g:mugyutto')), buildLine('s_jiwatto_atatakai', JIWATTO, 'g:jiwatto'), buildLine('s_nossori_kuma', NOSSORI, 'g:nossori'),
     sayIt({ id: 's_kirari_namida', cue: 'At a wedding, say a tear glinted.', scene: 'talk', text: true, item: 'g:kirari' }),
     sayIt({ id: 's_zukazuka_aruku', cue: 'About an angry customer, say they stomped along.', scene: 'talk', text: true, item: 'g:zukazuka' }),
@@ -20065,7 +20068,7 @@ function chapter728(n: number, base: string[]): Card[] {
   return [
     practise(about('r_fumi_tekubi7', 'read', 'What throbbed?', 'Fumi’s wrist', ['Her knee', 'Her head'])), about('r_fumi_tekubi7', 'read', 'How did Fumi act?', 'As if nothing had happened', ['Very upset', 'Angry']),
     about('r_fumi_tekubi7', 'hear', 'Whose wrist was it?', 'Fumi’s', ['Mika’s', 'Ryō’s']),
-    dialogue('At Fumi’s house.', [['Fumi', 'f', 's_jinjin_tekubi'], ['Mika', 'f', 's_kerotto_shite'], ['Fumi', 'f', 's_kerotto_naoru'], ['Mika', 'f', 's_jinjin_mune']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J534, 1)[0]), recallLetter(pick(J534, 1)[0]), writeKana(pick(J534, 1)[0], 'free'),
       spell('sankakukin', 'audio'), spell('kooribukuro', 'pic'), spell('toujou_k', 'audio'),
@@ -20087,7 +20090,7 @@ function chapter729(n: number, base: string[]): Card[] {
   return [
     practise(about('r_happyou7', 'read', 'How did the oldest student speak?', 'With ease', ['Mumbling', 'In English'])), about('r_happyou7', 'read', 'How did the young student speak?', 'Mumbling', ['Very loudly', 'With ease']),
     about('r_happyou7', 'hear', 'Who spoke with ease?', 'The oldest student', ['Mika', 'The youngest student']),
-    dialogue('In Mika’s class.', [['Mika', 'f', 's_sarari_iu'], ['Kenji', 'm', 's_mosomoso_koe'], ['Mika', 'f', 's_mosomoso_hanasu'], ['Kenji', 'm', 's_sarari_kawasu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J535, 1)[0]), recallLetter(pick(J535, 1)[0]), writeKana(pick(J535, 1)[0], 'free'),
       spell('kyoutaku', 'audio'), spell('meifuda', 'pic'), spell('shougai_k', 'audio'),
@@ -20109,7 +20112,7 @@ function chapter730(n: number, base: string[]): Card[] {
   return [
     practise(about('r_hatake7', 'read', 'What did the pond do?', 'It bubbled', ['It froze', 'It dried up'])), about('r_hatake7', 'read', 'What did Yuta do?', 'Patted the soil down', ['Dug a hole', 'Watered the seeds']),
     about('r_hatake7', 'hear', 'Who patted the soil?', 'Yuta', ['Kenji', 'Mika']),
-    dialogue('In the garden.', [['Yuta', 'm', 's_bukubuku_ike'], ['Kenji', 'm', 's_pitapita_tsuchi'], ['Yuta', 'm', 's_bukubuku_awa'], ['Kenji', 'm', 's_pitapita_aruku']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J536, 1)[0]), recallLetter(pick(J536, 1)[0]), writeKana(pick(J536, 1)[0], 'free'),
       spell('kuwa', 'audio'), spell('tane', 'pic'), spell('hiryou_k', 'audio'),
@@ -20131,7 +20134,7 @@ function chapter731(n: number): Card[] {
     meaningOf(pick(JINJIN, 1)[0], JINJIN, 'g:jinjin'), meaningOf(pick(SARARI, 1)[0], SARARI, 'g:sarari'), meaningOf(pick(BUKUBUKU, 1)[0], BUKUBUKU, 'g:bukubuku'), meaningOf(pick(PITAPITA, 1)[0], PITAPITA, 'g:pitapita'),
   ];
   if (n === 2) return [
-    dialogue('A February evening.', [['Aya', 'f', 's_jinjin_samui'], ['Mika', 'f', 's_kerotto_naoru'], ['Aya', 'f', 's_sarari_kami'], ['Mika', 'f', 's_bukubuku_ugai']]),
+    HEAR,
     practise(buildLine('s_kerotto_shite', KEROTTO, 'g:kerotto')), buildLine('s_mosomoso_hanasu', MOSOMOSO, 'g:mosomoso'), buildLine('s_pitapita_tsuchi', PITAPITA, 'g:pitapita'),
     sayIt({ id: 's_jinjin_mimi', cue: 'After a loud concert, say your ears ache and throb.', scene: 'talk', text: true, item: 'g:jinjin' }),
     sayIt({ id: 's_sarari_iu', cue: 'About a friend who gave big news calmly, say they said it lightly.', scene: 'talk', text: true, item: 'g:sarari' }),
@@ -20167,7 +20170,7 @@ function chapter732(n: number, base: string[]): Card[] {
   return [
     practise(about('r_sumou7', 'read', 'How did the wrestler walk in?', 'With heavy steps', ['On tiptoe', 'Running'])), about('r_sumou7', 'read', 'What happened to the opponent?', 'His knees buckled', ['He laughed', 'He bowed']),
     about('r_sumou7', 'hear', 'Whose knees buckled?', 'The opponent’s', ['Yuta’s', 'The referee’s']),
-    dialogue('At the sumo hall.', [['Yuta', 'm', 's_nosshi_rikishi'], ['Fumi', 'f', 's_gakutto_hiza'], ['Yuta', 'm', 's_nosshi_zou'], ['Fumi', 'f', 's_gakutto_tsukare']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J537, 1)[0]), recallLetter(pick(J537, 1)[0]), writeKana(pick(J537, 1)[0], 'free'),
       spell('gunbai', 'audio'), spell('chankonabe', 'pic'), spell('dohyou_k', 'audio'),
@@ -20189,7 +20192,7 @@ function chapter733(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kyaku7', 'read', 'How did Hiroto feel?', 'A flash of anger', ['Very happy', 'Sleepy'])), about('r_kyaku7', 'read', 'What were the papers covered in?', 'Red pen', ['Coffee', 'Stamps']),
     about('r_kyaku7', 'hear', 'Who bristled?', 'Hiroto', ['Kenji', 'Mr Kubo']),
-    dialogue('At the office.', [['Hiroto', 'm', 's_mukatto_kotoba'], ['Kenji', 'm', 's_bettari_akapen'], ['Hiroto', 'm', 's_mukatto_gaman'], ['Kenji', 'm', 's_bettari_tsuku']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J538, 1)[0]), recallLetter(pick(J538, 1)[0]), writeKana(pick(J538, 1)[0], 'free'),
       spell('hocchikisu', 'audio'), spell('akapen', 'pic'), spell('rouhi_k', 'audio'),
@@ -20211,7 +20214,7 @@ function chapter734(n: number, base: string[]): Card[] {
   return [
     practise(about('r_jitensha7', 'read', 'How did Yuta feel?', 'Crushed', ['Excited', 'Angry'])), about('r_jitensha7', 'read', 'Where was the bike?', 'By the river', ['At school', 'In the park']),
     about('r_jitensha7', 'hear', 'How was the bike standing?', 'All alone', ['With other bikes', 'Upside down']),
-    dialogue('At the police box.', [['Yuta', 'm', 's_gakkuri_suru'], ['Mika', 'f', 's_gakkuri_kata'], ['Yuta', 'm', 's_potsun_hitori'], ['Mika', 'f', 's_potsun_tatsu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J539, 1)[0]), recallLetter(pick(J539, 1)[0]), writeKana(pick(J539, 1)[0], 'free'),
       spell('chuurinjou', 'audio'), spell('koban', 'pic'), spell('settou_k', 'audio'),
@@ -20233,7 +20236,7 @@ function chapter735(n: number): Card[] {
     meaningOf(pick(NOSSHI, 1)[0], NOSSHI, 'g:nosshinosshi'), meaningOf(pick(MUKATTO, 1)[0], MUKATTO, 'g:mukatto'), meaningOf(pick(GAKKURI, 1)[0], GAKKURI, 'g:gakkuri'), meaningOf(pick(POTSUN, 1)[0], POTSUN, 'g:potsun'),
   ];
   if (n === 2) return [
-    dialogue('A March evening.', [['Aya', 'f', 's_nosshi_kaidan'], ['Mika', 'f', 's_gakutto_tsukare'], ['Aya', 'f', 's_bettari_issho'], ['Mika', 'f', 's_potsun_hitori']]),
+    HEAR,
     practise(buildLine('s_gakutto_hiza', GAKUTTO, 'g:gakutto')), buildLine('s_bettari_akapen', BETTARI, 'g:bettari'), buildLine('s_gakkuri_kata', GAKKURI, 'g:gakkuri'),
     sayIt({ id: 's_nosshi_rikishi', cue: 'At a sumo match, say the wrestler strides heavily.', scene: 'talk', text: true, item: 'g:nosshinosshi' }),
     sayIt({ id: 's_mukatto_gaman', cue: 'About a rude customer, say you bristled but held it in.', scene: 'talk', text: true, item: 'g:mukatto' }),
@@ -20269,7 +20272,7 @@ function chapter736(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kamakura7', 'read', 'What were the pigeons doing?', 'Trotting about', ['Flying away', 'Sleeping'])), about('r_kamakura7', 'read', 'What kind of afternoon was it?', 'Heartwarming', ['Stormy', 'Boring']),
     about('r_kamakura7', 'hear', 'What was trotting about?', 'Pigeons', ['A dog', 'Children']),
-    dialogue('In Kamakura.', [['Aya', 'f', 's_honobono_suru'], ['Yuta', 'm', 's_tokotoko_hato'], ['Aya', 'f', 's_honobono_kazoku'], ['Yuta', 'm', 's_tokotoko_kaeru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J540, 1)[0]), recallLetter(pick(J540, 1)[0]), writeKana(pick(J540, 1)[0], 'free'),
       spell('jinrikisha', 'audio'), spell('hashioki', 'pic'), spell('sakkaku_k', 'audio'),
@@ -20291,7 +20294,7 @@ function chapter737(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shinjin7', 'read', 'How did the new hire raise her hand?', 'Timidly', ['Proudly', 'Angrily'])), about('r_shinjin7', 'read', 'What does Kenji do every so often?', 'Slips in jokes', ['Falls asleep', 'Sings']),
     about('r_shinjin7', 'hear', 'Who raised her hand?', 'The new hire', ['Ms Fujita', 'Mika']),
-    dialogue('At the office.', [['Hiroto', 'm', 's_choichoi_joudan'], ['Ms Sakai', 'f', 's_sorotto_te'], ['Hiroto', 'm', 's_choichoi_naosu'], ['Ms Sakai', 'f', 's_sorotto_akeru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J541, 1)[0]), recallLetter(pick(J541, 1)[0]), writeKana(pick(J541, 1)[0], 'free'),
       spell('kurippu', 'audio'), spell('shiori', 'pic'), spell('joudan_k', 'audio'),
@@ -20313,7 +20316,7 @@ function chapter738(n: number, base: string[]): Card[] {
   return [
     practise(about('r_jishaku7', 'read', 'How did the sand feel?', 'Gritty', ['Wet', 'Soft'])), about('r_jishaku7', 'read', 'What stuck to the magnet?', 'Iron sand', ['Shells', 'Leaves']),
     about('r_jishaku7', 'hear', 'How did the iron sand stick?', 'Fast, with a snap', ['Slowly', 'Not at all']),
-    dialogue('By the river.', [['Yuta', 'm', 's_pitatto_tsuku'], ['Kenji', 'm', 's_jarijari_kutsu'], ['Yuta', 'm', 's_jarijari_suna'], ['Kenji', 'm', 's_pitatto_tomaru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J542, 1)[0]), recallLetter(pick(J542, 1)[0]), writeKana(pick(J542, 1)[0], 'free'),
       spell('satetsu', 'audio'), spell('mushimegane', 'pic'), spell('jishaku_k', 'audio'),
@@ -20335,7 +20338,7 @@ function chapter739(n: number): Card[] {
     meaningOf(pick(HONOBONO, 1)[0], HONOBONO, 'g:honobono'), meaningOf(pick(CHOICHOI, 1)[0], CHOICHOI, 'g:choichoi'), meaningOf(pick(PITATTO, 1)[0], PITATTO, 'g:pitatto'), meaningOf(pick(JARIJARI, 1)[0], JARIJARI, 'g:jarijari'),
   ];
   if (n === 2) return [
-    dialogue('An April evening.', [['Aya', 'f', 's_honobono_e'], ['Mika', 'f', 's_tokotoko_aruku'], ['Aya', 'f', 's_choichoi_wasureru'], ['Mika', 'f', 's_pitatto_yamu']]),
+    HEAR,
     practise(buildLine('s_tokotoko_hato', TOKOTOKO, 'g:tokotoko')), buildLine('s_sorotto_te', SOROTTO, 'g:sorotto'), buildLine('s_jarijari_michi', JARIJARI, 'g:jarijari'),
     sayIt({ id: 's_honobono_kazoku', cue: 'About a family in a film, say they are a warm, gentle family.', scene: 'talk', text: true, item: 'g:honobono' }),
     sayIt({ id: 's_choichoi_joudan', cue: 'About your boss, say they slip in jokes here and there.', scene: 'talk', text: true, item: 'g:choichoi' }),
@@ -20371,7 +20374,7 @@ function chapter740(n: number, base: string[]): Card[] {
   return [
     practise(about('r_bokujou7', 'read', 'What did the cow do?', 'It mooed', ['It ran', 'It slept'])), about('r_bokujou7', 'read', 'What did Kenji split?', 'Firewood', ['A melon', 'A rock']),
     about('r_bokujou7', 'hear', 'Who split the firewood?', 'Kenji', ['Yuta', 'The farmer']),
-    dialogue('On the farm.', [['Yuta', 'm', 's_moomoo_naku'], ['Kenji', 'm', 's_zakkuri_waru'], ['Yuta', 'm', 's_moomoo_yuge'], ['Kenji', 'm', 's_zakkuri_setsumei']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J543, 1)[0]), recallLetter(pick(J543, 1)[0]), writeKana(pick(J543, 1)[0], 'free'),
       spell('gyuunyuubin', 'audio'), spell('maki', 'pic'), spell('ono_k', 'audio'),
@@ -20393,7 +20396,7 @@ function chapter741(n: number, base: string[]): Card[] {
   return [
     practise(about('r_giongo7', 'read', 'How did the students laugh?', 'They shrieked', ['Quietly', 'Not at all'])), about('r_giongo7', 'read', 'What were two students doing at the back?', 'Chattering', ['Sleeping', 'Writing']),
     about('r_giongo7', 'hear', 'Where were the two chattering?', 'At the back', ['At the front', 'Outside']),
-    dialogue('In Mika’s class.', [['Mika', 'f', 's_kyaakyaa_warau'], ['Aya', 'f', 's_pechapecha_jugyou'], ['Mika', 'f', 's_pechapecha_futari'], ['Aya', 'f', 's_kyaakyaa_kodomo']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J544, 1)[0]), recallLetter(pick(J544, 1)[0]), writeKana(pick(J544, 1)[0], 'free'),
       spell('hyoushigi', 'audio'), spell('kokubanfuki', 'pic'), spell('giongo_k', 'audio'),
@@ -20415,7 +20418,7 @@ function chapter742(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kubo60', 'read', 'How did Mr Kubo talk?', 'On and on', ['Very little', 'In a whisper'])), about('r_kubo60', 'read', 'What were Asahi’s eyes like?', 'Wide open', ['Closed', 'Teary']),
     about('r_kubo60', 'hear', 'Who was wide-eyed?', 'Asahi', ['Hiroto', 'Kenji']),
-    dialogue('At the party.', [['Hiroto', 'm', 's_berabera_tomaranai'], ['Ms Fujita', 'f', 's_pacchiri_akachan'], ['Hiroto', 'm', 's_berabera_shaberu'], ['Ms Fujita', 'f', 's_pacchiri_me']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J545, 1)[0]), recallLetter(pick(J545, 1)[0]), writeKana(pick(J545, 1)[0], 'free'),
       spell('shikishi', 'audio'), spell('yunomi', 'pic'), spell('kokuhyou_k', 'audio'),
@@ -20437,7 +20440,7 @@ function chapter743(n: number): Card[] {
     meaningOf(pick(MOOMOO, 1)[0], MOOMOO, 'g:moomoo'), meaningOf(pick(KYAAKYAA, 1)[0], KYAAKYAA, 'g:kyaakyaa'), meaningOf(pick(BERABERA, 1)[0], BERABERA, 'g:berabera'), meaningOf(pick(PACCHIRI, 1)[0], PACCHIRI, 'g:pacchiri'),
   ];
   if (n === 2) return [
-    dialogue('A May evening.', [['Aya', 'f', 's_moomoo_hokori'], ['Mika', 'f', 's_zakkuri_seetaa'], ['Aya', 'f', 's_berabera_eigo'], ['Mika', 'f', 's_pacchiri_sameru']]),
+    HEAR,
     practise(buildLine('s_zakkuri_waru', ZAKKURI, 'g:zakkuri')), buildLine('s_pechapecha_shaberu', PECHAPECHA, 'g:pechapecha'), buildLine('s_pacchiri_me', PACCHIRI, 'g:pacchiri'),
     sayIt({ id: 's_moomoo_naku', cue: 'On a farm in the morning, say the cow goes moo.', scene: 'talk', text: true, item: 'g:moomoo' }),
     sayIt({ id: 's_kyaakyaa_sawagu', cue: 'About kids at a birthday party, say they squeal and make a racket.', scene: 'talk', text: true, item: 'g:kyaakyaa' }),
@@ -20473,7 +20476,7 @@ function chapter744(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shuukaku7', 'read', 'What did Yuta snap open?', 'Pea pods', ['Biscuits', 'Sticks'])), about('r_shuukaku7', 'read', 'What fell?', 'A drop of rain', ['A pea', 'A leaf']),
     about('r_shuukaku7', 'hear', 'Who snapped the peas?', 'Yuta', ['Kenji', 'Mika']),
-    dialogue('In the garden.', [['Yuta', 'm', 's_pakipaki_endou'], ['Mika', 'f', 's_potsuri_ame'], ['Yuta', 'm', 's_pakipaki_oru'], ['Mika', 'f', 's_potsuri_hitotsu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J546, 1)[0]), recallLetter(pick(J546, 1)[0]), writeKana(pick(J546, 1)[0], 'free'),
       spell('endou', 'audio'), spell('zaru', 'pic'), spell('shuukaku_k', 'audio'),
@@ -20495,7 +20498,7 @@ function chapter745(n: number, base: string[]): Card[] {
   return [
     practise(about('r_ishii_shumi7', 'read', 'What did Hiroko play?', 'The koto', ['The piano', 'A drum'])), about('r_ishii_shumi7', 'read', 'What did Takashi set down?', 'A stone', ['A cup', 'A book']),
     about('r_ishii_shumi7', 'hear', 'How did the stone go down?', 'With a click', ['With a crash', 'Silently']),
-    dialogue('At the Ishiis’ flat.', [['Mika', 'f', 's_pororon_koto'], ['Yuta', 'm', 's_pachiri_ishi'], ['Mika', 'f', 's_pororon_oto'], ['Yuta', 'm', 's_pachiri_shashin']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J547, 1)[0]), recallLetter(pick(J547, 1)[0]), writeKana(pick(J547, 1)[0], 'free'),
       spell('goban', 'audio'), spell('bachi', 'pic'), spell('igo_k', 'audio'),
@@ -20517,7 +20520,7 @@ function chapter746(n: number, base: string[]): Card[] {
   return [
     practise(about('r_pan7', 'read', 'What did the dough do?', 'Puffed up', ['Fell flat', 'Burned'])), about('r_pan7', 'read', 'What was the kitchen like?', 'Hot and stuffy', ['Cold', 'Clean']),
     about('r_pan7', 'hear', 'Where was it hot and stuffy?', 'The kitchen', ['The garden', 'The office']),
-    dialogue('In the kitchen.', [['Kenji', 'm', 's_mukumuku_kiji'], ['Mika', 'f', 's_munmun_heya'], ['Kenji', 'm', 's_mukumuku_yaruki'], ['Mika', 'f', 's_munmun_shikke']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J548, 1)[0]), recallLetter(pick(J548, 1)[0]), writeKana(pick(J548, 1)[0], 'free'),
       spell('tenpan', 'audio'), spell('menbou', 'pic'), spell('hakkou_k', 'audio'),
@@ -20539,7 +20542,7 @@ function chapter747(n: number): Card[] {
     meaningOf(pick(PAKIPAKI, 1)[0], PAKIPAKI, 'g:pakipaki'), meaningOf(pick(PORORON, 1)[0], PORORON, 'g:pororon'), meaningOf(pick(MUKUMUKU, 1)[0], MUKUMUKU, 'g:mukumuku'), meaningOf(pick(MUNMUN, 1)[0], MUNMUN, 'g:munmun'),
   ];
   if (n === 2) return [
-    dialogue('A June evening.', [['Aya', 'f', 's_pakipaki_shigoto'], ['Mika', 'f', 's_potsuri_ame'], ['Aya', 'f', 's_pororon_piano'], ['Mika', 'f', 's_mukumuku_kiji']]),
+    HEAR,
     practise(buildLine('s_potsuri_hitotsu', POTSURI, 'g:potsuri')), buildLine('s_pachiri_ishi', PACHIRI, 'g:pachiri'), buildLine('s_munmun_heya', MUNMUN, 'g:munmun'),
     sayIt({ id: 's_pakipaki_oru', cue: 'Making a fire, say you snap the sticks with a crack.', scene: 'talk', text: true, item: 'g:pakipaki' }),
     sayIt({ id: 's_pororon_koto', cue: 'At a temple concert, say someone plucks the koto softly.', scene: 'talk', text: true, item: 'g:pororon' }),
@@ -20575,7 +20578,7 @@ function chapter748(n: number, base: string[]): Card[] {
   return [
     practise(about('r_naruto7', 'read', 'What creaked?', 'The boat', ['The door', 'The bed'])), about('r_naruto7', 'read', 'What crashed in?', 'A wave', ['A bird', 'A car']),
     about('r_naruto7', 'hear', 'How did the wave come in?', 'With a big splash', ['Quietly', 'Slowly']),
-    dialogue('On the tour boat.', [['Fumi', 'f', 's_gishigishi_fune'], ['Yuta', 'm', 's_zabun_nami'], ['Fumi', 'f', 's_gishigishi_karada'], ['Yuta', 'm', 's_zabun_oto']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J549, 1)[0]), recallLetter(pick(J549, 1)[0]), writeKana(pick(J549, 1)[0], 'free'),
       spell('kanchousen', 'audio'), spell('kamome', 'pic'), spell('kaikyou_k', 'audio'),
@@ -20597,7 +20600,7 @@ function chapter749(n: number, base: string[]): Card[] {
   return [
     practise(about('r_gake7', 'read', 'Where did Mika get a scare?', 'At the cliff edge', ['On the boat', 'In the bath'])), about('r_gake7', 'read', 'What did Yuta do?', 'Jumped into the sea', ['Climbed a tree', 'Took a photo']),
     about('r_gake7', 'hear', 'How did Yuta go in?', 'With a splash', ['Slowly', 'Carefully']),
-    dialogue('On the coast path.', [['Mika', 'f', 's_hiyari_gake'], ['Yuta', 'm', 's_dobun_tobikomu'], ['Mika', 'f', 's_hiyari_kaze'], ['Yuta', 'm', 's_dobun_ishi']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J550, 1)[0]), recallLetter(pick(J550, 1)[0]), writeKana(pick(J550, 1)[0], 'free'),
       spell('bui', 'audio'), spell('ikari', 'pic'), spell('gake_k', 'audio'),
@@ -20619,7 +20622,7 @@ function chapter750(n: number, base: string[]): Card[] {
   return [
     practise(about('r_tsukemono7', 'read', 'What smelled sharp?', 'The vinegar', ['The sea', 'The bread'])), about('r_tsukemono7', 'read', 'What went soft?', 'The cucumbers', ['The bread', 'The rice']),
     about('r_tsukemono7', 'hear', 'How did the smell hit?', 'Sharply', ['Faintly', 'Sweetly']),
-    dialogue('In Fumi’s kitchen.', [['Yuta', 'm', 's_tsuun_su'], ['Fumi', 'f', 's_shinnari_kyuuri'], ['Yuta', 'm', 's_tsuun_hana'], ['Fumi', 'f', 's_shinnari_suru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J551, 1)[0]), recallLetter(pick(J551, 1)[0]), writeKana(pick(J551, 1)[0], 'free'),
       spell('omoshi', 'audio'), spell('nukadoko', 'pic'), spell('tsukemono_k', 'audio'),
@@ -20641,7 +20644,7 @@ function chapter751(n: number): Card[] {
     meaningOf(pick(GISHIGISHI, 1)[0], GISHIGISHI, 'g:gishigishi'), meaningOf(pick(HIYARI, 1)[0], HIYARI, 'g:hiyari'), meaningOf(pick(TSUUN, 1)[0], TSUUN, 'g:tsuun'), meaningOf(pick(SHINNARI, 1)[0], SHINNARI, 'g:shinnari'),
   ];
   if (n === 2) return [
-    dialogue('A July evening.', [['Aya', 'f', 's_zabun_hairu'], ['Mika', 'f', 's_hiyari_kaze'], ['Aya', 'f', 's_tsuun_wasabi'], ['Mika', 'f', 's_shinnari_hana']]),
+    HEAR,
     practise(buildLine('s_zabun_nami', ZABUN, 'g:zabun')), buildLine('s_dobun_tobikomu', DOBUN, 'g:dobun'), buildLine('s_shinnari_kyuuri', SHINNARI, 'g:shinnari'),
     sayIt({ id: 's_gishigishi_fune', cue: 'On a small ferry, say the boat creaks.', scene: 'talk', text: true, item: 'g:gishigishi' }),
     sayIt({ id: 's_hiyari_gake', cue: 'After a mountain walk, say you got a scare at the cliff edge.', scene: 'talk', text: true, item: 'g:hiyari' }),
@@ -20677,7 +20680,7 @@ function chapter752(n: number, base: string[]): Card[] {
   return [
     practise(about('r_taiko7', 'read', 'What boomed?', 'The drum', ['The thunder', 'A door'])), about('r_taiko7', 'read', 'What did everyone chant?', 'Heave-ho', ['Goodbye', 'Happy birthday']),
     about('r_taiko7', 'hear', 'How did the drum sound?', 'A deep boom', ['A soft tap', 'A ring']),
-    dialogue('At the summer festival.', [['Yuta', 'm', 's_dodon_taiko'], ['Kenji', 'm', 's_wasshoi_kakegoe'], ['Yuta', 'm', 's_dodon_hanabi'], ['Kenji', 'm', 's_wasshoi_minna']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J552, 1)[0]), recallLetter(pick(J552, 1)[0]), writeKana(pick(J552, 1)[0], 'free'),
       spell('happi', 'audio'), spell('tabi', 'pic'), spell('tamashii_k', 'audio'),
@@ -20699,7 +20702,7 @@ function chapter753(n: number, base: string[]): Card[] {
   return [
     practise(about('r_obon7', 'read', 'What did the monk tap?', 'The temple drum', ['A bell', 'The door'])), about('r_obon7', 'read', 'What rang?', 'The bell bowl', ['A phone', 'A clock']),
     about('r_obon7', 'hear', 'Who tapped the drum?', 'The monk', ['Yuta', 'Fumi']),
-    dialogue('At Fumi’s house for Obon.', [['Yuta', 'm', 's_pokupoku_mokugyo'], ['Fumi', 'f', 's_chiin_orin'], ['Yuta', 'm', 's_pokupoku_oto'], ['Fumi', 'f', 's_chiin_naru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J553, 1)[0]), recallLetter(pick(J553, 1)[0]), writeKana(pick(J553, 1)[0], 'free'),
       spell('mokugyo', 'audio'), spell('orin', 'pic'), spell('zazen_k', 'audio'),
@@ -20721,7 +20724,7 @@ function chapter754(n: number, base: string[]): Card[] {
   return [
     practise(about('r_aizome7', 'read', 'What did they snip?', 'Cloth', ['Paper', 'Hair'])), about('r_aizome7', 'read', 'What was heaped up?', 'Indigo leaves', ['Rice', 'Snow']),
     about('r_aizome7', 'hear', 'How were the leaves?', 'In a heap', ['Scattered', 'Burned']),
-    dialogue('At the craft day.', [['Mika', 'f', 's_chokichoki_nuno'], ['Aya', 'f', 's_konmori_ha'], ['Mika', 'f', 's_chokichoki_kiru'], ['Aya', 'f', 's_konmori_moru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J554, 1)[0]), recallLetter(pick(J554, 1)[0]), writeKana(pick(J554, 1)[0], 'free'),
       spell('hagire', 'audio'), spell('fudeoki', 'pic'), spell('aizome_k', 'audio'),
@@ -20743,7 +20746,7 @@ function chapter755(n: number): Card[] {
     meaningOf(pick(DODON, 1)[0], DODON, 'g:dodon'), meaningOf(pick(POKUPOKU, 1)[0], POKUPOKU, 'g:pokupoku'), meaningOf(pick(CHOKICHOKI, 1)[0], CHOKICHOKI, 'g:chokichoki'), meaningOf(pick(KONMORI, 1)[0], KONMORI, 'g:konmori'),
   ];
   if (n === 2) return [
-    dialogue('An August evening.', [['Aya', 'f', 's_dodon_hanabi'], ['Mika', 'f', 's_wasshoi_genki'], ['Aya', 'f', 's_chiin_renji'], ['Mika', 'f', 's_konmori_moru']]),
+    HEAR,
     practise(buildLine('s_wasshoi_kakegoe', WASSHOI, 'g:wasshoi')), buildLine('s_chiin_orin', CHIIN, 'g:chiin'), buildLine('s_chokichoki_nuno', CHOKICHOKI, 'g:chokichoki'),
     sayIt({ id: 's_dodon_taiko', cue: 'At a taiko show, say the drum booms.', scene: 'talk', text: true, item: 'g:dodon' }),
     sayIt({ id: 's_pokupoku_mokugyo', cue: 'At a temple, say the monk taps the wooden drum.', scene: 'talk', text: true, item: 'g:pokupoku' }),
@@ -20779,7 +20782,7 @@ function chapter756(n: number, base: string[]): Card[] {
   return [
     practise(about('r_seishi7', 'read', 'What unwound?', 'The thread', ['A rope', 'A scarf'])), about('r_seishi7', 'read', 'What were the silkworms doing?', 'Eating leaves', ['Sleeping', 'Spinning']),
     about('r_seishi7', 'hear', 'How did the thread unwind?', 'Smoothly', ['It snapped', 'Slowly']),
-    dialogue('At the silk mill.', [['Mika', 'f', 's_shurushuru_ito'], ['Yuta', 'm', 's_sawasawa_taberu'], ['Mika', 'f', 's_shurushuru_himo'], ['Yuta', 'm', 's_sawasawa_ha']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J555, 1)[0]), recallLetter(pick(J555, 1)[0]), writeKana(pick(J555, 1)[0], 'free'),
       spell('kaiko', 'audio'), spell('itoguruma', 'pic'), spell('kuwa_k', 'audio'),
@@ -20801,7 +20804,7 @@ function chapter757(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kiyo7', 'read', 'What moved Fumi?', 'A letter', ['A song', 'A film'])), about('r_kiyo7', 'read', 'What happened to the room?', 'It fell silent', ['It got noisy', 'It went dark']),
     about('r_kiyo7', 'hear', 'Who was moved?', 'Fumi', ['Yuta', 'Kenji']),
-    dialogue('After the memorial.', [['Fumi', 'f', 's_jiinto_tegami'], ['Mika', 'f', 's_shiinto_heya'], ['Fumi', 'f', 's_jiinto_kuru'], ['Mika', 'f', 's_shiinto_naru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J556, 1)[0]), recallLetter(pick(J556, 1)[0]), writeKana(pick(J556, 1)[0], 'free'),
       spell('ihai', 'audio'), spell('hanawa', 'pic'), spell('tsuitou_k', 'audio'),
@@ -20823,7 +20826,7 @@ function chapter758(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shinkan7', 'read', 'Where did Mr Kubo walk?', 'Along the corridor', ['Up the stairs', 'Into the lift'])), about('r_shinkan7', 'read', 'What was the lobby like?', 'Spacious', ['Crowded', 'Dark']),
     about('r_shinkan7', 'hear', 'How did Mr Kubo walk?', 'Padding along', ['Running', 'Tiptoeing']),
-    dialogue('In the new wing.', [['Kenji', 'm', 's_hirobiro_heya'], ['Ms Sakai', 'f', 's_petapeta_aruku'], ['Kenji', 'm', 's_hirobiro_tsukau'], ['Ms Sakai', 'f', 's_petapeta_oto']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J557, 1)[0]), recallLetter(pick(J557, 1)[0]), writeKana(pick(J557, 1)[0], 'free'),
       spell('rokkaa', 'audio'), spell('sekizou', 'pic'), spell('rouka_k', 'audio'),
@@ -20845,7 +20848,7 @@ function chapter759(n: number): Card[] {
     meaningOf(pick(SHURUSHURU, 1)[0], SHURUSHURU, 'g:shurushuru'), meaningOf(pick(JIINTO, 1)[0], JIINTO, 'g:jiinto'), meaningOf(pick(PETAPETA, 1)[0], PETAPETA, 'g:petapeta'), meaningOf(pick(HIROBIRO, 1)[0], HIROBIRO, 'g:hirobiro'),
   ];
   if (n === 2) return [
-    dialogue('A September evening.', [['Aya', 'f', 's_sawasawa_kaze'], ['Mika', 'f', 's_jiinto_tegami'], ['Aya', 'f', 's_hirobiro_heya'], ['Mika', 'f', 's_shiinto_yoru']]),
+    HEAR,
     practise(buildLine('s_sawasawa_ha', SAWASAWA, 'g:sawasawa')), buildLine('s_shiinto_heya', SHIINTO, 'g:shiinto'), buildLine('s_petapeta_aruku', PETAPETA, 'g:petapeta'),
     sayIt({ id: 's_shurushuru_ito', cue: 'At a sewing class, say the thread unwinds smoothly.', scene: 'talk', text: true, item: 'g:shurushuru' }),
     sayIt({ id: 's_jiinto_kuru', cue: 'After a moving film, say it touched your heart.', scene: 'talk', text: true, item: 'g:jiinto' }),
@@ -20881,7 +20884,7 @@ function chapter760(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kyanpu7', 'read', 'What blazed up?', 'The fire', ['The sun', 'A lamp'])), about('r_kyanpu7', 'read', 'What did the fire do later?', 'Flickered low', ['Went out', 'Spread']),
     about('r_kyanpu7', 'hear', 'How did the fire start?', 'Blazing', ['Smoking', 'Flickering']),
-    dialogue('By the campfire.', [['Mika', 'f', 's_chirochiro_hi'], ['Yuta', 'm', 's_meramera_moeru'], ['Mika', 'f', 's_chirochiro_rousoku'], ['Yuta', 'm', 's_meramera_takigi']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J558, 1)[0]), recallLetter(pick(J558, 1)[0]), writeKana(pick(J558, 1)[0], 'free'),
       spell('mashumaro', 'audio'), spell('rantan', 'pic'), spell('takigi_k', 'audio'),
@@ -20903,7 +20906,7 @@ function chapter761(n: number, base: string[]): Card[] {
   return [
     practise(about('r_oda_kekkon7', 'read', 'Who moved slowly forward?', 'The bride', ['The priest', 'A child'])), about('r_oda_kekkon7', 'read', 'How did she walk?', 'With grace', ['In a hurry', 'Clumsily']),
     about('r_oda_kekkon7', 'hear', 'What kind of day was it?', 'A wedding', ['A funeral', 'A festival']),
-    dialogue('At the shrine wedding.', [['Aya', 'f', 's_shanari_aruku'], ['Mika', 'f', 's_shizushizu_hanayome'], ['Aya', 'f', 's_shanari_kimono'], ['Mika', 'f', 's_shizushizu_hairu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J559, 1)[0]), recallLetter(pick(J559, 1)[0]), writeKana(pick(J559, 1)[0], 'free'),
       spell('watabooshi', 'audio'), spell('kanzashi', 'pic'), spell('hakama_k', 'audio'),
@@ -20925,7 +20928,7 @@ function chapter762(n: number, base: string[]): Card[] {
   return [
     practise(about('r_gitaa7', 'read', 'What did Yuta strum?', 'The guitar', ['A drum', 'The piano'])), about('r_gitaa7', 'read', 'What did Kenji slice?', 'Bread', ['Cake', 'Melon']),
     about('r_gitaa7', 'hear', 'How did Kenji slice it?', 'Cleanly', ['Badly', 'Slowly']),
-    dialogue('In the kitchen.', [['Yuta', 'm', 's_jaan_hiku'], ['Kenji', 'm', 's_sakutto_kiru'], ['Yuta', 'm', 's_jaan_misete'], ['Kenji', 'm', 's_sakutto_taberu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J560, 1)[0]), recallLetter(pick(J560, 1)[0]), writeKana(pick(J560, 1)[0], 'free'),
       spell('pikku', 'audio'), spell('pankiri', 'pic'), spell('ikkin_k', 'audio'),
@@ -20947,7 +20950,7 @@ function chapter763(n: number): Card[] {
     meaningOf(pick(CHIROCHIRO, 1)[0], CHIROCHIRO, 'g:chirochiro'), meaningOf(pick(SHANARI, 1)[0], SHANARI, 'g:shanari'), meaningOf(pick(JAAN, 1)[0], JAAN, 'g:jaan'), meaningOf(pick(SAKUTTO, 1)[0], SAKUTTO, 'g:sakutto'),
   ];
   if (n === 2) return [
-    dialogue('An October evening.', [['Aya', 'f', 's_meramera_yaruki'], ['Mika', 'f', 's_shizushizu_hakobu'], ['Aya', 'f', 's_jaan_dekita'], ['Mika', 'f', 's_sakutto_kimeru']]),
+    HEAR,
     practise(buildLine('s_meramera_moeru', MERAMERA, 'g:meramera')), buildLine('s_shizushizu_hanayome', SHIZUSHIZU, 'g:shizushizu'), buildLine('s_sakutto_kiru', SAKUTTO, 'g:sakutto'),
     sayIt({ id: 's_chirochiro_hi', cue: 'Late at a campfire, say the fire flickers low.', scene: 'talk', text: true, item: 'g:chirochiro' }),
     sayIt({ id: 's_shanari_aruku', cue: 'At a kimono show, say someone walks with grace.', scene: 'talk', text: true, item: 'g:shanari' }),
@@ -20983,7 +20986,7 @@ function chapter764(n: number, base: string[]): Card[] {
   return [
     practise(about('r_hiji7', 'read', 'What throbbed?', 'Kenji’s elbow', ['His head', 'His tooth'])), about('r_hiji7', 'read', 'What else twinged?', 'His back', ['His knee', 'His neck']),
     about('r_hiji7', 'hear', 'Whose elbow was it?', 'Kenji’s', ['Yuta’s', 'Ms Sakai’s']),
-    dialogue('After badminton.', [['Kenji', 'm', 's_zukinzukin_itamu'], ['Mika', 'f', 's_gikutto_suru'], ['Kenji', 'm', 's_gikutto_koshi'], ['Mika', 'f', 's_zukinzukin_atama']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J561, 1)[0]), recallLetter(pick(J561, 1)[0]), writeKana(pick(J561, 1)[0], 'free'),
       spell('raketto', 'audio'), spell('shatoru', 'pic'), spell('hiji_k', 'audio'),
@@ -21005,7 +21008,7 @@ function chapter765(n: number, base: string[]): Card[] {
   return [
     practise(about('r_sakai_pitch7', 'read', 'What did Ms Sakai glance at?', 'The clock', ['Her phone', 'The door'])), about('r_sakai_pitch7', 'read', 'How did it end?', 'She was beaten', ['She won', 'It was cancelled']),
     about('r_sakai_pitch7', 'hear', 'Who is it about?', 'Ms Sakai', ['Mr Kubo', 'Mika']),
-    dialogue('After the pitch.', [['Ms Sakai', 'f', 's_gyafun_naru'], ['Kenji', 'm', 's_chirari_miru'], ['Ms Sakai', 'f', 's_gyafun_aite'], ['Kenji', 'm', 's_chirari_warau']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J562, 1)[0]), recallLetter(pick(J562, 1)[0]), writeKana(pick(J562, 1)[0], 'free'),
       spell('taimaa', 'audio'), spell('pointaa', 'pic'), spell('oshii_k', 'audio'),
@@ -21027,7 +21030,7 @@ function chapter766(n: number, base: string[]): Card[] {
   return [
     practise(about('r_daichi7', 'read', 'How was Yuta watching?', 'Dumbstruck', ['Bored', 'Angry'])), about('r_daichi7', 'read', 'What happened next?', 'He tripped', ['He sang', 'He left']),
     about('r_daichi7', 'hear', 'Who tripped?', 'Yuta', ['Daichi', 'Kenji']),
-    dialogue('At taiko practice.', [['Mika', 'f', 's_pokaan_miru'], ['Yuta', 'm', 's_zukkoke_korobu'], ['Mika', 'f', 's_pokaan_kuchi'], ['Yuta', 'm', 's_zukkoke_suru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J563, 1)[0]), recallLetter(pick(J563, 1)[0]), writeKana(pick(J563, 1)[0], 'free'),
       spell('toroffii', 'audio'), spell('tasuki', 'pic'), spell('shitau_k', 'audio'),
@@ -21049,7 +21052,7 @@ function chapter767(n: number): Card[] {
     meaningOf(pick(ZUKINZUKIN, 1)[0], ZUKINZUKIN, 'g:zukinzukin'), meaningOf(pick(GYAFUN, 1)[0], GYAFUN, 'g:gyafun'), meaningOf(pick(POKAAN, 1)[0], POKAAN, 'g:pokaan'), meaningOf(pick(ZUKKOKE, 1)[0], ZUKKOKE, 'g:zukkoke'),
   ];
   if (n === 2) return [
-    dialogue('A November evening.', [['Aya', 'f', 's_zukinzukin_atama'], ['Mika', 'f', 's_gikutto_kikareru'], ['Aya', 'f', 's_chirari_iu'], ['Mika', 'f', 's_zukkoke_hanashi']]),
+    HEAR,
     practise(buildLine('s_gikutto_koshi', GIKUTTO, 'g:gikutto')), buildLine('s_chirari_miru', CHIRARI, 'g:chirari'), buildLine('s_zukkoke_korobu', ZUKKOKE, 'g:zukkoke'),
     sayIt({ id: 's_zukinzukin_itamu', cue: 'After a long match, say your elbow throbs.', scene: 'talk', text: true, item: 'g:zukinzukin' }),
     sayIt({ id: 's_gyafun_makeru', cue: 'After a board game with your nephew, say you lost outright.', scene: 'talk', text: true, item: 'g:gyafun' }),
@@ -21085,7 +21088,7 @@ function chapter768(n: number, base: string[]): Card[] {
   return [
     practise(about('r_bounenkai7', 'read', 'What did Mr Kubo gulp?', 'Beer', ['Tea', 'Juice'])), about('r_bounenkai7', 'read', 'Who got roaring drunk?', 'The guest', ['Kenji', 'Ms Sakai']),
     about('r_bounenkai7', 'hear', 'How did Mr Kubo drink?', 'In big gulps', ['In small sips', 'Not at all']),
-    dialogue('At the izakaya.', [['Ms Sakai', 'f', 's_gubigubi_nomu'], ['Kenji', 'm', 's_beronbero_naru'], ['Ms Sakai', 'f', 's_beronbero_dame'], ['Kenji', 'm', 's_gubigubi_mizu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J564, 1)[0]), recallLetter(pick(J564, 1)[0]), writeKana(pick(J564, 1)[0], 'free'),
       spell('jokki', 'audio'), spell('oshibori', 'pic'), spell('namakeru_k', 'audio'),
@@ -21107,7 +21110,7 @@ function chapter769(n: number, base: string[]): Card[] {
   return [
     practise(about('r_mika_kaze7', 'read', 'What did Mika do?', 'Coughed and coughed', ['Sang', 'Laughed'])), about('r_mika_kaze7', 'read', 'What else did she do?', 'Sneezed', ['Cried', 'Slept']),
     about('r_mika_kaze7', 'hear', 'Who had a cold?', 'Mika', ['Kenji', 'Yuta']),
-    dialogue('In bed with a cold.', [['Mika', 'f', 's_gohogoho_tomaranai'], ['Kenji', 'm', 's_kushun_shita'], ['Mika', 'f', 's_kushun_sanbai'], ['Kenji', 'm', 's_gohogoho_oto']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J565, 1)[0]), recallLetter(pick(J565, 1)[0]), writeKana(pick(J565, 1)[0], 'free'),
       spell('konagusuri', 'audio'), spell('kanpou', 'pic'), spell('kagu_k', 'audio'),
@@ -21129,7 +21132,7 @@ function chapter770(n: number, base: string[]): Card[] {
   return [
     practise(about('r_furikaeri7', 'read', 'Why did Kenji shiver?', 'It was cold', ['He was scared', 'He was ill'])), about('r_furikaeri7', 'read', 'How did he feel inside?', 'Warm', ['Sad', 'Angry']),
     about('r_furikaeri7', 'hear', 'Who shivered?', 'Kenji', ['Mika', 'Yuta']),
-    dialogue('On the last night of the year.', [['Kenji', 'm', 's_buruburu_samui'], ['Mika', 'f', 's_honwaka_kimochi'], ['Kenji', 'm', 's_honwaka_heya'], ['Mika', 'f', 's_buruburu_te']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J566, 1)[0]), recallLetter(pick(J566, 1)[0]), writeKana(pick(J566, 1)[0], 'free'),
       spell('haribako', 'audio'), spell('yutanpo', 'pic'), spell('kyoushuu_k', 'audio'),
@@ -21151,7 +21154,7 @@ function chapter771(n: number): Card[] {
     meaningOf(pick(GUBIGUBI, 1)[0], GUBIGUBI, 'g:gubigubi'), meaningOf(pick(GOHOGOHO, 1)[0], GOHOGOHO, 'g:gohogoho'), meaningOf(pick(HONWAKA, 1)[0], HONWAKA, 'g:honwaka'), meaningOf(pick(BURUBURU, 1)[0], BURUBURU, 'g:buruburu'),
   ];
   if (n === 2) return [
-    dialogue('A December evening.', [['Aya', 'f', 's_gubigubi_ikki'], ['Mika', 'f', 's_gohogoho_seki'], ['Aya', 'f', 's_honwaka_suru'], ['Mika', 'f', 's_buruburu_samui']]),
+    HEAR,
     practise(buildLine('s_beronbero_yopparau', BERONBERO, 'g:beronbero')), buildLine('s_kushun_kushami', KUSHUN, 'g:kushun'), buildLine('s_honwaka_kimochi', HONWAKA, 'g:honwaka'),
     sayIt({ id: 's_gubigubi_nomu', cue: 'At a summer beer garden, say someone gulps down beer.', scene: 'talk', text: true, item: 'g:gubigubi' }),
     sayIt({ id: 's_gohogoho_tomaranai', cue: 'Calling in sick, say the coughing won’t stop.', scene: 'talk', text: true, item: 'g:gohogoho' }),
@@ -21187,7 +21190,7 @@ function chapter772(n: number, base: string[]): Card[] {
   return [
     practise(about('r_hatsumoude8', 'read', 'What boomed?', 'The bell', ['A drum', 'Fireworks'])), about('r_hatsumoude8', 'read', 'What did everyone do?', 'Clapped twice', ['Sang', 'Bowed three times']),
     about('r_hatsumoude8', 'hear', 'How did the bell sound?', 'Deep and booming', ['High and thin', 'Quiet']),
-    dialogue('At the shrine.', [['Fumi', 'f', 's_goon_kane'], ['Yuta', 'm', 's_panpan_te'], ['Fumi', 'f', 's_goon_hibiku'], ['Yuta', 'm', 's_panpan_onaka']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J567, 1)[0]), recallLetter(pick(J567, 1)[0]), writeKana(pick(J567, 1)[0], 'free'),
       spell('saisenbako', 'audio'), spell('zenzai', 'pic'), spell('amadera_k', 'audio'),
@@ -21209,7 +21212,7 @@ function chapter773(n: number, base: string[]): Card[] {
   return [
     practise(about('r_iwata8', 'read', 'How did Mr Iwata laugh?', 'With a scornful snort', ['Warmly', 'Loudly'])), about('r_iwata8', 'read', 'What was he always like?', 'Stand-offish', ['Friendly', 'Late']),
     about('r_iwata8', 'hear', 'Who is it about?', 'Mr Iwata', ['Mr Kubo', 'Kenji']),
-    dialogue('At the office.', [['Ms Sakai', 'f', 's_funto_hana'], ['Kenji', 'm', 's_tsunto_sumasu'], ['Ms Sakai', 'f', 's_funto_soppo'], ['Kenji', 'm', 's_tsunto_muku']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J568, 1)[0]), recallLetter(pick(J568, 1)[0]), writeKana(pick(J568, 1)[0], 'free'),
       spell('shuredda', 'audio'), spell('kurippuboodo', 'pic'), spell('gouman_k', 'audio'),
@@ -21231,7 +21234,7 @@ function chapter774(n: number, base: string[]): Card[] {
   return [
     practise(about('r_sukeeto8', 'read', 'How did Yuta move at first?', 'Jerkily', ['Smoothly', 'Backwards'])), about('r_sukeeto8', 'read', 'How did he skate in the end?', 'With a smooth swish', ['Holding the wall', 'Not at all']),
     about('r_sukeeto8', 'hear', 'Who was skating?', 'Yuta', ['Kenji', 'Fumi']),
-    dialogue('At the ice rink.', [['Mika', 'f', 's_kakukaku_aruku'], ['Yuta', 'm', 's_shaashaa_suberu'], ['Mika', 'f', 's_kakukaku_hiza'], ['Yuta', 'm', 's_shaashaa_koori']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J569, 1)[0]), recallLetter(pick(J569, 1)[0]), writeKana(pick(J569, 1)[0], 'free'),
       spell('sukeetogutsu', 'audio'), spell('tebukuro', 'pic'), spell('kakato_k', 'audio'),
@@ -21253,7 +21256,7 @@ function chapter775(n: number): Card[] {
     meaningOf(pick(GOON, 1)[0], GOON, 'g:goon'), meaningOf(pick(FUNTO, 1)[0], FUNTO, 'g:funto'), meaningOf(pick(KAKUKAKU, 1)[0], KAKUKAKU, 'g:kakukaku'), meaningOf(pick(SHAASHAA, 1)[0], SHAASHAA, 'g:shaashaa'),
   ];
   if (n === 2) return [
-    dialogue('A January evening.', [['Aya', 'f', 's_panpan_onaka'], ['Mika', 'f', 's_tsunto_suru'], ['Aya', 'f', 's_kakukaku_gamen'], ['Mika', 'f', 's_shaashaa_suberu']]),
+    HEAR,
     practise(buildLine('s_panpan_te', PANPAN, 'g:panpan')), buildLine('s_tsunto_sumasu', TSUNTO, 'g:tsunto'), buildLine('s_kakukaku_aruku', KAKUKAKU, 'g:kakukaku'),
     sayIt({ id: 's_goon_kane', cue: 'At a temple at midnight, say the bell booms.', scene: 'talk', text: true, item: 'g:goon' }),
     sayIt({ id: 's_funto_hana', cue: 'About a rude customer, say they snorted with contempt.', scene: 'talk', text: true, item: 'g:funto' }),
@@ -21289,7 +21292,7 @@ function chapter776(n: number, base: string[]): Card[] {
   return [
     practise(about('r_baren8', 'read', 'How did Kenji feel first?', 'Irritated', ['Happy', 'Sleepy'])), about('r_baren8', 'read', 'What happened to his shoulders?', 'They slumped', ['They ached', 'Nothing']),
     about('r_baren8', 'hear', 'Who is it about?', 'Kenji', ['Mr Iwata', 'Yuta']),
-    dialogue('At the office.', [['Kenji', 'm', 's_mukaa_kuru'], ['Ms Sakai', 'f', 's_gakuri_kata'], ['Kenji', 'm', 's_gakuri_suru'], ['Ms Sakai', 'f', 's_mukaa_kao']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J570, 1)[0]), recallLetter(pick(J570, 1)[0]), writeKana(pick(J570, 1)[0], 'free'),
       spell('choko', 'audio'), spell('housoushi', 'pic'), spell('shitto_k', 'audio'),
@@ -21311,7 +21314,7 @@ function chapter777(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kenshin8', 'read', 'What pricked?', 'A needle', ['A thorn', 'A pin'])), about('r_kenshin8', 'read', 'What did Kenji’s heart do?', 'Jumped', ['Stopped', 'Slowed']),
     about('r_kenshin8', 'hear', 'Where is this?', 'At a health check', ['At a party', 'At a sushi bar']),
-    dialogue('At the clinic.', [['Nurse', 'f', 's_chikutto_suru'], ['Kenji', 'm', 's_dokin_namae'], ['Nurse', 'f', 's_chikutto_itai'], ['Kenji', 'm', 's_dokin_kekka']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J571, 1)[0]), recallLetter(pick(J571, 1)[0]), writeKana(pick(J571, 1)[0], 'free'),
       spell('kenshinhyou', 'audio'), spell('chuushaki', 'pic'), spell('jinzou_k', 'audio'),
@@ -21333,7 +21336,7 @@ function chapter778(n: number, base: string[]): Card[] {
   return [
     practise(about('r_sushi8', 'read', 'What stuck snugly?', 'The seaweed', ['The rice', 'A sticker'])), about('r_sushi8', 'read', 'How did Yuta react?', 'He laughed it off', ['He cried', 'He shouted']),
     about('r_sushi8', 'hear', 'What were they making?', 'Sushi', ['Bread', 'Curry']),
-    dialogue('In the kitchen.', [['Yuta', 'm', 's_pittori_nori'], ['Kenji', 'm', 's_kerori_warau'], ['Yuta', 'm', 's_kerori_shite'], ['Kenji', 'm', 's_pittori_tsuku']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J572, 1)[0]), recallLetter(pick(J572, 1)[0]), writeKana(pick(J572, 1)[0], 'free'),
       spell('makisu', 'audio'), spell('shamoji', 'pic'), spell('futtou_k', 'audio'),
@@ -21355,7 +21358,7 @@ function chapter779(n: number): Card[] {
     meaningOf(pick(MUKAA, 1)[0], MUKAA, 'g:mukaa'), meaningOf(pick(CHIKUTTO, 1)[0], CHIKUTTO, 'g:chikutto'), meaningOf(pick(PITTORI, 1)[0], PITTORI, 'g:pittori'), meaningOf(pick(KERORI, 1)[0], KERORI, 'g:kerori'),
   ];
   if (n === 2) return [
-    dialogue('A February evening.', [['Aya', 'f', 's_mukaa_suru'], ['Mika', 'f', 's_dokin_mune'], ['Aya', 'f', 's_chikutto_itai'], ['Mika', 'f', 's_kerori_naoru']]),
+    HEAR,
     practise(buildLine('s_gakuri_kata', GAKURI, 'g:gakuri')), buildLine('s_dokin_namae', DOKIN, 'g:dokin'), buildLine('s_pittori_yorisou', PITTORI, 'g:pittori'),
     sayIt({ id: 's_mukaa_kuru', cue: 'After someone pushes in front of you, say that got your back up.', scene: 'talk', text: true, item: 'g:mukaa' }),
     sayIt({ id: 's_chikutto_hari', cue: 'While sewing, say the needle pricks.', scene: 'talk', text: true, item: 'g:chikutto' }),
@@ -21391,7 +21394,7 @@ function chapter780(n: number, base: string[]): Card[] {
   return [
     practise(about('r_geki8', 'read', 'What flashed?', 'The crown', ['A phone', 'Lightning'])), about('r_geki8', 'read', 'How was Yuta?', 'Flustered', ['Bored', 'Asleep']),
     about('r_geki8', 'hear', 'Who is it about?', 'Yuta', ['Kenji', 'Aya']),
-    dialogue('After the play.', [['Mika', 'f', 's_pikari_kanmuri'], ['Yuta', 'm', 's_dogimagi_serifu'], ['Mika', 'f', 's_kurikuri_me'], ['Yuta', 'm', 's_dogimagi_suru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J573, 1)[0]), recallLetter(pick(J573, 1)[0]), writeKana(pick(J573, 1)[0], 'free'),
       spell('supottoraito', 'audio'), spell('kanmuri', 'pic'), spell('heika_k', 'audio'),
@@ -21413,7 +21416,7 @@ function chapter781(n: number, base: string[]): Card[] {
   return [
     practise(about('r_densha8', 'read', 'How did the man sit?', 'He plonked himself down', ['He sat politely', 'He stood'])), about('r_densha8', 'read', 'What did Kenji feel?', 'A chill', ['Hungry', 'Sleepy']),
     about('r_densha8', 'hear', 'Where is this?', 'On a train', ['At school', 'In a clinic']),
-    dialogue('On the train home.', [['Kenji', 'm', 's_dokkari_seki'], ['Mika', 'f', 's_zokutto_koe'], ['Kenji', 'm', 's_zokutto_senaka'], ['Mika', 'f', 's_dokkari_nimotsu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J574, 1)[0]), recallLetter(pick(J574, 1)[0]), writeKana(pick(J574, 1)[0], 'free'),
       spell('yuusenseki', 'audio'), spell('amidana', 'pic'), spell('keibetsu_k', 'audio'),
@@ -21435,7 +21438,7 @@ function chapter782(n: number, base: string[]): Card[] {
   return [
     practise(about('r_aya8', 'read', 'What is a little round?', 'Aya’s belly', ['A cloud', 'A crown'])), about('r_aya8', 'read', 'What did Yuta’s eyes do?', 'Went round', ['Closed', 'Cried']),
     about('r_aya8', 'hear', 'Whose news is it?', 'Aya’s', ['Fumi’s', 'Mr Iwata’s']),
-    dialogue('At dinner.', [['Aya', 'f', 's_pokkori_onaka'], ['Mika', 'f', 's_kurikuri_ugoku'], ['Aya', 'f', 's_pokkori_deru'], ['Mika', 'f', 's_kurikuri_kawaii']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J575, 1)[0]), recallLetter(pick(J575, 1)[0]), writeKana(pick(J575, 1)[0], 'free'),
       spell('ekoo', 'audio'), spell('bebiifuku', 'pic'), spell('taiji_k', 'audio'),
@@ -21457,7 +21460,7 @@ function chapter783(n: number): Card[] {
     meaningOf(pick(PIKARI, 1)[0], PIKARI, 'g:pikari'), meaningOf(pick(ZOKUTTO, 1)[0], ZOKUTTO, 'g:zokutto'), meaningOf(pick(POKKORI, 1)[0], POKKORI, 'g:pokkori'), meaningOf(pick(KURIKURI, 1)[0], KURIKURI, 'g:kurikuri'),
   ];
   if (n === 2) return [
-    dialogue('A March evening.', [['Kenji', 'm', 's_dokkari_isu'], ['Mika', 'f', 's_dogimagi_kotae'], ['Kenji', 'm', 's_zokutto_samui'], ['Mika', 'f', 's_pokkori_kumo']]),
+    HEAR,
     practise(buildLine('s_dogimagi_serifu', DOGIMAGI, 'g:dogimagi')), buildLine('s_dokkari_seki', DOKKARI, 'g:dokkari'), buildLine('s_kurikuri_me', KURIKURI, 'g:kurikuri'),
     sayIt({ id: 's_pikari_me', cue: 'About a cat in the dark, say its eyes gleam.', scene: 'talk', text: true, item: 'g:pikari' }),
     sayIt({ id: 's_zokutto_senaka', cue: 'After a strange noise at night, say a chill ran down your back.', scene: 'talk', text: true, item: 'g:zokutto' }),
@@ -21493,7 +21496,7 @@ function chapter784(n: number, base: string[]): Card[] {
   return [
     practise(about('r_chuugaku8', 'read', 'How did Yuta wear his uniform?', 'Properly', ['Inside out', 'Not at all'])), about('r_chuugaku8', 'read', 'What did he mutter?', 'A complaint', ['A song', 'His name']),
     about('r_chuugaku8', 'hear', 'Who is it about?', 'Yuta', ['Mr Kubo', 'Fumi']),
-    dialogue('On the first morning.', [['Mika', 'f', 's_kichitto_botan'], ['Yuta', 'm', 's_bosotto_hitokoto'], ['Mika', 'f', 's_kichitto_kiru'], ['Kenji', 'm', 's_bosotto_tsubuyaku']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J576, 1)[0]), recallLetter(pick(J576, 1)[0]), writeKana(pick(J576, 1)[0], 'free'),
       spell('seifuku', 'audio'), spell('gakuseishou', 'pic'), spell('fungai_k', 'audio'),
@@ -21515,7 +21518,7 @@ function chapter785(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kubo8', 'read', 'Who laughed?', 'Mr Kubo', ['Yuta', 'Fumi'])), about('r_kubo8', 'read', 'What was his voice like?', 'Thin and faint', ['Very loud', 'Angry']),
     about('r_kubo8', 'hear', 'Where is Mr Kubo?', 'In hospital', ['At a festival', 'On a train']),
-    dialogue('In the hospital.', [['Mr Kubo', 'm', 's_pokkuri_omotta'], ['Kenji', 'm', 's_hosoboso_koe'], ['Mr Kubo', 'm', 's_hosoboso_tsuzukeru'], ['Ms Sakai', 'f', 's_pokkuri_iku']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J577, 1)[0]), recallLetter(pick(J577, 1)[0]), writeKana(pick(J577, 1)[0], 'free'),
       spell('tenteki', 'audio'), spell('omimai', 'pic'), spell('shuyou_k', 'audio'),
@@ -21537,7 +21540,7 @@ function chapter786(n: number, base: string[]): Card[] {
   return [
     practise(about('r_tegami8', 'read', 'What clicked open?', 'The box', ['A door', 'A phone'])), about('r_tegami8', 'read', 'What fluttered?', 'The letters', ['A flag', 'A curtain']),
     about('r_tegami8', 'hear', 'Whose box is it?', 'Fumi’s', ['Mr Kubo’s', 'Aya’s']),
-    dialogue('At Fumi’s house.', [['Fumi', 'f', 's_kachitto_kagi'], ['Mika', 'f', 's_pirapira_kami'], ['Fumi', 'f', 's_pirapira_usui'], ['Mika', 'f', 's_kachitto_oto']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J578, 1)[0]), recallLetter(pick(J578, 1)[0]), writeKana(pick(J578, 1)[0], 'free'),
       spell('kunshou', 'audio'), spell('tegaminotaba', 'pic'), spell('horyo_k', 'audio'),
@@ -21559,7 +21562,7 @@ function chapter787(n: number): Card[] {
     meaningOf(pick(KICHITTO, 1)[0], KICHITTO, 'g:kichitto'), meaningOf(pick(HOSOBOSO, 1)[0], HOSOBOSO, 'g:hosoboso'), meaningOf(pick(KACHITTO, 1)[0], KACHITTO, 'g:kachitto'), meaningOf(pick(PIRAPIRA, 1)[0], PIRAPIRA, 'g:pirapira'),
   ];
   if (n === 2) return [
-    dialogue('An April evening.', [['Kenji', 'm', 's_hosoboso_koe'], ['Mika', 'f', 's_kachitto_kimeru'], ['Kenji', 'm', 's_bosotto_iu'], ['Mika', 'f', 's_kichitto_jikan']]),
+    HEAR,
     practise(buildLine('s_bosotto_tsubuyaku', BOSOTTO, 'g:bosotto')), buildLine('s_pokkuri_omotta', POKKURI, 'g:pokkuri'), buildLine('s_pirapira_kami', PIRAPIRA, 'g:pirapira'),
     sayIt({ id: 's_kichitto_botan', cue: 'Before an interview, say you did your buttons up properly.', scene: 'talk', text: true, item: 'g:kichitto' }),
     sayIt({ id: 's_hosoboso_hanasu', cue: 'About someone on a bad phone line, say they spoke faintly.', scene: 'talk', text: true, item: 'g:hosoboso' }),
@@ -21595,7 +21598,7 @@ function chapter788(n: number, base: string[]): Card[] {
   return [
     practise(about('r_hakubutsukan8', 'read', 'What did Yuta look at closely?', 'The chains', ['A crown', 'A map'])), about('r_hakubutsukan8', 'read', 'What did he tap?', 'The glass', ['A drum', 'A door']),
     about('r_hakubutsukan8', 'hear', 'Who is it about?', 'Yuta', ['Aya', 'Mr Kubo']),
-    dialogue('At the museum.', [['Kenji', 'm', 's_shigeshige_kusari'], ['Guard', 'f', 's_konkon_garasu'], ['Yuta', 'm', 's_shigeshige_nagameru'], ['Kenji', 'm', 's_konkon_tataku']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J579, 1)[0]), recallLetter(pick(J579, 1)[0]), writeKana(pick(J579, 1)[0], 'free'),
       spell('kusari', 'audio'), spell('tenjikeesu', 'pic'), spell('dorei_k', 'audio'),
@@ -21617,7 +21620,7 @@ function chapter789(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kenshuu8', 'read', 'How did someone answer?', 'With a sleepy mumble', ['With a song', 'Clearly'])), about('r_kenshuu8', 'read', 'How did someone complain?', 'Loudly', ['Quietly', 'Not at all']),
     about('r_kenshuu8', 'hear', 'Where is this?', 'A training day', ['A museum', 'A baby shop']),
-    dialogue('In the training room.', [['Ms Sakai', 'f', 's_munyamunya_kotaeru'], ['Mr Kubo', 'm', 's_gaagaa_monku'], ['Kenji', 'm', 's_munyamunya_iu'], ['Ms Sakai', 'f', 's_gaagaa_iu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J580, 1)[0]), recallLetter(pick(J580, 1)[0]), writeKana(pick(J580, 1)[0], 'free'),
       spell('kenshuushiryou', 'audio'), spell('kamikoppu', 'pic'), spell('rinri_k', 'audio'),
@@ -21639,7 +21642,7 @@ function chapter790(n: number, base: string[]): Card[] {
   return [
     practise(about('r_aya_itami8', 'read', 'How did the child walk?', 'Toddling', ['Running', 'Skipping'])), about('r_aya_itami8', 'read', 'What cheeped?', 'A toy', ['A bird', 'A phone']),
     about('r_aya_itami8', 'hear', 'Who is with Mika?', 'Aya', ['Fumi', 'Yuta']),
-    dialogue('In the baby shop.', [['Mika', 'f', 's_piyopiyo_omocha'], ['Aya', 'f', 's_yochiyochi_kodomo'], ['Mika', 'f', 's_yochiyochi_kuru'], ['Aya', 'f', 's_piyopiyo_naku']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J581, 1)[0]), recallLetter(pick(J581, 1)[0]), writeKana(pick(J581, 1)[0], 'free'),
       spell('kubimakura', 'audio'), spell('yodarekake', 'pic'), spell('suitou_k', 'audio'),
@@ -21661,7 +21664,7 @@ function chapter791(n: number): Card[] {
     meaningOf(pick(SHIGESHIGE, 1)[0], SHIGESHIGE, 'g:shigeshige'), meaningOf(pick(MUNYAMUNYA, 1)[0], MUNYAMUNYA, 'g:munyamunya'), meaningOf(pick(YOCHIYOCHI, 1)[0], YOCHIYOCHI, 'g:yochiyochi'), meaningOf(pick(PIYOPIYO, 1)[0], PIYOPIYO, 'g:piyopiyo'),
   ];
   if (n === 2) return [
-    dialogue('A May evening.', [['Kenji', 'm', 's_gaagaa_monku'], ['Mika', 'f', 's_yochiyochi_aruku'], ['Kenji', 'm', 's_shigeshige_miru'], ['Mika', 'f', 's_piyopiyo_oto']]),
+    HEAR,
     practise(buildLine('s_konkon_doa', KONKON, 'g:konkon')), buildLine('s_munyamunya_kotaeru', MUNYAMUNYA, 'g:munyamunya'), buildLine('s_yochiyochi_kodomo', YOCHIYOCHI, 'g:yochiyochi'),
     sayIt({ id: 's_shigeshige_nagameru', cue: 'At an art gallery, say you gazed at a painting for a long time.', scene: 'talk', text: true, item: 'g:shigeshige' }),
     sayIt({ id: 's_gaagaa_iu', cue: 'About a noisy neighbour, say they squawk and complain.', scene: 'talk', text: true, item: 'g:gaagaa' }),
@@ -21697,7 +21700,7 @@ function chapter792(n: number, base: string[]): Card[] {
   return [
     practise(about('r_tsuri8', 'read', 'What twitched?', 'The float', ['An eyelid', 'A dog'])), about('r_tsuri8', 'read', 'What bent over?', 'The rod', ['A tree', 'A boat']),
     about('r_tsuri8', 'hear', 'What are they doing?', 'Fishing', ['Swimming', 'Drumming']),
-    dialogue('On the boat.', [['Mr Ishii', 'm', 's_pikupiku_uki'], ['Yuta', 'm', 's_gugutto_sao'], ['Mr Ishii', 'm', 's_gugutto_hiku'], ['Kenji', 'm', 's_pikupiku_suru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J582, 1)[0]), recallLetter(pick(J582, 1)[0]), writeKana(pick(J582, 1)[0], 'free'),
       spell('tsurizao', 'audio'), spell('tsuribari', 'pic'), spell('ugen_k', 'audio'),
@@ -21719,7 +21722,7 @@ function chapter793(n: number, base: string[]): Card[] {
   return [
     practise(about('r_taiko8', 'read', 'How did Yuta hit?', 'Hard', ['Softly', 'Not at all'])), about('r_taiko8', 'read', 'How did the sound boom?', 'Deep', ['High', 'Quietly']),
     about('r_taiko8', 'hear', 'What is Yuta playing?', 'Taiko', ['Guitar', 'Badminton']),
-    dialogue('In the hall.', [['Daichi', 'm', 's_gatsun_utsu'], ['Mika', 'f', 's_zushin_onaka'], ['Yuta', 'm', 's_gatsun_kuru'], ['Mika', 'f', 's_zushin_hibiku']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J583, 1)[0]), recallLetter(pick(J583, 1)[0]), writeKana(pick(J583, 1)[0], 'free'),
       spell('hyoushoujou', 'audio'), spell('sensu8', 'pic'), spell('junyuushou_k', 'audio'),
@@ -21741,7 +21744,7 @@ function chapter794(n: number, base: string[]): Card[] {
   return [
     practise(about('r_noinu8', 'read', 'What did the dog do first?', 'Whimpered', ['Slept', 'Ate'])), about('r_noinu8', 'read', 'Then what did it do?', 'Yapped', ['Ran away', 'Swam']),
     about('r_noinu8', 'hear', 'What animal is it?', 'A dog', ['A cat', 'A fish']),
-    dialogue('At the flat door.', [['Yuta', 'm', 's_kuun_inu'], ['Mika', 'f', 's_kyankyan_naku'], ['Yuta', 'm', 's_kuun_amaeru'], ['Mika', 'f', 's_kyankyan_hoeru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J584, 1)[0]), recallLetter(pick(J584, 1)[0]), writeKana(pick(J584, 1)[0], 'free'),
       spell('pettokyarii', 'audio'), spell('esazara', 'pic'), spell('gyakutai_k', 'audio'),
@@ -21763,7 +21766,7 @@ function chapter795(n: number): Card[] {
     meaningOf(pick(PIKUPIKU, 1)[0], PIKUPIKU, 'g:pikupiku'), meaningOf(pick(GATSUN, 1)[0], GATSUN, 'g:gatsun'), meaningOf(pick(KUUN, 1)[0], KUUN, 'g:kuun'), meaningOf(pick(KYANKYAN, 1)[0], KYANKYAN, 'g:kyankyan'),
   ];
   if (n === 2) return [
-    dialogue('A June evening.', [['Kenji', 'm', 's_gugutto_hiku'], ['Mika', 'f', 's_zushin_omoi'], ['Kenji', 'm', 's_pikupiku_mabuta'], ['Mika', 'f', 's_kuun_naku']]),
+    HEAR,
     practise(buildLine('s_gugutto_sao', GUGUTTO, 'g:gugutto')), buildLine('s_zushin_onaka', ZUSHIN, 'g:zushin'), buildLine('s_kyankyan_naku', KYANKYAN, 'g:kyankyan'),
     sayIt({ id: 's_pikupiku_uki', cue: 'Fishing with a friend, say the float twitches.', scene: 'talk', text: true, item: 'g:pikupiku' }),
     sayIt({ id: 's_gatsun_kuru', cue: 'About very strong coffee, say it hits you hard.', scene: 'talk', text: true, item: 'g:gatsun' }),
@@ -21799,7 +21802,7 @@ function chapter796(n: number, base: string[]): Card[] {
   return [
     practise(about('r_wagashi8', 'read', 'What wobbled?', 'The jelly', ['A tooth', 'A table'])), about('r_wagashi8', 'read', 'What was the bean paste like?', 'Thick and smooth', ['Hard', 'Watery']),
     about('r_wagashi8', 'hear', 'What are they making?', 'Japanese sweets', ['Sushi', 'Bread']),
-    dialogue('At the sweets class.', [['Mika', 'f', 's_purun_zerii'], ['Teacher', 'f', 's_nettori_an'], ['Mika', 'f', 's_purun_deru'], ['Teacher', 'f', 's_nettori_shita']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J585, 1)[0]), recallLetter(pick(J585, 1)[0]), writeKana(pick(J585, 1)[0], 'free'),
       spell('kuromoji', 'audio'), spell('mizuyoukan', 'pic'), spell('wagashi_k', 'audio'),
@@ -21821,7 +21824,7 @@ function chapter797(n: number, base: string[]): Card[] {
   return [
     practise(about('r_bokujou8', 'read', 'How did the cow come?', 'Lumbering', ['Running', 'Jumping'])), about('r_bokujou8', 'read', 'What hit them?', 'A thick smell', ['A ball', 'The rain']),
     about('r_bokujou8', 'hear', 'Where are they?', 'At a farm', ['At a sweet shop', 'At home']),
-    dialogue('At the farm.', [['Mr Iwata', 'm', 's_nossonosso_ushi'], ['Kenji', 'm', 's_mowatto_nioi'], ['Mr Iwata', 'm', 's_mowatto_atsui'], ['Kenji', 'm', 's_nossonosso_aruku']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J586, 1)[0]), recallLetter(pick(J586, 1)[0]), writeKana(pick(J586, 1)[0], 'free'),
       spell('bokusou', 'audio'), spell('gyuusha', 'pic'), spell('chikusan_k', 'audio'),
@@ -21843,7 +21846,7 @@ function chapter798(n: number, base: string[]): Card[] {
   return [
     practise(about('r_mousho8', 'read', 'What trickled?', 'Sweat', ['Tea', 'Rain'])), about('r_mousho8', 'read', 'How was Yuta lying?', 'Sprawled out', ['Curled up', 'Standing']),
     about('r_mousho8', 'hear', 'What is the weather?', 'Very hot', ['Snowy', 'Windy']),
-    dialogue('In the hot flat.', [['Kenji', 'm', 's_tarari_ase'], ['Mika', 'f', 's_darari_neru'], ['Kenji', 'm', 's_darari_te'], ['Mika', 'f', 's_tarari_tareru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J587, 1)[0]), recallLetter(pick(J587, 1)[0]), writeKana(pick(J587, 1)[0], 'free'),
       spell('mugicha8', 'audio'), spell('monohoshizao', 'pic'), spell('nibui_k', 'audio'),
@@ -21865,7 +21868,7 @@ function chapter799(n: number): Card[] {
     meaningOf(pick(PURUN, 1)[0], PURUN, 'g:purun'), meaningOf(pick(NOSSONOSSO, 1)[0], NOSSONOSSO, 'g:nossonosso'), meaningOf(pick(TARARI, 1)[0], TARARI, 'g:tarari'), meaningOf(pick(DARARI, 1)[0], DARARI, 'g:darari'),
   ];
   if (n === 2) return [
-    dialogue('A July evening.', [['Kenji', 'm', 's_mowatto_atsui'], ['Mika', 'f', 's_nettori_atsui'], ['Kenji', 'm', 's_darari_suru'], ['Mika', 'f', 's_purun_yureru']]),
+    HEAR,
     practise(buildLine('s_nettori_an', NETTORI, 'g:nettori')), buildLine('s_mowatto_nioi', MOWATTO, 'g:mowatto'), buildLine('s_darari_neru', DARARI, 'g:darari'),
     sayIt({ id: 's_purun_zerii', cue: 'At a café, say the jelly wobbled.', scene: 'talk', text: true, item: 'g:purun' }),
     sayIt({ id: 's_nossonosso_ushi', cue: 'At a farm, say the cow came lumbering over.', scene: 'talk', text: true, item: 'g:nossonosso' }),
@@ -21901,7 +21904,7 @@ function chapter800(n: number, base: string[]): Card[] {
   return [
     practise(about('r_akachan8', 'read', 'What did the baby do first?', 'Cried', ['Laughed', 'Slept'])), about('r_akachan8', 'read', 'Then what?', 'Snuffled', ['Sang', 'Ran']),
     about('r_akachan8', 'hear', 'Whose baby is it?', 'Aya’s', ['Mika’s', 'Fumi’s']),
-    dialogue('At the hospital.', [['Aya', 'f', 's_ogyaa_umareta'], ['Yuta', 'm', 's_fugafuga_akachan'], ['Mika', 'f', 's_ogyaa_koe'], ['Yuta', 'm', 's_fugafuga_iu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J588, 1)[0]), recallLetter(pick(J588, 1)[0]), writeKana(pick(J588, 1)[0], 'free'),
       spell('bebiibasu', 'audio'), spell('mobiiru', 'pic'), spell('suimin_k', 'audio'),
@@ -21923,7 +21926,7 @@ function chapter801(n: number, base: string[]): Card[] {
   return [
     practise(about('r_hanabi8', 'read', 'What whistled up?', 'A firework', ['A bird', 'A kite'])), about('r_hanabi8', 'read', 'What lit up?', 'The sky', ['A lamp', 'A phone']),
     about('r_hanabi8', 'hear', 'When is this?', 'A summer night', ['A winter morning', 'A spring afternoon']),
-    dialogue('By the river.', [['Yuta', 'm', 's_hyururu_hanabi'], ['Mika', 'f', 's_patto_akaruku'], ['Mr Ishii', 'm', 's_hyururu_oto'], ['Mika', 'f', 's_patto_hiraku']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J589, 1)[0]), recallLetter(pick(J589, 1)[0]), writeKana(pick(J589, 1)[0], 'free'),
       spell('sougankyou', 'audio'), spell('yakisoba', 'pic'), spell('kusai_k', 'audio'),
@@ -21945,7 +21948,7 @@ function chapter802(n: number, base: string[]): Card[] {
   return [
     practise(about('r_hyouka8', 'read', 'How did Kenji do?', 'He nailed it', ['He was late', 'He forgot'])), about('r_hyouka8', 'read', 'How did Ms Sakai move?', 'Briskly', ['Slowly', 'Sleepily']),
     about('r_hyouka8', 'hear', 'Where is this?', 'At the office', ['At a festival', 'At a hospital']),
-    dialogue('At the office.', [['Ms Fujita', 'f', 's_bishitto_kimeru'], ['Kenji', 'm', 's_kibikibi_shita'], ['Ms Fujita', 'f', 's_kibikibi_hataraku'], ['Kenji', 'm', 's_bishitto_tatsu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J590, 1)[0]), recallLetter(pick(J590, 1)[0]), writeKana(pick(J590, 1)[0], 'free'),
       spell('hyoukashiito', 'audio'), spell('shoruibako', 'pic'), spell('karei_k', 'audio'),
@@ -21967,7 +21970,7 @@ function chapter803(n: number): Card[] {
     meaningOf(pick(OGYAA, 1)[0], OGYAA, 'g:ogyaa'), meaningOf(pick(HYURURU, 1)[0], HYURURU, 'g:hyururu'), meaningOf(pick(BISHITTO, 1)[0], BISHITTO, 'g:bishitto'), meaningOf(pick(KIBIKIBI, 1)[0], KIBIKIBI, 'g:kibikibi'),
   ];
   if (n === 2) return [
-    dialogue('An August evening.', [['Mika', 'f', 's_ogyaa_yoru'], ['Kenji', 'm', 's_patto_omoitsuku'], ['Mika', 'f', 's_fugafuga_akachan'], ['Kenji', 'm', 's_bishitto_suutsu']]),
+    HEAR,
     practise(buildLine('s_fugafuga_hanasu', FUGAFUGA, 'g:fugafuga')), buildLine('s_patto_akaruku', PATTO, 'g:patto'), buildLine('s_kibikibi_hataraku', KIBIKIBI, 'g:kibikibi'),
     sayIt({ id: 's_ogyaa_umareta', cue: 'Telling a friend about a birth, say the baby was born with a cry.', scene: 'talk', text: true, item: 'g:ogyaa' }),
     sayIt({ id: 's_hyururu_agaru', cue: 'At a festival, say the firework whistles up into the sky.', scene: 'talk', text: true, item: 'g:hyururu' }),
@@ -22003,7 +22006,7 @@ function chapter804(n: number, base: string[]): Card[] {
   return [
     practise(about('r_taishoku8', 'read', 'What welled up?', 'Tears', ['Water', 'Sweat'])), about('r_taishoku8', 'read', 'What did Mr Kubo pat?', 'His shoulder', ['A dog', 'A drum']),
     about('r_taishoku8', 'hear', 'Who is leaving?', 'Mr Kubo', ['Ms Sakai', 'Yuta']),
-    dialogue('At the farewell party.', [['Ms Sakai', 'f', 's_jiwaa_namida'], ['Mr Kubo', 'm', 's_pon_kureru'], ['Kenji', 'm', 's_pon_tataku'], ['Ms Sakai', 'f', 's_jiwaa_kuru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J591, 1)[0]), recallLetter(pick(J591, 1)[0]), writeKana(pick(J591, 1)[0], 'free'),
       spell('shashintate', 'audio'), spell('gorufukurabu', 'pic'), spell('houshuu_k', 'audio'),
@@ -22025,7 +22028,7 @@ function chapter805(n: number, base: string[]): Card[] {
   return [
     practise(about('r_ensoku8', 'read', 'What rumbled?', 'The bus', ['A drum', 'Thunder'])), about('r_ensoku8', 'read', 'What dripped?', 'Water', ['Honey', 'Paint']),
     about('r_ensoku8', 'hear', 'Where did Yuta go?', 'A cave', ['A beach', 'A farm']),
-    dialogue('On the school trip.', [['Yuta', 'm', 's_gotongoton_basu'], ['Teacher', 'f', 's_pichon_ochiru'], ['Yuta', 'm', 's_pichon_kubi'], ['Teacher', 'f', 's_gotongoton_hashiru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J592, 1)[0]), recallLetter(pick(J592, 1)[0]), writeKana(pick(J592, 1)[0], 'free'),
       spell('heddoraito', 'audio'), spell('echikettobukuro', 'pic'), spell('saikin_k', 'audio'),
@@ -22047,7 +22050,7 @@ function chapter806(n: number, base: string[]): Card[] {
   return [
     practise(about('r_taifuu8', 'read', 'What roared?', 'The wind', ['A lion', 'A crowd'])), about('r_taifuu8', 'read', 'How did the rain fall?', 'In sheets', ['Lightly', 'Not at all']),
     about('r_taifuu8', 'hear', 'What kind of weather is it?', 'A typhoon', ['Snow', 'Sunshine']),
-    dialogue('During the typhoon.', [['Kenji', 'm', 's_goou_fuku'], ['Mika', 'f', 's_zabazaba_furu'], ['Kenji', 'm', 's_goou_oto'], ['Mika', 'f', 's_zabazaba_nami']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J593, 1)[0]), recallLetter(pick(J593, 1)[0]), writeKana(pick(J593, 1)[0], 'free'),
       spell('donou', 'audio'), spell('poritanku', 'pic'), spell('odayaka_k', 'audio'),
@@ -22069,7 +22072,7 @@ function chapter807(n: number): Card[] {
     meaningOf(pick(JIWAA, 1)[0], JIWAA, 'g:jiwaa'), meaningOf(pick(GOTONGOTON, 1)[0], GOTONGOTON, 'g:gotongoton'), meaningOf(pick(GOOU, 1)[0], GOOU, 'g:goou'), meaningOf(pick(ZABAZABA, 1)[0], ZABAZABA, 'g:zabazaba'),
   ];
   if (n === 2) return [
-    dialogue('A September evening.', [['Kenji', 'm', 's_jiwaa_kuru'], ['Mika', 'f', 's_pichon_oto'], ['Kenji', 'm', 's_pon_oku'], ['Mika', 'f', 's_goou_naru']]),
+    HEAR,
     practise(buildLine('s_pon_tataku', PON, 'g:pon')), buildLine('s_pichon_ochiru', PICHON, 'g:pichon'), buildLine('s_zabazaba_furu', ZABAZABA, 'g:zabazaba'),
     sayIt({ id: 's_jiwaa_namida', cue: 'At the end of a sad film, say tears welled up.', scene: 'talk', text: true, item: 'g:jiwaa' }),
     sayIt({ id: 's_gotongoton_basu', cue: 'On a mountain road, say the bus rumbles and rocks.', scene: 'talk', text: true, item: 'g:gotongoton' }),
@@ -22105,7 +22108,7 @@ function chapter808(n: number, base: string[]): Card[] {
   return [
     practise(about('r_undoukai8', 'read', 'How was Yuta breathing?', 'Panting', ['Calmly', 'Holding his breath'])), about('r_undoukai8', 'read', 'What happened next?', 'He fell flat', ['He won a prize', 'He sat down']),
     about('r_undoukai8', 'hear', 'Who ran?', 'Yuta', ['Mika', 'Fumi']),
-    dialogue('At sports day.', [['Yuta', 'm', 's_haahaa_hashiru'], ['Mika', 'f', 's_zuden_kaado'], ['Kenji', 'm', 's_zuden_shirimochi'], ['Mika', 'f', 's_haahaa_suru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J594, 1)[0]), recallLetter(pick(J594, 1)[0]), writeKana(pick(J594, 1)[0], 'free'),
       spell('zekken', 'audio'), spell('undougutsu', 'pic'), spell('hanchou_k', 'audio'),
@@ -22127,7 +22130,7 @@ function chapter809(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shakkin8', 'read', 'How did Mr Goto bow?', 'Quickly', ['Not at all', 'For a long time'])), about('r_shakkin8', 'read', 'How did he pay it back?', 'Exactly', ['Only half', 'Never']),
     about('r_shakkin8', 'hear', 'Who paid it back?', 'Mr Goto', ['Kenji', 'Mika']),
-    dialogue('At the door.', [['Mr Goto', 'm', 's_pekori_ayamaru'], ['Mika', 'f', 's_kitchiri_kaesu'], ['Mr Goto', 'm', 's_kitchiri_mamoru'], ['Mika', 'f', 's_pekori_atama']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J595, 1)[0]), recallLetter(pick(J595, 1)[0]), writeKana(pick(J595, 1)[0], 'free'),
       spell('kakeibo8', 'audio'), spell('shakuyousho', 'pic'), spell('fusai_k', 'audio'),
@@ -22149,7 +22152,7 @@ function chapter810(n: number, base: string[]): Card[] {
   return [
     practise(about('r_bunkasai8', 'read', 'What kind of sound was there?', 'A spooky sound', ['A happy song', 'A bell'])), about('r_bunkasai8', 'read', 'What did Mika do?', 'She screamed', ['She laughed', 'She slept']),
     about('r_bunkasai8', 'hear', 'Who screamed?', 'Mika', ['Kenji', 'Yuta']),
-    dialogue('At the haunted house.', [['Yuta', 'm', 's_hyuudoro_ongaku'], ['Mika', 'f', 's_gyaa_sakebu'], ['Kenji', 'm', 's_gyaa_nigeru'], ['Mika', 'f', 's_hyuudoro_deru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J596, 1)[0]), recallLetter(pick(J596, 1)[0]), writeKana(pick(J596, 1)[0], 'free'),
       spell('nyuujouken', 'audio'), spell('kurokaaten', 'pic'), spell('maboroshi_k', 'audio'),
@@ -22171,7 +22174,7 @@ function chapter811(n: number): Card[] {
     meaningOf(pick(HAAHAA, 1)[0], HAAHAA, 'g:haahaa'), meaningOf(pick(PEKORI, 1)[0], PEKORI, 'g:pekori'), meaningOf(pick(HYUUDORO, 1)[0], HYUUDORO, 'g:hyuudoro'), meaningOf(pick(GYAA, 1)[0], GYAA, 'g:gyaa'),
   ];
   if (n === 2) return [
-    dialogue('An October evening.', [['Kenji', 'm', 's_haahaa_noboru'], ['Mika', 'f', 's_kitchiri_jikan'], ['Kenji', 'm', 's_pekori_suru'], ['Mika', 'f', 's_gyaa_koe']]),
+    HEAR,
     practise(buildLine('s_zuden_korobu', ZUDEN, 'g:zuden')), buildLine('s_kitchiri_kaesu', KITCHIRI, 'g:kitchiri'), buildLine('s_gyaa_sakebu', GYAA, 'g:gyaa'),
     sayIt({ id: 's_haahaa_iki', cue: 'After a long run, say you are panting.', scene: 'talk', text: true, item: 'g:haahaa' }),
     sayIt({ id: 's_pekori_atama', cue: 'About a polite child, say they gave a quick bow.', scene: 'talk', text: true, item: 'g:pekori' }),
@@ -22207,7 +22210,7 @@ function chapter812(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shokuba8', 'read', 'How did the children laugh?', 'With delight', ['Quietly', 'Not at all'])), about('r_shokuba8', 'read', 'How did they move?', 'They darted about', ['They sat still', 'They slept']),
     about('r_shokuba8', 'hear', 'Who was laughing?', 'The children', ['The teachers', 'Kenji']),
-    dialogue('At the kindergarten.', [['Teacher', 'f', 's_kyakkya_kodomo'], ['Yuta', 'm', 's_chokomaka_hashiru'], ['Teacher', 'f', 's_kyakkya_asobu'], ['Yuta', 'm', 's_chokomaka_suru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J597, 1)[0]), recallLetter(pick(J597, 1)[0]), writeKana(pick(J597, 1)[0], 'free'),
       spell('epuron', 'audio'), spell('tsumiki', 'pic'), spell('jissen_k', 'audio'),
@@ -22229,7 +22232,7 @@ function chapter813(n: number, base: string[]): Card[] {
   return [
     practise(about('r_furusato8', 'read', 'What was the school like?', 'Empty', ['Crowded', 'Brand new'])), about('r_furusato8', 'read', 'How did Yuta look?', 'Blank', ['Angry', 'Proud']),
     about('r_furusato8', 'hear', 'Who looked blank?', 'Yuta', ['Fumi', 'Mika']),
-    dialogue('In Fumi’s village.', [['Fumi', 'f', 's_garan_gakkou'], ['Yuta', 'm', 's_kyoton_suru'], ['Fumi', 'f', 's_garan_heya'], ['Mika', 'f', 's_kyoton_kao']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J598, 1)[0]), recallLetter(pick(J598, 1)[0]), writeKana(pick(J598, 1)[0], 'free'),
       spell('kakashi', 'audio'), spell('tetsubin', 'pic'), spell('kaso_k', 'audio'),
@@ -22251,7 +22254,7 @@ function chapter814(n: number, base: string[]): Card[] {
   return [
     practise(about('r_isogi8', 'read', 'How did everyone work?', 'In a flap', ['Slowly', 'Not at all'])), about('r_isogi8', 'read', 'What fell?', 'Papers', ['Cups', 'Pens']),
     about('r_isogi8', 'hear', 'Who was working?', 'Everyone', ['Only Kenji', 'Nobody']),
-    dialogue('At the office.', [['Ms Sakai', 'f', 's_atafuta_suru'], ['Kenji', 'm', 's_basabasa_ochiru'], ['Ms Sakai', 'f', 's_basabasa_kami'], ['Kenji', 'm', 's_atafuta_denwa']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J599, 1)[0]), recallLetter(pick(J599, 1)[0]), writeKana(pick(J599, 1)[0], 'free'),
       spell('howaitoboodo', 'audio'), spell('eiyoudorinku', 'pic'), spell('gisei_k', 'audio'),
@@ -22273,7 +22276,7 @@ function chapter815(n: number): Card[] {
     meaningOf(pick(KYAKKYA, 1)[0], KYAKKYA, 'g:kyakkya'), meaningOf(pick(GARAN, 1)[0], GARAN, 'g:garan'), meaningOf(pick(ATAFUTA, 1)[0], ATAFUTA, 'g:atafuta'), meaningOf(pick(BASABASA, 1)[0], BASABASA, 'g:basabasa'),
   ];
   if (n === 2) return [
-    dialogue('A November evening.', [['Mika', 'f', 's_kyakkya_warau'], ['Kenji', 'm', 's_atafuta_junbi'], ['Mika', 'f', 's_garan_suru'], ['Kenji', 'm', 's_kyoton_kiku']]),
+    HEAR,
     practise(buildLine('s_chokomaka_ugoku', CHOKOMAKA, 'g:chokomaka')), buildLine('s_kyoton_suru', KYOTON, 'g:kyoton'), buildLine('s_basabasa_ochiru', BASABASA, 'g:basabasa'),
     sayIt({ id: 's_kyakkya_hashagu', cue: 'At a playground, say the children squeal and play.', scene: 'talk', text: true, item: 'g:kyakkya' }),
     sayIt({ id: 's_garan_gakkou', cue: 'On a holiday, say the school is empty.', scene: 'talk', text: true, item: 'g:garan' }),
@@ -22309,7 +22312,7 @@ function chapter816(n: number, base: string[]): Card[] {
   return [
     practise(about('r_hatsuyuki8', 'read', 'What squeaked?', 'The snow', ['A door', 'A shoe shop'])), about('r_hatsuyuki8', 'read', 'What did Mika slam shut?', 'The window', ['A book', 'The fridge']),
     about('r_hatsuyuki8', 'hear', 'Who slammed it?', 'Mika', ['Yuta', 'Kenji']),
-    dialogue('On a snowy morning.', [['Yuta', 'm', 's_kyukkyu_yuki'], ['Mika', 'f', 's_pishari_shimeru'], ['Yuta', 'm', 's_kyukkyu_aruku'], ['Mika', 'f', 's_pishari_doa']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J600, 1)[0]), recallLetter(pick(J600, 1)[0]), writeKana(pick(J600, 1)[0], 'free'),
       spell('sori', 'audio'), spell('yukimichi', 'pic'), spell('kesshou_k', 'audio'),
@@ -22331,7 +22334,7 @@ function chapter817(n: number, base: string[]): Card[] {
   return [
     practise(about('r_bounenkai8', 'read', 'How did the department head drink?', 'In big gulps', ['Slowly', 'Not at all'])), about('r_bounenkai8', 'read', 'How did Mr Mori act?', 'Aloof', ['Loud', 'Silly']),
     about('r_bounenkai8', 'hear', 'Who acted aloof?', 'Mr Mori', ['Kenji', 'Ms Sakai']),
-    dialogue('At the year-end party.', [['Ms Sakai', 'f', 's_guigui_nomu'], ['Kenji', 'm', 's_tsun_sumasu'], ['Ms Sakai', 'f', 's_guigui_kuru'], ['Kenji', 'm', 's_tsun_suru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J601, 1)[0]), recallLetter(pick(J601, 1)[0]), writeKana(pick(J601, 1)[0], 'free'),
       spell('byoubu', 'audio'), spell('ozen', 'pic'), spell('ryoutei_k', 'audio'),
@@ -22353,7 +22356,7 @@ function chapter818(n: number, base: string[]): Card[] {
   return [
     practise(about('r_ensei8', 'read', 'How did the drums sound?', 'A big boom', ['Very quiet', 'Like rain'])), about('r_ensei8', 'read', 'How did Yuta do?', 'He nailed it', ['He missed', 'He left']),
     about('r_ensei8', 'hear', 'Who nailed it?', 'Yuta', ['Daichi', 'Kenji']),
-    dialogue('At the festival.', [['Captain', 'f', 's_dodoon_taiko'], ['Yuta', 'm', 's_bashitto_kimeru'], ['Captain', 'f', 's_bashitto_awaseru'], ['Yuta', 'm', 's_dodoon_hibiku']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J602, 1)[0]), recallLetter(pick(J602, 1)[0]), writeKana(pick(J602, 1)[0], 'free'),
       spell('noboribata', 'audio'), spell('hachimaki', 'pic'), spell('ensei_k', 'audio'),
@@ -22375,7 +22378,7 @@ function chapter819(n: number): Card[] {
     meaningOf(pick(KYUKKYU, 1)[0], KYUKKYU, 'g:kyukkyu'), meaningOf(pick(GUIGUI, 1)[0], GUIGUI, 'g:guigui'), meaningOf(pick(DODOON, 1)[0], DODOON, 'g:dodoon'), meaningOf(pick(BASHITTO, 1)[0], BASHITTO, 'g:bashitto'),
   ];
   if (n === 2) return [
-    dialogue('A December evening.', [['Mika', 'f', 's_kyukkyu_oto'], ['Kenji', 'm', 's_guigui_susumu'], ['Mika', 'f', 's_tsun_muku'], ['Kenji', 'm', 's_bashitto_iu']]),
+    HEAR,
     practise(buildLine('s_pishari_shimeru', PISHARI, 'g:pishari')), buildLine('s_tsun_sumasu', TSUN, 'g:tsun'), buildLine('s_bashitto_kimeru', BASHITTO, 'g:bashitto'),
     sayIt({ id: 's_kyukkyu_yuki', cue: 'On a snowy morning, say the snow squeaks underfoot.', scene: 'talk', text: true, item: 'g:kyukkyu' }),
     sayIt({ id: 's_guigui_nomu', cue: 'After a long run, say you drank in big gulps.', scene: 'talk', text: true, item: 'g:guigui' }),
@@ -22411,7 +22414,7 @@ function chapter820(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shougatsu9', 'read', 'How did Fumi look after winning?', 'She grinned', ['She cried', 'She frowned'])), about('r_shougatsu9', 'read', 'What is Fumi like?', 'Sprightly', ['Tired', 'Grumpy']),
     about('r_shougatsu9', 'hear', 'Who won the game?', 'Fumi', ['Yuta', 'Kenji']),
-    dialogue('At Fumi’s house.', [['Mika', 'f', 's_ninmari_katte'], ['Fumi', 'f', 's_shakkiri_okiru'], ['Kenji', 'm', 's_shakkiri_shita'], ['Fumi', 'f', 's_ninmari_warau']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J603, 1)[0]), recallLetter(pick(J603, 1)[0]), writeKana(pick(J603, 1)[0], 'free'),
       spell('sugoroku', 'audio'), spell('iwaibashi', 'pic'), spell('teinei_k', 'audio'),
@@ -22433,7 +22436,7 @@ function chapter821(n: number, base: string[]): Card[] {
   return [
     practise(about('r_sukeeto9', 'read', 'What happened to Kenji?', 'He slipped', ['He won', 'He fell asleep'])), about('r_sukeeto9', 'read', 'What did Yuta do?', 'He hopped', ['He sat down', 'He went home']),
     about('r_sukeeto9', 'hear', 'Who slipped?', 'Kenji', ['Yuta', 'Mika']),
-    dialogue('At the ice rink.', [['Kenji', 'm', 's_tsurutto_koori'], ['Yuta', 'm', 's_pyon_tobu'], ['Mika', 'f', 's_tsurutto_suberu'], ['Yuta', 'm', 's_pyon_haneru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J604, 1)[0]), recallLetter(pick(J604, 1)[0]), writeKana(pick(J604, 1)[0], 'free'),
       spell('sukeetorinku', 'audio'), spell('mimiate', 'pic'), spell('sumu_k', 'audio'),
@@ -22455,7 +22458,7 @@ function chapter822(n: number, base: string[]): Card[] {
   return [
     practise(about('r_touge9', 'read', 'How did they drink their tea?', 'With a slurp', ['Quietly', 'They did not'])), about('r_touge9', 'read', 'How did they look at the view?', 'In a daze', ['Angrily', 'Quickly']),
     about('r_touge9', 'hear', 'How many people were there?', 'Two', ['One', 'Five']),
-    dialogue('At the top of the pass.', [['Mr Ishii', 'm', 's_zuzutto_ocha'], ['Kenji', 'm', 's_houtto_nagameru'], ['Mr Ishii', 'm', 's_houtto_iki'], ['Kenji', 'm', 's_zuzutto_hana']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J605, 1)[0]), recallLetter(pick(J605, 1)[0]), writeKana(pick(J605, 1)[0], 'free'),
       spell('tenboudai', 'audio'), spell('mahoubin', 'pic'), spell('kyuukei_k', 'audio'),
@@ -22477,7 +22480,7 @@ function chapter823(n: number): Card[] {
     meaningOf(pick(NINMARI, 1)[0], NINMARI, 'g:ninmari'), meaningOf(pick(TSURUTTO, 1)[0], TSURUTTO, 'g:tsurutto'), meaningOf(pick(ZUZUTTO, 1)[0], ZUZUTTO, 'g:zuzutto'), meaningOf(pick(HOUTTO, 1)[0], HOUTTO, 'g:houtto'),
   ];
   if (n === 2) return [
-    dialogue('A January evening.', [['Mika', 'f', 's_ninmari_suru'], ['Kenji', 'm', 's_tsurutto_ochiru'], ['Mika', 'f', 's_pyon_noru'], ['Kenji', 'm', 's_houtto_suru']]),
+    HEAR,
     practise(buildLine('s_shakkiri_okiru', SHAKKIRI, 'g:shakkiri')), buildLine('s_pyon_tobu', PYON, 'g:pyon'), buildLine('s_houtto_nagameru', HOUTTO, 'g:houtto'),
     sayIt({ id: 's_ninmari_warau', cue: 'After a good result, say you grinned to yourself.', scene: 'talk', text: true, item: 'g:ninmari' }),
     sayIt({ id: 's_tsurutto_suberu', cue: 'On an icy path, say you slipped.', scene: 'talk', text: true, item: 'g:tsurutto' }),
@@ -22513,7 +22516,7 @@ function chapter824(n: number, base: string[]): Card[] {
   return [
     practise(about('r_dokusho9', 'read', 'How did Mika turn the page?', 'With a flick', ['Slowly', 'She tore it'])), about('r_dokusho9', 'read', 'What did she do next?', 'She swallowed hard', ['She laughed', 'She slept']),
     about('r_dokusho9', 'hear', 'Who was reading?', 'Mika', ['Kenji', 'Yuta']),
-    dialogue('At the book club.', [['Mika', 'f', 's_perari_mekuru'], ['Old woman', 'f', 's_gokuri_kinchou'], ['Man', 'm', 's_perari_kami'], ['Mika', 'f', 's_gokuri_tsuba']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J606, 1)[0]), recallLetter(pick(J606, 1)[0]), writeKana(pick(J606, 1)[0], 'free'),
       spell('suirishousetsu', 'audio'), spell('shiori', 'pic'), spell('tantei_k', 'audio'),
@@ -22535,7 +22538,7 @@ function chapter825(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kunren9', 'read', 'How did Yuta practise?', 'Hard', ['Lazily', 'Not at all'])), about('r_kunren9', 'read', 'What happened to his arms?', 'They got muscly', ['They got thin', 'They hurt']),
     about('r_kunren9', 'hear', 'Who practised?', 'Yuta', ['Mika', 'Daichi']),
-    dialogue('At morning practice.', [['Captain', 'f', 's_gashigashi_renshuu'], ['Yuta', 'm', 's_mukimuki_naru'], ['Captain', 'f', 's_gashigashi_susumu'], ['Yuta', 'm', 's_mukimuki_ude']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J607, 1)[0]), recallLetter(pick(J607, 1)[0]), writeKana(pick(J607, 1)[0], 'free'),
       spell('sutoppuwocchi', 'audio'), spell('nawatobi', 'pic'), spell('kitaeru_k', 'audio'),
@@ -22557,7 +22560,7 @@ function chapter826(n: number, base: string[]): Card[] {
   return [
     practise(about('r_koshi9', 'read', 'Where was the twinge?', 'His lower back', ['His foot', 'His head'])), about('r_koshi9', 'read', 'What happened to Kenji?', 'He put his back out', ['He broke his arm', 'He caught a cold']),
     about('r_koshi9', 'hear', 'Who got hurt?', 'Kenji', ['Mika', 'Mr Ishii']),
-    dialogue('At home.', [['Kenji', 'm', 's_pikitto_kuru'], ['Mika', 'f', 's_gikkuri_goshi'], ['Kenji', 'm', 's_gikkuri_itai'], ['Mika', 'f', 's_pikitto_itamu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J608, 1)[0]), recallLetter(pick(J608, 1)[0]), writeKana(pick(J608, 1)[0], 'free'),
       spell('korusetto', 'audio'), spell('zaisu', 'pic'), spell('iyasu_k', 'audio'),
@@ -22579,7 +22582,7 @@ function chapter827(n: number): Card[] {
     meaningOf(pick(PERARI, 1)[0], PERARI, 'g:perari'), meaningOf(pick(GASHIGASHI, 1)[0], GASHIGASHI, 'g:gashigashi'), meaningOf(pick(GIKKURI, 1)[0], GIKKURI, 'g:gikkuri'), meaningOf(pick(PIKITTO, 1)[0], PIKITTO, 'g:pikitto'),
   ];
   if (n === 2) return [
-    dialogue('A February evening.', [['Mika', 'f', 's_perari_ura'], ['Kenji', 'm', 's_gikkuri_itai'], ['Mika', 'f', 's_mukimuki_ude'], ['Kenji', 'm', 's_gokuri_nomu']]),
+    HEAR,
     practise(buildLine('s_gokuri_tsuba', GOKURI, 'g:gokuri')), buildLine('s_mukimuki_naru', MUKIMUKI, 'g:mukimuki'), buildLine('s_pikitto_kuru', PIKITTO, 'g:pikitto'),
     sayIt({ id: 's_perari_mekuru', cue: 'Reading in bed, say you flick over a page.', scene: 'talk', text: true, item: 'g:perari' }),
     sayIt({ id: 's_gashigashi_renshuu', cue: 'Before a concert, say you practise hard.', scene: 'talk', text: true, item: 'g:gashigashi' }),
@@ -22615,7 +22618,7 @@ function chapter828(n: number, base: string[]): Card[] {
   return [
     practise(about('r_juui9', 'read', 'What did Kobu do with his nose?', 'He sniffed', ['He sneezed', 'Nothing'])), about('r_juui9', 'read', 'What did he eat?', 'Ham', ['Cake', 'Rice']),
     about('r_juui9', 'hear', 'Who ate the ham?', 'Kobu', ['Kenji', 'Yuta']),
-    dialogue('In the kitchen.', [['Yuta', 'm', 's_kunkun_kagu'], ['Kenji', 'm', 's_pakutto_inu'], ['Yuta', 'm', 's_kunkun_hana'], ['Kenji', 'm', 's_pakutto_hitokuchi']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J609, 1)[0]), recallLetter(pick(J609, 1)[0]), writeKana(pick(J609, 1)[0], 'free'),
       spell('erizabesukaraa', 'audio'), spell('kubiwa', 'pic'), spell('juui_k', 'audio'),
@@ -22637,7 +22640,7 @@ function chapter829(n: number, base: string[]): Card[] {
   return [
     practise(about('r_soubetsu9', 'read', 'How did Ms Sakai speak?', 'Plainly', ['Angrily', 'Sadly'])), about('r_soubetsu9', 'read', 'What did she want to do?', 'Go all out', ['Stay home', 'Sleep']),
     about('r_soubetsu9', 'hear', 'Who spoke?', 'Ms Sakai', ['Mr Mori', 'Mika']),
-    dialogue('At the send-off.', [['Ms Sakai', 'f', 's_paatto_yarou'], ['Kenji', 'm', 's_sabasaba_hito'], ['Ms Sakai', 'f', 's_sabasaba_kibun'], ['Kenji', 'm', 's_paatto_akaruku']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J610, 1)[0]), recallLetter(pick(J610, 1)[0]), writeKana(pick(J610, 1)[0], 'free'),
       spell('hanataba', 'audio'), spell('suutsukeesu', 'pic'), spell('funin_k', 'audio'),
@@ -22659,7 +22662,7 @@ function chapter830(n: number, base: string[]): Card[] {
   return [
     practise(about('r_hanami9', 'read', 'What fluttered down?', 'A petal', ['A leaf', 'A coin'])), about('r_hanami9', 'read', 'What did Kenji do?', 'He flopped onto his side', ['He ran', 'He sang']),
     about('r_hanami9', 'hear', 'Who lay down?', 'Kenji', ['Fumi', 'Yuta']),
-    dialogue('Under the cherry trees.', [['Mika', 'f', 's_harari_hanabira'], ['Yuta', 'm', 's_goron_shibafu'], ['Mika', 'f', 's_harari_ochiru'], ['Kenji', 'm', 's_goron_yoko']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J611, 1)[0]), recallLetter(pick(J611, 1)[0]), writeKana(pick(J611, 1)[0], 'free'),
       spell('bonbori', 'audio'), spell('sakurayu', 'pic'), spell('teibou_k', 'audio'),
@@ -22681,7 +22684,7 @@ function chapter831(n: number): Card[] {
     meaningOf(pick(PAKUTTO, 1)[0], PAKUTTO, 'g:pakutto'), meaningOf(pick(SABASABA, 1)[0], SABASABA, 'g:sabasaba'), meaningOf(pick(HARARI, 1)[0], HARARI, 'g:harari'), meaningOf(pick(GORON, 1)[0], GORON, 'g:goron'),
   ];
   if (n === 2) return [
-    dialogue('A March evening.', [['Mika', 'f', 's_kunkun_nioi'], ['Kenji', 'm', 's_pakutto_taberu'], ['Mika', 'f', 's_paatto_tsukau'], ['Kenji', 'm', 's_goron_nekorobu']]),
+    HEAR,
     practise(buildLine('s_kunkun_kagu', KUNKUN, 'g:kunkun')), buildLine('s_paatto_yarou', PAATTO, 'g:paatto'), buildLine('s_goron_yoko', GORON, 'g:goron'),
     sayIt({ id: 's_pakutto_inu', cue: 'About your dog and a sandwich, say the dog snapped it up.', scene: 'talk', text: true, item: 'g:pakutto' }),
     sayIt({ id: 's_sabasaba_hito', cue: 'About a colleague, say she is a no-fuss person.', scene: 'talk', text: true, item: 'g:sabasaba' }),
@@ -22717,7 +22720,7 @@ function chapter832(n: number, base: string[]): Card[] {
   return [
     practise(about('r_yane9', 'read', 'What fell with a thud?', 'A roof tile', ['A bird', 'A ladder'])), about('r_yane9', 'read', 'What did Mr Ishii do?', 'He sat right down', ['He ran', 'He shouted']),
     about('r_yane9', 'hear', 'Whose roof is it?', 'Mr Ishii’s', ['Fumi’s', 'The school’s']),
-    dialogue('In Mr Ishii’s garden.', [['Kenji', 'm', 's_dosatto_ochiru'], ['Mr Ishii', 'm', 's_suton_suwaru'], ['Kenji', 'm', 's_suton_ochiru'], ['Mr Ishii', 'm', 's_dosatto_yuki']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J612, 1)[0]), recallLetter(pick(J612, 1)[0]), writeKana(pick(J612, 1)[0], 'free'),
       spell('hashigo8', 'audio'), spell('mejaa8', 'pic'), spell('kawara_k', 'audio'),
@@ -22739,7 +22742,7 @@ function chapter833(n: number, base: string[]): Card[] {
   return [
     practise(about('r_hakkutsu9', 'read', 'What did the trowel hit?', 'A stone', ['A tree', 'A shoe'])), about('r_hakkutsu9', 'read', 'What did Yuta do?', 'He gaped', ['He laughed', 'He left']),
     about('r_hakkutsu9', 'hear', 'Who was digging?', 'Yuta', ['Kenji', 'Mika']),
-    dialogue('At the dig.', [['Yuta', 'm', 's_garitto_ishi'], ['Professor Hayashi', 'f', 's_pokan_kao'], ['Yuta', 'm', 's_garitto_oto'], ['Professor Hayashi', 'f', 's_pokan_kuchi']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J613, 1)[0]), recallLetter(pick(J613, 1)[0]), writeKana(pick(J613, 1)[0], 'free'),
       spell('burashi8', 'audio'), spell('doki', 'pic'), spell('kofun_k', 'audio'),
@@ -22761,7 +22764,7 @@ function chapter834(n: number, base: string[]): Card[] {
   return [
     practise(about('r_haiku9', 'read', 'How did Mr Mori write the haiku?', 'Quickly', ['Slowly', 'He did not'])), about('r_haiku9', 'read', 'What did he do next?', 'He yawned', ['He cried', 'He sang']),
     about('r_haiku9', 'hear', 'Who wrote the haiku?', 'Mr Mori', ['Kenji', 'Ms Sakai']),
-    dialogue('At lunch.', [['Mr Mori', 'm', 's_satto_kaku'], ['Kenji', 'm', 's_fuwaa_nemui'], ['Mr Mori', 'm', 's_fuwaa_asa'], ['Kenji', 'm', 's_satto_tatsu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J614, 1)[0]), recallLetter(pick(J614, 1)[0]), writeKana(pick(J614, 1)[0], 'free'),
       spell('fudepen', 'audio'), spell('saijiki', 'pic'), spell('yomu8_k', 'audio'),
@@ -22783,7 +22786,7 @@ function chapter835(n: number): Card[] {
     meaningOf(pick(DOSATTO, 1)[0], DOSATTO, 'g:dosatto'), meaningOf(pick(GARITTO, 1)[0], GARITTO, 'g:garitto'), meaningOf(pick(SATTO, 1)[0], SATTO, 'g:satto'), meaningOf(pick(FUWAA, 1)[0], FUWAA, 'g:fuwaa'),
   ];
   if (n === 2) return [
-    dialogue('An April evening.', [['Mika', 'f', 's_dosatto_suwaru'], ['Kenji', 'm', 's_suton_wakaru'], ['Mika', 'f', 's_pokan_miru'], ['Kenji', 'm', 's_fuwaa_akubi']]),
+    HEAR,
     practise(buildLine('s_suton_suwaru', SUTON, 'g:suton')), buildLine('s_pokan_kuchi', POKAN, 'g:pokan'), buildLine('s_fuwaa_nemui', FUWAA, 'g:fuwaa'),
     sayIt({ id: 's_dosatto_ochiru', cue: 'About a heavy box, say it fell with a thud.', scene: 'talk', text: true, item: 'g:dosatto' }),
     sayIt({ id: 's_garitto_kezuru', cue: 'Cleaning a pan, say you scrape it.', scene: 'talk', text: true, item: 'g:garitto' }),
@@ -22819,7 +22822,7 @@ function chapter836(n: number, base: string[]): Card[] {
   return [
     practise(about('r_sakagura9', 'read', 'What smell wafted over?', 'Sake', ['Bread', 'Smoke'])), about('r_sakagura9', 'read', 'How did Fumi drink?', 'Glass after glass', ['Not at all', 'One sip']),
     about('r_sakagura9', 'hear', 'Who was drinking?', 'Fumi', ['Kenji', 'Yuta']),
-    dialogue('At the brewery.', [['Mika', 'f', 's_puun_kaori'], ['Fumi', 'f', 's_kuikui_ippai'], ['Kenji', 'm', 's_kuikui_nomu'], ['Fumi', 'f', 's_puun_kuru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J615, 1)[0]), recallLetter(pick(J615, 1)[0]), writeKana(pick(J615, 1)[0], 'free'),
       spell('sakadaru', 'audio'), spell('sugidama', 'pic'), spell('jouzou_k', 'audio'),
@@ -22841,7 +22844,7 @@ function chapter837(n: number, base: string[]): Card[] {
   return [
     practise(about('r_daichi9', 'read', 'How did Daichi grin?', 'Soppily', ['Angrily', 'Not at all'])), about('r_daichi9', 'read', 'What happened to his face?', 'It flushed pink', ['It went white', 'Nothing']),
     about('r_daichi9', 'hear', 'Who is it about?', 'Daichi', ['Yuta', 'Mr Mori']),
-    dialogue('By the school wall.', [['Yuta', 'm', 's_deredere_kao'], ['Daichi', 'm', 's_poutto_suru'], ['Yuta', 'm', 's_poutto_naru'], ['Daichi', 'm', 's_deredere_hanasu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J616, 1)[0]), recallLetter(pick(J616, 1)[0]), writeKana(pick(J616, 1)[0], 'free'),
       spell('omamori', 'audio'), spell('raburetaa', 'pic'), spell('shinboku_k', 'audio'),
@@ -22863,7 +22866,7 @@ function chapter838(n: number, base: string[]): Card[] {
   return [
     practise(about('r_hotaru9', 'read', 'What creaked?', 'The bench', ['A door', 'A car'])), about('r_hotaru9', 'read', 'What glided past?', 'A firefly', ['A plane', 'A bird']),
     about('r_hotaru9', 'hear', 'When was it?', 'At night', ['In the morning', 'At noon']),
-    dialogue('At the shrine.', [['Mr Ishii', 'm', 's_mishimishi_benchi'], ['Yuta', 'm', 's_suutto_tobu'], ['Mr Ishii', 'm', 's_mishimishi_iu'], ['Yuta', 'm', 's_suutto_kieru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J617, 1)[0]), recallLetter(pick(J617, 1)[0]), writeKana(pick(J617, 1)[0], 'free'),
       spell('benchi8', 'audio'), spell('hotaru', 'pic'), spell('yami_k', 'audio'),
@@ -22885,7 +22888,7 @@ function chapter839(n: number): Card[] {
     meaningOf(pick(PUUN, 1)[0], PUUN, 'g:puun'), meaningOf(pick(DEREDERE, 1)[0], DEREDERE, 'g:deredere'), meaningOf(pick(MISHIMISHI, 1)[0], MISHIMISHI, 'g:mishimishi'), meaningOf(pick(SUUTTO, 1)[0], SUUTTO, 'g:suutto'),
   ];
   if (n === 2) return [
-    dialogue('A May evening.', [['Mika', 'f', 's_puun_nattou'], ['Kenji', 'm', 's_kuikui_nomu'], ['Mika', 'f', 's_deredere_suru'], ['Kenji', 'm', 's_mishimishi_aruku']]),
+    HEAR,
     practise(buildLine('s_kuikui_ippai', KUIKUI, 'g:kuikui')), buildLine('s_poutto_naru', POUTTO, 'g:poutto'), buildLine('s_suutto_tobu', SUUTTO, 'g:suutto'),
     sayIt({ id: 's_puun_kaori', cue: 'At a brewery, say the smell of sake wafts over.', scene: 'talk', text: true, item: 'g:puun' }),
     sayIt({ id: 's_deredere_kao', cue: 'Teasing a friend in love, say they have a lovesick face.', scene: 'talk', text: true, item: 'g:deredere' }),
@@ -22921,7 +22924,7 @@ function chapter840(n: number, base: string[]): Card[] {
   return [
     practise(about('r_hikkoshi9', 'read', 'How heavy were the boxes?', 'Really heavy', ['Very light', 'Empty'])), about('r_hikkoshi9', 'read', 'What did Mr Mori do?', 'Rummaged around', ['Went home', 'Slept']),
     about('r_hikkoshi9', 'hear', 'Who rummaged?', 'Mr Mori', ['Kenji', 'Yuta']),
-    dialogue('Moving day.', [['Kenji', 'm', 's_zushiri_hako'], ['Mika', 'f', 's_gosogoso_oto'], ['Kenji', 'm', 's_gosogoso_sagasu'], ['Mika', 'f', 's_zushiri_omoi']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J618, 1)[0]), recallLetter(pick(J618, 1)[0]), writeKana(pick(J618, 1)[0], 'free'),
       spell('daisha', 'audio'), spell('kopiiki', 'pic'), spell('unpan_k', 'audio'),
@@ -22943,7 +22946,7 @@ function chapter841(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shinju9', 'read', 'How was the chicken fried?', 'Crisp', ['Soggy', 'Raw'])), about('r_shinju9', 'read', 'What were the pearls like?', 'Smooth', ['Rough', 'Broken']),
     about('r_shinju9', 'hear', 'What was fried?', 'Chicken', ['Fish', 'Bread']),
-    dialogue('In the kitchen.', [['Mika', 'f', 's_tsurun_shinju'], ['Fumi', 'f', 's_karari_ageru'], ['Mika', 'f', 's_karari_hareru'], ['Fumi', 'f', 's_tsurun_taberu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J619, 1)[0]), recallLetter(pick(J619, 1)[0]), writeKana(pick(J619, 1)[0], 'free'),
       spell('nekkuresu8', 'audio'), spell('karaage', 'pic'), spell('shinju_k', 'audio'),
@@ -22965,7 +22968,7 @@ function chapter842(n: number, base: string[]): Card[] {
   return [
     practise(about('r_ninja9', 'read', 'How did the ninja leap?', 'In a flash', ['Slowly', 'Not at all'])), about('r_ninja9', 'read', 'How did the ninja get through?', 'Slipped through', ['Broke the door', 'Gave up']),
     about('r_ninja9', 'hear', 'Who is it about?', 'A ninja', ['A teacher', 'A cook']),
-    dialogue('At the museum.', [['Daichi', 'm', 's_shubatto_tobu'], ['Yuta', 'm', 's_sururi_nukeru'], ['Daichi', 'm', 's_shubatto_nageru'], ['Yuta', 'm', 's_sururi_hairu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J620, 1)[0]), recallLetter(pick(J620, 1)[0]), writeKana(pick(J620, 1)[0], 'free'),
       spell('shuriken8', 'audio'), spell('makimono8', 'pic'), spell('ninja_k', 'audio'),
@@ -22987,7 +22990,7 @@ function chapter843(n: number): Card[] {
     meaningOf(pick(GOSOGOSO, 1)[0], GOSOGOSO, 'g:gosogoso'), meaningOf(pick(KARARI, 1)[0], KARARI, 'g:karari'), meaningOf(pick(SHUBATTO, 1)[0], SHUBATTO, 'g:shubatto'), meaningOf(pick(SURURI, 1)[0], SURURI, 'g:sururi'),
   ];
   if (n === 2) return [
-    dialogue('A rainy June evening.', [['Mika', 'f', 's_karari_ageru'], ['Kenji', 'm', 's_zushiri_omoi'], ['Mika', 'f', 's_tsurun_hada'], ['Kenji', 'm', 's_sururi_nugu']]),
+    HEAR,
     practise(buildLine('s_zushiri_hako', ZUSHIRI, 'g:zushiri')), buildLine('s_tsurun_shinju', TSURUN, 'g:tsurun'), buildLine('s_sururi_nukeru', SURURI, 'g:sururi'),
     sayIt({ id: 's_gosogoso_sagasu', cue: 'Looking for your phone, say you are rummaging around.', scene: 'talk', text: true, item: 'g:gosogoso' }),
     sayIt({ id: 's_karari_hareru', cue: 'After the rain, say the sky has cleared up nicely.', scene: 'talk', text: true, item: 'g:karari' }),
@@ -23023,7 +23026,7 @@ function chapter844(n: number, base: string[]): Card[] {
   return [
     practise(about('r_mushi9', 'read', 'How did the beetle come?', 'With a buzz', ['Silently', 'On foot'])), about('r_mushi9', 'read', 'What did it do on the hand?', 'Wriggled', ['Bit', 'Slept']),
     about('r_mushi9', 'hear', 'What came?', 'A beetle', ['A bird', 'A cat']),
-    dialogue('In the woods at dawn.', [['Mr Ishii', 'm', 's_buun_mushi'], ['Yuta', 'm', 's_mozomozo_te'], ['Mr Ishii', 'm', 's_buun_oto'], ['Yuta', 'm', 's_mozomozo_ugoku']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J621, 1)[0]), recallLetter(pick(J621, 1)[0]), writeKana(pick(J621, 1)[0], 'free'),
       spell('kabutomushi', 'audio'), spell('mushikago', 'pic'), spell('konchuu_k', 'audio'),
@@ -23045,7 +23048,7 @@ function chapter845(n: number, base: string[]): Card[] {
   return [
     practise(about('r_ryou9', 'read', 'What was the room like?', 'Packed tight', ['Empty', 'Huge'])), about('r_ryou9', 'read', 'What squeaked?', 'The beds', ['The door', 'The drums']),
     about('r_ryou9', 'hear', 'Where were they?', 'In a room', ['On a bus', 'In a shop']),
-    dialogue('At the dorm.', [['Daichi', 'm', 's_kyuukyuu_naru'], ['Yuta', 'm', 's_gichigichi_heya'], ['Daichi', 'm', 's_gichigichi_shibaru'], ['Yuta', 'm', 's_kyuukyuu_tsumeru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J622, 1)[0]), recallLetter(pick(J622, 1)[0]), writeKana(pick(J622, 1)[0], 'free'),
       spell('nidanbeddo', 'audio'), spell('bachi', 'pic'), spell('ryou_k', 'audio'),
@@ -23067,7 +23070,7 @@ function chapter846(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kouzui9', 'read', 'How did the river flow?', 'With a roar', ['Gently', 'Not at all'])), about('r_kouzui9', 'read', 'What did the water in the road do?', 'Gurgled', ['Froze', 'Dried up']),
     about('r_kouzui9', 'hear', 'What roared?', 'The river', ['A car', 'A dog']),
-    dialogue('In the storm.', [['Mika', 'f', 's_doodoo_kawa'], ['Kenji', 'm', 's_gobogobo_mizu'], ['Mika', 'f', 's_doodoo_oto'], ['Kenji', 'm', 's_gobogobo_haisuikou']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J623, 1)[0]), recallLetter(pick(J623, 1)[0]), writeKana(pick(J623, 1)[0], 'free'),
       spell('nagagutsu', 'audio'), spell('hazaadomappu', 'pic'), spell('kouzui_k', 'audio'),
@@ -23089,7 +23092,7 @@ function chapter847(n: number): Card[] {
     meaningOf(pick(BUUN, 1)[0], BUUN, 'g:buun'), meaningOf(pick(KYUUKYUU, 1)[0], KYUUKYUU, 'g:kyuukyuu'), meaningOf(pick(DOODOO, 1)[0], DOODOO, 'g:doodoo'), meaningOf(pick(GOBOGOBO, 1)[0], GOBOGOBO, 'g:gobogobo'),
   ];
   if (n === 2) return [
-    dialogue('A hot July night.', [['Mika', 'f', 's_buun_mawaru'], ['Kenji', 'm', 's_mozomozo_futon'], ['Mika', 'f', 's_gichigichi_yotei'], ['Kenji', 'm', 's_doodoo_oto']]),
+    HEAR,
     practise(buildLine('s_mozomozo_ugoku', MOZOMOZO, 'g:mozomozo')), buildLine('s_gichigichi_tsumeru', GICHIGICHI, 'g:gichigichi'), buildLine('s_gobogobo_mizu', GOBOGOBO, 'g:gobogobo'),
     sayIt({ id: 's_buun_tobu', cue: 'On a summer evening, say a bug flies past with a buzz.', scene: 'talk', text: true, item: 'g:buun' }),
     sayIt({ id: 's_kyuukyuu_naru', cue: 'About an old bed, say it squeaks.', scene: 'talk', text: true, item: 'g:kyuukyuu' }),
@@ -23125,7 +23128,7 @@ function chapter848(n: number, base: string[]): Card[] {
   return [
     practise(about('r_haru9', 'read', 'What did Aya do?', 'Grumbled', ['Sang', 'Slept'])), about('r_haru9', 'read', 'How did Haru sit?', 'Small and neat', ['Upside down', 'Not at all']),
     about('r_haru9', 'hear', 'Who sat sweetly?', 'Haru', ['Aya', 'Yuta']),
-    dialogue('At Aya’s flat.', [['Yuta', 'm', 's_chokonto_suwaru'], ['Mika', 'f', 's_buubuu_iu'], ['Yuta', 'm', 's_chokonto_atama'], ['Mika', 'f', 's_buubuu_otto']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J624, 1)[0]), recallLetter(pick(J624, 1)[0]), writeKana(pick(J624, 1)[0], 'free'),
       spell('isshoumochi', 'audio'), spell('oshaburi8', 'pic'), spell('guchi_k', 'audio'),
@@ -23147,7 +23150,7 @@ function chapter849(n: number, base: string[]): Card[] {
   return [
     practise(about('r_ichiba9', 'read', 'How was the tuna laid out?', 'In rows', ['In a pile', 'In boxes'])), about('r_ichiba9', 'read', 'How did people come in?', 'Noisily, all at once', ['One by one', 'Quietly']),
     about('r_ichiba9', 'hear', 'What fish was it?', 'Tuna', ['Salmon', 'Squid']),
-    dialogue('At the market.', [['Kenji', 'm', 's_zarari_maguro'], ['Mika', 'f', 's_doyadoya_kyaku'], ['Kenji', 'm', 's_doyadoya_hairu'], ['Mika', 'f', 's_zarari_naraberu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J625, 1)[0]), recallLetter(pick(J625, 1)[0]), writeKana(pick(J625, 1)[0], 'free'),
       spell('maguro8', 'audio'), spell('seri8', 'pic'), spell('oroshiuri_k', 'audio'),
@@ -23169,7 +23172,7 @@ function chapter850(n: number, base: string[]): Card[] {
   return [
     practise(about('r_obon9', 'read', 'What did Yuta feel on his back?', 'A shiver', ['The sun', 'A hand'])), about('r_obon9', 'read', 'What were the eyes like?', 'Staring', ['Closed', 'Smiling']),
     about('r_obon9', 'hear', 'Whose eyes were they?', 'The ghosts’', ['A cat’s', 'Fumi’s']),
-    dialogue('At the temple.', [['Yuta', 'm', 's_zowazowa_senaka'], ['Mika', 'f', 's_gyorogyoro_me'], ['Yuta', 'm', 's_zowazowa_ude'], ['Mika', 'f', 's_gyorogyoro_miru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J626, 1)[0]), recallLetter(pick(J626, 1)[0]), writeKana(pick(J626, 1)[0], 'free'),
       spell('emakimono', 'audio'), spell('chouchin', 'pic'), spell('jigoku_k', 'audio'),
@@ -23191,7 +23194,7 @@ function chapter851(n: number): Card[] {
     meaningOf(pick(CHOKONTO, 1)[0], CHOKONTO, 'g:chokonto'), meaningOf(pick(ZARARI, 1)[0], ZARARI, 'g:zarari'), meaningOf(pick(ZOWAZOWA, 1)[0], ZOWAZOWA, 'g:zowazowa'), meaningOf(pick(GYOROGYORO, 1)[0], GYOROGYORO, 'g:gyorogyoro'),
   ];
   if (n === 2) return [
-    dialogue('A hot August evening.', [['Mika', 'f', 's_buubuu_kodomo'], ['Kenji', 'm', 's_doyadoya_deru'], ['Mika', 'f', 's_zowazowa_kuru'], ['Kenji', 'm', 's_chokonto_oku']]),
+    HEAR,
     practise(buildLine('s_buubuu_monku', BUUBUU, 'g:buubuu')), buildLine('s_doyadoya_kyaku', DOYADOYA, 'g:doyadoya'), buildLine('s_gyorogyoro_me', GYOROGYORO, 'g:gyorogyoro'),
     sayIt({ id: 's_chokonto_suwaru', cue: 'About a small child on a big chair, say they sit there neatly.', scene: 'talk', text: true, item: 'g:chokonto' }),
     sayIt({ id: 's_zarari_naraberu', cue: 'At a shop, say the goods are laid out in rows.', scene: 'talk', text: true, item: 'g:zarari' }),
@@ -23227,7 +23230,7 @@ function chapter852(n: number, base: string[]): Card[] {
   return [
     practise(about('r_undou9', 'read', 'How did Yuta stand?', 'Up tall', ['Slowly', 'Not at all'])), about('r_undou9', 'read', 'How did he bow?', 'Smartly', ['Sloppily', 'He didn’t']),
     about('r_undou9', 'hear', 'Who stood up?', 'Yuta', ['Kenji', 'Daichi']),
-    dialogue('At sports day.', [['Mika', 'f', 's_sukkuto_tatsu'], ['Kenji', 'm', 's_pishitto_tatsu'], ['Mika', 'f', 's_pishitto_kimeru'], ['Kenji', 'm', 's_sukkuto_tachiagaru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J627, 1)[0]), recallLetter(pick(J627, 1)[0]), writeKana(pick(J627, 1)[0], 'free'),
       spell('tsunahiki', 'audio'), spell('hachimaki', 'pic'), spell('seiha_k', 'audio'),
@@ -23249,7 +23252,7 @@ function chapter853(n: number, base: string[]): Card[] {
   return [
     practise(about('r_doroon9', 'read', 'How did the drone go up?', 'With a whirr', ['Silently', 'With a bang'])), about('r_doroon9', 'read', 'How did it come down?', 'With a crash', ['Gently', 'It didn’t']),
     about('r_doroon9', 'hear', 'What flew?', 'A drone', ['A bird', 'A kite']),
-    dialogue('At the farm.', [['Mr Mori', 'm', 's_wiin_agaru'], ['Kenji', 'm', 's_gashan_oto'], ['Mr Mori', 'm', 's_gashan_ochiru'], ['Kenji', 'm', 's_wiin_oto']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J628, 1)[0]), recallLetter(pick(J628, 1)[0]), writeKana(pick(J628, 1)[0], 'free'),
       spell('doroon', 'audio'), spell('rimokon8', 'pic'), spell('tsuiraku_k', 'audio'),
@@ -23271,7 +23274,7 @@ function chapter854(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shiro9', 'read', 'What was the path like?', 'Winding', ['Straight', 'Flooded'])), about('r_shiro9', 'read', 'What was the cake like?', 'Soft and gooey', ['Hard', 'Burnt']),
     about('r_shiro9', 'hear', 'What did they eat?', 'Arrowroot cake', ['Tuna', 'Curry']),
-    dialogue('In the castle town.', [['Mika', 'f', 's_kuneri_michi'], ['Kenji', 'm', 's_torotto_mitsu'], ['Mika', 'f', 's_kuneri_kawa'], ['Kenji', 'm', 's_torotto_suru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J629, 1)[0]), recallLetter(pick(J629, 1)[0]), writeKana(pick(J629, 1)[0], 'free'),
       spell('ishigaki', 'audio'), spell('kuzumochi', 'pic'), spell('joukaku_k', 'audio'),
@@ -23293,7 +23296,7 @@ function chapter855(n: number): Card[] {
     meaningOf(pick(SUKKUTO, 1)[0], SUKKUTO, 'g:sukkuto'), meaningOf(pick(WIIN, 1)[0], WIIN, 'g:wiin'), meaningOf(pick(KUNERI, 1)[0], KUNERI, 'g:kuneri'), meaningOf(pick(TOROTTO, 1)[0], TOROTTO, 'g:torotto'),
   ];
   if (n === 2) return [
-    dialogue('A cool September evening.', [['Mika', 'f', 's_pishitto_kimeru'], ['Kenji', 'm', 's_gashan_wareru'], ['Mika', 'f', 's_torotto_nemui'], ['Kenji', 'm', 's_sukkuto_tachiagaru']]),
+    HEAR,
     practise(buildLine('s_pishitto_soroeru', PISHITTO, 'g:pishitto')), buildLine('s_gashan_ochiru', GASHAN, 'g:gashan'), buildLine('s_kuneri_michi', KUNERI, 'g:kuneri'),
     sayIt({ id: 's_sukkuto_tatsu', cue: 'When your name is called, say you stand up tall.', scene: 'talk', text: true, item: 'g:sukkuto' }),
     sayIt({ id: 's_wiin_agaru', cue: 'In a lift, say it is whirring upwards.', scene: 'talk', text: true, item: 'g:wiin' }),
@@ -23329,7 +23332,7 @@ function chapter856(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kari9', 'read', 'What sound came first?', 'A rustling', ['A song', 'A bell'])), about('r_kari9', 'read', 'What echoed?', 'A bang', ['A laugh', 'A dog']),
     about('r_kari9', 'hear', 'What rustled?', 'Something in the leaves', ['A car', 'The wind chime']),
-    dialogue('In the hills.', [['Mr Ishii', 'm', 's_kasakoso_ochiba'], ['Yuta', 'm', 's_paan_hibiku'], ['Mr Ishii', 'm', 's_kasakoso_ugoku'], ['Yuta', 'm', 's_paan_naru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J630, 1)[0]), recallLetter(pick(J630, 1)[0]), writeKana(pick(J630, 1)[0], 'free'),
       spell('shika8', 'audio'), spell('orenjibesuto', 'pic'), spell('ryoushi2_k', 'audio'),
@@ -23351,7 +23354,7 @@ function chapter857(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kagaku9', 'read', 'What twitched?', 'A leg', ['An ear', 'A tail'])), about('r_kagaku9', 'read', 'What slipped?', 'The fish', ['The tweezers', 'A cup']),
     about('r_kagaku9', 'hear', 'How did the fish slip?', 'Slimily', ['Loudly', 'Slowly']),
-    dialogue('In the science room.', [['Daichi', 'm', 's_pikun_ugoku'], ['Yuta', 'm', 's_nyurutto_suberu'], ['Daichi', 'm', 's_nyurutto_suru'], ['Yuta', 'm', 's_pikun_suru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J631, 1)[0]), recallLetter(pick(J631, 1)[0]), writeKana(pick(J631, 1)[0], 'free'),
       spell('shaaree', 'audio'), spell('pinsetto', 'pic'), spell('kaibou_k', 'audio'),
@@ -23373,7 +23376,7 @@ function chapter858(n: number, base: string[]): Card[] {
   return [
     practise(about('r_karaoke9', 'read', 'What was Mr Mori’s voice like?', 'Hoarse', ['Sweet', 'Very quiet'])), about('r_karaoke9', 'read', 'How did the room react?', 'Wild applause', ['Silence', 'They left']),
     about('r_karaoke9', 'hear', 'Who sang?', 'Mr Mori', ['Kenji', 'Ms Fujita']),
-    dialogue('At karaoke.', [['Kenji', 'm', 's_kasukasu_naru'], ['Ms Fujita', 'f', 's_yanya_hakushu'], ['Kenji', 'm', 's_yanya_hayasu'], ['Ms Fujita', 'f', 's_kasukasu_koe']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J632, 1)[0]), recallLetter(pick(J632, 1)[0]), writeKana(pick(J632, 1)[0], 'free'),
       spell('karaokebokkusu', 'audio'), spell('kashi8', 'pic'), spell('aete_k', 'audio'),
@@ -23395,7 +23398,7 @@ function chapter859(n: number): Card[] {
     meaningOf(pick(KASAKOSO, 1)[0], KASAKOSO, 'g:kasakoso'), meaningOf(pick(PIKUN, 1)[0], PIKUN, 'g:pikun'), meaningOf(pick(KASUKASU, 1)[0], KASUKASU, 'g:kasukasu'), meaningOf(pick(YANYA, 1)[0], YANYA, 'g:yanya'),
   ];
   if (n === 2) return [
-    dialogue('A crisp October evening.', [['Mika', 'f', 's_kasakoso_ochiba'], ['Kenji', 'm', 's_kasukasu_koe'], ['Mika', 'f', 's_pikun_mimi'], ['Kenji', 'm', 's_yanya_hayasu']]),
+    HEAR,
     practise(buildLine('s_paan_hibiku', PAAN, 'g:paan')), buildLine('s_nyurutto_suberu', NYURUTTO, 'g:nyurutto'), buildLine('s_yanya_hakushu', YANYA, 'g:yanya'),
     sayIt({ id: 's_kasakoso_oto', cue: 'Walking in a park at night, say there is a rustling.', scene: 'talk', text: true, item: 'g:kasakoso' }),
     sayIt({ id: 's_pikun_suru', cue: 'When a door slams, say you gave a start.', scene: 'talk', text: true, item: 'g:pikun' }),
@@ -23431,7 +23434,7 @@ function chapter860(n: number, base: string[]): Card[] {
   return [
     practise(about('r_onsen9', 'read', 'How did they get in?', 'With a big splash', ['Very slowly', 'They didn’t'])), about('r_onsen9', 'read', 'How did the body warm up?', 'Slowly, all through', ['Not at all', 'Too fast']),
     about('r_onsen9', 'hear', 'Where were they?', 'In a bath', ['In a car', 'At school']),
-    dialogue('At the hot spring.', [['Kenji', 'm', 's_zabuun_hairu'], ['Mika', 'f', 's_jiwaan_atatamaru'], ['Kenji', 'm', 's_zabuun_oto'], ['Mika', 'f', 's_jiwaan_kuru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J633, 1)[0]), recallLetter(pick(J633, 1)[0]), writeKana(pick(J633, 1)[0], 'free'),
       spell('rotenburo', 'audio'), spell('yukata', 'pic'), spell('yokusou_k', 'audio'),
@@ -23453,7 +23456,7 @@ function chapter861(n: number, base: string[]): Card[] {
   return [
     practise(about('r_tougei9', 'read', 'What was the clay like?', 'Squishy', ['Hard', 'Dry'])), about('r_tougei9', 'read', 'What did it become?', 'A lumpy bowl', ['A perfect plate', 'A cup']),
     about('r_tougei9', 'hear', 'What was made?', 'A bowl', ['A vase', 'A doll']),
-    dialogue('At the pottery class.', [['Mika', 'f', 's_gunyagunya_tsuchi'], ['Kenji', 'm', 's_dekoboko_chawan'], ['Mika', 'f', 's_gunyagunya_magaru'], ['Kenji', 'm', 's_dekoboko_suru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J634, 1)[0]), recallLetter(pick(J634, 1)[0]), writeKana(pick(J634, 1)[0], 'free'),
       spell('rokuro', 'audio'), spell('chawan8', 'pic'), spell('ginmi_k', 'audio'),
@@ -23475,7 +23478,7 @@ function chapter862(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kureemu9', 'read', 'How did the client complain?', 'On and on', ['Briefly', 'Politely'])), about('r_kureemu9', 'read', 'How was Kenji afterwards?', 'Worn out', ['Happy', 'Angry']),
     about('r_kureemu9', 'hear', 'Who complained?', 'A client', ['Yuta', 'Fumi']),
-    dialogue('After the call.', [['Mr Mori', 'm', 's_zurazura_iu'], ['Ms Fujita', 'f', 's_gutatto_suwaru'], ['Mr Mori', 'm', 's_gutatto_tsukareru'], ['Ms Fujita', 'f', 's_zurazura_tsuzuku']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J635, 1)[0]), recallLetter(pick(J635, 1)[0]), writeKana(pick(J635, 1)[0], 'free'),
       spell('kureemu', 'audio'), spell('kashiori', 'pic'), spell('jinsoku_k', 'audio'),
@@ -23497,7 +23500,7 @@ function chapter863(n: number): Card[] {
     meaningOf(pick(ZABUUN, 1)[0], ZABUUN, 'g:zabuun'), meaningOf(pick(GUNYAGUNYA, 1)[0], GUNYAGUNYA, 'g:gunyagunya'), meaningOf(pick(ZURAZURA, 1)[0], ZURAZURA, 'g:zurazura'), meaningOf(pick(GUTATTO, 1)[0], GUTATTO, 'g:gutatto'),
   ];
   if (n === 2) return [
-    dialogue('A cold November evening.', [['Mika', 'f', 's_jiwaan_hirogaru'], ['Kenji', 'm', 's_gutatto_nekoronu'], ['Mika', 'f', 's_dekoboko_konbi'], ['Kenji', 'm', 's_zurazura_iu']]),
+    HEAR,
     practise(buildLine('s_jiwaan_atatamaru', JIWAAN, 'g:jiwaan')), buildLine('s_dekoboko_michi', DEKOBOKO, 'g:dekoboko'), buildLine('s_gutatto_suwaru', GUTATTO, 'g:gutatto'),
     sayIt({ id: 's_zabuun_tobikomu', cue: 'At a pool, say someone dives in with a big splash.', scene: 'talk', text: true, item: 'g:zabuun' }),
     sayIt({ id: 's_gunyagunya_suru', cue: 'About overcooked noodles, say they are squishy and floppy.', scene: 'talk', text: true, item: 'g:gunyagunya' }),
@@ -23533,7 +23536,7 @@ function chapter864(n: number, base: string[]): Card[] {
   return [
     practise(about('r_dousou9', 'read', 'How did Mr Goto drink?', 'Then went ahh', ['Slowly', 'Not at all'])), about('r_dousou9', 'read', 'How did he laugh?', 'A big guffaw', ['Quietly', 'He didn’t']),
     about('r_dousou9', 'hear', 'Who was it?', 'Mr Goto', ['Mr Mori', 'Yuta']),
-    dialogue('At the reunion.', [['Mr Goto', 'm', 's_puhaa_umai'], ['Kenji', 'm', 's_gahaha_tomodachi'], ['Mr Goto', 'm', 's_gahaha_warau'], ['Kenji', 'm', 's_puhaa_nomu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J636, 1)[0]), recallLetter(pick(J636, 1)[0]), writeKana(pick(J636, 1)[0], 'free'),
       spell('dousoukai', 'audio'), spell('jokki', 'pic'), spell('ippen_k', 'audio'),
@@ -23555,7 +23558,7 @@ function chapter865(n: number, base: string[]): Card[] {
   return [
     practise(about('r_soushiki9', 'read', 'How was Kenji?', 'Quiet and sad', ['Laughing', 'Angry'])), about('r_soushiki9', 'read', 'What fell?', 'A tear', ['A cup', 'Snow']),
     about('r_soushiki9', 'hear', 'Who was sad?', 'Kenji', ['Mr Goto', 'Kobu']),
-    dialogue('At the uncle’s house.', [['Mika', 'f', 's_shuun_suru'], ['Yuta', 'm', 's_potari_namida'], ['Mika', 'f', 's_shuun_kata'], ['Yuta', 'm', 's_potari_ochiru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J637, 1)[0]), recallLetter(pick(J637, 1)[0]), writeKana(pick(J637, 1)[0], 'free'),
       spell('senkou', 'audio'), spell('juzu', 'pic'), spell('choumon_k', 'audio'),
@@ -23577,7 +23580,7 @@ function chapter866(n: number, base: string[]): Card[] {
   return [
     practise(about('r_e9', 'read', 'How did Yuta draw?', 'Quickly', ['Very slowly', 'He didn’t'])), about('r_e9', 'read', 'What did he do after?', 'Smirked', ['Cried', 'Slept']),
     about('r_e9', 'hear', 'Who drew?', 'Yuta', ['Mika', 'Kenji']),
-    dialogue('In Yuta’s room.', [['Yuta', 'm', 's_shashatto_kaku'], ['Mika', 'f', 's_nitanita_warau'], ['Yuta', 'm', 's_shashatto_sain'], ['Mika', 'f', 's_nitanita_kao']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J638, 1)[0]), recallLetter(pick(J638, 1)[0]), writeKana(pick(J638, 1)[0], 'free'),
       spell('makijaku8', 'audio'), spell('sukecchibukku', 'pic'), spell('shouzouga_k', 'audio'),
@@ -23599,7 +23602,7 @@ function chapter867(n: number): Card[] {
     meaningOf(pick(GAHAHA, 1)[0], GAHAHA, 'g:gahaha'), meaningOf(pick(SHUUN, 1)[0], SHUUN, 'g:shuun'), meaningOf(pick(SHASHATTO, 1)[0], SHASHATTO, 'g:shashatto'), meaningOf(pick(NITANITA, 1)[0], NITANITA, 'g:nitanita'),
   ];
   if (n === 2) return [
-    dialogue('A cold December night.', [['Mika', 'f', 's_puhaa_umai'], ['Kenji', 'm', 's_gahaha_koe'], ['Mika', 'f', 's_potari_ame'], ['Kenji', 'm', 's_nitanita_suru']]),
+    HEAR,
     practise(buildLine('s_puhaa_nomu', PUHAA, 'g:puhaa')), buildLine('s_potari_namida', POTARI, 'g:potari'), buildLine('s_nitanita_warau', NITANITA, 'g:nitanita'),
     sayIt({ id: 's_gahaha_warau', cue: 'At a party, say someone guffaws.', scene: 'talk', text: true, item: 'g:gahaha' }),
     sayIt({ id: 's_shuun_naru', cue: 'When the match is cancelled, say the team goes quiet and sad.', scene: 'talk', text: true, item: 'g:shuun' }),
@@ -23635,7 +23638,7 @@ function chapter868(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shoujou9', 'read', 'What was the morning like?', 'Bitterly cold', ['Warm', 'Rainy'])), about('r_shoujou9', 'read', 'How did Kenji bow?', 'Composed', ['Lazily', 'He didn’t']),
     about('r_shoujou9', 'hear', 'Who bowed?', 'Kenji', ['Yuta', 'Mr Goto']),
-    dialogue('At the temple.', [['Yuta', 'm', 's_kiin_samui'], ['Mika', 'f', 's_kiritto_kao'], ['Yuta', 'm', 's_kiin_mimi'], ['Mika', 'f', 's_kiritto_tatsu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J639, 1)[0]), recallLetter(pick(J639, 1)[0]), writeKana(pick(J639, 1)[0], 'free'),
       spell('mochuuhagaki', 'audio'), spell('saisenbako', 'pic'), spell('kichuu_k', 'audio'),
@@ -23657,7 +23660,7 @@ function chapter869(n: number, base: string[]): Card[] {
   return [
     practise(about('r_daietto9', 'read', 'What was Kenji’s belly like?', 'Flabby', ['Flat', 'Hard'])), about('r_daietto9', 'read', 'Where did it rumble?', 'In a meeting', ['At home', 'On the train']),
     about('r_daietto9', 'hear', 'Whose belly?', 'Kenji’s', ['Yuta’s', 'Kobu’s']),
-    dialogue('At home.', [['Kenji', 'm', 's_buyobuyo_onaka'], ['Mika', 'f', 's_guuu_naru'], ['Kenji', 'm', 's_guuu_kaigi'], ['Mika', 'f', 's_buyobuyo_suru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J640, 1)[0]), recallLetter(pick(J640, 1)[0]), writeKana(pick(J640, 1)[0], 'free'),
       spell('taijuukei', 'audio'), spell('yudetamago8', 'pic'), spell('shibou_k', 'audio'),
@@ -23679,7 +23682,7 @@ function chapter870(n: number, base: string[]): Card[] {
   return [
     practise(about('r_jinji9', 'read', 'How did Mr Mori feel?', 'Crushed', ['Thrilled', 'Calm'])), about('r_jinji9', 'read', 'What happened to his head?', 'It dropped with a jerk', ['He shook it', 'Nothing']),
     about('r_jinji9', 'hear', 'Who is it about?', 'Mr Mori', ['Kenji', 'The new boss']),
-    dialogue('In the office.', [['Mr Mori', 'm', 's_gatakkuri_kuru'], ['Ms Fujita', 'f', 's_kakutto_kubi'], ['Mr Mori', 'm', 's_gatakkuri_kata'], ['Ms Fujita', 'f', 's_kakutto_kawaru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J641, 1)[0]), recallLetter(pick(J641, 1)[0]), writeKana(pick(J641, 1)[0], 'free'),
       spell('jirei', 'audio'), spell('meishi', 'pic'), spell('yuuyo_k', 'audio'),
@@ -23701,7 +23704,7 @@ function chapter871(n: number): Card[] {
     meaningOf(pick(KIIN, 1)[0], KIIN, 'g:kiin'), meaningOf(pick(BUYOBUYO, 1)[0], BUYOBUYO, 'g:buyobuyo'), meaningOf(pick(GATAKKURI, 1)[0], GATAKKURI, 'g:gatakkuri'), meaningOf(pick(KAKUTTO, 1)[0], KAKUTTO, 'g:kakutto'),
   ];
   if (n === 2) return [
-    dialogue('A cold January evening.', [['Mika', 'f', 's_kiin_hieru'], ['Kenji', 'm', 's_guuu_hara'], ['Mika', 'f', 's_buyobuyo_futoru'], ['Kenji', 'm', 's_kakutto_hiza']]),
+    HEAR,
     practise(buildLine('s_kiritto_kao', KIRITTO, 'g:kiritto')), buildLine('s_guuu_naru', GUUU, 'g:guuu'), buildLine('s_kakutto_kubi', KAKUTTO, 'g:kakutto'),
     sayIt({ id: 's_kiin_samui', cue: 'Stepping outside in January, say it is piercingly cold.', scene: 'talk', text: true, item: 'g:kiin' }),
     sayIt({ id: 's_buyobuyo_onaka', cue: 'After a holiday, say your belly is flabby.', scene: 'talk', text: true, item: 'g:buyobuyo' }),
@@ -23737,7 +23740,7 @@ function chapter872(n: number, base: string[]): Card[] {
   return [
     practise(about('r_dasshutsu9', 'read', 'What made the sound?', 'A click', ['A bell', 'A shout'])), about('r_dasshutsu9', 'read', 'How did Yuta react?', 'He jumped', ['He laughed', 'He slept']),
     about('r_dasshutsu9', 'hear', 'Who jumped?', 'Yuta', ['Kenji', 'Mika']),
-    dialogue('In the escape room.', [['Yuta', 'm', 's_kachari_kagi'], ['Staff', 'f', 's_dokkiri_kao'], ['Yuta', 'm', 's_dokkiri_mune'], ['Staff', 'f', 's_kachari_doa']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J642, 1)[0]), recallLetter(pick(J642, 1)[0]), writeKana(pick(J642, 1)[0], 'free'),
       spell('dasshutsugeemu', 'audio'), spell('kaichuudentou', 'pic'), spell('nazo_k', 'audio'),
@@ -23759,7 +23762,7 @@ function chapter873(n: number, base: string[]): Card[] {
   return [
     practise(about('r_bokujou9', 'read', 'What was the milk like?', 'Thick and creamy', ['Thin', 'Sour'])), about('r_bokujou9', 'read', 'What were the dumplings like?', 'Chewy', ['Hard', 'Burnt']),
     about('r_bokujou9', 'hear', 'What was thick?', 'The milk', ['The tea', 'The soup']),
-    dialogue('At the farm café.', [['Aya', 'f', 's_torori_miruku'], ['Mika', 'f', 's_mochitto_dango'], ['Aya', 'f', 's_mochitto_pan'], ['Mika', 'f', 's_torori_kakeru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J643, 1)[0]), recallLetter(pick(J643, 1)[0]), writeKana(pick(J643, 1)[0], 'free'),
       spell('nyuugyuu', 'audio'), spell('chasen9', 'pic'), spell('matcha_k', 'audio'),
@@ -23781,7 +23784,7 @@ function chapter874(n: number, base: string[]): Card[] {
   return [
     practise(about('r_zeikin9', 'read', 'How much went in tax?', 'A big chunk', ['Nothing', 'A little'])), about('r_zeikin9', 'read', 'How did Mr Mori appear?', 'He popped up', ['He walked in slowly', 'He phoned']),
     about('r_zeikin9', 'hear', 'Who popped up?', 'Mr Mori', ['Ms Fujita', 'Yuta']),
-    dialogue('In the office.', [['Ms Fujita', 'f', 's_gappori_mokeru'], ['Mr Mori', 'm', 's_gappori_zei'], ['Ms Fujita', 'f', 's_hyokotto_kao'], ['Mr Mori', 'm', 's_gappori_toru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J644, 1)[0]), recallLetter(pick(J644, 1)[0]), writeKana(pick(J644, 1)[0], 'free'),
       spell('shinkokusho9', 'audio'), spell('dentaku', 'pic'), spell('fuyou_k', 'audio'),
@@ -23803,7 +23806,7 @@ function chapter875(n: number): Card[] {
     meaningOf(pick(KACHARI, 1)[0], KACHARI, 'g:kachari'), meaningOf(pick(TORORI, 1)[0], TORORI, 'g:torori'), meaningOf(pick(GAPPORI, 1)[0], GAPPORI, 'g:gappori'), meaningOf(pick(HYOKOTTO, 1)[0], HYOKOTTO, 'g:hyokotto'),
   ];
   if (n === 2) return [
-    dialogue('A February evening at home.', [['Mika', 'f', 's_mochitto_hada'], ['Kenji', 'm', 's_dokkiri_suru'], ['Mika', 'f', 's_kachari_oku'], ['Kenji', 'm', 's_gappori_hairu']]),
+    HEAR,
     practise(buildLine('s_dokkiri_koe', DOKKIRI, 'g:dokkiri')), buildLine('s_mochitto_suru', MOCHITTO, 'g:mochitto'), buildLine('s_hyokotto_deru', HYOKOTTO, 'g:hyokotto'),
     sayIt({ id: 's_kachari_doa', cue: 'Leaving quietly, say the door clicks shut.', scene: 'talk', text: true, item: 'g:kachari' }),
     sayIt({ id: 's_torori_miruku', cue: 'At a farm, say the milk is thick and creamy.', scene: 'talk', text: true, item: 'g:torori' }),
@@ -23839,7 +23842,7 @@ function chapter876(n: number, base: string[]): Card[] {
   return [
     practise(about('r_tsuri9', 'read', 'What twitched?', 'The rod tip', ['The boat', 'Yuta’s nose'])), about('r_tsuri9', 'read', 'What circled?', 'A bird', ['A plane', 'A fish']),
     about('r_tsuri9', 'hear', 'Where were they?', 'Fishing', ['At home', 'At school']),
-    dialogue('On the boat.', [['Yuta', 'm', 's_hikuhiku_sao'], ['Captain', 'f', 's_kururin_sora'], ['Yuta', 'm', 's_hikuhiku_ugoku'], ['Captain', 'f', 's_kururin_mawaru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J645, 1)[0]), recallLetter(pick(J645, 1)[0]), writeKana(pick(J645, 1)[0], 'free'),
       spell('tsuribune', 'audio'), spell('esa', 'pic'), spell('senkai_k', 'audio'),
@@ -23861,7 +23864,7 @@ function chapter877(n: number, base: string[]): Card[] {
   return [
     practise(about('r_nara9', 'read', 'What was the gate like?', 'Massive and solid', ['Small', 'Broken'])), about('r_nara9', 'read', 'What came out?', 'A deer', ['A monk', 'A cat']),
     about('r_nara9', 'hear', 'How did it come out?', 'Slowly and silently', ['Running', 'Jumping']),
-    dialogue('At the temple.', [['Mika', 'f', 's_dossiri_mon'], ['Yuta', 'm', 's_nuuto_kao'], ['Mika', 'f', 's_dossiri_ki'], ['Yuta', 'm', 's_nuuto_tatsu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J646, 1)[0]), recallLetter(pick(J646, 1)[0]), writeKana(pick(J646, 1)[0], 'free'),
       spell('shika8', 'audio'), spell('goshuin9', 'pic'), spell('goryou_k', 'audio'),
@@ -23883,7 +23886,7 @@ function chapter878(n: number, base: string[]): Card[] {
   return [
     practise(about('r_hikitsugi9', 'read', 'How did Ms Fujita feel?', 'Put out', ['Pleased', 'Sleepy'])), about('r_hikitsugi9', 'read', 'What did Mr Mori do?', 'He glared', ['He laughed', 'He left']),
     about('r_hikitsugi9', 'hear', 'Who glared?', 'Mr Mori', ['Kenji', 'Yuta']),
-    dialogue('At the handover.', [['Ms Fujita', 'f', 's_mutto_kuru'], ['Mr Mori', 'm', 's_gitto_niramu'], ['Ms Fujita', 'f', 's_mutto_kao'], ['Mr Mori', 'm', 's_gitto_isu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J647, 1)[0]), recallLetter(pick(J647, 1)[0]), writeKana(pick(J647, 1)[0], 'free'),
       spell('hikitsugi', 'audio'), spell('nafuda', 'pic'), spell('kankatsu_k', 'audio'),
@@ -23905,7 +23908,7 @@ function chapter879(n: number): Card[] {
     meaningOf(pick(HIKUHIKU, 1)[0], HIKUHIKU, 'g:hikuhiku'), meaningOf(pick(DOSSIRI, 1)[0], DOSSIRI, 'g:dossiri'), meaningOf(pick(MUTTO, 1)[0], MUTTO, 'g:mutto'), meaningOf(pick(GITTO, 1)[0], GITTO, 'g:gitto'),
   ];
   if (n === 2) return [
-    dialogue('A March evening at home.', [['Mika', 'f', 's_kururin_kami'], ['Kenji', 'm', 's_hikuhiku_me'], ['Mika', 'f', 's_dossiri_suwaru'], ['Kenji', 'm', 's_mutto_suru']]),
+    HEAR,
     practise(buildLine('s_kururin_mawaru', KURURIN, 'g:kururin')), buildLine('s_nuuto_kao', NUUTO, 'g:nuuto'), buildLine('s_gitto_niramu', GITTO, 'g:gitto'),
     sayIt({ id: 's_hikuhiku_sao', cue: 'Out fishing, say the rod tip twitches.', scene: 'talk', text: true, item: 'g:hikuhiku' }),
     sayIt({ id: 's_dossiri_ki', cue: 'At an old shrine, say it is a big, sturdy tree.', scene: 'talk', text: true, item: 'g:dossiri' }),
@@ -23941,7 +23944,7 @@ function chapter880(n: number, base: string[]): Card[] {
   return [
     practise(about('r_matsuri9', 'read', 'What whizzed?', 'An arrow', ['A bird', 'A ball'])), about('r_matsuri9', 'read', 'How did the rider get on?', 'Lightly', ['Slowly', 'He fell']),
     about('r_matsuri9', 'hear', 'What did the rider get on?', 'A horse', ['A bike', 'A boat']),
-    dialogue('At the shrine.', [['Yuta', 'm', 's_hyun_ya'], ['Mika', 'f', 's_hyoitto_noru'], ['Yuta', 'm', 's_hyun_oto'], ['Mika', 'f', 's_hyoitto_tobu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J648, 1)[0]), recallLetter(pick(J648, 1)[0]), writeKana(pick(J648, 1)[0], 'free'),
       spell('yabusame', 'audio'), spell('yumiya9', 'pic'), spell('kishu_k', 'audio'),
@@ -23963,7 +23966,7 @@ function chapter881(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kenshin9', 'read', 'What was icy?', 'The stethoscope', ['The water', 'The chair'])), about('r_kenshin9', 'read', 'What stung?', 'The injection', ['The light', 'The form']),
     about('r_kenshin9', 'hear', 'Where was Kenji?', 'At a health check', ['At a festival', 'At home']),
-    dialogue('At the clinic.', [['Nurse', 'f', 's_hyatto_tsumetai'], ['Kenji', 'm', 's_zukitto_suru'], ['Nurse', 'f', 's_hyatto_kaze'], ['Kenji', 'm', 's_zukitto_itamu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J649, 1)[0]), recallLetter(pick(J649, 1)[0]), writeKana(pick(J649, 1)[0], 'free'),
       spell('kenkoushindan', 'audio'), spell('chuusha', 'pic'), spell('aen_k', 'audio'),
@@ -23985,7 +23988,7 @@ function chapter882(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kake9', 'read', 'How did Ms Fujita look?', 'She smirked', ['She cried', 'She frowned'])), about('r_kake9', 'read', 'How did Mr Mori react?', 'Taken aback', ['Happy', 'Bored']),
     about('r_kake9', 'hear', 'Who smirked?', 'Ms Fujita', ['Ms Ono', 'Kenji']),
-    dialogue('In the office.', [['Ms Fujita', 'f', 's_niyatto_warau'], ['Mr Mori', 'm', 's_gyotto_kao'], ['Ms Fujita', 'f', 's_niyatto_miru'], ['Mr Mori', 'm', 's_gyotto_suru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J650, 1)[0]), recallLetter(pick(J650, 1)[0]), writeKana(pick(J650, 1)[0], 'free'),
       spell('chokinbako9', 'audio'), spell('shinnyuushain', 'pic'), spell('kake_k', 'audio'),
@@ -24007,7 +24010,7 @@ function chapter883(n: number): Card[] {
     meaningOf(pick(HYUN, 1)[0], HYUN, 'g:hyun'), meaningOf(pick(HYATTO, 1)[0], HYATTO, 'g:hyatto'), meaningOf(pick(NIYATTO, 1)[0], NIYATTO, 'g:niyatto'), meaningOf(pick(GYOTTO, 1)[0], GYOTTO, 'g:gyotto'),
   ];
   if (n === 2) return [
-    dialogue('An April evening at home.', [['Mika', 'f', 's_hyatto_kaze'], ['Kenji', 'm', 's_zukitto_ha'], ['Mika', 'f', 's_niyatto_kao'], ['Kenji', 'm', 's_gyotto_kao']]),
+    HEAR,
     practise(buildLine('s_hyoitto_noru', HYOITTO, 'g:hyoitto')), buildLine('s_zukitto_mune', ZUKITTO, 'g:zukitto'), buildLine('s_gyotto_furikaeru', GYOTTO, 'g:gyotto'),
     sayIt({ id: 's_hyun_tooru', cue: 'About a bike on the pavement, say it zipped past.', scene: 'talk', text: true, item: 'g:hyun' }),
     sayIt({ id: 's_hyatto_suru', cue: 'After a near miss on the road, say you got a scare.', scene: 'talk', text: true, item: 'g:hyatto' }),
@@ -24043,7 +24046,7 @@ function chapter884(n: number, base: string[]): Card[] {
   return [
     practise(about('r_nasu9', 'read', 'What billowed up?', 'Steam', ['Snow', 'Dust'])), about('r_nasu9', 'read', 'How did Yuta feel?', 'Over the moon', ['Bored', 'Scared']),
     about('r_nasu9', 'hear', 'Who was thrilled?', 'Yuta', ['Kenji', 'Mr Mori']),
-    dialogue('At the hot spring.', [['Yuta', 'm', 's_mowamowa_yuge'], ['Mika', 'f', 's_uhauha_kao'], ['Yuta', 'm', 's_uhauha_da'], ['Mika', 'f', 's_mowamowa_suru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J651, 1)[0]), recallLetter(pick(J651, 1)[0]), writeKana(pick(J651, 1)[0], 'free'),
       spell('yuge9', 'audio'), spell('onsentamago', 'pic'), spell('iou_k', 'audio'),
@@ -24065,7 +24068,7 @@ function chapter885(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shii9', 'read', 'What snapped?', 'A branch', ['A pen', 'A rope'])), about('r_shii9', 'read', 'What sprouted up?', 'Mushrooms', ['Flowers', 'Grass']),
     about('r_shii9', 'hear', 'How did the branch break?', 'With a loud crack', ['Quietly', 'Slowly']),
-    dialogue('In Mr Ishii’s garden.', [['Mr Ishii', 'm', 's_bakitto_eda'], ['Mika', 'f', 's_nyokitto_haeru'], ['Mr Ishii', 'm', 's_bakitto_oto'], ['Mika', 'f', 's_nyokitto_deru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J652, 1)[0]), recallLetter(pick(J652, 1)[0]), writeKana(pick(J652, 1)[0], 'free'),
       spell('chensoo', 'audio'), spell('genboku', 'pic'), spell('bassai_k', 'audio'),
@@ -24087,7 +24090,7 @@ function chapter886(n: number, base: string[]): Card[] {
   return [
     practise(about('r_youkai9', 'read', 'How did Mr Mori talk?', 'He mumbled', ['He shouted', 'He sang'])), about('r_youkai9', 'read', 'What did Ms Ono do?', 'She vanished', ['She laughed', 'She sat down']),
     about('r_youkai9', 'hear', 'Who vanished?', 'Ms Ono', ['Ms Fujita', 'Kenji']),
-    dialogue('In the office.', [['Ms Fujita', 'f', 's_bosoboso_iu'], ['Mr Mori', 'm', 's_doron_kieru'], ['Ms Fujita', 'f', 's_doron_kaeru'], ['Mr Mori', 'm', 's_bosoboso_hanasu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J653, 1)[0]), recallLetter(pick(J653, 1)[0]), writeKana(pick(J653, 1)[0], 'free'),
       spell('rakugaki9', 'audio'), spell('kappa9', 'pic'), spell('youkai_k', 'audio'),
@@ -24109,7 +24112,7 @@ function chapter887(n: number): Card[] {
     meaningOf(pick(MOWAMOWA, 1)[0], MOWAMOWA, 'g:mowamowa'), meaningOf(pick(BAKITTO, 1)[0], BAKITTO, 'g:bakitto'), meaningOf(pick(BOSOBOSO, 1)[0], BOSOBOSO, 'g:bosoboso'), meaningOf(pick(DORON, 1)[0], DORON, 'g:doron'),
   ];
   if (n === 2) return [
-    dialogue('A May evening at home.', [['Mika', 'f', 's_mowamowa_heya'], ['Kenji', 'm', 's_uhauha_da'], ['Mika', 'f', 's_nyokitto_biru'], ['Kenji', 'm', 's_doron_suru']]),
+    HEAR,
     practise(buildLine('s_uhauha_kaeru', UHAUHA, 'g:uhauha')), buildLine('s_nyokitto_haeru', NYOKITTO, 'g:nyokitto'), buildLine('s_doron_kieru', DORON, 'g:doron'),
     sayIt({ id: 's_mowamowa_yuge', cue: 'At a hot spring, say steam billows up.', scene: 'talk', text: true, item: 'g:mowamowa' }),
     sayIt({ id: 's_bakitto_oreru', cue: 'After a storm, say the branch snapped with a crack.', scene: 'talk', text: true, item: 'g:bakitto' }),
@@ -24145,7 +24148,7 @@ function chapter888(n: number, base: string[]): Card[] {
   return [
     practise(about('r_tanbo9', 'read', 'What croaked?', 'Frogs', ['Birds', 'Dogs'])), about('r_tanbo9', 'read', 'What was the air like?', 'Muggy', ['Dry', 'Freezing']),
     about('r_tanbo9', 'hear', 'Where were they?', 'By the paddies', ['In the office', 'At the sea']),
-    dialogue('By the paddies.', [['Yuta', 'm', 's_gekogeko_naku'], ['Mika', 'f', 's_jittori_kuuki'], ['Yuta', 'm', 's_gekogeko_tanbo'], ['Mika', 'f', 's_jittori_ase']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J654, 1)[0]), recallLetter(pick(J654, 1)[0]), writeKana(pick(J654, 1)[0], 'free'),
       spell('kaeru', 'audio'), spell('tanbo', 'pic'), spell('kiteki_k', 'audio'),
@@ -24167,7 +24170,7 @@ function chapter889(n: number, base: string[]): Card[] {
   return [
     practise(about('r_izakaya9', 'read', 'What dripped?', 'The sake', ['The tea', 'The rain'])), about('r_izakaya9', 'read', 'How did Mr Mori feel?', 'Stunned', ['Sleepy', 'Angry']),
     about('r_izakaya9', 'hear', 'Who was stunned?', 'Mr Mori', ['Ms Ono', 'Ms Fujita']),
-    dialogue('At the pub.', [['Ms Fujita', 'f', 's_potaripotari_sake'], ['Mr Mori', 'm', 's_gaan_suru'], ['Ms Fujita', 'f', 's_gaan_da'], ['Mr Mori', 'm', 's_potaripotari_ochiru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J655, 1)[0]), recallLetter(pick(J655, 1)[0]), writeKana(pick(J655, 1)[0], 'free'),
       spell('ochoko9', 'audio'), spell('yakitori9', 'pic'), spell('kushi_k', 'audio'),
@@ -24189,7 +24192,7 @@ function chapter890(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kobu9', 'read', 'How did Kobu get out?', 'He slipped out', ['He jumped', 'He dug'])), about('r_kobu9', 'read', 'What clonked?', 'A bucket', ['A bell', 'A door']),
     about('r_kobu9', 'hear', 'Who slipped out?', 'Kobu', ['Yuta', 'Mr Ishii']),
-    dialogue('In the rain.', [['Mr Ishii', 'm', 's_nurutto_nukeru'], ['Mika', 'f', 's_kaan_oke'], ['Mr Ishii', 'm', 's_nurutto_suberu'], ['Mika', 'f', 's_kaan_hibiku']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J656, 1)[0]), recallLetter(pick(J656, 1)[0]), writeKana(pick(J656, 1)[0], 'free'),
       spell('maigo', 'audio'), spell('harigami', 'pic'), spell('yakkai_k', 'audio'),
@@ -24211,7 +24214,7 @@ function chapter891(n: number): Card[] {
     meaningOf(pick(GEKOGEKO, 1)[0], GEKOGEKO, 'g:gekogeko'), meaningOf(pick(POTARIPOTARI, 1)[0], POTARIPOTARI, 'g:potaripotari'), meaningOf(pick(NURUTTO, 1)[0], NURUTTO, 'g:nurutto'), meaningOf(pick(KAAN, 1)[0], KAAN, 'g:kaan'),
   ];
   if (n === 2) return [
-    dialogue('A rainy June evening at home.', [['Mika', 'f', 's_jittori_suru'], ['Kenji', 'm', 's_gekogeko_yoru'], ['Mika', 'f', 's_potaripotari_mizu'], ['Kenji', 'm', 's_gaan_kuru']]),
+    HEAR,
     practise(buildLine('s_jittori_kuuki', JITTORI, 'g:jittori')), buildLine('s_gaan_suru', GAAN, 'g:gaan'), buildLine('s_kaan_oke', KAAN, 'g:kaan'),
     sayIt({ id: 's_gekogeko_naku', cue: 'In the countryside at night, say frogs croak.', scene: 'talk', text: true, item: 'g:gekogeko' }),
     sayIt({ id: 's_potaripotari_sake', cue: 'At the pub, say the sake drips over.', scene: 'talk', text: true, item: 'g:potaripotari' }),
@@ -24247,7 +24250,7 @@ function chapter892(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shima9', 'read', 'What did Yuta do in the sea?', 'He floated', ['He sank', 'He ran'])), about('r_shima9', 'read', 'What were the rocks like?', 'Jagged', ['Smooth', 'Soft']),
     about('r_shima9', 'hear', 'Who floated?', 'Yuta', ['Kenji', 'Fumi']),
-    dialogue('At the beach.', [['Yuta', 'm', 's_pukari_umi'], ['Mika', 'f', 's_gizagiza_iwa'], ['Yuta', 'm', 's_pukari_ukabu'], ['Mika', 'f', 's_gizagiza_suru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J657, 1)[0]), recallLetter(pick(J657, 1)[0]), writeKana(pick(J657, 1)[0], 'free'),
       spell('shunokeru', 'audio'), spell('sango9', 'pic'), spell('kaizoku_k', 'audio'),
@@ -24269,7 +24272,7 @@ function chapter893(n: number, base: string[]): Card[] {
   return [
     practise(about('r_nou9', 'read', 'What shrilled?', 'Cicadas', ['Frogs', 'Birds'])), about('r_nou9', 'read', 'What tinkled?', 'The wind chime', ['A phone', 'A bike']),
     about('r_nou9', 'hear', 'What season is it?', 'Summer', ['Winter', 'Spring']),
-    dialogue('At Fumi’s house.', [['Fumi', 'f', 's_chirinchirin_fuurin'], ['Yuta', 'm', 's_miinmiin_naku'], ['Fumi', 'f', 's_chirinchirin_kaze'], ['Yuta', 'm', 's_miinmiin_asa']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J658, 1)[0]), recallLetter(pick(J658, 1)[0]), writeKana(pick(J658, 1)[0], 'free'),
       spell('nou9', 'audio'), spell('fuurin', 'pic'), spell('roumon_k', 'audio'),
@@ -24291,7 +24294,7 @@ function chapter894(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kyousei9', 'read', 'How did Mr Mori smile?', 'Briefly and brightly', ['Not at all', 'Sadly'])), about('r_kyousei9', 'read', 'What did he show?', 'His teeth', ['His card', 'His phone']),
     about('r_kyousei9', 'hear', 'Who showed his teeth?', 'Mr Mori', ['Kenji', 'Yuta']),
-    dialogue('In the office.', [['Ms Fujita', 'f', 's_iiito_suru'], ['Mr Mori', 'm', 's_iiito_ha'], ['Ms Fujita', 'f', 's_nikotto_kao'], ['Mr Mori', 'm', 's_nikotto_suru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J659, 1)[0]), recallLetter(pick(J659, 1)[0]), writeKana(pick(J659, 1)[0], 'free'),
       spell('haisha9', 'audio'), spell('heddohantaa', 'pic'), spell('kyousei_k', 'audio'),
@@ -24313,7 +24316,7 @@ function chapter895(n: number): Card[] {
     meaningOf(pick(PUKARI, 1)[0], PUKARI, 'g:pukari'), meaningOf(pick(MIINMIIN, 1)[0], MIINMIIN, 'g:miinmiin'), meaningOf(pick(IIITO, 1)[0], IIITO, 'g:iiito'), meaningOf(pick(NIKOTTO, 1)[0], NIKOTTO, 'g:nikotto'),
   ];
   if (n === 2) return [
-    dialogue('A hot July evening at home.', [['Mika', 'f', 's_miinmiin_natsu'], ['Kenji', 'm', 's_chirinchirin_kaze'], ['Mika', 'f', 's_iiito_kao'], ['Kenji', 'm', 's_nikotto_warau']]),
+    HEAR,
     practise(buildLine('s_gizagiza_iwa', GIZAGIZA, 'g:gizagiza')), buildLine('s_chirinchirin_fuurin', CHIRINCHIRIN, 'g:chirinchirin'), buildLine('s_nikotto_kao', NIKOTTO, 'g:nikotto'),
     sayIt({ id: 's_pukari_umi', cue: 'On holiday, say you float in the sea.', scene: 'talk', text: true, item: 'g:pukari' }),
     sayIt({ id: 's_miinmiin_naku', cue: 'On a hot afternoon, say cicadas shrill.', scene: 'talk', text: true, item: 'g:miinmiin' }),
@@ -24349,7 +24352,7 @@ function chapter896(n: number, base: string[]): Card[] {
   return [
     practise(about('r_soba9', 'read', 'What did they grind?', 'A millstone', ['Coffee', 'Pepper'])), about('r_soba9', 'read', 'What snuffled?', 'A boar', ['A dog', 'A cat']),
     about('r_soba9', 'hear', 'What were they making?', 'Flour for soba', ['Bread', 'Cake']),
-    dialogue('In Mr Ishii’s shed.', [['Yuta', 'm', 's_gorigori_hiku'], ['Mika', 'f', 's_fugofugo_hatake'], ['Yuta', 'm', 's_gorigori_oto'], ['Mika', 'f', 's_fugofugo_iu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J660, 1)[0]), recallLetter(pick(J660, 1)[0]), writeKana(pick(J660, 1)[0], 'free'),
       spell('soba', 'audio'), spell('inoshishi9', 'pic'), spell('ishiusu_k', 'audio'),
@@ -24371,7 +24374,7 @@ function chapter897(n: number, base: string[]): Card[] {
   return [
     practise(about('r_hanabi9', 'read', 'What whistled up?', 'A firework', ['A bird', 'A kite'])), about('r_hanabi9', 'read', 'How did it end?', 'It fizzled out', ['It exploded twice', 'It fell in the river']),
     about('r_hanabi9', 'hear', 'When is this?', 'Summer evening', ['Winter morning', 'Spring noon']),
-    dialogue('By the river.', [['Yuta', 'm', 's_hyuruhyuru_hanabi'], ['Aya', 'f', 's_shuu_kieru'], ['Yuta', 'm', 's_hyuruhyuru_agaru'], ['Aya', 'f', 's_shuu_oto']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J661, 1)[0]), recallLetter(pick(J661, 1)[0]), writeKana(pick(J661, 1)[0], 'free'),
       spell('yukata', 'audio'), spell('hanabi', 'pic'), spell('yoin_k', 'audio'),
@@ -24393,7 +24396,7 @@ function chapter898(n: number, base: string[]): Card[] {
   return [
     practise(about('r_owabi9', 'read', 'How was Kenji?', 'Overwhelmed', ['Calm', 'Sleepy'])), about('r_owabi9', 'read', 'How did Ms Fujita feel?', 'Irked', ['Happy', 'Bored']),
     about('r_owabi9', 'hear', 'Who was irked?', 'Ms Fujita', ['Ms Ono', 'Mr Mori']),
-    dialogue('On the train back.', [['Ms Fujita', 'f', 's_kachinto_kuru'], ['Kenji', 'm', 's_tajitaji_da'], ['Ms Fujita', 'f', 's_kachinto_atama'], ['Kenji', 'm', 's_tajitaji_kotaeru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J662, 1)[0]), recallLetter(pick(J662, 1)[0]), writeKana(pick(J662, 1)[0], 'free'),
       spell('keiyakusho', 'audio'), spell('owabi9', 'pic'), spell('yakkan_k', 'audio'),
@@ -24415,7 +24418,7 @@ function chapter899(n: number): Card[] {
     meaningOf(pick(GORIGORI, 1)[0], GORIGORI, 'g:gorigori'), meaningOf(pick(HYURUHYURU, 1)[0], HYURUHYURU, 'g:hyuruhyuru'), meaningOf(pick(TAJITAJI, 1)[0], TAJITAJI, 'g:tajitaji'), meaningOf(pick(KACHINTO, 1)[0], KACHINTO, 'g:kachinto'),
   ];
   if (n === 2) return [
-    dialogue('A late August evening at home.', [['Mika', 'f', 's_gorigori_kata'], ['Kenji', 'm', 's_tajitaji_da'], ['Mika', 'f', 's_kachinto_naru'], ['Kenji', 'm', 's_shuu_iki']]),
+    HEAR,
     practise(buildLine('s_fugofugo_kagu', FUGOFUGO, 'g:fugofugo')), buildLine('s_shuu_kieru', SHUU, 'g:shuu'), buildLine('s_kachinto_kuru', KACHINTO, 'g:kachinto'),
     sayIt({ id: 's_gorigori_hiku', cue: 'Making soba, say you grind the millstone.', scene: 'talk', text: true, item: 'g:gorigori' }),
     sayIt({ id: 's_hyuruhyuru_agaru', cue: 'At the fireworks, say one whistles up into the sky.', scene: 'talk', text: true, item: 'g:hyuruhyuru' }),
@@ -24451,7 +24454,7 @@ function chapter900(n: number, base: string[]): Card[] {
   return [
     practise(about('r_sado9', 'read', 'What dripped?', 'Water', ['Oil', 'Paint'])), about('r_sado9', 'read', 'How was the air?', 'Cool', ['Hot', 'Smoky']),
     about('r_sado9', 'hear', 'Where were they?', 'In a mine tunnel', ['On a beach', 'In a shop']),
-    dialogue('In the mine.', [['Yuta', 'm', 's_pichopicho_mizu'], ['Mika', 'f', 's_hinyari_kuuki'], ['Yuta', 'm', 's_pichopicho_tenjou'], ['Mika', 'f', 's_hinyari_kabe']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J663, 1)[0]), recallLetter(pick(J663, 1)[0]), writeKana(pick(J663, 1)[0], 'free'),
       spell('herumetto', 'audio'), spell('koban9', 'pic'), spell('koudou_k', 'audio'),
@@ -24473,7 +24476,7 @@ function chapter901(n: number, base: string[]): Card[] {
   return [
     practise(about('r_tsukimi9', 'read', 'How did the moon come out?', 'Bright', ['Dim', 'Red'])), about('r_tsukimi9', 'read', 'What did Yuta eat?', 'Dumplings', ['Noodles', 'Cake']),
     about('r_tsukimi9', 'hear', 'How did he eat?', 'Slowly munching', ['Fast', 'He did not eat']),
-    dialogue('On the pier.', [['Mika', 'f', 's_pikkari_tsuki'], ['Yuta', 'm', 's_mochamocha_dango'], ['Mika', 'f', 's_pikkari_hikaru'], ['Yuta', 'm', 's_mochamocha_kamu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J664, 1)[0]), recallLetter(pick(J664, 1)[0]), writeKana(pick(J664, 1)[0], 'free'),
       spell('tsukimi9', 'audio'), spell('susuki', 'pic'), spell('sanbashi_k', 'audio'),
@@ -24495,7 +24498,7 @@ function chapter902(n: number, base: string[]): Card[] {
   return [
     practise(about('r_intaan9', 'read', 'What did Mr Mori do first?', 'He flinched', ['He laughed', 'He left'])), about('r_intaan9', 'read', 'What shook?', 'His knees', ['The table', 'His phone']),
     about('r_intaan9', 'hear', 'Who was nervous?', 'Mr Mori', ['Rina', 'Ms Ono']),
-    dialogue('In the meeting room.', [['Ms Fujita', 'f', 's_bikutto_koe'], ['Mr Mori', 'm', 's_gakugaku_hiza'], ['Ms Fujita', 'f', 's_bikutto_kata'], ['Mr Mori', 'm', 's_gakugaku_ashi']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J665, 1)[0]), recallLetter(pick(J665, 1)[0]), writeKana(pick(J665, 1)[0], 'free'),
       spell('intaan', 'audio'), spell('purezen', 'pic'), spell('kigu_k', 'audio'),
@@ -24517,7 +24520,7 @@ function chapter903(n: number): Card[] {
     meaningOf(pick(PICHOPICHO, 1)[0], PICHOPICHO, 'g:pichopicho'), meaningOf(pick(PIKKARI, 1)[0], PIKKARI, 'g:pikkari'), meaningOf(pick(BIKUTTO, 1)[0], BIKUTTO, 'g:bikutto'), meaningOf(pick(GAKUGAKU, 1)[0], GAKUGAKU, 'g:gakugaku'),
   ];
   if (n === 2) return [
-    dialogue('A September evening at home.', [['Mika', 'f', 's_hinyari_suru'], ['Kenji', 'm', 's_pikkari_tsuki'], ['Mika', 'f', 's_mochamocha_taberu'], ['Kenji', 'm', 's_bikutto_suru']]),
+    HEAR,
     practise(buildLine('s_hinyari_kuuki', HINYARI, 'g:hinyari')), buildLine('s_mochamocha_dango', MOCHAMOCHA, 'g:mochamocha'), buildLine('s_gakugaku_hiza', GAKUGAKU, 'g:gakugaku'),
     sayIt({ id: 's_pichopicho_mizu', cue: 'In a cave, say water goes drip, drip.', scene: 'talk', text: true, item: 'g:pichopicho' }),
     sayIt({ id: 's_pikkari_hikaru', cue: 'Looking at a full moon, say it shines brightly.', scene: 'talk', text: true, item: 'g:pikkari' }),
@@ -24553,7 +24556,7 @@ function chapter904(n: number, base: string[]): Card[] {
   return [
     practise(about('r_jouka9', 'read', 'What did the man draw?', 'A sword', ['A picture', 'A map'])), about('r_jouka9', 'read', 'What did Yuta do?', 'He backed off', ['He laughed', 'He clapped']),
     about('r_jouka9', 'hear', 'How was the sword drawn?', 'Smoothly', ['Slowly', 'Badly']),
-    dialogue('At the sword show.', [['Yuta', 'm', 's_surari_katana'], ['Mika', 'f', 's_sugosugo_kaeru'], ['Yuta', 'm', 's_surari_nuku'], ['Mika', 'f', 's_sugosugo_hiku']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J666, 1)[0]), recallLetter(pick(J666, 1)[0]), writeKana(pick(J666, 1)[0], 'free'),
       spell('katana9', 'audio'), spell('kabuto', 'pic'), spell('hanshu_k', 'audio'),
@@ -24575,7 +24578,7 @@ function chapter905(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kenka9', 'read', 'How was Yuta?', 'Sulky', ['Cheerful', 'Sleepy'])), about('r_kenka9', 'read', 'What got awkward?', 'Things with his friend', ['His homework', 'His bike']),
     about('r_kenka9', 'hear', 'Who sulked?', 'Yuta', ['Kenji', 'Sota']),
-    dialogue('At dinner.', [['Mika', 'f', 's_mussuri_kao'], ['Kenji', 'm', 's_gikushaku_kankei'], ['Mika', 'f', 's_mussuri_damaru'], ['Kenji', 'm', 's_gikushaku_kuuki']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J667, 1)[0]), recallLetter(pick(J667, 1)[0]), writeKana(pick(J667, 1)[0], 'free'),
       spell('bansoukou9', 'audio'), spell('nakanaori', 'pic'), spell('naguru_k', 'audio'),
@@ -24597,7 +24600,7 @@ function chapter906(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shichou9', 'read', 'How was city hall?', 'In turmoil', ['Calm', 'Closed'])), about('r_shichou9', 'read', 'How did the mayor answer?', 'Evasively', ['Honestly', 'He shouted']),
     about('r_shichou9', 'hear', 'Who answered?', 'The mayor', ['Mr Ishii', 'Ms Fujita']),
-    dialogue('At the office.', [['Ms Fujita', 'f', 's_gotagota_okiru'], ['Kenji', 'm', 's_nurari_shichou'], ['Ms Fujita', 'f', 's_gotagota_suru'], ['Kenji', 'm', 's_nurari_shitsumon']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J668, 1)[0]), recallLetter(pick(J668, 1)[0]), writeKana(pick(J668, 1)[0], 'free'),
       spell('kaiken', 'audio'), spell('shichou9', 'pic'), spell('daraku_k', 'audio'),
@@ -24619,7 +24622,7 @@ function chapter907(n: number): Card[] {
     meaningOf(pick(SURARI, 1)[0], SURARI, 'g:surari'), meaningOf(pick(MUSSURI, 1)[0], MUSSURI, 'g:mussuri'), meaningOf(pick(GOTAGOTA, 1)[0], GOTAGOTA, 'g:gotagota'), meaningOf(pick(NURARI, 1)[0], NURARI, 'g:nurarikurari'),
   ];
   if (n === 2) return [
-    dialogue('An October evening at home.', [['Mika', 'f', 's_mussuri_suwaru'], ['Kenji', 'm', 's_gotagota_iu'], ['Mika', 'f', 's_sugosugo_kaeru'], ['Kenji', 'm', 's_nurari_kotaeru']]),
+    HEAR,
     practise(buildLine('s_sugosugo_deru', SUGOSUGO, 'g:sugosugo')), buildLine('s_gikushaku_kankei', GIKUSHAKU, 'g:gikushaku'), buildLine('s_nurari_shitsumon', NURARI, 'g:nurarikurari'),
     sayIt({ id: 's_surari_katana', cue: 'At a sword show, say he drew the sword in one smooth move.', scene: 'talk', text: true, item: 'g:surari' }),
     sayIt({ id: 's_mussuri_kao', cue: 'About your son after school, say he has a sullen face.', scene: 'talk', text: true, item: 'g:mussuri' }),
@@ -24655,7 +24658,7 @@ function chapter908(n: number, base: string[]): Card[] {
   return [
     practise(about('r_hachimitsu9', 'read', 'What buzzed about?', 'Bees', ['Birds', 'Flies'])), about('r_hachimitsu9', 'read', 'How did the honey drip?', 'Thick and slow', ['Fast', 'Not at all']),
     about('r_hachimitsu9', 'hear', 'What was dripping?', 'Honey', ['Water', 'Rain']),
-    dialogue('At the hives.', [['Yuta', 'm', 's_buunto_hachi'], ['Mika', 'f', 's_mottari_mitsu'], ['Yuta', 'm', 's_buunto_mimi'], ['Mika', 'f', 's_mottari_aji']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J669, 1)[0]), recallLetter(pick(J669, 1)[0]), writeKana(pick(J669, 1)[0], 'free'),
       spell('hachimitsu9', 'audio'), spell('suubako9', 'pic'), spell('futa_k', 'audio'),
@@ -24677,7 +24680,7 @@ function chapter909(n: number, base: string[]): Card[] {
   return [
     practise(about('r_koshi10', 'read', 'What twinged?', 'His lower back', ['His tooth', 'His knee'])), about('r_koshi10', 'read', 'What tingled?', 'His legs', ['His hands', 'His face']),
     about('r_koshi10', 'hear', 'Was the pain slow?', 'No, sudden', ['Yes', 'There was no pain']),
-    dialogue('At home.', [['Kenji', 'm', 's_zukkin_koshi'], ['Mika', 'f', 's_biribiri_ashi'], ['Kenji', 'm', 's_zukkin_kuru'], ['Mika', 'f', 's_biribiri_shibire']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J670, 1)[0]), recallLetter(pick(J670, 1)[0]), writeKana(pick(J670, 1)[0], 'free'),
       spell('shippu', 'audio'), spell('tsue', 'pic'), spell('sekitsui_k', 'audio'),
@@ -24699,7 +24702,7 @@ function chapter910(n: number, base: string[]): Card[] {
   return [
     practise(about('r_wairo9', 'read', 'What did the client slide out?', 'An envelope', ['A book', 'A cake'])), about('r_wairo9', 'read', 'How did Kenji refuse?', 'Flatly', ['Politely, then took it', 'He did not refuse']),
     about('r_wairo9', 'hear', 'How did the client move?', 'Quietly', ['Loudly', 'Quickly']),
-    dialogue('In the meeting room.', [['Mr Mori', 'm', 's_pishatto_kotowaru'], ['Ms Fujita', 'f', 's_sorori_dasu'], ['Mr Mori', 'm', 's_pishatto_iu'], ['Ms Fujita', 'f', 's_sorori_chikazuku']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J671, 1)[0]), recallLetter(pick(J671, 1)[0]), writeKana(pick(J671, 1)[0], 'free'),
       spell('fuutou', 'audio'), spell('shouhinken9', 'pic'), spell('wairo_k', 'audio'),
@@ -24721,7 +24724,7 @@ function chapter911(n: number): Card[] {
     meaningOf(pick(MOTTARI, 1)[0], MOTTARI, 'g:mottari'), meaningOf(pick(ZUKKIN, 1)[0], ZUKKIN, 'g:zukkin'), meaningOf(pick(PISHATTO, 1)[0], PISHATTO, 'g:pishatto'), meaningOf(pick(SORORI, 1)[0], SORORI, 'g:sorori'),
   ];
   if (n === 2) return [
-    dialogue('A November evening at home.', [['Mika', 'f', 's_mottari_suru'], ['Kenji', 'm', 's_zukkin_itamu'], ['Mika', 'f', 's_sorori_aruku'], ['Kenji', 'm', 's_pishatto_yameru']]),
+    HEAR,
     practise(buildLine('s_buunto_hachi', BUUNTO, 'g:buunto')), buildLine('s_biribiri_ashi', BIRIBIRI, 'g:biribiri'), buildLine('s_sorori_dasu', SORORI, 'g:sorori'),
     sayIt({ id: 's_mottari_mitsu', cue: 'Pouring honey, say it drips thick and slow.', scene: 'talk', text: true, item: 'g:mottari' }),
     sayIt({ id: 's_zukkin_koshi', cue: 'Lifting a heavy box, say your back twinged.', scene: 'talk', text: true, item: 'g:zukkin' }),
@@ -24757,7 +24760,7 @@ function chapter912(n: number, base: string[]): Card[] {
   return [
     practise(about('r_bounenkai10', 'read', 'What did Ms Fujita drink?', 'A highball', ['Tea', 'Milk'])), about('r_bounenkai10', 'read', 'How did she end up?', 'Very drunk', ['Wide awake', 'Angry']),
     about('r_bounenkai10', 'hear', 'How did she drink it?', 'In one gulp', ['Slowly', 'She did not drink']),
-    dialogue('At the pub.', [['Ms Ono', 'f', 's_guitto_ippai'], ['Mr Mori', 'm', 's_herohero_you'], ['Ms Ono', 'f', 's_guitto_nomu'], ['Mr Mori', 'm', 's_herohero_kaeru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J672, 1)[0]), recallLetter(pick(J672, 1)[0]), writeKana(pick(J672, 1)[0], 'free'),
       spell('chuuhai9', 'audio'), spell('kanpai', 'pic'), spell('choudai_k', 'audio'),
@@ -24779,7 +24782,7 @@ function chapter913(n: number, base: string[]): Card[] {
   return [
     practise(about('r_bouenkyou9', 'read', 'What did Yuta turn?', 'The knob', ['The table', 'His chair'])), about('r_bouenkyou9', 'read', 'What did he press?', 'The button', ['The bell', 'The doorbell']),
     about('r_bouenkyou9', 'hear', 'Who used the telescope?', 'Yuta', ['Mika', 'Kobu']),
-    dialogue('On the balcony.', [['Kenji', 'm', 's_kurutto_mawasu'], ['Yuta', 'm', 's_pochitto_botan'], ['Kenji', 'm', 's_kurutto_mawaru'], ['Yuta', 'm', 's_pochitto_osu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J673, 1)[0]), recallLetter(pick(J673, 1)[0]), writeKana(pick(J673, 1)[0], 'free'),
       spell('bouenkyou', 'audio'), spell('santa9', 'pic'), spell('meiousei_k', 'audio'),
@@ -24801,7 +24804,7 @@ function chapter914(n: number, base: string[]): Card[] {
   return [
     practise(about('r_oosouji10', 'read', 'Where did the wind come in?', 'At the window', ['At the door', 'Through the roof'])), about('r_oosouji10', 'read', 'What did they rip off?', 'Old tape', ['Wallpaper', 'A poster']),
     about('r_oosouji10', 'hear', 'Was the house warm?', 'No, draughty', ['Yes', 'It was hot']),
-    dialogue('At home.', [['Mika', 'f', 's_suusuu_ashimoto'], ['Yuta', 'm', 's_beriberi_shiiru'], ['Mika', 'f', 's_suusuu_kaze'], ['Yuta', 'm', 's_beriberi_teepu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J674, 1)[0]), recallLetter(pick(J674, 1)[0]), writeKana(pick(J674, 1)[0], 'free'),
       spell('zoukin', 'audio'), spell('gamuteepu', 'pic'), spell('sukima_k', 'audio'),
@@ -24823,7 +24826,7 @@ function chapter915(n: number): Card[] {
     meaningOf(pick(GUITTO, 1)[0], GUITTO, 'g:guitto'), meaningOf(pick(KURUTTO, 1)[0], KURUTTO, 'g:kurutto'), meaningOf(pick(SUUSUU, 1)[0], SUUSUU, 'g:suusuu'), meaningOf(pick(BERIBERI, 1)[0], BERIBERI, 'g:beriberi'),
   ];
   if (n === 2) return [
-    dialogue('A December evening at home.', [['Mika', 'f', 's_herohero_da'], ['Kenji', 'm', 's_guitto_ageru'], ['Mika', 'f', 's_suusuu_suru'], ['Kenji', 'm', 's_pochitto_tsukeru']]),
+    HEAR,
     practise(buildLine('s_herohero_naru', HEROHERO, 'g:herohero')), buildLine('s_pochitto_osu', POCHITTO, 'g:pochitto'), buildLine('s_beriberi_hagasu', BERIBERI, 'g:beriberi'),
     sayIt({ id: 's_guitto_ippai', cue: 'At a party, say she drank a glass in one gulp.', scene: 'talk', text: true, item: 'g:guitto' }),
     sayIt({ id: 's_kurutto_mawasu', cue: 'Showing someone a radio, say give the knob a turn.', scene: 'talk', text: true, item: 'g:kurutto' }),
@@ -24859,7 +24862,7 @@ function chapter916(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shougatsu11', 'read', 'What stood out clearly?', 'Mount Fuji', ['The moon', 'A tower'])), about('r_shougatsu11', 'read', 'What did Yuta open?', 'His money envelope', ['A letter', 'A box of sweets']),
     about('r_shougatsu11', 'hear', 'When was it?', 'In the morning', ['At night', 'At noon']),
-    dialogue('At the shrine.', [['Fumi', 'f', 's_kukkiri_fuji'], ['Yuta', 'm', 's_gasagasa_akeru'], ['Fumi', 'f', 's_kukkiri_mieru'], ['Yuta', 'm', 's_gasagasa_oto']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J675, 1)[0]), recallLetter(pick(J675, 1)[0]), writeKana(pick(J675, 1)[0], 'free'),
       spell('hatsumoude', 'audio'), spell('otoshidama', 'pic'), spell('tadashi_k', 'audio'),
@@ -24881,7 +24884,7 @@ function chapter917(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kakizome11', 'read', 'How did Yuta move the brush?', 'Smoothly', ['Shakily', 'Not at all'])), about('r_kakizome11', 'read', 'How big was the character?', 'Huge', ['Tiny', 'Normal']),
     about('r_kakizome11', 'hear', 'Who wrote?', 'Yuta', ['Kenji', 'Mika']),
-    dialogue('Next door.', [['Mr Ishii', 'm', 's_surusuru_fude'], ['Yuta', 'm', 's_dekadeka_kaku'], ['Mr Ishii', 'm', 's_surusuru_ugoku'], ['Yuta', 'm', 's_dekadeka_ji']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J676, 1)[0]), recallLetter(pick(J676, 1)[0]), writeKana(pick(J676, 1)[0], 'free'),
       spell('hanshi9', 'audio'), spell('suzuri', 'pic'), spell('keiko_k', 'audio'),
@@ -24903,7 +24906,7 @@ function chapter918(n: number, base: string[]): Card[] {
   return [
     practise(about('r_shinchoku9', 'read', 'What did Mr Mori crack?', 'His neck', ['A walnut', 'An egg'])), about('r_shinchoku9', 'read', 'How did he keep the rules?', 'Firmly', ['Loosely', 'He broke them']),
     about('r_shinchoku9', 'hear', 'Who is it about?', 'Mr Mori', ['Ms Fujita', 'Yuta']),
-    dialogue('At the office.', [['Ms Fujita', 'f', 's_gacchiri_mamoru'], ['Mr Mori', 'm', 's_pokipoki_kubi'], ['Ms Fujita', 'f', 's_gacchiri_kumu'], ['Mr Mori', 'm', 's_pokipoki_naru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J677, 1)[0]), recallLetter(pick(J677, 1)[0]), writeKana(pick(J677, 1)[0], 'free'),
       spell('nippou9', 'audio'), spell('shoruidana9', 'pic'), spell('seiton_k', 'audio'),
@@ -24925,7 +24928,7 @@ function chapter919(n: number): Card[] {
     meaningOf(pick(GASAGASA, 1)[0], GASAGASA, 'g:gasagasa'), meaningOf(pick(SURUSURU, 1)[0], SURUSURU, 'g:surusuru'), meaningOf(pick(GACCHIRI, 1)[0], GACCHIRI, 'g:gacchiri'), meaningOf(pick(POKIPOKI, 1)[0], POKIPOKI, 'g:pokipoki'),
   ];
   if (n === 2) return [
-    dialogue('A January evening at home.', [['Mika', 'f', 's_gasagasa_te'], ['Kenji', 'm', 's_pokipoki_naru'], ['Mika', 'f', 's_kukkiri_me'], ['Kenji', 'm', 's_gacchiri_karada']]),
+    HEAR,
     practise(buildLine('s_kukkiri_mieru', KUKKIRI, 'g:kukkiri')), buildLine('s_dekadeka_ji', DEKADEKA, 'g:dekadeka'), buildLine('s_pokipoki_kubi', POKIPOKI, 'g:pokipoki'),
     sayIt({ id: 's_gasagasa_oto', cue: 'In the dark garden, say there is a rustling sound.', scene: 'talk', text: true, item: 'g:gasagasa' }),
     sayIt({ id: 's_surusuru_fude', cue: 'Doing calligraphy, say the brush glides.', scene: 'talk', text: true, item: 'g:surusuru' }),
@@ -24961,7 +24964,7 @@ function chapter920(n: number, base: string[]): Card[] {
   return [
     practise(about('r_sukii11', 'read', 'How did Yuta ski?', 'On and on ahead', ['Very slowly', 'He did not ski'])), about('r_sukii11', 'read', 'How was the air?', 'Crisp', ['Warm', 'Smoky']),
     about('r_sukii11', 'hear', 'Who skied?', 'Yuta', ['Kobu', 'Fumi']),
-    dialogue('On the slope.', [['Mika', 'f', 's_zunzun_suberu'], ['Kenji', 'm', 's_piritto_kuuki'], ['Mika', 'f', 's_zunzun_susumu'], ['Kenji', 'm', 's_piritto_kimochi']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J678, 1)[0]), recallLetter(pick(J678, 1)[0]), writeKana(pick(J678, 1)[0], 'free'),
       spell('rifuto', 'audio'), spell('googuru', 'pic'), spell('sawayaka_k', 'audio'),
@@ -24983,7 +24986,7 @@ function chapter921(n: number, base: string[]): Card[] {
   return [
     practise(about('r_choko11', 'read', 'What did Ms Ono hand over?', 'Chocolate', ['Flowers', 'A letter'])), about('r_choko11', 'read', 'How did she answer?', 'Gently', ['Rudely', 'She shouted']),
     about('r_choko11', 'hear', 'How did the chocolate taste?', 'Bittersweet', ['Very sweet', 'Salty']),
-    dialogue('At the office.', [['Mr Mori', 'm', 's_horoniga_choko'], ['Ms Fujita', 'f', 's_yanwari_iu'], ['Mr Mori', 'm', 's_horoniga_aji'], ['Ms Fujita', 'f', 's_yanwari_kotowaru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J679, 1)[0]), recallLetter(pick(J679, 1)[0]), writeKana(pick(J679, 1)[0], 'free'),
       spell('honmei9', 'audio'), spell('girichoko', 'pic'), spell('aimai_k', 'audio'),
@@ -25005,7 +25008,7 @@ function chapter922(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kuruma11', 'read', 'What is the car like?', 'Sleek', ['Old', 'Broken'])), about('r_kuruma11', 'read', 'How is the boot?', 'Almost empty', ['Full', 'Locked']),
     about('r_kuruma11', 'hear', 'Is the boot full yet?', 'No, still empty', ['Yes', 'There is no boot']),
-    dialogue('In the showroom.', [['Yuta', 'm', 's_shuutto_kuruma'], ['Kenji', 'm', 's_sukasuka_toranku'], ['Yuta', 'm', 's_shuutto_tobu'], ['Kenji', 'm', 's_sukasuka_da']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J680, 1)[0]), recallLetter(pick(J680, 1)[0]), writeKana(pick(J680, 1)[0], 'free'),
       spell('shinsha10', 'audio'), spell('hanko10', 'pic'), spell('kasho_k', 'audio'),
@@ -25027,7 +25030,7 @@ function chapter923(n: number): Card[] {
     meaningOf(pick(ZUNZUN, 1)[0], ZUNZUN, 'g:zunzun'), meaningOf(pick(HORONIGA, 1)[0], HORONIGA, 'g:horoniga'), meaningOf(pick(SUKASUKA, 1)[0], SUKASUKA, 'g:sukasuka'), meaningOf(pick(SHUUTTO, 1)[0], SHUUTTO, 'g:shuutto'),
   ];
   if (n === 2) return [
-    dialogue('A February evening at home.', [['Mika', 'f', 's_horoniga_koohii'], ['Kenji', 'm', 's_zunzun_aruku'], ['Mika', 'f', 's_yanwari_kotowaru'], ['Kenji', 'm', 's_shuutto_suru']]),
+    HEAR,
     practise(buildLine('s_piritto_kuuki', PIRITTO, 'g:piritto')), buildLine('s_yanwari_iu', YANWARI, 'g:yanwari'), buildLine('s_sukasuka_toranku', SUKASUKA, 'g:sukasuka'),
     sayIt({ id: 's_zunzun_susumu', cue: 'About a team leader, say she presses on ahead.', scene: 'talk', text: true, item: 'g:zunzun' }),
     sayIt({ id: 's_horoniga_choko', cue: 'Tasting a gift, say it is bittersweet chocolate.', scene: 'talk', text: true, item: 'g:horoniga' }),
@@ -25063,7 +25066,7 @@ function chapter924(n: number, base: string[]): Card[] {
   return [
     practise(about('r_howaito11', 'read', 'What did Ms Ono fan?', 'Her face', ['The fire', 'A cake'])), about('r_howaito11', 'read', 'What did she hug?', 'The letter', ['A cat', 'A pillow']),
     about('r_howaito11', 'hear', 'How did she hug it?', 'Tight', ['Gently', 'She did not']),
-    dialogue('At the office.', [['Ms Fujita', 'f', 's_patapata_kao'], ['Kenji', 'm', 's_mugyu_dakishimeru'], ['Ms Fujita', 'f', 's_patapata_aogu'], ['Kenji', 'm', 's_mugyu_tsukamu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J681, 1)[0]), recallLetter(pick(J681, 1)[0]), writeKana(pick(J681, 1)[0], 'free'),
       spell('howaitodee9', 'audio'), spell('ribon', 'pic'), spell('binsen_k', 'audio'),
@@ -25085,7 +25088,7 @@ function chapter925(n: number, base: string[]): Card[] {
   return [
     practise(about('r_hatake11', 'read', 'What did Kenji stamp?', 'The soil', ['The floor', 'A box'])), about('r_hatake11', 'read', 'What was the soil like?', 'Thick and muddy', ['Dry and sandy', 'Frozen']),
     about('r_hatake11', 'hear', 'Who stamped?', 'Kenji', ['Yuta', 'Mr Ishii']),
-    dialogue('In the field.', [['Mr Ishii', 'm', 's_dosundosun_fumu'], ['Yuta', 'm', 's_dorotto_tsuchi'], ['Mr Ishii', 'm', 's_dosundosun_aruku'], ['Yuta', 'm', 's_dorotto_suru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J682, 1)[0]), recallLetter(pick(J682, 1)[0]), writeKana(pick(J682, 1)[0], 'free'),
       spell('kuwa', 'audio'), spell('tanemaki9', 'pic'), spell('kaikon_k', 'audio'),
@@ -25107,7 +25110,7 @@ function chapter926(n: number, base: string[]): Card[] {
   return [
     practise(about('r_karee11', 'read', 'Whose curry was it?', 'Kenji’s', ['Mika’s', 'Fumi’s'])), about('r_karee11', 'read', 'How was the curry?', 'Thick', ['Watery', 'Burnt']),
     about('r_karee11', 'hear', 'How was the flavour?', 'Heavy and rich', ['Light', 'Bland']),
-    dialogue('At dinner.', [['Kenji', 'm', 's_potteri_karee'], ['Mika', 'f', 's_kotekote_aji'], ['Kenji', 'm', 's_potteri_suru'], ['Mika', 'f', 's_kotekote_nuru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J683, 1)[0]), recallLetter(pick(J683, 1)[0]), writeKana(pick(J683, 1)[0], 'free'),
       spell('kareeraisu9', 'audio'), spell('jagaimo9', 'pic'), spell('shinratsu_k', 'audio'),
@@ -25129,7 +25132,7 @@ function chapter927(n: number): Card[] {
     meaningOf(pick(PATAPATA, 1)[0], PATAPATA, 'g:patapata'), meaningOf(pick(DOSUNDOSUN, 1)[0], DOSUNDOSUN, 'g:dosundosun'), meaningOf(pick(POTTERI, 1)[0], POTTERI, 'g:potteri'), meaningOf(pick(KOTEKOTE, 1)[0], KOTEKOTE, 'g:kotekote'),
   ];
   if (n === 2) return [
-    dialogue('A March evening at home.', [['Mika', 'f', 's_patapata_hashiru'], ['Kenji', 'm', 's_dosundosun_oto'], ['Mika', 'f', 's_potteri_onaka'], ['Kenji', 'm', 's_mugyu_tsumeru']]),
+    HEAR,
     practise(buildLine('s_mugyu_dakishimeru', MUGYU, 'g:mugyu')), buildLine('s_dorotto_tsuchi', DOROTTO, 'g:dorotto'), buildLine('s_kotekote_aji', KOTEKOTE, 'g:kotekote'),
     sayIt({ id: 's_patapata_kao', cue: 'On a hot train, say she is fanning her face.', scene: 'talk', text: true, item: 'g:patapata' }),
     sayIt({ id: 's_dosundosun_aruku', cue: 'About a man in heavy boots, say he stomps about.', scene: 'talk', text: true, item: 'g:dosundosun' }),
@@ -25165,7 +25168,7 @@ function chapter928(n: number, base: string[]): Card[] {
   return [
     practise(about('r_sakkaa11', 'read', 'How did Yuta get past the others?', 'He dodged nimbly', ['He pushed them', 'He stopped'])), about('r_sakkaa11', 'read', 'What did he eat after?', 'Udon', ['Rice', 'Bread']),
     about('r_sakkaa11', 'hear', 'How did he eat it?', 'Slurping', ['Slowly with a fork', 'He did not eat']),
-    dialogue('By the pitch.', [['Kenji', 'm', 's_hyoihyoi_yokeru'], ['Yuta', 'm', 's_churuchuru_udon'], ['Kenji', 'm', 's_hyoihyoi_tobikoeru'], ['Yuta', 'm', 's_churuchuru_taberu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J684, 1)[0]), recallLetter(pick(J684, 1)[0]), writeKana(pick(J684, 1)[0], 'free'),
       spell('supaiku', 'audio'), spell('yunifoomu', 'pic'), spell('keru_k', 'audio'),
@@ -25187,7 +25190,7 @@ function chapter929(n: number, base: string[]): Card[] {
   return [
     practise(about('r_doubutsuen11', 'read', 'How did Haru walk?', 'Bobbing along', ['Running fast', 'He did not walk'])), about('r_doubutsuen11', 'read', 'What rattled?', 'The pushchair', ['A bus', 'A gate']),
     about('r_doubutsuen11', 'hear', 'Who walked?', 'Haru', ['Yuta', 'Aya']),
-    dialogue('At the zoo.', [['Aya', 'f', 's_pyokopyoko_aruku'], ['Mika', 'f', 's_gotogoto_yureru'], ['Aya', 'f', 's_pyokopyoko_usagi'], ['Mika', 'f', 's_gotogoto_oto']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J685, 1)[0]), recallLetter(pick(J685, 1)[0]), writeKana(pick(J685, 1)[0], 'free'),
       spell('bebiikaa', 'audio'), spell('usagi9', 'pic'), spell('honyuurui_k', 'audio'),
@@ -25209,7 +25212,7 @@ function chapter930(n: number, base: string[]): Card[] {
   return [
     practise(about('r_himitsu11', 'read', 'Who gave a sharp look?', 'Ms Fujita', ['Mr Mori', 'Kenji'])), about('r_himitsu11', 'read', 'What did Ms Ono drop?', 'A spoon', ['A cup', 'Her phone']),
     about('r_himitsu11', 'hear', 'How did it fall?', 'With a clatter', ['Without a sound', 'Slowly']),
-    dialogue('In the kitchenette.', [['Ms Ono', 'f', 's_jirotto_mirareru'], ['Mr Mori', 'm', 's_kachan_otosu'], ['Ms Ono', 'f', 's_jirotto_yokome'], ['Mr Mori', 'm', 's_kachan_oto']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J686, 1)[0]), recallLetter(pick(J686, 1)[0]), writeKana(pick(J686, 1)[0], 'free'),
       spell('kyuutoushitsu9', 'audio'), spell('magukappu9', 'pic'), spell('shinseki_k', 'audio'),
@@ -25231,7 +25234,7 @@ function chapter931(n: number): Card[] {
     meaningOf(pick(HYOIHYOI, 1)[0], HYOIHYOI, 'g:hyoihyoi'), meaningOf(pick(PYOKOPYOKO, 1)[0], PYOKOPYOKO, 'g:pyokopyoko'), meaningOf(pick(JIROTTO, 1)[0], JIROTTO, 'g:jirotto'), meaningOf(pick(KACHAN, 1)[0], KACHAN, 'g:kachan'),
   ];
   if (n === 2) return [
-    dialogue('An April evening at home.', [['Mika', 'f', 's_gotogoto_niru'], ['Kenji', 'm', 's_hyoihyoi_hakobu'], ['Mika', 'f', 's_kachan_sara'], ['Kenji', 'm', 's_churuchuru_men']]),
+    HEAR,
     practise(buildLine('s_churuchuru_udon', CHURUCHURU, 'g:churuchuru')), buildLine('s_gotogoto_ugoku', GOTOGOTO, 'g:gotogoto'), buildLine('s_kachan_otosu', KACHAN, 'g:kachan'),
     sayIt({ id: 's_hyoihyoi_yokeru', cue: 'Watching a match, say he dodges nimbly.', scene: 'talk', text: true, item: 'g:hyoihyoi' }),
     sayIt({ id: 's_pyokopyoko_ugoku', cue: 'About a bird on the lawn, say it bobs up and down.', scene: 'talk', text: true, item: 'g:pyokopyoko' }),
@@ -25267,7 +25270,7 @@ function chapter932(n: number, base: string[]): Card[] {
   return [
     practise(about('r_gifu11', 'read', 'What was swarming?', 'Carp', ['Birds', 'People'])), about('r_gifu11', 'read', 'What leapt with a splash?', 'A sweetfish', ['A frog', 'A dog']),
     about('r_gifu11', 'hear', 'Were there only a few carp?', 'No, swarms of them', ['Yes, two', 'There were none']),
-    dialogue('By the castle moat.', [['Yuta', 'm', 's_uyouyo_koi'], ['Mika', 'f', 's_pichan_haneru'], ['Yuta', 'm', 's_uyouyo_atsumaru'], ['Mika', 'f', 's_pichan_oto']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J687, 1)[0]), recallLetter(pick(J687, 1)[0]), writeKana(pick(J687, 1)[0], 'free'),
       spell('koi9', 'audio'), spell('ukai9', 'pic'), spell('doukutsu_k', 'audio'),
@@ -25289,7 +25292,7 @@ function chapter933(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kaiko11', 'read', 'What were the silkworms doing?', 'Wriggling', ['Sleeping', 'Flying'])), about('r_kaiko11', 'read', 'How did Yuta get up?', 'He leapt out of bed', ['Slowly', 'He did not get up']),
     about('r_kaiko11', 'hear', 'Who got up?', 'Yuta', ['Kenji', 'Mika']),
-    dialogue('At the silkworm box.', [['Yuta', 'm', 's_nyorinyoro_ugoku'], ['Mika', 'f', 's_gabatto_okiru'], ['Yuta', 'm', 's_nyorinyoro_deru'], ['Mika', 'f', 's_gabatto_akeru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J688, 1)[0]), recallLetter(pick(J688, 1)[0]), writeKana(pick(J688, 1)[0], 'free'),
       spell('kuwanoha9', 'audio'), spell('mayu9', 'pic'), spell('kaiko_k', 'audio'),
@@ -25311,7 +25314,7 @@ function chapter934(n: number, base: string[]): Card[] {
   return [
     practise(about('r_nodo11', 'read', 'How was Kenji’s throat?', 'Scratchy', ['Fine', 'Bleeding'])), about('r_nodo11', 'read', 'Where did he wheeze?', 'On the stairs', ['In the bath', 'In the car']),
     about('r_nodo11', 'hear', 'Who had the cold?', 'Kenji', ['Yuta', 'Ms Ono']),
-    dialogue('At the office.', [['Kenji', 'm', 's_igaiga_nodo'], ['Ms Ono', 'f', 's_zeizei_iu'], ['Kenji', 'm', 's_igaiga_kaze'], ['Ms Ono', 'f', 's_zeizei_noboru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J689, 1)[0]), recallLetter(pick(J689, 1)[0]), writeKana(pick(J689, 1)[0], 'free'),
       spell('masuku', 'audio'), spell('nodoame', 'pic'), spell('intou_k', 'audio'),
@@ -25333,7 +25336,7 @@ function chapter935(n: number): Card[] {
     meaningOf(pick(UYOUYO, 1)[0], UYOUYO, 'g:uyouyo'), meaningOf(pick(NYORINYORO, 1)[0], NYORINYORO, 'g:nyorinyoro'), meaningOf(pick(IGAIGA, 1)[0], IGAIGA, 'g:igaiga'), meaningOf(pick(ZEIZEI, 1)[0], ZEIZEI, 'g:zeizei'),
   ];
   if (n === 2) return [
-    dialogue('A May evening at home.', [['Kenji', 'm', 's_zeizei_iki'], ['Mika', 'f', 's_igaiga_suru'], ['Yuta', 'm', 's_nyorinyoro_hau'], ['Mika', 'f', 's_gabatto_okiru']]),
+    HEAR,
     practise(buildLine('s_pichan_haneru', PICHAN, 'g:pichan')), buildLine('s_uyouyo_koi', UYOUYO, 'g:uyouyo'), buildLine('s_gabatto_tatsu', GABATTO, 'g:gabatto'),
     sayIt({ id: 's_uyouyo_iru', cue: 'About ants on a cake, say there are swarms of them.', scene: 'talk', text: true, item: 'g:uyouyo' }),
     sayIt({ id: 's_pichan_oto', cue: 'By a pond at night, say there is a little splash.', scene: 'talk', text: true, item: 'g:pichan' }),
@@ -25369,7 +25372,7 @@ function chapter936(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kouzui11', 'read', 'What was the river doing?', 'Roaring past', ['Drying up', 'Freezing'])), about('r_kouzui11', 'read', 'Who got soaked?', 'Yuta', ['Mr Ishii', 'Mika']),
     about('r_kouzui11', 'hear', 'How wet did he get?', 'Soaked through', ['A little damp', 'Not at all']),
-    dialogue('By the river.', [['Yuta', 'm', 's_doudou_kawa'], ['Kenji', 'm', 's_bishabisha_kutsu'], ['Yuta', 'm', 's_doudou_oto'], ['Kenji', 'm', 's_bishabisha_naru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J690, 1)[0]), recallLetter(pick(J690, 1)[0]), writeKana(pick(J690, 1)[0], 'free'),
       spell('dote9', 'audio'), spell('nagagutsu', 'pic'), spell('saku_k', 'audio'),
@@ -25391,7 +25394,7 @@ function chapter937(n: number, base: string[]): Card[] {
   return [
     practise(about('r_tegami11', 'read', 'How does Mr Hara eat?', 'Heartily', ['Very little', 'He skips meals'])), about('r_tegami11', 'read', 'What croaks in the paddies?', 'Frogs', ['Ducks', 'Crows']),
     about('r_tegami11', 'hear', 'Who eats heartily?', 'Mr Hara', ['Kenji', 'Yuta']),
-    dialogue('Reading the letter.', [['Kenji', 'm', 's_morimori_taberu'], ['Mika', 'f', 's_kerokero_tanbo'], ['Kenji', 'm', 's_morimori_hataraku'], ['Mika', 'f', 's_kerokero_yoru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J691, 1)[0]), recallLetter(pick(J691, 1)[0]), writeKana(pick(J691, 1)[0], 'free'),
       spell('binsen', 'audio'), spell('kitte', 'pic'), spell('atena_k', 'audio'),
@@ -25413,7 +25416,7 @@ function chapter938(n: number, base: string[]): Card[] {
   return [
     practise(about('r_tsuyu11', 'read', 'How did the office feel?', 'Gloomy', ['Lively', 'Empty'])), about('r_tsuyu11', 'read', 'What did Ms Ono click away at?', 'A puzzle', ['A pen', 'A keyboard']),
     about('r_tsuyu11', 'hear', 'Who had the puzzle?', 'Ms Ono', ['Mr Mori', 'Ms Fujita']),
-    dialogue('In the office.', [['Ms Fujita', 'f', 's_doyon_kuuki'], ['Mr Mori', 'm', 's_kachakacha_oto'], ['Ms Fujita', 'f', 's_doyon_sora'], ['Mr Mori', 'm', 's_kachakacha_ijiru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J692, 1)[0]), recallLetter(pick(J692, 1)[0]), writeKana(pick(J692, 1)[0], 'free'),
       spell('tsuyu', 'audio'), spell('omocha9', 'pic'), spell('gangu_k', 'audio'),
@@ -25435,7 +25438,7 @@ function chapter939(n: number): Card[] {
     meaningOf(pick(DOUDOU, 1)[0], DOUDOU, 'g:doudou'), meaningOf(pick(KEROKERO, 1)[0], KEROKERO, 'g:kerokero'), meaningOf(pick(DOYON, 1)[0], DOYON, 'g:doyon'), meaningOf(pick(KACHAKACHA, 1)[0], KACHAKACHA, 'g:kachakacha'),
   ];
   if (n === 2) return [
-    dialogue('A June evening at home.', [['Yuta', 'm', 's_bishabisha_kutsu'], ['Mika', 'f', 's_doyon_sora'], ['Kenji', 'm', 's_morimori_taberu'], ['Yuta', 'm', 's_kerokero_naku']]),
+    HEAR,
     practise(buildLine('s_doudou_nagareru', DOUDOU, 'g:doudou')), buildLine('s_bishabisha_nureru', BISHABISHA, 'g:bishabisha'), buildLine('s_morimori_hataraku', MORIMORI, 'g:morimori'),
     sayIt({ id: 's_doudou_oto', cue: 'Near a waterfall, say there is a roaring sound.', scene: 'talk', text: true, item: 'g:doudou' }),
     sayIt({ id: 's_kerokero_tanbo', cue: 'On a country walk in June, say there is croaking in the paddies.', scene: 'talk', text: true, item: 'g:kerokero' }),
@@ -25471,7 +25474,7 @@ function chapter940(n: number, base: string[]): Card[] {
   return [
     practise(about('r_tanabata11', 'read', 'What was Mika wearing on her feet?', 'Geta', ['Trainers', 'Nothing'])), about('r_tanabata11', 'read', 'What rustled?', 'The bamboo leaves', ['Paper', 'Her sleeves']),
     about('r_tanabata11', 'hear', 'Who clip-clopped along?', 'Mika', ['Fumi', 'Yuta']),
-    dialogue('On the way to the shrine.', [['Fumi', 'f', 's_karankoron_geta'], ['Yuta', 'm', 's_sayasaya_take'], ['Fumi', 'f', 's_karankoron_oto'], ['Yuta', 'm', 's_sayasaya_ha']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J693, 1)[0]), recallLetter(pick(J693, 1)[0]), writeKana(pick(J693, 1)[0], 'free'),
       spell('geta9', 'audio'), spell('yukata', 'pic'), spell('gofuku_k', 'audio'),
@@ -25493,7 +25496,7 @@ function chapter941(n: number, base: string[]): Card[] {
   return [
     practise(about('r_nendo11', 'read', 'What was the clay like?', 'Soft and floppy', ['Hard', 'Dry'])), about('r_nendo11', 'read', 'What got sticky?', 'Yuta’s hands', ['The table', 'The dog']),
     about('r_nendo11', 'hear', 'Whose hands were they?', 'Yuta’s', ['Mika’s', 'Kenji’s']),
-    dialogue('At the kitchen table.', [['Yuta', 'm', 's_kunyakunya_nendo'], ['Mika', 'f', 's_nechanecha_te'], ['Yuta', 'm', 's_kunyakunya_naru'], ['Mika', 'f', 's_nechanecha_suru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J694, 1)[0]), recallLetter(pick(J694, 1)[0]), writeKana(pick(J694, 1)[0], 'free'),
       spell('nendo', 'audio'), spell('enogu', 'pic'), spell('zoukin_k', 'audio'),
@@ -25515,7 +25518,7 @@ function chapter942(n: number, base: string[]): Card[] {
   return [
     practise(about('r_mousho11', 'read', 'What did Ms Ono eat?', 'Shaved ice', ['Noodles', 'Curry'])), about('r_mousho11', 'read', 'What did Ms Fujita splash?', 'Her feet', ['Her face', 'The floor']),
     about('r_mousho11', 'hear', 'How did Ms Ono eat it?', 'Crunching', ['Slurping', 'Not at all']),
-    dialogue('In the hot office.', [['Ms Ono', 'f', 's_shakushaku_koori'], ['Ms Fujita', 'f', 's_pachapacha_ashi'], ['Ms Ono', 'f', 's_shakushaku_taberu'], ['Ms Fujita', 'f', 's_pachapacha_mizu']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J695, 1)[0]), recallLetter(pick(J695, 1)[0]), writeKana(pick(J695, 1)[0], 'free'),
       spell('kakigoori', 'audio'), spell('senpuuki', 'pic'), spell('chissoku_k', 'audio'),
@@ -25537,7 +25540,7 @@ function chapter943(n: number): Card[] {
     meaningOf(pick(KARANKORON, 1)[0], KARANKORON, 'g:karankoron'), meaningOf(pick(KUNYAKUNYA, 1)[0], KUNYAKUNYA, 'g:kunyakunya'), meaningOf(pick(SHAKUSHAKU, 1)[0], SHAKUSHAKU, 'g:shakushaku'), meaningOf(pick(PACHAPACHA, 1)[0], PACHAPACHA, 'g:pachapacha'),
   ];
   if (n === 2) return [
-    dialogue('A July evening at home.', [['Yuta', 'm', 's_nechanecha_te'], ['Mika', 'f', 's_sayasaya_kaze'], ['Kenji', 'm', 's_shakushaku_suika'], ['Yuta', 'm', 's_kunyakunya_karada']]),
+    HEAR,
     practise(buildLine('s_karankoron_aruku', KARANKORON, 'g:karankoron')), buildLine('s_sayasaya_take', SAYASAYA, 'g:sayasaya'), buildLine('s_pachapacha_mizu', PACHAPACHA, 'g:pachapacha'),
     sayIt({ id: 's_karankoron_oto', cue: 'At a summer festival, say there is a clip-clop.', scene: 'talk', text: true, item: 'g:karankoron' }),
     sayIt({ id: 's_kunyakunya_naru', cue: 'About a candle in the sun, say it went floppy.', scene: 'talk', text: true, item: 'g:kunyakunya' }),
@@ -25573,7 +25576,7 @@ function chapter944(n: number, base: string[]): Card[] {
   return [
     practise(about('r_gasshuku11', 'read', 'Where did Yuta jump?', 'Into the river', ['Into a pool', 'Off a bed'])), about('r_gasshuku11', 'read', 'Who got a fright?', 'The coach', ['Mika', 'Sota']),
     about('r_gasshuku11', 'hear', 'Was it a small splash?', 'No, a big one', ['Yes', 'There was no splash']),
-    dialogue('By the river.', [['Yuta', 'm', 's_bashan_kawa'], ['The coach', 'm', 's_dokitto_shita'], ['Yuta', 'm', 's_bashan_tobikomu'], ['The coach', 'm', 's_dokitto_suru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J696, 1)[0]), recallLetter(pick(J696, 1)[0]), writeKana(pick(J696, 1)[0], 'free'),
       spell('gasshuku9', 'audio'), spell('mizugi9', 'pic'), spell('sakanoboru_k', 'audio'),
@@ -25595,7 +25598,7 @@ function chapter945(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kabuki11', 'read', 'How did the villain come out?', 'Stomping', ['Tiptoeing', 'Running'])), about('r_kabuki11', 'read', 'What did the ghost do?', 'Vanished in a puff of smoke', ['Sang', 'Fell over']),
     about('r_kabuki11', 'hear', 'Who stomped out?', 'The villain', ['The princess', 'Yuta']),
-    dialogue('At the theatre.', [['Yuta', 'm', 's_noshinoshi_detekuru'], ['Mika', 'f', 's_dororon_kieru'], ['Yuta', 'm', 's_noshinoshi_aruku'], ['Mika', 'f', 's_dororon_obake']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J697, 1)[0]), recallLetter(pick(J697, 1)[0]), writeKana(pick(J697, 1)[0], 'free'),
       spell('hanamichi9', 'audio'), spell('kumadori9', 'pic'), spell('kabuki_k', 'audio'),
@@ -25617,7 +25620,7 @@ function chapter946(n: number, base: string[]): Card[] {
   return [
     practise(about('r_puropoozu11', 'read', 'How was Mr Mori?', 'Stiff with nerves', ['Relaxed', 'Asleep'])), about('r_puropoozu11', 'read', 'How did Ms Ono feel?', 'Her heart skipped', ['Angry', 'Bored']),
     about('r_puropoozu11', 'hear', 'Who went stiff?', 'Mr Mori', ['Ms Ono', 'Kenji']),
-    dialogue('On the boat.', [['Ms Ono', 'f', 's_kochikochi_kinchou'], ['Mr Mori', 'm', 's_kyunto_kotoba'], ['Ms Ono', 'f', 's_kyunto_mune'], ['Mr Mori', 'm', 's_kochikochi_naru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J698, 1)[0]), recallLetter(pick(J698, 1)[0]), writeKana(pick(J698, 1)[0], 'free'),
       spell('yubiwa', 'audio'), spell('yakatabune9', 'pic'), spell('kanpeki_k', 'audio'),
@@ -25639,7 +25642,7 @@ function chapter947(n: number): Card[] {
     meaningOf(pick(BASHAN, 1)[0], BASHAN, 'g:bashan'), meaningOf(pick(NOSHINOSHI, 1)[0], NOSHINOSHI, 'g:noshinoshi'), meaningOf(pick(KOCHIKOCHI, 1)[0], KOCHIKOCHI, 'g:kochikochi'), meaningOf(pick(KYUNTO, 1)[0], KYUNTO, 'g:kyunto'),
   ];
   if (n === 2) return [
-    dialogue('An August evening at home.', [['Yuta', 'm', 's_dororon_deru'], ['Mika', 'f', 's_dokitto_shita'], ['Kenji', 'm', 's_kochikochi_kata'], ['Mika', 'f', 's_kyunto_naru']]),
+    HEAR,
     practise(buildLine('s_bashan_tobikomu', BASHAN, 'g:bashan')), buildLine('s_dokitto_suru', DOKITTO, 'g:dokitto'), buildLine('s_dororon_kieru', DORORON, 'g:dororon'),
     sayIt({ id: 's_bashan_oto', cue: 'By the pool, say there was a big splash.', scene: 'talk', text: true, item: 'g:bashan' }),
     sayIt({ id: 's_noshinoshi_kuru', cue: 'About your boss on a bad day, say he came stomping up.', scene: 'talk', text: true, item: 'g:noshinoshi' }),
@@ -25675,7 +25678,7 @@ function chapter948(n: number, base: string[]): Card[] {
   return [
     practise(about('r_hakubutsukan11', 'read', 'How was the class?', 'Fidgeting about', ['Silent', 'Asleep'])), about('r_hakubutsukan11', 'read', 'What did Yuta glance at?', 'The clock', ['The seal', 'His phone']),
     about('r_hakubutsukan11', 'hear', 'Who glanced?', 'Yuta', ['The teacher', 'Sota']),
-    dialogue('In the museum.', [['The teacher', 'f', 's_wasawasa_kodomo'], ['Sota', 'm', 's_chirori_tokei'], ['The teacher', 'f', 's_wasawasa_suru'], ['Sota', 'm', 's_chirori_miru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J699, 1)[0]), recallLetter(pick(J699, 1)[0]), writeKana(pick(J699, 1)[0], 'free'),
       spell('garasukeesu9', 'audio'), spell('onseigaido9', 'pic'), spell('chokugo_k', 'audio'),
@@ -25697,7 +25700,7 @@ function chapter949(n: number, base: string[]): Card[] {
   return [
     practise(about('r_tetsuzuki11', 'read', 'How did the wedding plans go?', 'Smoothly', ['Badly', 'They stopped'])), about('r_tetsuzuki11', 'read', 'How did they save?', 'Little by little', ['All at once', 'They did not save']),
     about('r_tetsuzuki11', 'hear', 'Who saved?', 'The two of them', ['Kenji', 'Ms Fujita']),
-    dialogue('At the ward office.', [['Ms Ono', 'f', 's_tontonbyoushi_kimaru'], ['Mr Mori', 'm', 's_chobichobi_tameru'], ['Ms Ono', 'f', 's_tontonbyoushi_susumu'], ['Mr Mori', 'm', 's_chobichobi_susumeru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J700, 1)[0]), recallLetter(pick(J700, 1)[0]), writeKana(pick(J700, 1)[0], 'free'),
       spell('kuyakusho9', 'audio'), spell('konintodoke9', 'pic'), spell('touhon_k', 'audio'),
@@ -25719,7 +25722,7 @@ function chapter950(n: number, base: string[]): Card[] {
   return [
     practise(about('r_taifuu11', 'read', 'What creaked?', 'The shed', ['The car', 'The bed'])), about('r_taifuu11', 'read', 'What had happened by morning?', 'It was crushed flat', ['It had moved', 'Nothing']),
     about('r_taifuu11', 'hear', 'When was it crushed?', 'By morning', ['At lunch', 'Last year']),
-    dialogue('After the typhoon.', [['Yuta', 'm', 's_giigii_oto'], ['Kenji', 'm', 's_gushatto_tsubureru'], ['Yuta', 'm', 's_giigii_yureru'], ['Kenji', 'm', 's_gushatto_naru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J701, 1)[0]), recallLetter(pick(J701, 1)[0]), writeKana(pick(J701, 1)[0], 'free'),
       spell('amado', 'audio'), spell('burushiito', 'pic'), spell('tsubureru_k', 'audio'),
@@ -25741,7 +25744,7 @@ function chapter951(n: number): Card[] {
     meaningOf(pick(WASAWASA, 1)[0], WASAWASA, 'g:wasawasa'), meaningOf(pick(TONTONBYOUSHI, 1)[0], TONTONBYOUSHI, 'g:tontonbyoushi'), meaningOf(pick(GIIGII, 1)[0], GIIGII, 'g:giigii'), meaningOf(pick(GUSHATTO, 1)[0], GUSHATTO, 'g:gushatto'),
   ];
   if (n === 2) return [
-    dialogue('A September evening at home.', [['Yuta', 'm', 's_wasawasa_kodomo'], ['Mika', 'f', 's_tontonbyoushi_iku'], ['Kenji', 'm', 's_giigii_naru'], ['Yuta', 'm', 's_chobichobi_taberu']]),
+    HEAR,
     practise(buildLine('s_chirori_miru', CHIRORI, 'g:chirori')), buildLine('s_chobichobi_tameru', CHOBICHOBI, 'g:chobichobi'), buildLine('s_gushatto_tsubureru', GUSHATTO, 'g:gushatto'),
     sayIt({ id: 's_wasawasa_suru', cue: 'Before a party, say everyone bustles about.', scene: 'talk', text: true, item: 'g:wasawasa' }),
     sayIt({ id: 's_chirori_tokei', cue: 'In a long meeting, say you took a quick glance at the clock.', scene: 'talk', text: true, item: 'g:chirori' }),
@@ -25777,7 +25780,7 @@ function chapter952(n: number, base: string[]): Card[] {
   return [
     practise(about('r_undoukai11', 'read', 'What did the boy do?', 'He fell flat', ['He won', 'He sang'])), about('r_undoukai11', 'read', 'How did Yuta feel?', 'He shook with frustration', ['He laughed', 'He slept']),
     about('r_undoukai11', 'hear', 'Who shook?', 'Yuta', ['Kenji', 'The teacher']),
-    dialogue('At the sports ground.', [['Mika', 'f', 's_batan_korobu'], ['Yuta', 'm', 's_wanawana_kuyashii'], ['Mika', 'f', 's_batan_taoreru'], ['Yuta', 'm', 's_wanawana_te']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J702, 1)[0]), recallLetter(pick(J702, 1)[0]), writeKana(pick(J702, 1)[0], 'free'),
       spell('baton', 'audio'), spell('tsunahiki', 'pic'), spell('kinkou_k', 'audio'),
@@ -25799,7 +25802,7 @@ function chapter953(n: number, base: string[]): Card[] {
   return [
     practise(about('r_ishiitegami11', 'read', 'How were Mr Ishii’s hands?', 'Trembling a little', ['Steady', 'Cold'])), about('r_ishiitegami11', 'read', 'What was stuck on the page?', 'A photo', ['A stamp', 'A leaf']),
     about('r_ishiitegami11', 'hear', 'Whose hands trembled?', 'Mr Ishii’s', ['Kenji’s', 'Yuta’s']),
-    dialogue('On Mr Ishii’s bench.', [['Kenji', 'm', 's_pettari_haru'], ['Mr Ishii', 'm', 's_furufuru_te'], ['Kenji', 'm', 's_pettari_kuttsuku'], ['Mr Ishii', 'm', 's_furufuru_furueru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J703, 1)[0]), recallLetter(pick(J703, 1)[0]), writeKana(pick(J703, 1)[0], 'free'),
       spell('shirokuroshashin9', 'audio'), spell('mushimegane', 'pic'), spell('fuhou_k', 'audio'),
@@ -25821,7 +25824,7 @@ function chapter954(n: number, base: string[]): Card[] {
   return [
     practise(about('r_chiimu11', 'read', 'How does Mr Mori fix things?', 'Exactly', ['Roughly', 'Never'])), about('r_chiimu11', 'read', 'How does Kenji want to work?', 'Without strain', ['Very fast', 'Alone']),
     about('r_chiimu11', 'hear', 'Who wants to work freely?', 'Kenji', ['Mr Mori', 'Ms Fujita']),
-    dialogue('At the whiteboard.', [['Mr Mori', 'm', 's_kicchiritto_kimeru'], ['Kenji', 'm', 's_nobiyaka_hataraku'], ['Mr Mori', 'm', 's_kicchiritto_mamoru'], ['Ms Ono', 'f', 's_nobiyaka_koe']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J704, 1)[0]), recallLetter(pick(J704, 1)[0]), writeKana(pick(J704, 1)[0], 'free'),
       spell('howaitoboodo', 'audio'), spell('apuri9', 'pic'), spell('saihai_k', 'audio'),
@@ -25843,7 +25846,7 @@ function chapter955(n: number): Card[] {
     meaningOf(pick(BATAN, 1)[0], BATAN, 'g:batan'), meaningOf(pick(FURUFURU, 1)[0], FURUFURU, 'g:furufuru'), meaningOf(pick(KICCHIRITTO, 1)[0], KICCHIRITTO, 'g:kicchiritto'), meaningOf(pick(NOBIYAKA, 1)[0], NOBIYAKA, 'g:nobiyaka'),
   ];
   if (n === 2) return [
-    dialogue('An October evening at home.', [['Yuta', 'm', 's_batan_doa'], ['Mika', 'f', 's_kicchiritto_tatamu'], ['Kenji', 'm', 's_nobiyaka_hataraku'], ['Yuta', 'm', 's_pettari_kami']]),
+    HEAR,
     practise(buildLine('s_wanawana_kuyashii', WANAWANA, 'g:wanawana')), buildLine('s_pettari_haru', PETTARI, 'g:pettari'), buildLine('s_furufuru_te', FURUFURU, 'g:furufuru'),
     sayIt({ id: 's_batan_korobu', cue: 'About a child in the park, say he tripped and fell flat.', scene: 'talk', text: true, item: 'g:batan' }),
     sayIt({ id: 's_wanawana_te', cue: 'Before a big speech, say your hands are shaking.', scene: 'talk', text: true, item: 'g:wanawana' }),
@@ -25879,7 +25882,7 @@ function chapter956(n: number, base: string[]): Card[] {
   return [
     practise(about('r_rakan11', 'read', 'How was the temple?', 'Hushed', ['Noisy', 'Closed'])), about('r_rakan11', 'read', 'How did the stone monk laugh?', 'With his whole face crinkled', ['Quietly', 'He did not laugh']),
     about('r_rakan11', 'hear', 'Who was laughing?', 'A stone monk', ['Yuta', 'Fumi']),
-    dialogue('At the old temple.', [['Yuta', 'm', 's_shinto_tera'], ['Mika', 'f', 's_kushakusha_warau'], ['Yuta', 'm', 's_shinto_shizumaru'], ['Mika', 'f', 's_kushakusha_kao']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J705, 1)[0]), recallLetter(pick(J705, 1)[0]), writeKana(pick(J705, 1)[0], 'free'),
       spell('ishidan', 'audio'), spell('sekizou', 'pic'), spell('rakan_k', 'audio'),
@@ -25901,7 +25904,7 @@ function chapter957(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kaji11', 'read', 'What rang with hammering?', 'The anvil', ['A bell', 'A phone'])), about('r_kaji11', 'read', 'What hissed in the water?', 'The chisel', ['A fish', 'A kettle']),
     about('r_kaji11', 'hear', 'Where did the chisel hiss?', 'In the water', ['In the fire', 'In a box']),
-    dialogue('In the forge.', [['Yuta', 'm', 's_tonkantonkan_oto'], ['Kenji', 'm', 's_juutto_mizu'], ['Yuta', 'm', 's_tonkantonkan_tataku'], ['Kenji', 'm', 's_juutto_naru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J706, 1)[0]), recallLetter(pick(J706, 1)[0]), writeKana(pick(J706, 1)[0], 'free'),
       spell('kanadoko9', 'audio'), spell('nomi9', 'pic'), spell('kaji_k', 'audio'),
@@ -25923,7 +25926,7 @@ function chapter958(n: number, base: string[]): Card[] {
   return [
     practise(about('r_omimai11', 'read', 'How did Mr Mori go in?', 'Timidly', ['Boldly', 'Running'])), about('r_omimai11', 'read', 'How did the department head look?', 'Thin and frail', ['Strong', 'Angry']),
     about('r_omimai11', 'hear', 'Who went in timidly?', 'Mr Mori', ['Kenji', 'Ms Ono']),
-    dialogue('At the hospital.', [['Ms Fujita', 'f', 's_ojioji_suru'], ['Mr Mori', 'm', 's_hyorohyoro_yaseru'], ['Ms Fujita', 'f', 's_ojioji_hairu'], ['Mr Mori', 'm', 's_hyorohyoro_aruku']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J707, 1)[0]), recallLetter(pick(J707, 1)[0]), writeKana(pick(J707, 1)[0], 'free'),
       spell('kyuukyuusha9', 'audio'), spell('kudamonokago9', 'pic'), spell('tamawaru_k', 'audio'),
@@ -25945,7 +25948,7 @@ function chapter959(n: number): Card[] {
     meaningOf(pick(SHINTO, 1)[0], SHINTO, 'g:shinto'), meaningOf(pick(TONKANTONKAN, 1)[0], TONKANTONKAN, 'g:tonkantonkan'), meaningOf(pick(OJIOJI, 1)[0], OJIOJI, 'g:ojioji'), meaningOf(pick(HYOROHYORO, 1)[0], HYOROHYORO, 'g:hyorohyoro'),
   ];
   if (n === 2) return [
-    dialogue('A November evening at home.', [['Yuta', 'm', 's_tonkantonkan_tsukuru'], ['Mika', 'f', 's_juutto_yaku'], ['Kenji', 'm', 's_kushakusha_shatsu'], ['Mika', 'f', 's_shinto_suru']]),
+    HEAR,
     practise(buildLine('s_kushakusha_warau', KUSHAKUSHA, 'g:kushakusha')), buildLine('s_juutto_naru', JUUTTO, 'g:juutto'), buildLine('s_hyorohyoro_ki', HYOROHYORO, 'g:hyorohyoro'),
     sayIt({ id: 's_shinto_tera', cue: 'Early in the morning at a temple, say it is hushed.', scene: 'talk', text: true, item: 'g:shinto' }),
     sayIt({ id: 's_tonkantonkan_daiku', cue: 'About the building site next door, say the carpenter hammers away.', scene: 'talk', text: true, item: 'g:tonkantonkan' }),
@@ -25981,7 +25984,7 @@ function chapter960(n: number, base: string[]): Card[] {
   return [
     practise(about('r_yatai11', 'read', 'How did they eat the ramen?', 'Puffing at the heat', ['Cold', 'Slowly with a fork'])), about('r_yatai11', 'read', 'What did they blow on?', 'Their spoons', ['Their hands', 'The lantern']),
     about('r_yatai11', 'hear', 'Who ate the ramen?', 'The two of them', ['Kenji', 'Yuta']),
-    dialogue('At the ramen stall.', [['Ms Ono', 'f', 's_hafuhafu_ramen'], ['Mr Mori', 'm', 's_fuufuu_samasu'], ['Ms Ono', 'f', 's_hafuhafu_atsui'], ['Mr Mori', 'm', 's_fuufuu_fuku']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J708, 1)[0]), recallLetter(pick(J708, 1)[0]), writeKana(pick(J708, 1)[0], 'free'),
       spell('yatai', 'audio'), spell('renge', 'pic'), spell('kenyaku_k', 'audio'),
@@ -26003,7 +26006,7 @@ function chapter961(n: number, base: string[]): Card[] {
   return [
     practise(about('r_haiku11', 'read', 'What drifted down?', 'A leaf', ['Snow', 'A bird'])), about('r_haiku11', 'read', 'How did Yuta feel?', 'Suddenly struck', ['Sleepy', 'Angry']),
     about('r_haiku11', 'hear', 'Who was struck by an idea?', 'Yuta', ['Mika', 'Mr Ishii']),
-    dialogue('Under the persimmon tree.', [['Yuta', 'm', 's_haratto_ha'], ['Mika', 'f', 's_hatto_kizuku'], ['Yuta', 'm', 's_haratto_ochiru'], ['Mika', 'f', 's_hatto_suru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J709, 1)[0]), recallLetter(pick(J709, 1)[0]), writeKana(pick(J709, 1)[0], 'free'),
       spell('ochiba', 'audio'), spell('kigo9', 'pic'), spell('goi_k', 'audio'),
@@ -26025,7 +26028,7 @@ function chapter962(n: number, base: string[]): Card[] {
   return [
     practise(about('r_suroopu11', 'read', 'What was the ramp like?', 'Slippery', ['Dry', 'Rough'])), about('r_suroopu11', 'read', 'Who had an idea?', 'Ms Ono', ['Mr Mori', 'Kenji']),
     about('r_suroopu11', 'hear', 'How did the idea come?', 'It popped into her head', ['After a week', 'From a book']),
-    dialogue('At the library.', [['Mr Mori', 'm', 's_tsururi_suberu'], ['Ms Ono', 'f', 's_pikonto_hirameku'], ['Mr Mori', 'm', 's_tsururi_michi'], ['Ms Ono', 'f', 's_pikonto_aidia']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J710, 1)[0]), recallLetter(pick(J710, 1)[0]), writeKana(pick(J710, 1)[0], 'free'),
       spell('suroopu9', 'audio'), spell('kurumaisu9', 'pic'), spell('koubai_k', 'audio'),
@@ -26047,7 +26050,7 @@ function chapter963(n: number): Card[] {
     meaningOf(pick(HAFUHAFU, 1)[0], HAFUHAFU, 'g:hafuhafu'), meaningOf(pick(HARATTO, 1)[0], HARATTO, 'g:haratto'), meaningOf(pick(TSURURI, 1)[0], TSURURI, 'g:tsururi'), meaningOf(pick(PIKONTO, 1)[0], PIKONTO, 'g:pikonto'),
   ];
   if (n === 2) return [
-    dialogue('A December evening at home.', [['Kenji', 'm', 's_hafuhafu_iu'], ['Mika', 'f', 's_fuufuu_supu'], ['Yuta', 'm', 's_hatto_omoidasu'], ['Mika', 'f', 's_tsururi_taberu']]),
+    HEAR,
     practise(buildLine('s_fuufuu_fuku', FUUFUU, 'g:fuufuu')), buildLine('s_hatto_kizuku', HATTO, 'g:hatto'), buildLine('s_pikonto_hirameku', PIKONTO, 'g:pikonto'),
     sayIt({ id: 's_hafuhafu_ramen', cue: 'At a ramen stall in winter, say you are puffing over hot ramen.', scene: 'talk', text: true, item: 'g:hafuhafu' }),
     sayIt({ id: 's_haratto_ochiru', cue: 'In the park in December, say the last leaf fell lightly.', scene: 'talk', text: true, item: 'g:haratto' }),
@@ -26083,7 +26086,7 @@ function chapter964(n: number, base: string[]): Card[] {
   return [
     practise(about('r_sanga12', 'read', 'How did the flags move?', 'They fluttered softly', ['They fell down', 'They tore'])), about('r_sanga12', 'read', 'What stung with cold?', 'Yuta’s ears', ['Yuta’s feet', 'Mika’s hands']),
     about('r_sanga12', 'hear', 'Whose ears stung?', 'Yuta’s', ['Kenji’s', 'The old man’s']),
-    dialogue('In the palace crowd.', [['Mika', 'f', 's_fuwari_yuki'], ['Yuta', 'm', 's_chirichiri_mimi'], ['Mika', 'f', 's_fuwari_hata'], ['Yuta', 'm', 's_chirichiri_hada']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J711, 1)[0]), recallLetter(pick(J711, 1)[0]), writeKana(pick(J711, 1)[0], 'free'),
       spell('hata12', 'audio'), spell('mimiate', 'pic'), spell('ekken_k', 'audio'),
@@ -26105,7 +26108,7 @@ function chapter965(n: number, base: string[]): Card[] {
   return [
     practise(about('r_kujira12', 'read', 'What creaked?', 'The floor', ['The door', 'The whale'])), about('r_kujira12', 'read', 'What was squashed flat?', 'Haru’s hat', ['Haru’s toy', 'Aya’s bag']),
     about('r_kujira12', 'hear', 'Whose hat was it?', 'Haru’s', ['Yuta’s', 'Aya’s']),
-    dialogue('In the museum.', [['Haru', 'm', 's_mishitto_yuka'], ['Aya', 'f', 's_petchanko_hana'], ['Yuta', 'm', 's_mishitto_kaidan'], ['Aya', 'f', 's_petchanko_boushi']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J712, 1)[0]), recallLetter(pick(J712, 1)[0]), writeKana(pick(J712, 1)[0], 'free'),
       spell('kujira12', 'audio'), spell('mushimegane', 'pic'), spell('gaikotsu_k', 'audio'),
@@ -26127,7 +26130,7 @@ function chapter966(n: number, base: string[]): Card[] {
   return [
     practise(about('r_bucho12', 'read', 'What did the head hand out?', 'Fans', ['Flowers', 'Sweets'])), about('r_bucho12', 'read', 'What did Ms Fujita spill?', 'Water', ['Tea', 'Coffee']),
     about('r_bucho12', 'hear', 'Who spilled the water?', 'Ms Fujita', ['Mr Mori', 'Ms Ono']),
-    dialogue('The head’s first day back.', [['Ms Fujita', 'f', 's_zabatto_koboreru'], ['Ms Ono', 'f', 's_hannari_iro'], ['Mr Mori', 'm', 's_zabatto_kakeru'], ['Ms Ono', 'f', 's_hannari_kimono']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J713, 1)[0]), recallLetter(pick(J713, 1)[0]), writeKana(pick(J713, 1)[0], 'free'),
       spell('hanataba', 'audio'), spell('sensu8', 'pic'), spell('iradatsu_k', 'audio'),
@@ -26149,7 +26152,7 @@ function chapter967(n: number): Card[] {
     meaningOf(pick(FUWARI, 1)[0], FUWARI, 'g:fuwari'), meaningOf(pick(MISHITTO, 1)[0], MISHITTO, 'g:mishitto'), meaningOf(pick(ZABATTO, 1)[0], ZABATTO, 'g:zabatto'), meaningOf(pick(HANNARI, 1)[0], HANNARI, 'g:hannari'),
   ];
   if (n === 2) return [
-    dialogue('A January evening at home.', [['Yuta', 'm', 's_chirichiri_mimi'], ['Mika', 'f', 's_fuwari_yuki'], ['Kenji', 'm', 's_zabatto_deru'], ['Mika', 'f', 's_petchanko_boushi']]),
+    HEAR,
     practise(buildLine('s_fuwari_hata', FUWARI, 'g:fuwari')), buildLine('s_petchanko_hana', PETCHANKO, 'g:petchanko'), buildLine('s_hannari_iro', HANNARI, 'g:hannari'),
     sayIt({ id: 's_chirichiri_hada', cue: 'Outside on a frosty morning, say your skin prickles with cold.', scene: 'talk', text: true, item: 'g:chirichiri' }),
     sayIt({ id: 's_mishitto_kaidan', cue: 'Coming home late in an old house, say the stairs creaked.', scene: 'talk', text: true, item: 'g:mishitto' }),
@@ -26185,7 +26188,7 @@ function chapter968(n: number, base: string[]): Card[] {
   return [
     practise(about('r_yuubin12', 'read', 'How did the postbox shut?', 'With a clunk', ['Quietly', 'It did not shut'])), about('r_yuubin12', 'read', 'What whizzed away?', 'A stamp', ['A hat', 'A letter']),
     about('r_yuubin12', 'hear', 'What shut with a clunk?', 'The postbox', ['The door', 'A window']),
-    dialogue('At the postal museum.', [['Yuta', 'm', 's_gatan_shimaru'], ['Kenji', 'm', 's_pyuu_fuku'], ['Yuta', 'm', 's_pyuu_tobu'], ['Kenji', 'm', 's_gatan_ochiru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J714, 1)[0]), recallLetter(pick(J714, 1)[0]), writeKana(pick(J714, 1)[0], 'free'),
       spell('posuto12', 'audio'), spell('kitte', 'pic'), spell('sozei_k', 'audio'),
@@ -26207,7 +26210,7 @@ function chapter969(n: number, base: string[]): Card[] {
   return [
     practise(about('r_ishii12', 'read', 'What was Mr Ishii’s hair like?', 'A mess', ['Neat', 'Short'])), about('r_ishii12', 'read', 'How did Kenji feel?', 'Moved to tears', ['Angry', 'Bored']),
     about('r_ishii12', 'hear', 'Who was moved?', 'Kenji', ['Yuta', 'Mika']),
-    dialogue('At Mr Ishii’s door.', [['Mr Ishii', 'm', 's_bosabosa_kami'], ['Kenji', 'm', 's_horotto_kuru'], ['Mr Ishii', 'm', 's_bosabosa_naru'], ['Kenji', 'm', 's_horotto_suru']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J715, 1)[0]), recallLetter(pick(J715, 1)[0]), writeKana(pick(J715, 1)[0], 'free'),
       spell('kushi12', 'audio'), spell('kuwa', 'pic'), spell('kifu_k', 'audio'),
@@ -26229,7 +26232,7 @@ function chapter970(n: number, base: string[]): Card[] {
   return [
     practise(about('r_uwasa12', 'read', 'How did the product sell?', 'Reasonably well', ['Very badly', 'Not at all'])), about('r_uwasa12', 'read', 'Who suddenly appeared?', 'Mr Mori', ['The lawyer', 'Kenji']),
     about('r_uwasa12', 'hear', 'How did Mr Mori appear?', 'Out of nowhere', ['Slowly', 'By phone']),
-    dialogue('In the office.', [['Ms Fujita', 'f', 's_sokosoko_ureru'], ['Ms Ono', 'f', 's_nutto_deru'], ['Ms Fujita', 'f', 's_sokosoko_dekiru'], ['Ms Ono', 'f', 's_nutto_kao']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J716, 1)[0]), recallLetter(pick(J716, 1)[0]), writeKana(pick(J716, 1)[0], 'free'),
       spell('gamen12', 'audio'), spell('keiyakusho', 'pic'), spell('boppatsu_k', 'audio'),
@@ -26251,7 +26254,7 @@ function chapter971(n: number): Card[] {
     meaningOf(pick(GATAN, 1)[0], GATAN, 'g:gatan'), meaningOf(pick(BOSABOSA, 1)[0], BOSABOSA, 'g:bosabosa'), meaningOf(pick(SOKOSOKO, 1)[0], SOKOSOKO, 'g:sokosoko'), meaningOf(pick(NUTTO, 1)[0], NUTTO, 'g:nutto'),
   ];
   if (n === 2) return [
-    dialogue('A February evening at home.', [['Kenji', 'm', 's_horotto_hanashi'], ['Mika', 'f', 's_bosabosa_atama'], ['Yuta', 'm', 's_pyuu_samui'], ['Mika', 'f', 's_sokosoko_umai']]),
+    HEAR,
     practise(buildLine('s_pyuu_fuku', PYUU, 'g:pyuu')), buildLine('s_horotto_suru', HOROTTO, 'g:horotto'), buildLine('s_nutto_deru', NUTTO, 'g:nutto'),
     sayIt({ id: 's_gatan_yureru', cue: 'On a bus over a bumpy road, say it jolted.', scene: 'talk', text: true, item: 'g:gatan' }),
     sayIt({ id: 's_bosabosa_kami', cue: 'Getting out of bed late, say your hair is a mess.', scene: 'talk', text: true, item: 'g:bosabosa' }),
@@ -26287,7 +26290,7 @@ function chapter972(n: number, base: string[]): Card[] {
   return [
     practise(about('r_saiban12', 'read', 'What beeped?', 'The machine', ['A phone', 'A clock'])), about('r_saiban12', 'read', 'What did Yuta try to do?', 'Snap a photo', ['Run away', 'Sit down']),
     about('r_saiban12', 'hear', 'Who tried to take a photo?', 'Yuta', ['The guard', 'The teacher']),
-    dialogue('At the courthouse.', [['Yuta', 'm', 's_pitto_kikai'], ['Sota', 'm', 's_pashatto_toru'], ['Yuta', 'm', 's_pitto_naru'], ['Sota', 'm', 's_pashatto_shashin']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J717, 1)[0]), recallLetter(pick(J717, 1)[0]), writeKana(pick(J717, 1)[0], 'free'),
       spell('saibansho12', 'audio'), spell('tenbin12', 'pic'), spell('baishin_k', 'audio'),
@@ -26309,7 +26312,7 @@ function chapter973(n: number, base: string[]): Card[] {
   return [
     practise(about('r_ishi12', 'read', 'How was the rain falling?', 'Plopping down', ['Hard and loud', 'It was snowing'])), about('r_ishi12', 'read', 'What popped out?', 'The stone', ['A tooth', 'A button']),
     about('r_ishi12', 'hear', 'What did the rain do?', 'It plopped into puddles', ['It stopped', 'It froze']),
-    dialogue('At the hospital.', [['Mika', 'f', 's_pochapocha_ame'], ['Kenji', 'm', 's_pokotto_deru'], ['Mika', 'f', 's_pochapocha_aruku'], ['Kenji', 'm', 's_pokotto_ana']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J718, 1)[0]), recallLetter(pick(J718, 1)[0]), writeKana(pick(J718, 1)[0], 'free'),
       spell('mizutamari12', 'audio'), spell('suitou', 'pic'), spell('hoten_k', 'audio'),
@@ -26331,7 +26334,7 @@ function chapter974(n: number, base: string[]): Card[] {
   return [
     practise(about('r_chichi12', 'read', 'How did her father move the piece?', 'Smoothly', ['Slowly', 'He dropped it'])), about('r_chichi12', 'read', 'What did he eat?', 'Oden', ['Ramen', 'Sushi']),
     about('r_chichi12', 'hear', 'Who ate the oden?', 'Her father', ['Mr Mori', 'Ms Ono']),
-    dialogue('At the shogi board.', [['Ms Ono', 'f', 's_susutto_ugoku'], ['Mr Mori', 'm', 's_hofuhofu_oden'], ['Ms Ono', 'f', 's_susutto_susumu'], ['Mr Mori', 'm', 's_hofuhofu_atsui']]),
+    HEAR,
     ...shuffle<Card>([
       recallSound(pick(J719, 1)[0]), recallLetter(pick(J719, 1)[0]), writeKana(pick(J719, 1)[0], 'free'),
       spell('shougiban', 'audio'), spell('oden12', 'pic'), spell('junshoku_k', 'audio'),
@@ -26353,7 +26356,7 @@ function chapter975(n: number): Card[] {
     meaningOf(pick(PITTO, 1)[0], PITTO, 'g:pitto'), meaningOf(pick(POCHAPOCHA, 1)[0], POCHAPOCHA, 'g:pochapocha'), meaningOf(pick(SUSUTTO, 1)[0], SUSUTTO, 'g:susutto'), meaningOf(pick(HOFUHOFU, 1)[0], HOFUHOFU, 'g:hofuhofu'),
   ];
   if (n === 2) return [
-    dialogue('A March evening at home.', [['Kenji', 'm', 's_pokotto_deru'], ['Mika', 'f', 's_pochapocha_ame'], ['Yuta', 'm', 's_pitto_kikai'], ['Mika', 'f', 's_hofuhofu_oden']]),
+    HEAR,
     practise(buildLine('s_pashatto_toru', PASHATTO, 'g:pashatto')), buildLine('s_pokotto_ana', POKOTTO, 'g:pokotto'), buildLine('s_susutto_susumu', SUSUTTO, 'g:susutto'),
     sayIt({ id: 's_pitto_osu', cue: 'At the microwave, say you press it with a beep.', scene: 'talk', text: true, item: 'g:pitto' }),
     sayIt({ id: 's_pochapocha_aruku', cue: 'In rain boots after a storm, say you splash along.', scene: 'talk', text: true, item: 'g:pochapocha' }),
@@ -26388,13 +26391,13 @@ function chapter976(n: number): Card[] {
     practise(q('r_speech12a', 'read', 'What was Mr Mori like a few years ago?', 'A quiet new hire', ['A loud boss', 'A student'])), q('r_speech12a', 'hear', 'Who was a quiet new hire?', 'Mr Mori', ['Kenji', 'Ms Ono']),
     practise(q('r_speech12b', 'read', 'Where is Mr Mori now?', 'At the heart of the team', ['At home', 'In another company'])), q('r_speech12b', 'hear', 'How does he work?', 'Earnestly', ['Lazily', 'Only on Mondays']),
     q('r_speech12c', 'read', 'Who knows Mr Mori’s good points best?', 'Ms Ono', ['Ms Fujita', 'Kenji']),
-    dialogue('After the speech.', [['Mika', 'f', 's_pashapasha_kamera'], ['Kenji', 'm', 's_nenne_shita'], ['Mika', 'f', 's_pashapasha_toru'], ['Kenji', 'm', 's_nenne_dakko']]),
+    HEAR,
     sayIt({ id: 's_pashapasha_toru', cue: 'At a friend’s wedding, say everyone is snapping photo after photo.', scene: 'talk', text: true, item: 'g:pashapasha' }),
   ];
   return [
     practise(q('r_kekkon12', 'read', 'What were the cameras doing?', 'Clicking away', ['Nothing', 'Falling over'])), q('r_kekkon12', 'read', 'What did Haru do?', 'He went to sleep', ['He cried', 'He danced']),
     q('r_kekkon12', 'hear', 'Who fell asleep?', 'Haru', ['Yuta', 'Kenji']),
-    dialogue('Under the cherry trees.', [['Aya', 'f', 's_nenne_suru'], ['Yuta', 'm', 's_pashapasha_kamera'], ['Aya', 'f', 's_nenne_dakko'], ['Yuta', 'm', 's_pashapasha_mizu']]),
+    HEAR,
     ...shuffle<Card>([
       spell('kinenshashin', 'audio'), spell('hizakake12', 'pic'),
       buildLine(pick(PASHAPASHA, 1)[0], PASHAPASHA, 'g:pashapasha'), meaningOf(pick(NENNE, 1)[0], NENNE, 'g:nenne'), buildLine(pick(NENNE, 1)[0], NENNE, 'g:nenne'),
@@ -26416,7 +26419,7 @@ function chapter977(n: number): Card[] {
     ...pick(FINAL, 4).map(([g, pool]) => meaningOf(pick(pool, 1)[0], pool, `g:${g}`)),
   ];
   if (n === 2) return [
-    dialogue('An April evening at home.', [['Yuta', 'm', 's_pashapasha_kamera'], ['Mika', 'f', 's_nenne_shita'], ['Kenji', 'm', 's_hofuhofu_oden'], ['Mika', 'f', 's_hannari_kimono']]),
+    HEAR,
     ...pick(FINAL, 3).map(([g, pool], i) => (i ? buildLine(pick(pool, 1)[0], pool, `g:${g}`) : practise(buildLine(pick(pool, 1)[0], pool, `g:${g}`)))),
     sayIt({ id: 's_pashapasha_toru', cue: 'About the wedding, say everyone snapped photo after photo.', scene: 'talk', text: true, item: 'g:pashapasha' }),
     sayIt({ id: 's_nenne_dakko', cue: 'About Haru at the party, say he was asleep in his mother’s arms.', scene: 'talk', text: true, item: 'g:nenne' }),

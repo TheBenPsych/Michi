@@ -21,6 +21,8 @@ export interface Card {
   drill?: string;
   /** A listening card's dialogue lines, so the course can add a listen-and-answer card after it. */
   dlg?: [string, 'f' | 'm', string][];
+  /** Marks where a chapter conversation is to be listened to (drills.ts, HEAR). */
+  hear?: boolean;
   build(run: Run, body: HTMLElement): void;
 }
 export type Tag = 'listen' | 'read' | 'speak';

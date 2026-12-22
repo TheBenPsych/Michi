@@ -1,7 +1,7 @@
 /** Every kind of lesson card. Each one asks the learner to do something: hear, say, write, spell or choose. */
 import { h, jp, ic, moreBtn, bigWord } from './ui';
 import { Card, Run, fb, Tag } from './engine';
-import { ill, av, SPEAKER } from './art';
+import { ill, av } from './art';
 import { sayLine, sayKana, sfx } from './audio';
 import { L, Scene, phrase, word, PHRASES, WORDS, STEPS, where, grammar } from './data/content';
 import { ALL, MARKED, COMBOS, KALL, KANJI, kanaOf, isKata, isKanji, soundAlike } from './data/kana';
@@ -204,7 +204,7 @@ export const meetWord = (id: string, n?: [number, number]): Card => ({
 });
 /** Practice, not a test: hear a word or read it, then pick its picture. Misses come back, but nothing is recorded. */
 export const pickPic = (id: string, pool: string[], by: 'hear' | 'read', graded = false): Card => {
-  const others = pick(pool.filter((x) => x !== id && L[x].en !== L[id].en), 2), pics = [id, ...others].every((x) => word(x)?.scene);
+  const others = pick(pool.filter((x, i) => x !== id && L[x].en !== L[id].en && pool.findIndex((y) => L[y].en === L[x].en) === i), 2), pics = [id, ...others].every((x) => word(x)?.scene);
   // Picture choices when every word has a picture; otherwise the meanings, as text.
   const opts: Opt[] = pics ? [{ scene: word(id).scene, small: L[id].en, ok: true }, ...others.map((x) => ({ scene: word(x).scene, small: L[x].en }))]
     : [{ label: L[id].en, ok: true }, ...others.map((x) => ({ label: L[x].en }))];
@@ -288,6 +288,8 @@ export const typeSound = (kana: string, o: { item?: string; skip?: (run: Run) =>
   },
 });
 
+/** Which voice and face a speaker gets: the women of the story, everyone else the man's voice. */
+export const sexOf = (who: string): 'f' | 'm' => (/^(Aya|Mika|Mother|Lin|Fumi|Yōko|Haruka|Interviewer|Neighbour|Friend)/.test(who) ? 'f' : 'm');
 export interface SaySpec { id: string; cue: string; scene?: Scene; text?: boolean; partner?: { id: string; who: string }; item?: string }
 /** Say a phrase or word aloud. The phone shows what it heard; it never blocks, and the learner can overrule it. */
 export const sayIt = (s: SaySpec): Card => ({
@@ -299,8 +301,9 @@ export const sayIt = (s: SaySpec): Card => ({
     body.append(h('p', { class: 'p' }, s.cue));
     if (s.scene) body.append(ill(s.scene));
     if (s.partner) {
-      body.append(h('div', { class: 'dl' }, av('m'), h('div', null, h('div', { class: 'who' }, `${s.partner.who} · ${SPEAKER.m}`), h('div', { class: 'ja' }, rl(s.partner.id))), playBtn(() => sayLine(s.partner!.id, 'm'), '▶', 'sm')));
-      sayLine(s.partner.id, 'm');
+      const v = sexOf(s.partner.who);
+      body.append(h('div', { class: 'dl' }, av(v), h('div', null, h('div', { class: 'who' }, s.partner.who), h('div', { class: 'ja' }, rl(s.partner.id))), playBtn(() => sayLine(s.partner!.id, v), '▶', 'sm')));
+      sayLine(s.partner.id, v);
     }
     if (s.text) body.append(rl(s.id), h('p', { class: 'hint c' }, L[s.id].en));
     else body.append(hintSlot, h('button', { class: 'link c', onclick: () => { hintSlot.replaceChildren(rl(s.id), h('p', { class: 'hint c' }, L[s.id].en)); } }, 'Hint'));
@@ -336,6 +339,8 @@ export const sayIt = (s: SaySpec): Card => ({
 
 /* ---------- questions built from what the learner knows ---------- */
 const kanaDistractors = (k: string, n = 2): string[] => {
+  // きゃ against きゅ and きょ: the same letter with the other small ones, never a plain vowel that gives the answer away.
+  if ([...k].length === 2 && /[ゃゅょャュョ]$/.test(k)) return pick((isKata(k[0]) ? ['ャ', 'ュ', 'ョ'] : ['ゃ', 'ゅ', 'ょ']).filter((y) => y !== k[1]).map((y) => k[0] + y), n);
   const kind = (x: string) => (isKanji(x) ? 2 : isKata(x) ? 1 : 0), kt = kind(k), mine = S.kana.filter((x) => kind(x) === kt && x !== 'ー' && [...x].length === [...k].length);
   const like = kanaOf(k).like, r = kanaOf(k).r, pool = (mine.length >= 3 ? mine : [ALL, KALL, KANJI][kt].slice(0, 5).map((x) => x.k)).filter((x) => x !== k && x !== like && kanaOf(x)?.r !== r && !(kt === 2 && kanaOf(x)?.line === kanaOf(k).line));
   const out = like && (knows(like) || mine.length < 3) ? [like] : [];
