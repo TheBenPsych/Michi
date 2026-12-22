@@ -7,11 +7,12 @@ import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
-        // Our own small plugins: app updates (UpdaterPlugin.java) and text shared into Shirube (ShareInPlugin.java), camera reader (OcrPlugin.java), playing with the screen off (PlayingPlugin.java).
+        // Our own small plugins: app updates (UpdaterPlugin.java) and text shared into Shirube (ShareInPlugin.java), camera reader (OcrPlugin.java), playing with the screen off (PlayingPlugin.java), the voice downloads (VoicesPlugin.java).
         registerPlugin(UpdaterPlugin.class);
         registerPlugin(ShareInPlugin.class);
         registerPlugin(OcrPlugin.class);
         registerPlugin(PlayingPlugin.class);
+        registerPlugin(VoicesPlugin.class);
         super.onCreate(savedInstanceState);
         keepShared(getIntent());
     }

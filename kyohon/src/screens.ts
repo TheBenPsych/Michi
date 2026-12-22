@@ -19,6 +19,7 @@ import { fb } from './engine';
 import { DEVICE, desktop, wide, keys } from './desk';
 import { saveProgress, openProgress } from './transfer';
 import { updateRows } from './update';
+import { voicesCard, packaged } from './voices';
 import { shelf } from './shelf';
 import { LIGHT_PALS, DARK_PALS } from './themes';
 import { practiceHub, newTools, chapterPractice } from './gym';
@@ -164,7 +165,7 @@ export function home() {
           h('div', { class: 'prog' }, h('i', { style: { width: `${(100 * Math.min(S.step, STEPS.length)) / STEPS.length}%` } })),
           h('div', { class: 'stats' }, tile(S.kana.length, 'letters'), tile(wordsKnown.length, 'words'), tile(phrasesKnown.length, 'phrases'), tile(grammarKnown, 'grammar')))),
       h('div', { class: 'dcol c3' },
-        lettersCard(),
+        voicesCard(), lettersCard(),
         wordsKnown.length || phrasesKnown.length ? h('div', { class: 'card dsk', style: { gap: '8px' } },
           h('span', { class: 'hh' }, h('b', null, 'Words you know'), h('button', { class: 'link', onclick: wordList }, 'See all')),
           h('div', { class: 'wl' }, ...[...wordsKnown].reverse().slice(0, 8).map((x) => h('button', { onclick: () => sayLine(x.id) },
@@ -704,6 +705,7 @@ function me() {
         h('span', { class: 'hint' }, 'Simple drops the paper shadows and grain: flatter, and a little lighter on older phones.'))),
     grp('Phone and computer', transferRow()),
     h('div', { class: 'grp' }, h('span', null, 'Updates'), updateRows()),
+    packaged ? h('div', { class: 'grp' }, h('span', null, 'Voices'), h('div', { class: 'list2' }, voicesCard(true))) : null,
     wide() ? grp('Keyboard',
       ...([['1 – 5', 'Today, Course, Practice, Shelf, Me'], ['1 – 9', 'Pick an answer'], ['Space', 'Play the sound'], ['Enter', 'Check, then next'], ['Esc', 'Leave the lesson'],
         ['N', 'Show or hide the notes beside a lesson'], ['Ctrl Z', 'Take back the last stroke'], ['Delete', 'Clear the writing square'], ['Arrows', 'Move around the kana chart']] as [string, string][])

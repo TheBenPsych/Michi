@@ -16,7 +16,40 @@ defaults:
     working-directory: kyohon
 
 jobs:
+  # The recorded voices (1.4 GB) are not in the app. This puts new and re-recorded lines in bundles on the release
+  # "shirube-voices" (only from main) and makes voices.json, the list of bundles the app ships with.
+  voices:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: shirube-voices-${{ github.ref }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Find new voices
+        run: |
+          mkdir -p old new
+          if gh release view shirube-voices > /dev/null 2>&1; then gh release download shirube-voices -p index.json -D old; fi
+          node scripts/voice-bundles.mjs old/index.json new
+
+      # The list goes up last, so a run that stops halfway is simply done again.
+      - name: Publish new voices
+        if: github.ref == 'refs/heads/main'
+        run: |
+          gh release view shirube-voices > /dev/null 2>&1 || gh release create shirube-voices --latest=false --title "Shirube voices" \
+            --notes "The recorded voices for Shirube. The app downloads these by itself, once. You do not need anything here: get the newest Shirube release instead."
+          for f in new/*.bin; do if [ -e "$f" ]; then gh release upload shirube-voices "$f" --clobber; fi; done
+          gh release upload shirube-voices new/index.json --clobber
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voices-list
+          path: kyohon/public/voices.json
+
   apk:
+    needs: voices
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -31,6 +64,11 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: voices-list
+          path: kyohon/public
 
       - name: Install, test and build the web app
         run: |
@@ -57,6 +95,7 @@ jobs:
           path: kyohon/Shirube.apk
 
   windows:
+    needs: voices
     runs-on: windows-latest
     defaults:
       run:
@@ -76,6 +115,11 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: kyohon/src-tauri
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: voices-list
+          path: kyohon/public
 
       - name: Build the web app
         run: |
@@ -115,6 +159,7 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
+          pattern: Shirube-*
           path: out
           merge-multiple: true
 
@@ -127,7 +172,7 @@ jobs:
             ${{ steps.new.outputs.text }}
 
             ## How to install
-            Shirube updates itself: it offers each new version when it opens, or tap Me > Check for updates.
+            Shirube updates itself: it offers each new version when it opens, or tap Me > Check for updates. The voices (about 1.4 GB) download inside the app, once; updates after that are small.
             Phone: install Shirube.apk on your Android phone. It installs next to Michi, updates over earlier Kyōhon and Shirube versions and keeps your progress.
             Windows: run Shirube-Setup.exe. If Windows shows "Windows protected your PC", click More info, then Run anyway. Updates install over the old version and keep your progress. If the old Kyōhon app is still installed, remove it in Windows Settings > Apps; your progress stays.
           files: |

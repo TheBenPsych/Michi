@@ -3,7 +3,8 @@
 // saving the progress file, and Japanese speech recognition through Windows.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-use tauri::Emitter;
+use std::sync::atomic::{AtomicBool, Ordering};
+use tauri::{Emitter, Manager};
 use tauri_plugin_dialog::DialogExt;
 
 /// Ask where to save the progress file, then write it. Returns false if the learner cancelled.
@@ -69,6 +70,93 @@ async fn install_update(app: tauri::AppHandle, url: String) -> Result<(), String
     std::process::Command::new(&path).args(["/P", "/R", "/UPDATE"]).spawn().map_err(|e| e.to_string())?;
     app.exit(0);
     Ok(())
+}
+
+/// Where the downloaded voices live: one file per line, and a "done" folder naming the finished bundles.
+fn voice_dir(app: &tauri::AppHandle) -> Result<std::path::PathBuf, String> {
+    let dir = app.path().app_local_data_dir().map_err(|e| e.to_string())?.join("voice");
+    std::fs::create_dir_all(dir.join("done")).map_err(|e| e.to_string())?;
+    Ok(dir)
+}
+
+fn plain_name(s: &str) -> bool {
+    !s.is_empty() && !s.starts_with('.') && s.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '-' | '.'))
+}
+
+/// The voice bundles already on this computer.
+#[tauri::command]
+async fn voices_done(app: tauri::AppHandle) -> Result<Vec<String>, String> {
+    let list = std::fs::read_dir(voice_dir(&app)?.join("done")).map_err(|e| e.to_string())?;
+    Ok(list.flatten().map(|f| f.file_name().to_string_lossy().into_owned()).collect())
+}
+
+/// One line's recordings, as raw bytes. Fails when the line has not been downloaded yet.
+#[tauri::command]
+async fn read_voice(app: tauri::AppHandle, id: String) -> Result<tauri::ipc::Response, String> {
+    if !plain_name(&id) {
+        return Err("Bad name".into());
+    }
+    let bytes = std::fs::read(voice_dir(&app)?.join(format!("{id}.pack"))).map_err(|e| e.to_string())?;
+    Ok(tauri::ipc::Response::new(bytes))
+}
+
+static STOP_VOICES: AtomicBool = AtomicBool::new(false);
+
+#[tauri::command]
+async fn stop_voices() {
+    STOP_VOICES.store(true, Ordering::Relaxed);
+}
+
+/// Download one voice bundle (scripts/voice-bundles.mjs) and unpack it into one file per line.
+/// Sends "voices-progress" events with the bytes done.
+#[tauri::command]
+async fn get_voices(app: tauri::AppHandle, url: String, name: String, size: u64) -> Result<(), String> {
+    if !url.starts_with("https://github.com/") || !plain_name(&name) {
+        return Err("Bad bundle".into());
+    }
+    let dir = voice_dir(&app)?;
+    STOP_VOICES.store(false, Ordering::Relaxed);
+    tauri::async_runtime::spawn_blocking(move || unpack_voices(&app, &url, &dir, &name, size)).await.map_err(|e| e.to_string())?
+}
+
+fn unpack_voices(app: &tauri::AppHandle, url: &str, dir: &std::path::Path, name: &str, size: u64) -> Result<(), String> {
+    use std::io::Read;
+    let res = ureq::get(url).call().map_err(|e| e.to_string())?;
+    let mut body = std::io::BufReader::with_capacity(256 * 1024, res.into_reader());
+    let mut take = |n: usize| -> Result<Vec<u8>, String> {
+        let mut b = vec![0u8; n];
+        body.read_exact(&mut b).map_err(|_| "The download stopped early".to_string())?;
+        Ok(b)
+    };
+    if take(4)? != b"SHV1" {
+        return Err("Not a voice bundle".into());
+    }
+    let (mut done, mut sent) = (4u64, 0u64);
+    while done < size {
+        if STOP_VOICES.load(Ordering::Relaxed) {
+            return Err("stopped".into());
+        }
+        let n = take(2)?;
+        let id = String::from_utf8(take(u16::from_be_bytes([n[0], n[1]]) as usize)?).map_err(|e| e.to_string())?;
+        let l = take(4)?;
+        let len = u32::from_be_bytes([l[0], l[1], l[2], l[3]]) as usize;
+        if !plain_name(&id) || len > 32 * 1024 * 1024 {
+            return Err("Broken voice bundle".into());
+        }
+        // Written beside and renamed, so a lesson never reads half a file.
+        let part = dir.join(format!("{id}.part"));
+        std::fs::write(&part, take(len)?).map_err(|e| e.to_string())?;
+        std::fs::rename(&part, dir.join(format!("{id}.pack"))).map_err(|e| e.to_string())?;
+        done += 6 + id.len() as u64 + len as u64;
+        if done - sent > 1024 * 1024 || done >= size {
+            sent = done;
+            let _ = app.emit("voices-progress", done);
+        }
+    }
+    if done != size {
+        return Err("Broken voice bundle".into());
+    }
+    std::fs::write(dir.join("done").join(name), b"").map_err(|e| e.to_string())
 }
 
 /// True when Windows has Japanese speech recognition installed.
@@ -154,9 +242,11 @@ mod speech {
 }
 
 fn main() {
+    // An installed update leaves its setup file behind.
+    let _ = std::fs::remove_file(std::env::temp_dir().join("Shirube-Update-Setup.exe"));
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
-        .invoke_handler(tauri::generate_handler![save_progress, save_text, can_listen, listen_ja, install_update])
+        .invoke_handler(tauri::generate_handler![save_progress, save_text, can_listen, listen_ja, install_update, voices_done, read_voice, get_voices, stop_voices])
         .run(tauri::generate_context!())
         .expect("error while running Kyohon");
 }

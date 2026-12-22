@@ -13,6 +13,7 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
@@ -73,7 +74,15 @@ public class UpdaterPlugin extends Plugin {
         }).start();
     }
 
-    private void download(String from, File to) throws Exception {
+    /** An installed update leaves its download behind: remove it the next time Shirube opens. */
+    @Override
+    public void load() {
+        File old = new File(new File(getContext().getCacheDir(), "update"), "Shirube.apk");
+        if (old.exists() && System.currentTimeMillis() - old.lastModified() > 60 * 60 * 1000L) old.delete();
+    }
+
+    /** Open a download, following GitHub's redirect to its file servers. */
+    static HttpURLConnection open(String from) throws IOException {
         HttpURLConnection con = null;
         URL url = new URL(from);
         // GitHub sends release downloads through a redirect to its file servers; follow up to 5.
@@ -86,15 +95,19 @@ public class UpdaterPlugin extends Plugin {
             if (code >= 300 && code < 400) {
                 String next = con.getHeaderField("Location");
                 con.disconnect();
-                if (next == null) throw new Exception("Bad redirect");
+                if (next == null) throw new IOException("Bad redirect");
                 url = new URL(url, next);
-                if (!"https".equals(url.getProtocol())) throw new Exception("Refused a download that is not https");
+                if (!"https".equals(url.getProtocol())) throw new IOException("Refused a download that is not https");
                 continue;
             }
-            if (code != 200) throw new Exception("Download answered " + code);
-            break;
+            if (code != 200) { con.disconnect(); throw new IOException("Download answered " + code); }
+            return con;
         }
-        if (con == null) throw new Exception("Download failed");
+        throw new IOException("Download failed");
+    }
+
+    private void download(String from, File to) throws Exception {
+        HttpURLConnection con = open(from);
         long total = con.getContentLengthLong(), done = 0, lastSent = 0;
         try (InputStream in = con.getInputStream(); OutputStream out = new FileOutputStream(to)) {
             byte[] buf = new byte[64 * 1024];
