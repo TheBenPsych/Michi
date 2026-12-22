@@ -50,6 +50,8 @@ jobs:
         with:
           name: Michi-apk
           path: Michi.apk
+          # The release keeps the lasting copy. GitHub otherwise keeps every copy for 90 days.
+          retention-days: 3
 
       # On main, publish a GitHub Release so the APK can be downloaded straight from the phone.
       - name: Publish release
