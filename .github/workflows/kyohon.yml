@@ -47,6 +47,8 @@ jobs:
         with:
           name: voices-list
           path: kyohon/public/voices.json
+          # Only the jobs below read this. GitHub otherwise keeps every copy for 90 days.
+          retention-days: 3
 
   apk:
     needs: voices
@@ -93,6 +95,8 @@ jobs:
         with:
           name: Shirube-apk
           path: kyohon/Shirube.apk
+          # The release keeps the lasting copy. GitHub otherwise keeps every copy for 90 days.
+          retention-days: 3
 
   windows:
     needs: voices
@@ -138,6 +142,8 @@ jobs:
         with:
           name: Shirube-windows
           path: kyohon/Shirube-Setup.exe
+          # The release keeps the lasting copy. GitHub otherwise keeps every copy for 90 days.
+          retention-days: 3
 
   # On main, publish a GitHub Release so the APK and the Windows installer can be downloaded.
   release:
