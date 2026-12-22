@@ -3,7 +3,7 @@ import { flashDeck, dueCards } from './flash';
 import { shiru } from './shiru';
 import { h, jp, ic, pct } from './ui';
 import { show, runSession, Stats, Card, nav, tagEl, Tag, help } from './engine';
-import { S, save, reset, learnKana, knows, dueItems, today, weak, grade, away, fadeSample, applyFadeCheck, fadingFirst, reviewIds, strength, needsRescue, markRescued, Size, Strength } from './store';
+import { S, save, reset, learnKana, knows, dueItems, today, weak, grade, away, fadeSample, applyFadeCheck, fadingFirst, reviewIds, strength, recall, needsRescue, markRescued, Size, Strength } from './store';
 import { planReminders, allowReminders, REMIND_TIMES } from './remind';
 import { STEPS, STEP_KANA, WORDS, L, PHRASES, storySoFar, STEP_ITEMS, phrase, CHAPTERS, where, grammar, LEVEL_END } from './data/content';
 import { shiruSvg } from './logo';
@@ -22,7 +22,8 @@ import { updateRows } from './update';
 import { shelf } from './shelf';
 import { LIGHT_PALS, DARK_PALS } from './themes';
 import { practiceHub, newTools, chapterPractice } from './gym';
-import { progressRows, testOut } from './progress';
+import { progressRows, testOut, paceLine } from './progress';
+import { levelCheck } from './placement';
 import { corrections } from './extras';
 
 const top = (title: string, back: () => void = home) => h('div', { class: 'top' }, h('button', { class: 'x', 'aria-label': 'Back', onclick: back }, ic('back', '')), h('h2', null, title), h('span', { class: 'sp' }));
@@ -64,7 +65,7 @@ export function welcome() {
     shiru('hello', 150, 'welshiru')),
   h('div', { class: 'ft' },
     h('button', { class: 'btn', onclick: () => { S.started = true; save(); startStep(); } }, 'Start with your first word'),
-    h('button', { class: 'link c', onclick: levelCheck }, 'I already know some Japanese'),
+    h('button', { class: 'link c', onclick: () => levelCheck(S.started ? home : welcome, home) }, 'I already know some Japanese'),
     h('p', { class: 'hint c' }, `No account. Everything stays on this ${DEVICE}.`)));
   nav.home = true;
 }
@@ -289,7 +290,7 @@ function contents(open: number, onPick: (i: number) => void): Node {
   const search = h('input', { class: 'csearch', type: 'search', placeholder: 'Find a chapter', 'aria-label': 'Find a chapter', value: courseQ, oninput: (e: Event) => { courseQ = (e.target as HTMLInputElement).value; fill(); } });
   return h('div', { class: 'grp chl' },
     h('div', { class: 'radio lv', role: 'group', 'aria-label': 'Level' }, ...LEVELS.map((l) => h('button', { 'aria-pressed': String(l === lvl), onclick: () => { courseLvl = l; courseQ = ''; onPick(-1); } }, l))),
-    search, list);
+    allDone() ? null : h('p', { class: 'hint' }, paceLine(lvl)), search, list);
 }
 /** The Course tab: the contents page on a phone, contents beside the open chapter on a wide screen. */
 function course() { if (wide()) return chapterCover(here().ch); courseList(); }
@@ -300,7 +301,9 @@ function courseList() {
 }
 function chapterCover(ch = here().ch) {
   const c = CHAPTERS[ch], first = where(STEPS.indexOf(c.steps[0])).first, cur = S.step - first, inThis = cur >= 0 && cur < c.steps.length;
-  const cta = inThis ? h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: startStep }, S.step === 0 && S.pos === 0 ? 'Start step 1' : `Continue step ${cur + 1}`),
+  const items = cur >= c.steps.length ? [...new Set(STEP_ITEMS.slice(first, first + c.steps.length).flat())].filter((id) => S.items[id] && canQuiz(id)).sort((a, b) => recall(S.items[a]) - recall(S.items[b])).slice(0, 20) : [];
+  const cta = items.length ? h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: () => review(items, `Chapter ${ch + 1} review`, () => chapterCover(ch)) }, 'Review this chapter'))
+    : inThis ? h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: startStep }, S.step === 0 && S.pos === 0 ? 'Start step 1' : `Continue step ${cur + 1}`),
     ch > 0 ? h('button', { class: 'link c', onclick: () => testOut(ch, () => chapterCover(ch), home) }, 'Already know this chapter? Test out') : null)
     : dev.on ? h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: () => { devJump(first, STEP_KANA[first - 1] ?? ''); startStep(); } }, 'Dev: jump here')) : null;
   show(h('div', { class: 'pg course' },
@@ -314,9 +317,11 @@ function chapterCover(ch = here().ch) {
       wide() ? cta : null,
       h('ol', { class: 'steps' }, ...c.steps.map((st, i) => {
         const state = i < cur ? 'done' : i === cur ? 'now' : 'next';
-        return h('li', { class: state }, h('span', { class: 'n' }, state === 'done' ? ic('check', '') : String(i + 1)),
-          h('span', { class: 't' }, h('b', null, st.title), h('small', null, st.sub)), h('span', { class: 'hint' }, state === 'done' ? 'Done' : `${st.mins} min`));
-      })))),
+        const row = [h('span', { class: 'n' }, state === 'done' ? ic('check', '') : String(i + 1)),
+          h('span', { class: 't' }, h('b', null, st.title), h('small', null, st.sub)), h('span', { class: 'hint' }, state === 'done' ? 'Open again' : `${st.mins} min`)];
+        return h('li', { class: state }, ...(state === 'done' ? [h('button', { class: 'again', 'aria-label': `Open step ${i + 1} again: ${st.title}`, onclick: () => replayStep(first + i) }, ...row)] : row));
+      })),
+      cur > 0 ? h('p', { class: 'hint' }, 'Tap a finished step to go through the lesson again. Your place in the course stays where it is.') : null)),
   wide() ? null : cta,
   tabs('course'));
   document.querySelector('.pg.course .c2 [aria-current]')?.scrollIntoView({ block: 'center' });
@@ -332,9 +337,21 @@ function startStep() {
   runSession({ cards: [...recap, ...stepCards(n, S.base)], start: S.pos, notes: () => notesFor(STEP_ITEMS[n], `Step ${where(n).i + 1} · ${STEPS[n].title}`), onPos: (i) => { S.pos = Math.max(0, i - recap.length); save(); }, onExit: quit, onDone: (stats) => {
     const fresh = [...STEP_KANA[n]].filter((k) => !S.base.includes(k)).length;
     learnKana([...STEP_KANA[n]]);
-    S.step = n + 1; S.pos = 0; S.caught = false; save(); sfx('done');
+    S.step = n + 1; S.pos = 0; S.caught = false; S.stepDays = [...S.stepDays, today()].slice(-200); save(); sfx('done');
     const w = where(n);
     if (w.i === w.count - 1) chapterResult(stats, w.ch); else stepDone(n, stats, fresh, Math.max(1, Math.round((Date.now() - t0) / 60000)));
+  } });
+}
+/** Go through a finished step again, taught from the start as it was the first time. The course position does not move. */
+function replayStep(n: number) {
+  const w = where(n), back = () => chapterCover(w.ch);
+  runSession({ cards: stepCards(n, [...(STEP_KANA[n - 1] ?? '')]), notes: () => notesFor(STEP_ITEMS[n], `Step ${w.i + 1} · ${STEPS[n].title}`), onExit: back, onDone: (stats) => {
+    const next = w.i + 1 < w.count && n + 1 < S.step; sfx('done');
+    show(h('div', { class: 'pg' }, h('div', { class: 'mid', style: { alignItems: 'center', textAlign: 'center' } },
+      h('div', { class: 'seal', 'aria-hidden': 'true' }, SEAL[w.i]),
+      h('p', { class: 'ey' }, `Step ${w.i + 1} of ${w.count} · done again`), h('h2', { class: 'lt' }, STEPS[n].title),
+      stats.asked ? h('p', { class: 'p muted' }, `${stats.right} of ${stats.asked} right first time.`) : null)),
+    h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: back }, `Back to chapter ${w.ch + 1}`), next ? h('button', { class: 'link c', onclick: () => replayStep(n + 1) }, `Step ${w.i + 2} again`) : null));
   } });
 }
 /** Two or three quick questions from the step before, so new work builds on what is still there. */
@@ -577,18 +594,6 @@ export function wordList() {
   if (any) fill();
 }
 
-/* ---------- level check ---------- */
-function levelCheck() {
-  const got: string[] = [];
-  const cards = ALL.map((k): Card => typeSound(k.k, { onResult: (ok) => { if (ok) got.push(k.k); }, skip: (run) => run.next() }));
-  runSession({ cards, onExit: () => (S.started ? home() : welcome()), onDone: () => {
-    learnKana(got); got.forEach((k) => grade(`k:${k}`, true)); S.started = true; save();
-    show(h('div', { class: 'pg' }, h('div', { class: 'mid' }, h('p', { class: 'ey' }, 'Level check finished'), h('h2', { class: 'lt' }, `You know ${got.length} of ${ALL.length} hiragana`),
-      h('p', { class: 'p muted' }, got.length ? 'The chapters will skip teaching those letters and keep the greetings, words and speaking. The letters stay in your warm-up so they do not fade.' : 'No problem. The chapters teach every letter from the start.'))),
-    h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: home }, 'Go to my course')));
-  } });
-}
-
 
 /* ---------- settings controls ---------- */
 function seg<T extends string | number | boolean>(cur: T, choices: [T, string][], set: (v: T) => void) {
@@ -704,7 +709,7 @@ function me() {
         ['N', 'Show or hide the notes beside a lesson'], ['Ctrl Z', 'Take back the last stroke'], ['Delete', 'Clear the writing square'], ['Arrows', 'Move around the kana chart']] as [string, string][])
         .map(([k, what]) => h('div', { class: 'li' }, h('span', null, what), h('kbd', null, k))))
       : null,
-    h('button', { class: 'link c', onclick: levelCheck }, 'Take the level check'),
+    h('button', { class: 'link c', onclick: () => levelCheck(S.started ? home : welcome, home) }, 'Take the level check'),
     wipe,
     h('p', { class: 'hint' }, `Your progress is kept on this ${DEVICE} only, until you save it to a file above. Stroke order data: KanjiVG, by Ulrich Apel (CC BY-SA 3.0). Voices: Nanami and Keita.`),
     dev.on ? devTools() : null,

@@ -213,6 +213,7 @@ button.card{all:unset;box-sizing:border-box;cursor:pointer;width:100%;background
 .story{background:var(--raise);border-radius:16px;padding:12px 14px;box-shadow:var(--sh);font-style:italic;color:var(--muted);font-size:.92rem}
 .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .steps li{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px}
+.steps li.done:has(.again){padding:0} .steps .again{flex:1;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;text-align:left;color:inherit;font:inherit;background:none;border:0}
 .steps li.now{background:var(--raise);box-shadow:var(--sh)}
 .steps .n{width:32px;height:32px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:.8rem;font-weight:700;background:var(--sunk);color:var(--muted)}
 .steps .done .n{background:var(--goodbg);color:var(--good)} .steps .now .n{background:var(--accent);color:var(--on-accent)}
@@ -529,7 +530,7 @@ kbd{font-family:var(--en);font-size:.72rem;font-weight:600;padding:1px 7px;borde
 .season.now{box-shadow:0 0 0 2px var(--accent),0 6px 16px var(--shadow)}
 .stitle{font-size:1.4rem;font-weight:700}
 .season .p{margin:6px 0}
-.rbar{display:flex;flex-direction:column;gap:4px}
+.rbar{display:flex;flex-direction:column;gap:4px} .rbar .prog{flex:none}
 .cando{gap:10px}
 .cando .tx{display:flex;flex-direction:column;gap:2px;flex:1}
 .chip[aria-pressed]{cursor:pointer;white-space:nowrap}
@@ -763,3 +764,4 @@ button.li.swrow{all:unset;box-sizing:border-box;cursor:pointer;display:flex;alig
   .wc small{padding-right:3.4rem}
   .lesson .pg>.ill:not(.sm){width:min(100%,50vh)}
 }
+.opts.done~.idk{display:none}
