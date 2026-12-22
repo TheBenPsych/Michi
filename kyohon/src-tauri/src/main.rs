@@ -159,6 +159,15 @@ fn unpack_voices(app: &tauri::AppHandle, url: &str, dir: &std::path::Path, name:
     std::fs::write(dir.join("done").join(name), b"").map_err(|e| e.to_string())
 }
 
+/// Open a website in the default browser.
+#[tauri::command]
+async fn open_link(url: String) -> Result<(), String> {
+    if !url.starts_with("https://") {
+        return Err("Only web pages can be opened".into());
+    }
+    std::process::Command::new("rundll32").args(["url.dll,FileProtocolHandler", &url]).spawn().map(|_| ()).map_err(|e| e.to_string())
+}
+
 /// True when Windows has Japanese speech recognition installed.
 #[tauri::command]
 async fn can_listen() -> bool {
@@ -246,7 +255,7 @@ fn main() {
     let _ = std::fs::remove_file(std::env::temp_dir().join("Shirube-Update-Setup.exe"));
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
-        .invoke_handler(tauri::generate_handler![save_progress, save_text, can_listen, listen_ja, install_update, voices_done, read_voice, get_voices, stop_voices])
+        .invoke_handler(tauri::generate_handler![save_progress, save_text, can_listen, listen_ja, install_update, voices_done, read_voice, get_voices, stop_voices, open_link])
         .run(tauri::generate_context!())
         .expect("error while running Kyohon");
 }

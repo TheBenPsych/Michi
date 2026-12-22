@@ -19,6 +19,7 @@ import { fb } from './engine';
 import { DEVICE, desktop, wide, keys } from './desk';
 import { saveProgress, openProgress } from './transfer';
 import { updateRows } from './update';
+import { syncRow } from './sync';
 import { voicesCard, packaged } from './voices';
 import { shelf } from './shelf';
 import { LIGHT_PALS, DARK_PALS } from './themes';
@@ -67,8 +68,17 @@ export function welcome() {
   h('div', { class: 'ft' },
     h('button', { class: 'btn', onclick: () => { S.started = true; save(); startStep(); } }, 'Start with your first word'),
     h('button', { class: 'link c', onclick: () => levelCheck(S.started ? home : welcome, home) }, 'I already know some Japanese'),
-    h('p', { class: 'hint c' }, `No account. Everything stays on this ${DEVICE}.`)));
+    h('button', { class: 'link c', onclick: moveIn }, 'I already use Shirube on another device'),
+    h('p', { class: 'hint c' }, `No account needed. Everything stays on this ${DEVICE} unless you turn on sync.`)));
   nav.home = true;
+}
+
+/** A new device for someone who has progress elsewhere: turn on sync, or open a progress file. */
+function moveIn() {
+  const go = () => (S.started ? home() : welcome());
+  show(h('div', { class: 'pg mepg' }, h('div', { class: 'top' }, h('button', { class: 'x', 'aria-label': 'Back', onclick: go }, ic('back', '')), h('h2', null, 'Bring your progress'), h('span', { class: 'sp' })),
+    h('div', { class: 'grp' }, h('div', { class: 'list2' }, syncRow(), transferRow()))),
+  h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: go }, 'Go to my course')));
 }
 
 /* ---------- today ---------- */
@@ -703,7 +713,7 @@ function me() {
       toggle('Pitch accent on words', s.pitch !== false, (v) => { s.pitch = v; }),
       h('div', { class: 'li', style: { flexDirection: 'column', alignItems: 'stretch', gap: '8px' } }, h('span', null, 'Pictures'), seg(s.simple, [[false, 'Paper-cut'], [true, 'Simple']], (v) => { s.simple = v; }),
         h('span', { class: 'hint' }, 'Simple drops the paper shadows and grain: flatter, and a little lighter on older phones.'))),
-    grp('Phone and computer', transferRow()),
+    grp('Phone and computer', syncRow(), transferRow()),
     h('div', { class: 'grp' }, h('span', null, 'Updates'), updateRows()),
     packaged ? h('div', { class: 'grp' }, h('span', null, 'Voices'), h('div', { class: 'list2' }, voicesCard(true))) : null,
     wide() ? grp('Keyboard',
@@ -713,7 +723,7 @@ function me() {
       : null,
     h('button', { class: 'link c', onclick: () => levelCheck(S.started ? home : welcome, home) }, 'Take the level check'),
     wipe,
-    h('p', { class: 'hint' }, `Your progress is kept on this ${DEVICE} only, until you save it to a file above. Stroke order data: KanjiVG, by Ulrich Apel (CC BY-SA 3.0). Voices: Nanami and Keita.`),
+    h('p', { class: 'hint' }, `Your progress is kept on this ${DEVICE}, and in your own GitHub account if sync is on. Stroke order data: KanjiVG, by Ulrich Apel (CC BY-SA 3.0). Voices: Nanami and Keita.`),
     dev.on ? devTools() : null,
     h('div', { class: 'grp' }, h('span', null, 'Sources'), h('div', { class: 'list2' }, h('p', { class: 'hint', style: { padding: '12px 16px' } },
       'The dictionary uses JMdict and KANJIDIC2, the property of the Electronic Dictionary Research and Development Group, used under their licence (Creative Commons Attribution-ShareAlike 4.0): edrdg.org. Stroke order from KanjiVG by Ulrich Apel (CC BY-SA 3.0). Voices recorded with Microsoft Edge neural voices Nanami and Keita.'))),

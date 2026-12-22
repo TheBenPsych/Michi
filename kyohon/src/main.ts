@@ -5,6 +5,7 @@ import { home, applySettings, onResize } from './screens';
 import { startKeys } from './desk';
 import { autoCheck } from './update';
 import { startVoices } from './voices';
+import { startSync } from './sync';
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { openText } from './shelf';
 import { installLookup } from './lookup';
@@ -31,3 +32,4 @@ App.addListener('resume', takeShared).catch(() => {});
 // Look for a new version a moment after opening, so it never slows the start.
 setTimeout(autoCheck, 1500);
 setTimeout(startVoices, 800);
+startSync(home);

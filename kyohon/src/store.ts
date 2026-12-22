@@ -66,6 +66,8 @@ export interface State {
   /** Minutes spent outside the app (Me > Beyond the app), by skill, and today's ticked plan items. */
   out: Record<'read' | 'listen' | 'talk' | 'write', number>;
   outDay: { day: number; done: string[] };
+  /** When progress was last started over or replaced from a file (0: never). Sync then takes that copy instead of merging. */
+  born: number;
   settings: Settings;
 }
 // Storage keys keep the old Kyōhon names so progress carries over to Shirube.
@@ -75,14 +77,14 @@ const flag = () => { try { return localStorage.getItem(DEVFLAG) === '1'; } catch
 export const dev = { on: flag() };
 /** The secret code that unlocks dev tools (typed on the Me page). */
 export const DEV_CODE = 'shirube-dev';
-const fresh = (): State => ({ started: false, step: 0, pos: 0, kana: [], base: [], items: {}, warmDay: 0, lastDay: 0, backDay: 0, hooks: {}, log: {}, saved: {}, texts: [], slips: {}, cando: {}, plan: null, pace: 1, stepDays: [], tools: [], me: {}, journal: {}, caught: false, reads: {}, gaps: [], fixes: [], out: { read: 0, listen: 0, talk: 0, write: 0 }, outDay: { day: 0, done: [] },
+export const fresh = (): State => ({ born: 0, started: false, step: 0, pos: 0, kana: [], base: [], items: {}, warmDay: 0, lastDay: 0, backDay: 0, hooks: {}, log: {}, saved: {}, texts: [], slips: {}, cando: {}, plan: null, pace: 1, stepDays: [], tools: [], me: {}, journal: {}, caught: false, reads: {}, gaps: [], fixes: [], out: { read: 0, listen: 0, talk: 0, write: 0 }, outDay: { day: 0, done: [] },
   settings: { theme: 'auto', lightPal: 'paper', darkPal: 'night', sfx: true, motion: true, speech: true, strict: false, paper: false, warm: 3, text: 0, rhythm: 'daily', size: 6, remind: -1, furi: 'new', simple: false } });
 export const DAY = 86400000;
 export const today = (now = Date.now()) => Math.floor((now - new Date(now).getTimezoneOffset() * 60000) / DAY);
 const GAPS = [1, 2, 4, 7, 14, 30];
 const boxOf = (s: number) => (s >= 21 ? 4 : s >= 7 ? 3 : s >= 3 ? 2 : s >= 1.5 ? 1 : 0);
 /** Fill in anything an older save is missing. */
-function normalise(s: State): State {
+export function normalise(s: State): State {
   const f = fresh();
   const st: State = { ...f, ...s, hooks: { ...s.hooks }, log: { ...s.log }, saved: { ...s.saved }, texts: [...(s.texts ?? [])], slips: { ...s.slips }, cando: { ...s.cando }, tools: [...(s.tools ?? [])], stepDays: [...(s.stepDays ?? [])], me: { ...s.me }, journal: { ...s.journal }, reads: { ...s.reads }, gaps: [...(s.gaps ?? [])], fixes: [...(s.fixes ?? [])], out: { ...f.out, ...s.out }, outDay: { ...f.outDay, ...s.outDay }, settings: { ...f.settings, ...s.settings } };
   // Items saved by the old fixed ladder get a strength that matches their step on it.
@@ -95,7 +97,9 @@ function load(): State {
   return fresh();
 }
 export const S: State = load();
-export const save = () => { try { localStorage.setItem(dev.on ? DEVKEY : KEY, JSON.stringify(S)); } catch { /* storage full or blocked */ } };
+/** Called after every save (sync.ts sends the change on a little later). */
+export const saved: { hook: () => void } = { hook: () => {} };
+export const save = () => { saved.hook(); try { localStorage.setItem(dev.on ? DEVKEY : KEY, JSON.stringify(S)); } catch { /* storage full or blocked */ } };
 /** Turn dev tools on: start a sandbox that is a copy of the real progress. */
 export function devOn() { try { localStorage.setItem(DEVKEY, JSON.stringify(S)); localStorage.setItem(DEVFLAG, '1'); } catch { /* blocked */ } dev.on = true; }
 /** Turn dev tools off: throw the sandbox away and go back to the real progress exactly as it was. */
@@ -111,7 +115,7 @@ export function devJump(step: number, kana = '') {
   for (const k of kana) if (!S.kana.includes(k)) S.kana.push(k);
   save();
 }
-export const reset = () => { Object.assign(S, fresh()); save(); };
+export const reset = () => { Object.assign(S, fresh(), { born: Date.now() }); save(); };
 
 /** Progress as a file, to move it between the phone and the computer. */
 export const exportState = () => JSON.stringify({ app: 'kyohon', version: 1, saved: new Date().toISOString(), state: S });
@@ -120,7 +124,7 @@ export function importState(text: string): boolean {
   try {
     const f = JSON.parse(text) as { app?: string; state?: State };
     if (f.app !== 'kyohon' || !f.state || typeof f.state.items !== 'object' || !Array.isArray(f.state.kana)) return false;
-    Object.assign(S, fresh(), normalise(f.state)); save();
+    Object.assign(S, fresh(), normalise(f.state), { born: Date.now() }); save();
     return true;
   } catch { return false; }
 }
