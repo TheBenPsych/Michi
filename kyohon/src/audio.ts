@@ -1,4 +1,4 @@
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, registerPlugin, PluginListenerHandle } from '@capacitor/core';
 import { TextToSpeech } from '@capacitor-community/text-to-speech';
 import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
 import { S } from './store';
@@ -62,8 +62,38 @@ function load(src: string): Promise<AudioBuffer | null> {
   }
   return p;
 }
-// Leaving the app: stop talking and let the audio output sleep.
-if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.hidden) { stopAll(); ctx?.suspend().catch(() => {}); } });
+// Leaving the app: stop talking and let the audio output sleep, unless something is meant to play on (the radio).
+if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.hidden && !onAction) { stopAll(); ctx?.suspend().catch(() => {}); } });
+
+/* ---------- playing with the screen off ---------- */
+export type PlayAction = 'play' | 'pause' | 'next' | 'stop';
+interface PlayingPlugin {
+  set(o: { title: string; sub: string; playing: boolean }): Promise<void>;
+  end(): Promise<void>;
+  addListener(e: 'action', cb: (a: { action: PlayAction }) => void): Promise<PluginListenerHandle>;
+}
+const Playing = registerPlugin<PlayingPlugin>('Playing');
+let onAction: ((a: PlayAction) => void) | null = null, listening = false;
+/** Keep the sound going when the screen turns off or another app opens. On Android a small service (PlayService.java) keeps the
+ * phone awake and shows the title with play, pause and skip on the lock screen; `act` hears those buttons. Call it again to change
+ * the title. It ends with endPlaying(), and by itself on any page change. */
+export function keepPlaying(title: string, sub: string, playing: boolean, act: (a: PlayAction) => void) {
+  onAction = act;
+  if (Capacitor.getPlatform() !== 'android') return;
+  if (!listening) { listening = true; Playing.addListener('action', (e) => onAction?.(e.action)).catch(() => {}); }
+  Playing.set({ title, sub, playing }).catch(() => {}); // refused: it still plays while the app is open
+}
+export function endPlaying() {
+  if (!onAction) return;
+  onAction = null;
+  if (Capacitor.getPlatform() === 'android') Playing.end().catch(() => {});
+}
+/** A pause between lines. It is a silent sound, because plain timers run late once the screen is off. */
+export async function rest(ms: number) {
+  const c = ac();
+  if (c.state !== 'running') return new Promise<void>((r) => setTimeout(r, ms));
+  return new Promise<void>((r) => { const s = c.createBufferSource(); s.buffer = c.createBuffer(1, Math.max(1, Math.round((c.sampleRate * ms) / 1000)), c.sampleRate); s.connect(c.destination); s.onended = () => r(); s.start(); });
+}
 
 /** Stop any clip or speech that is playing, and drop any clip still loading. */
 export const stopAudio = () => stopAll();

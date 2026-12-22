@@ -3,9 +3,9 @@ import { h, jp, ic, moreBtn, bigWord } from './ui';
 import { Card, Run, fb, Tag } from './engine';
 import { ill, av, SPEAKER } from './art';
 import { sayLine, sayKana, sfx } from './audio';
-import { L, Scene, phrase, word, PHRASES, WORDS, grammar } from './data/content';
+import { L, Scene, phrase, word, PHRASES, WORDS, STEPS, where, grammar } from './data/content';
 import { ALL, MARKED, COMBOS, KALL, KANJI, kanaOf, isKata, isKanji, soundAlike } from './data/kana';
-import { S, knows, meet, learnKana, confuse } from './store';
+import { S, knows, meet, learnKana, confuse, reviewable } from './store';
 import { strokeAnim, strokesOf } from './strokes';
 import { writePad } from './pad';
 import { canListen, listenJa, heardWord } from './speech';
@@ -392,16 +392,37 @@ const GLUE = new Set(['です', 'ですか', 'は', 'さん', 'みか', 'かと�
 export const lineKnown = (id: string) => L[id].chunks.every(([ja]) => GLUE.has(ja.replace('。', '')) || WORDS.some((w) => L[w.id].ja === ja && S.items[`w:${w.id}`]));
 /** Review cards for item kinds defined elsewhere (x: corrections, in extras.ts). */
 export const quizHooks: Record<string, (item: string) => Card | null> = {};
+const SMALL = /^[ゃゅょっ]$/;
+/** The examples of a grammar point that make a question: a real sentence, not a single word. */
+const grammarLines = (id: string) => (grammar(id)?.examples ?? []).filter((x) => L[x]?.chunks.length >= 2);
+/** Whether quizFor can make a question for an item. Cheap, because it runs over everything the learner has met. */
+export function canQuiz(item: string): boolean {
+  const i = item.indexOf(':'), kind = item.slice(0, i), id = item.slice(i + 1);
+  if (kind === 'k') return !SMALL.test(id);
+  if (kind === 'w' || kind === 'p') return !!L[id];
+  if (kind === 'g') return askable(id);
+  if (kind === 'd') return !!S.saved[id];
+  return kind in quizHooks;
+}
+const asked = new Map<string, boolean>();
+const askable = (id: string) => { let a = asked.get(id); if (a == null) asked.set(id, (a = grammarLines(id).length > 0)); return a; };
+reviewable.can = canQuiz;
 /** One review question for any item, used by the warm-up and by practice. */
 export function quizFor(item: string): Card | null {
   const [kind, id] = item.split(':');
-  if (kind === 'k') return /^[ゃゅょっ]$/.test(id) ? null : Math.random() < 0.5 ? recallSound(id) : recallLetter(id);
+  if (kind === 'k') return SMALL.test(id) ? null : Math.random() < 0.5 ? recallSound(id) : recallLetter(id);
   if (kind === 'w') {
     if ([...L[id].ja].every(knows)) return spell(id, word(id)?.scene && Math.random() < 0.5 ? 'pic' : 'audio');
     const pool = WORDS.map((w) => w.id).filter((x) => S.items[`w:${x}`]);
     return pool.length >= 3 ? pickPic(id, pool, 'hear', true) : null;
   }
-  if (kind === 'g') { const ex = grammar(id).examples, pool = ex.filter(lineKnown); const l = pick(pool, 1)[0]; return l ? (Math.random() < 0.5 ? buildLine(l, ex, item) : meaningOf(l, ex, item)) : null; }
+  if (kind === 'g') {
+    // Every example was read with its meaning when the point was taught, so all of them are fair; lines whose words are all met come first.
+    const ex = grammarLines(id), known = ex.filter(lineKnown), l = pick(known.length ? known : ex, 1)[0];
+    if (!l) return null;
+    const kinds = [...(L[l].chunks.length <= 6 ? [() => buildLine(l, ex, item)] : []), ...(ex.length >= 3 ? [() => meaningOf(l, ex, item)] : []), ...(usable(l) ? [() => fillGap(l, ex, item, gapTier(where(Math.min(S.step, STEPS.length - 1)).ch) === 1 ? 1 : 2)] : [])];
+    return kinds.length ? pick(kinds, 1)[0]() : null;
+  }
   if (kind === 'd') return savedQuiz(item);
   if (quizHooks[kind]) return quizHooks[kind](item);
   if (kind === 'p') { const pool = PHRASES.map((p) => p.id).filter((x) => S.items[`p:${x}`]); return pool.length >= 3 ? (Math.random() < 0.5 ? whenPhrase(id, pool) : whichPhrase(id, pool)) : null; }
@@ -593,7 +614,7 @@ export function recallCard(item: string): Card | null {
   const [kind, id] = item.split(':');
   let front: Node[], back: Node[], play: () => void, q: string;
   if (kind === 'k') {
-    if (/^[ゃゅょっ]$/.test(id)) return null;
+    if (SMALL.test(id)) return null;
     const d = kanaOf(id);
     front = [h('div', { class: 'kbig jp', lang: 'ja' }, id)]; q = d.mean ? 'What does it mean, and how is it read?' : 'What sound is it?';
     back = d.mean ? [h('p', { class: 'p c' }, h('b', null, d.mean)), h('p', { class: 'p c' }, h('b', { class: 'jp', lang: 'ja' }, kread(id)), ` (${d.r})`)] : [h('p', { class: 'p c' }, h('b', null, d.r))];

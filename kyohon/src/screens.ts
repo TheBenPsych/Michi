@@ -3,14 +3,14 @@ import { flashDeck, dueCards } from './flash';
 import { shiru } from './shiru';
 import { h, jp, ic, pct } from './ui';
 import { show, runSession, Stats, Card, nav, tagEl, Tag, help } from './engine';
-import { S, save, reset, learnKana, knows, dueItems, today, weak, grade, away, fadeSample, applyFadeCheck, fadingFirst, fadingCount, strength, needsRescue, markRescued, Size, Strength } from './store';
+import { S, save, reset, learnKana, knows, dueItems, today, weak, grade, away, fadeSample, applyFadeCheck, fadingFirst, reviewIds, strength, needsRescue, markRescued, Size, Strength } from './store';
 import { planReminders, allowReminders, REMIND_TIMES } from './remind';
 import { STEPS, STEP_KANA, WORDS, L, PHRASES, storySoFar, STEP_ITEMS, phrase, CHAPTERS, where, grammar, LEVEL_END } from './data/content';
 import { shiruSvg } from './logo';
 import { dev, devOn, devOff, devJump, DEV_CODE } from './store';
 import { ROWS, ALL, kanaOf, ROW_NAMES, MARKED, KROWS, KALL, KMARKED, KANJI, kata, isKata, isKanji, SOUNDALIKE, soundAlike } from './data/kana';
 import { stepCards, kanaLesson } from './lessons';
-import { rl, quizFor, recallCard, recallSound, recallLetter, writeKana, spell, typeSound, shuffle, pick, sayIt, compareSounds, pairHear } from './cards';
+import { rl, quizFor, canQuiz, recallCard, recallSound, recallLetter, writeKana, spell, typeSound, shuffle, pick, sayIt, compareSounds, pairHear } from './cards';
 import { ill } from './art';
 import { sayLine, sayKana, sfx } from './audio';
 import { strokeAnim } from './strokes';
@@ -72,9 +72,10 @@ export function welcome() {
 /* ---------- today ---------- */
 const part = () => { const hr = new Date().getHours(); return hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening'; };
 /** How many review items fit a session, by study rhythm: less regular learners get a little more review and less new material. */
-const reviewCap = (size: Size) => (size === 2 ? 6 : ({ daily: 8, often: 10, sometimes: 12 } as const)[S.settings.rhythm] + (size === 15 ? 4 : 0));
-/** When a lot has faded, the session reviews first and saves the new step for next time. */
-const holdNew = () => fadingCount() > ({ daily: 25, often: 15, sometimes: 10 } as const)[S.settings.rhythm];
+const reviewCap = (size: Size) => (size === 2 ? 8 : ({ daily: 20, often: 24, sometimes: 28 } as const)[S.settings.rhythm] + (size === 15 ? 20 : 0));
+/** When reviews have piled up, one extra review comes before the next new step. Only one: after it the plan always offers the step,
+ * so a pile can slow the course down but never stop it. */
+const holdNew = (size: Size) => !S.caught && dueItems(Infinity).length > 3 * reviewCap(size);
 const knownPhrases = () => PHRASES.filter((p) => S.items[`p:${p.id}`]).map((p) => p.id);
 
 /** The parts of today's session, run one after another. */
@@ -84,11 +85,12 @@ const quit = () => { parts = []; home(); };
 type PlanRow = { icon: string; t: string; sub: string; mins: number; go: () => void; done?: boolean };
 function planOf(size: Size): PlanRow[] {
   const done = allDone(), due = S.warmDay === today() ? [] : dueItems(reviewCap(size));
-  const out: PlanRow[] = [], warmMins = (n: number) => Math.max(1, Math.min(size, Math.round(n / 3)));
-  if (size === 2) { const ids = due.length ? due : fadingFirst(6); if (ids.length) out.push({ icon: 'redo', t: 'Two-minute review', sub: `${ids.length} items most likely to fade`, mins: 2, go: () => review(ids, 'Two-minute review') }); return out; }
+  const out: PlanRow[] = [], warmMins = (n: number) => Math.max(1, Math.round(n / 6));
+  if (size === 2) { const ids = due.length ? due : S.warmDay === today() ? dueItems(8).concat(fadingFirst(8)).filter((id, i, a) => a.indexOf(id) === i).slice(0, 8) : fadingFirst(8); if (ids.length) out.push({ icon: 'redo', t: 'Two-minute review', sub: `${ids.length} items most likely to fade`, mins: 2, go: () => review(ids, 'Two-minute review') }); return out; }
   if (S.warmDay === today() && Object.keys(S.items).length) out.push({ icon: 'redo', t: 'Warm-up', sub: 'Done for today', mins: 0, go: () => undefined, done: true });
   else if (due.length) out.push({ icon: 'redo', t: 'Warm-up', sub: `${due.length} items, the most faded first`, mins: warmMins(due.length), go: () => review(due, 'Warm-up') });
-  if (!done && holdNew()) out.push({ icon: 'redo', t: 'Extra review', sub: 'New material waits until these settle', mins: 3, go: () => review(fadingFirst(8), 'Extra review') });
+  const extra = !done && holdNew(size) ? dueItems(2 * reviewCap(size)).filter((id) => !due.includes(id)).slice(0, reviewCap(size)) : [];
+  if (extra.length) out.push({ icon: 'redo', t: 'Extra review', sub: `${extra.length} more that are fading; your new step comes next`, mins: warmMins(extra.length), go: () => review(extra, 'Extra review') });
   else if (!done) out.push({ icon: 'book', t: `Chapter ${here().ch + 1} · step ${here().i + 1}`, sub: STEPS[S.step].title, mins: STEPS[S.step].mins, go: startStep });
   else out.push({ icon: 'pen', t: 'Kana practice', sub: 'Keep every letter fresh', mins: 4, go: practice });
   if (size === 15 && knownPhrases().length) out.push({ icon: 'mic', t: 'Speaking', sub: 'Say three phrases aloud', mins: 2, go: speakPractice });
@@ -118,7 +120,7 @@ export function home() {
   const wordsKnown = WORDS.filter((x) => known(`w:${x.id}`)), phrasesKnown = PHRASES.filter((p) => known(`p:${p.id}`));
   const grammarKnown = Object.keys(S.items).filter((id) => id.startsWith('g:')).length;
   const due = dueItems(9999), mem = { solid: 0, fading: 0, new: 0 } as Record<Strength, number>;
-  for (const id of Object.keys(S.items)) mem[strength(id)]++;
+  for (const id of reviewIds()) mem[strength(id)]++;
   const memTotal = mem.solid + mem.fading + mem.new, story = S.step ? storySoFar(S.step) : [];
   const ch = CHAPTERS[w.ch], chFirst = where(STEPS.indexOf(ch.steps[0])).first;
   const t0 = today(), days = Array.from({ length: 14 }, (_, i) => t0 - 13 + i), busy = days.filter((d) => (S.log[d] ?? 0) > 0).length;
@@ -148,7 +150,8 @@ export function home() {
           plan.some((p) => !p.done) ? h('button', { class: 'btn', onclick: () => startToday(size) }, firstOpen > 0 ? `Continue: ${plan[firstOpen].t.toLowerCase().replace(/^chapter \d+ · /, '')}` : 'Start')
             : h('div', { class: 'shiru-row' }, shiru('sleep', 84), h('p', { class: 'hint' }, 'Nothing is due. Learn a new row of letters in the kana trainer, or come back tomorrow.')),
           h('p', { class: 'hint c' }, ...sizeLinks),
-          !done && holdNew() ? h('p', { class: 'hint' }, 'Quite a lot has faded, so today is review first. You can still open the next step from Course.') : null,
+          plan.some((p) => p.t === 'Extra review' && !p.done) ? h('p', { class: 'hint' }, 'Reviews have piled up, so one extra round comes first. Your new step opens right after it.') : null,
+          S.warmDay === today() && due.length ? h('button', { class: 'link c', onclick: () => review(due.slice(0, reviewCap(size)), 'Review', home) }, `Keep reviewing · ${due.length.toLocaleString()} more due`) : null,
           prev ? h('div', { class: 'lastl' }, h('span', null, h('span', { class: 'muted' }, 'Last time'), ` · ${prev.title}`), h('button', { class: 'link', onclick: replayLast }, ic('play', 'ico sm'), 'Replay')) : null),
         memTotal ? h('div', { class: 'card dsk', style: { gap: '10px' } },
           h('span', { class: 'hh' }, h('b', null, 'Your memory'), h('span', { class: 'hint' }, due.length ? `${due.length} due for review` : 'Nothing due today')),
@@ -236,10 +239,11 @@ function review(ids: string[], title: string, back: () => void = quit) {
   if (!cards.length) { if (title === 'Warm-up') { S.warmDay = today(); save(); } return parts.length ? nextPart() : back(); }
   runSession({ cards, onExit: back, onDone: (stats) => {
     if (title === 'Warm-up' || title === 'Two-minute review') { S.warmDay = today(); save(); }
+    if (title === 'Extra review') { S.caught = true; save(); }
     sfx('done');
     show(h('div', { class: 'pg' }, h('div', { class: 'mid', style: { alignItems: 'center', textAlign: 'center' } }, h('span', { class: 'ib good', style: { width: '64px', height: '64px', borderRadius: '50%', display: 'grid', placeItems: 'center' } }, ic('check')), h('p', { class: 'ey' }, `${title} finished`),
       h('h2', { class: 'lt' }, `${stats.asked} items, ${stats.right} right first time`),
-      stats.missed.length ? h('p', { class: 'p muted' }, `Coming back tomorrow: ${stats.missed.map(label).join(' · ')}`) : h('p', { class: 'p muted' }, 'Nothing needs another look today.'))),
+      stats.missed.length ? h('p', { class: 'p muted' }, `Coming back tomorrow: ${stats.missed.slice(0, 8).map(label).join(' · ')}${stats.missed.length > 8 ? ` and ${stats.missed.length - 8} more` : ''}`) : h('p', { class: 'p muted' }, 'Nothing you missed.'))),
     h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: parts.length ? nextPart : back }, parts.length ? 'Continue' : 'Done')));
   } });
 }
@@ -328,7 +332,7 @@ function startStep() {
   runSession({ cards: [...recap, ...stepCards(n, S.base)], start: S.pos, notes: () => notesFor(STEP_ITEMS[n], `Step ${where(n).i + 1} · ${STEPS[n].title}`), onPos: (i) => { S.pos = Math.max(0, i - recap.length); save(); }, onExit: quit, onDone: (stats) => {
     const fresh = [...STEP_KANA[n]].filter((k) => !S.base.includes(k)).length;
     learnKana([...STEP_KANA[n]]);
-    S.step = n + 1; S.pos = 0; save(); sfx('done');
+    S.step = n + 1; S.pos = 0; S.caught = false; save(); sfx('done');
     const w = where(n);
     if (w.i === w.count - 1) chapterResult(stats, w.ch); else stepDone(n, stats, fresh, Math.max(1, Math.round((Date.now() - t0) / 60000)));
   } });
@@ -365,7 +369,7 @@ function stepDone(n: number, stats: Stats, letters: number, mins: number) {
   parts.length ? h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: nextPart }, 'Continue'), h('button', { class: 'link c', onclick: quit }, 'Stop here for today'))
     : h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: startStep }, `Continue to step ${w.i + 2}`), h('button', { class: 'link c', onclick: home }, 'Stop here for today')));
 }
-const label = (item: string) => { const [k, id] = item.split(':'); return k === 'k' ? id : k === 'g' ? grammar(id).title : k === 'w' ? `${L[id].ja} (${L[id].en})` : L[id].chunks.map((c) => c[1]).join(' ').replace(/^./, (c) => c.toUpperCase()); };
+const label = (item: string) => { const [k, id] = item.split(':'); return k === 'k' ? id : k === 'g' ? grammar(id).title : k === 'w' ? `${L[id].ja} (${L[id].en})` : k === 'd' ? S.saved[item.slice(2)]?.w ?? '' : k === 'x' ? S.fixes.find((f) => `x:${f.id}` === item)?.fix ?? '' : L[id].chunks.map((c) => c[1]).join(' ').replace(/^./, (c) => c.toUpperCase()); };
 function chapterResult(stats: Stats, ch: number) {
   const c = CHAPTERS[ch], newKana = [...(c.steps[c.steps.length - 1].kana)].filter((k) => !(ch ? CHAPTERS[ch - 1].steps.at(-1)!.kana : '').includes(k));
   const missed = Object.keys(S.items).filter(weak).slice(0, 4);
@@ -604,7 +608,7 @@ function pals(cur: string, list: [string, string, string, string][], set: (v: st
 
 /* ---------- memory map ---------- */
 function memoryMap() {
-  const ids = [...S.kana.map((k) => `k:${k}`), ...WORDS.map((w) => `w:${w.id}`), ...PHRASES.map((p) => `p:${p.id}`)].filter((id) => S.items[id]);
+  const ids = [...S.kana.map((k) => `k:${k}`), ...WORDS.map((w) => `w:${w.id}`), ...PHRASES.map((p) => `p:${p.id}`)].filter((id) => S.items[id] && canQuiz(id));
   if (!ids.length) return null;
   const by: Record<Strength, string[]> = { solid: [], fading: [], new: [] };
   for (const id of ids) by[strength(id)].push(id);
