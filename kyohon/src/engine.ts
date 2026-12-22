@@ -1,6 +1,6 @@
 /** Runs a list of cards one at a time: progress bar on top, one thing in the middle, one main button at the bottom. */
 import { h, clear, ic } from './ui';
-import { sfx, stopAudio } from './audio';
+import { sfx, stopAudio, endPlaying } from './audio';
 import { grade, ungrade, S, dev } from './store';
 import { resetKeys } from './desk';
 
@@ -48,7 +48,7 @@ export const help: { hint?: (item: string) => Node | null } = {};
 export const lookupLock = { on: false };
 /** Swap the whole screen. */
 export function show(...kids: (Node | null | false)[]) {
-  stopAudio(); // a new screen never hears the last screen's voice
+  endPlaying(); stopAudio(); // a new screen never hears the last screen's voice
   lookupLock.on = false; document.querySelector('.msheet.lk')?.remove();
   const v = h('div', { class: 'view' }, ...kids);
   // A tool or detail page (it has a Back button) keeps the side menu on a wide screen; the phone hides it.

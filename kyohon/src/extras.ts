@@ -4,7 +4,7 @@ import { h, ic } from './ui';
 import { show, runSession, Card } from './engine';
 import { S, save, meet, today, dev } from './store';
 import { CHAPTERS, STEPS } from './data/content';
-import { playClip, stopAudio } from './audio';
+import { playClip, stopAudio, keepPlaying, endPlaying, rest, PlayAction } from './audio';
 import { CONVO, lineId, SLOT } from './convo';
 import { SERIALS, Episode } from './serial';
 import { ABOUTME, answerOf } from './aboutme';
@@ -62,20 +62,24 @@ export function radio() {
   const list = playlist();
   let gen = 0, k = 0;
   const now = h('p', { class: 'p c' }, list.length ? 'Press play and put the phone down. Listen while you cook, walk or clean.' : 'Finish a chapter with a conversation or a diary entry first.');
-  const go = h('button', { class: 'btn' }, '▶ Play');
+  const go = h('button', { class: 'btn', disabled: !list.length }, '▶ Play');
+  const lock = (on: boolean) => keepPlaying(list[k % list.length].title, 'Shirube radio', on, act);
   const run = async () => {
-    const g = ++gen; go.textContent = 'Playing…';
-    while (g === gen && list.length) {
-      const s = list[k % list.length]; now.replaceChildren(h('b', null, s.title), h('br'), h('span', { class: 'hint' }, `${(k % list.length) + 1} of ${list.length}`));
-      for (const [id, v] of s.clips) { if (g !== gen || !go.isConnected) return; await playClip(id, v); await new Promise((r) => setTimeout(r, 350)); }
-      await new Promise((r) => setTimeout(r, 1500)); k++;
+    const g = ++gen; go.textContent = '❚❚ Pause';
+    while (g === gen) {
+      const s = list[k % list.length]; now.replaceChildren(h('b', null, s.title), h('br'), h('span', { class: 'hint' }, `${(k % list.length) + 1} of ${list.length}`)); lock(true);
+      for (const [id, v] of s.clips) { await playClip(id, v); await rest(350); if (g !== gen || !go.isConnected) return; }
+      await rest(1500); if (g !== gen || !go.isConnected) return; k++;
     }
   };
-  go.onclick = () => { if (list.length) run(); };
-  show(top('Shirube radio', () => { gen++; stopAudio(); library(); }), h('div', { class: 'pg' },
-    h('p', { class: 'hint' }, 'Hours of listening add up. The radio plays every diary entry and conversation you have finished, the newest first, then the older ones in a mixed order.'),
+  const pause = () => { gen++; stopAudio(); go.textContent = '▶ Play'; };
+  const skip = () => { gen++; stopAudio(); k++; run(); };
+  function act(a: PlayAction) { if (a === 'play') run(); else if (a === 'next') skip(); else { pause(); if (a === 'pause') lock(false); else endPlaying(); } }
+  go.onclick = () => act(go.textContent === '▶ Play' ? 'play' : 'pause');
+  show(top('Shirube radio', library), h('div', { class: 'pg' },
+    h('p', { class: 'hint' }, 'Hours of listening add up. The radio plays every diary entry and conversation you have finished, the newest first, then the older ones in a mixed order. It keeps playing with the screen off.'),
     h('div', { class: 'mid' }, h('span', { class: 'bigico listen' }, ic('sound', '')), now),
-    h('div', { class: 'row' }, go, h('button', { class: 'btn ghost', onclick: () => { gen++; stopAudio(); go.textContent = '▶ Play'; } }, 'Stop'), h('button', { class: 'btn ghost', onclick: () => { gen++; stopAudio(); k++; run(); } }, 'Skip'))));
+    h('div', { class: 'row' }, go, h('button', { class: 'btn ghost', disabled: !list.length, onclick: skip }, 'Skip'))));
 }
 
 /* ---------- Walk and talk ---------- */
@@ -92,27 +96,33 @@ export function prompts(n = 12): Prompt[] {
 }
 export function walkTalk() {
   const ps = prompts();
-  let gen = 0;
+  let gen = 0, i = 0;
   const big = h('div', { class: 'c', style: { fontSize: '2.4rem', fontWeight: '600', minHeight: '3rem' } }, ''), line = h('p', { class: 'p c' }, ps.length ? 'Questions from your finished conversations and your About-you answers. Each one is asked, you get a few seconds to answer out loud, then you hear an answer.' : 'Finish a chapter with a conversation first.');
-  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-  const go = h('button', { class: 'btn' }, '▶ Start');
+  const go = h('button', { class: 'btn', disabled: !ps.length }, '▶ Start');
+  const lock = (on: boolean) => keepPlaying(`Question ${i + 1} of ${ps.length}`, 'Walk and talk', on, act);
   const run = async () => {
-    const g = ++gen; go.textContent = 'Running…';
-    for (let i = 0; i < ps.length; i++) {
-      const p = ps[i]; if (g !== gen || !go.isConnected) return;
+    const g = ++gen, off = () => g !== gen || !go.isConnected; go.textContent = '❚❚ Pause';
+    for (; i < ps.length; i++) {
+      const p = ps[i]; lock(true);
       big.textContent = `${i + 1} / ${ps.length}`; line.textContent = 'Listen…';
-      await playClip(...p.q); if (g !== gen) return;
-      for (let s = 6; s > 0; s--) { line.textContent = `Answer out loud · ${s}`; await sleep(1000); if (g !== gen) return; }
+      await playClip(...p.q); if (off()) return;
+      for (let s = 6; s > 0; s--) { line.textContent = `Answer out loud · ${s}`; await rest(1000); if (off()) return; }
       line.textContent = p.mine ? `Your answer: ${p.mine}` : p.a ? 'One good answer:' : `(${p.en}) Any answer of yours works here.`;
-      if (p.a) await playClip(...p.a); else await sleep(1500);
-      await sleep(900);
+      if (p.a) await playClip(...p.a); else await rest(1500);
+      await rest(900); if (off()) return;
     }
-    big.textContent = '✓'; line.textContent = 'Done. Start again for a new mix.'; go.textContent = '▶ Start';
+    i = 0; big.textContent = '✓'; line.textContent = 'Done. Start again to go through them once more.'; go.textContent = '▶ Start'; endPlaying();
   };
-  go.onclick = () => { if (ps.length) run(); };
-  show(top('Walk and talk', () => { gen++; stopAudio(); practiceHub(); }), h('div', { class: 'pg' },
-    h('p', { class: 'hint' }, 'For walks, the car or chores: no reading, no tapping. A question, a pause for you to answer aloud, then an answer to compare. Pulling the answer out yourself is what makes it stick.'),
-    h('div', { class: 'mid' }, h('span', { class: 'bigico speak' }, ic('mic', '')), big, line), h('div', { class: 'row' }, go, h('button', { class: 'btn ghost', onclick: () => { gen++; stopAudio(); go.textContent = '▶ Start'; } }, 'Stop'))));
+  const pause = () => { gen++; stopAudio(); go.textContent = '▶ Continue'; };
+  function act(a: PlayAction) {
+    if (a === 'play') run();
+    else if (a === 'next') { gen++; stopAudio(); i = (i + 1) % ps.length; run(); }
+    else { pause(); if (a === 'pause') lock(false); else endPlaying(); }
+  }
+  go.onclick = () => act(go.textContent!.startsWith('▶') ? 'play' : 'pause');
+  show(top('Walk and talk', practiceHub), h('div', { class: 'pg' },
+    h('p', { class: 'hint' }, 'For walks, the car or chores: no reading, no tapping. A question, a pause for you to answer aloud, then an answer to compare. Pulling the answer out yourself is what makes it stick. It keeps going with the screen off.'),
+    h('div', { class: 'mid' }, h('span', { class: 'bigico speak' }, ic('mic', '')), big, line), h('div', { class: 'row' }, go, h('button', { class: 'btn ghost', disabled: !ps.length, onclick: () => act('next') }, 'Skip'))));
 }
 
 /* ---------- Corrections ---------- */

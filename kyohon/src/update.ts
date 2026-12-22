@@ -29,8 +29,8 @@ export const buildOf = (v: string) => { const m = /^\d+\.\d+\.(\d+)$/.exec(v.tri
 export const current = buildOf(__APP_VERSION__);
 export const versionName = (n: number) => `0.1.${n}`;
 
-export interface Release { n: number; notes: string[]; url?: string }
-export interface GhRelease { tag_name: string; body?: string | null; draft?: boolean; prerelease?: boolean; assets?: { name: string; browser_download_url: string }[] }
+export interface Release { n: number; notes: string[]; url?: string; size?: number }
+export interface GhRelease { tag_name: string; body?: string | null; draft?: boolean; prerelease?: boolean; assets?: { name: string; browser_download_url: string; size?: number }[] }
 
 /** The lines under "## What's new" in a release description. */
 export function whatsNew(body?: string | null): string[] {
@@ -48,18 +48,18 @@ export function whatsNew(body?: string | null): string[] {
 export function parse(list: GhRelease[], k: Kind): Release[] {
   return list
     .filter((r) => !r.draft && !r.prerelease && /^shirube-\d+$/.test(r.tag_name))
-    .map((r) => ({ n: +r.tag_name.slice(8), notes: whatsNew(r.body), url: k ? r.assets?.find((a) => a.name === ASSET[k])?.browser_download_url : undefined }))
+    .map((r) => { const a = k ? r.assets?.find((x) => x.name === ASSET[k]) : undefined; return { n: +r.tag_name.slice(8), notes: whatsNew(r.body), url: a?.browser_download_url, size: a?.size }; })
     .sort((a, b) => b.n - a.n);
 }
 
-export interface Found { n: number; url?: string; notes: string[] }
+export interface Found { n: number; url?: string; size?: number; notes: string[] }
 /** The newest release above `cur` that has an installer for this device, with what changed since `cur`. */
 export function newer(rels: Release[], cur: number, needUrl = true): Found | null {
   const up = rels.filter((r) => r.n > cur);
   const latest = up.find((r) => r.url || !needUrl);
   if (!latest) return null;
   const notes = [...new Set(up.filter((r) => r.n <= latest.n).flatMap((r) => r.notes))].slice(0, 8);
-  return { n: latest.n, url: latest.url, notes: notes.length ? notes : ['Small fixes and improvements.'] };
+  return { n: latest.n, url: latest.url, size: latest.size, notes: notes.length ? notes : ['Small fixes and improvements.'] };
 }
 
 export async function check(): Promise<Found | null> {
@@ -90,7 +90,7 @@ export async function autoCheck() {
 /* ---------- the update sheet ---------- */
 export function offer(f: Found) {
   document.querySelector('.upd')?.remove();
-  const msg = h('p', { class: 'hint', role: 'status' }, 'Your progress stays exactly as it is.');
+  const msg = h('p', { class: 'hint', role: 'status' }, `Your progress stays exactly as it is.${f.size ? ` The download is about ${Math.max(1, Math.round(f.size / 1e6)).toLocaleString()} MB.` : ''}`);
   const prog = bar(0, 'upd-bar'); const showEl = (el: HTMLElement, on: boolean) => { el.style.display = on ? '' : 'none'; };
   showEl(prog, false);
   const close = () => { wrap.remove(); };

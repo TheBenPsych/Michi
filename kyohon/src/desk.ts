@@ -31,6 +31,11 @@ const visible = (el: Element) => (el as HTMLElement).offsetParent !== null && ge
 /** Keyboard shortcuts. 1 to 5 switch sections; in a lesson 1 to 9 pick an answer, Space plays the sound, Enter goes on, Esc closes. */
 export function startKeys() {
   document.documentElement.classList.toggle('nonotes', notesHidden());
+  // Links to websites open in the computer's own browser.
+  if (desktop) document.addEventListener('click', (e) => {
+    const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[target="_blank"]');
+    if (a) { e.preventDefault(); invoke('open_link', { url: a.href }).catch(() => {}); }
+  });
   document.addEventListener('keydown', (e) => {
     const t = e.target as HTMLElement, view = document.querySelector('#app .view');
     if (!view || e.altKey) return;

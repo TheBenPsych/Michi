@@ -46,13 +46,17 @@ export interface State {
   /** Can-do log: chapter number to the day the learner said they did it for real, outside the app. */
   cando: Record<number, number>;
   /** JLPT plan: the level and test date (YYYY-MM-DD) the learner is aiming for, if any. */
-  plan: { level: 'N5' | 'N4'; date: string } | null;
+  plan: { level: 'N5' | 'N4' | 'N3' | 'N2' | 'N1'; date: string } | null;
+  /** New steps a day the learner is aiming for, and the days on which steps were finished (newest last), to compare. */
+  pace: number; stepDays: number[];
   /** Practice tools the learner has opened since they unlocked, so new ones can say "New". */
   tools: string[];
   /** The learner's own answers about themselves (aboutme.ts), by topic key. */
   me: Record<string, string>;
   /** What the learner wrote for each chapter's writing task (serial.ts), by 1-based chapter. */
   journal: Record<string, string>;
+  /** True once an extra review has been done since the last new step: the next plan then always offers the new step. */
+  caught: boolean;
   /** Library reads: story id -> [day, characters per minute] for each timed read. */
   reads: Record<string, [number, number][]>;
   /** Things the learner wanted to say but couldn't (Shelf), newest first. */
@@ -62,6 +66,8 @@ export interface State {
   /** Minutes spent outside the app (Me > Beyond the app), by skill, and today's ticked plan items. */
   out: Record<'read' | 'listen' | 'talk' | 'write', number>;
   outDay: { day: number; done: string[] };
+  /** When progress was last started over or replaced from a file (0: never). Sync then takes that copy instead of merging. */
+  born: number;
   settings: Settings;
 }
 // Storage keys keep the old Kyōhon names so progress carries over to Shirube.
@@ -71,16 +77,16 @@ const flag = () => { try { return localStorage.getItem(DEVFLAG) === '1'; } catch
 export const dev = { on: flag() };
 /** The secret code that unlocks dev tools (typed on the Me page). */
 export const DEV_CODE = 'shirube-dev';
-const fresh = (): State => ({ started: false, step: 0, pos: 0, kana: [], base: [], items: {}, warmDay: 0, lastDay: 0, backDay: 0, hooks: {}, log: {}, saved: {}, texts: [], slips: {}, cando: {}, plan: null, tools: [], me: {}, journal: {}, reads: {}, gaps: [], fixes: [], out: { read: 0, listen: 0, talk: 0, write: 0 }, outDay: { day: 0, done: [] },
+export const fresh = (): State => ({ born: 0, started: false, step: 0, pos: 0, kana: [], base: [], items: {}, warmDay: 0, lastDay: 0, backDay: 0, hooks: {}, log: {}, saved: {}, texts: [], slips: {}, cando: {}, plan: null, pace: 1, stepDays: [], tools: [], me: {}, journal: {}, caught: false, reads: {}, gaps: [], fixes: [], out: { read: 0, listen: 0, talk: 0, write: 0 }, outDay: { day: 0, done: [] },
   settings: { theme: 'auto', lightPal: 'paper', darkPal: 'night', sfx: true, motion: true, speech: true, strict: false, paper: false, warm: 3, text: 0, rhythm: 'daily', size: 6, remind: -1, furi: 'new', simple: false } });
 export const DAY = 86400000;
 export const today = (now = Date.now()) => Math.floor((now - new Date(now).getTimezoneOffset() * 60000) / DAY);
 const GAPS = [1, 2, 4, 7, 14, 30];
 const boxOf = (s: number) => (s >= 21 ? 4 : s >= 7 ? 3 : s >= 3 ? 2 : s >= 1.5 ? 1 : 0);
 /** Fill in anything an older save is missing. */
-function normalise(s: State): State {
+export function normalise(s: State): State {
   const f = fresh();
-  const st: State = { ...f, ...s, hooks: { ...s.hooks }, log: { ...s.log }, saved: { ...s.saved }, texts: [...(s.texts ?? [])], slips: { ...s.slips }, cando: { ...s.cando }, tools: [...(s.tools ?? [])], me: { ...s.me }, journal: { ...s.journal }, reads: { ...s.reads }, gaps: [...(s.gaps ?? [])], fixes: [...(s.fixes ?? [])], out: { ...f.out, ...s.out }, outDay: { ...f.outDay, ...s.outDay }, settings: { ...f.settings, ...s.settings } };
+  const st: State = { ...f, ...s, hooks: { ...s.hooks }, log: { ...s.log }, saved: { ...s.saved }, texts: [...(s.texts ?? [])], slips: { ...s.slips }, cando: { ...s.cando }, tools: [...(s.tools ?? [])], stepDays: [...(s.stepDays ?? [])], me: { ...s.me }, journal: { ...s.journal }, reads: { ...s.reads }, gaps: [...(s.gaps ?? [])], fixes: [...(s.fixes ?? [])], out: { ...f.out, ...s.out }, outDay: { ...f.outDay, ...s.outDay }, settings: { ...f.settings, ...s.settings } };
   // Items saved by the old fixed ladder get a strength that matches their step on it.
   for (const it of Object.values(st.items)) if (it.s == null) { it.s = GAPS[Math.max(0, it.box - 1)] ?? 1; it.last = it.due - GAPS[Math.min(it.box, GAPS.length - 1)]; }
   if (!st.lastDay) st.lastDay = Math.max(0, ...Object.values(st.items).map((i) => i.last));
@@ -91,7 +97,9 @@ function load(): State {
   return fresh();
 }
 export const S: State = load();
-export const save = () => { try { localStorage.setItem(dev.on ? DEVKEY : KEY, JSON.stringify(S)); } catch { /* storage full or blocked */ } };
+/** Called after every save (sync.ts sends the change on a little later). */
+export const saved: { hook: () => void } = { hook: () => {} };
+export const save = () => { saved.hook(); try { localStorage.setItem(dev.on ? DEVKEY : KEY, JSON.stringify(S)); } catch { /* storage full or blocked */ } };
 /** Turn dev tools on: start a sandbox that is a copy of the real progress. */
 export function devOn() { try { localStorage.setItem(DEVKEY, JSON.stringify(S)); localStorage.setItem(DEVFLAG, '1'); } catch { /* blocked */ } dev.on = true; }
 /** Turn dev tools off: throw the sandbox away and go back to the real progress exactly as it was. */
@@ -107,7 +115,7 @@ export function devJump(step: number, kana = '') {
   for (const k of kana) if (!S.kana.includes(k)) S.kana.push(k);
   save();
 }
-export const reset = () => { Object.assign(S, fresh()); save(); };
+export const reset = () => { Object.assign(S, fresh(), { born: Date.now() }); save(); };
 
 /** Progress as a file, to move it between the phone and the computer. */
 export const exportState = () => JSON.stringify({ app: 'kyohon', version: 1, saved: new Date().toISOString(), state: S });
@@ -116,7 +124,7 @@ export function importState(text: string): boolean {
   try {
     const f = JSON.parse(text) as { app?: string; state?: State };
     if (f.app !== 'kyohon' || !f.state || typeof f.state.items !== 'object' || !Array.isArray(f.state.kana)) return false;
-    Object.assign(S, fresh(), normalise(f.state)); save();
+    Object.assign(S, fresh(), normalise(f.state), { born: Date.now() }); save();
     return true;
   } catch { return false; }
 }
@@ -128,6 +136,14 @@ export function learnKana(ks: string[]) { for (const k of ks) { if (!S.kana.incl
  * but not tested and not brought back in review, so the review time goes to everyday words instead. */
 export const LIGHT = new Set<string>((LIGHT_IDS as string[]).map((id) => `g:${id}`));
 export function meet(id: string) { if (LIGHT.has(id)) return; S.items[id] ||= newItem(today()); save(); }
+
+/** Things the learner knew before Shirube (level check). They come up for a first look spread over the next weeks, about eight a
+ * day, so the check does not turn into one huge review. */
+export function seed(ids: string[], now = today()) {
+  const fresh = ids.filter((id) => !S.items[id] && !LIGHT.has(id)), days = Math.min(365, Math.max(14, Math.ceil(fresh.length / 8)));
+  for (const id of fresh) { const s = 5 + Math.round(Math.random() * (days - 5)); S.items[id] = { s, last: now, due: now + s, seen: 1, wrong: 0, box: boxOf(s) }; }
+  save();
+}
 
 /** Chance (0 to 1) that the item is still remembered today. Strength s is the day count where it falls to 90%. */
 export function recall(it: Item, now = today()) { return Math.pow(0.9, Math.max(0, now - it.last) / Math.max(0.5, it.s)); }
@@ -172,14 +188,18 @@ export function ungrade(id: string) { const it = S.items[id]; if (it && it.wrong
 /** Remember which letter an item was mixed up with, for the lookalike rescue. */
 export function confuse(id: string, other: string) { const it = S.items[id]; if (it && `k:${other}` !== id) { it.conf = other; save(); } }
 
+/** Which items a review can actually ask about; set by cards.ts (canQuiz). Items with no question, like a small ゃ on its own, are
+ * practised inside words, so they must never sit in the review list: nothing could ever clear them. */
+export const reviewable: { can: (id: string) => boolean } = { can: () => true };
+export const reviewIds = () => Object.keys(S.items).filter((id) => !LIGHT.has(id) && reviewable.can(id));
 /** Items to bring back today, the most faded first, never more than the cap (no backlog is ever shown). */
 export function dueItems(cap: number, now = today()): string[] {
-  return Object.entries(S.items).filter(([, it]) => it.due <= now)
+  return reviewIds().map((id) => [id, S.items[id]] as const).filter(([, it]) => it.due <= now)
     .sort((a, b) => recall(a[1], now) - recall(b[1], now) || b[1].wrong - a[1].wrong).slice(0, cap).map(([id]) => id);
 }
 /** The items most likely to fade next, due or not: used by the 2-minute session. */
 export function fadingFirst(n: number, now = today()): string[] {
-  return Object.entries(S.items).sort((a, b) => recall(a[1], now) - recall(b[1], now)).slice(0, n).map(([id]) => id);
+  return reviewIds().sort((a, b) => recall(S.items[a], now) - recall(S.items[b], now)).slice(0, n);
 }
 export const weak = (id: string) => { const it = S.items[id]; return !!it && it.wrong > 0 && it.s < 3; };
 
@@ -190,14 +210,13 @@ export function strength(id: string, now = today()): Strength {
   if (!it || it.seen === 0) return 'new';
   return recall(it, now) >= 0.85 && it.s >= 3 ? 'solid' : 'fading';
 }
-export const fadingCount = (now = today()) => Object.keys(S.items).filter((id) => strength(id, now) === 'fading').length;
 
 /** Days since the learner last studied (0 if today or never). */
 export const away = (now = today()) => (S.lastDay ? now - S.lastDay : 0);
 
 /** The quick fade check: a spread of up to n items, oldest-strength, recent and often-missed, instead of the whole overdue pile. */
 export function fadeSample(n = 8, now = today()): string[] {
-  const ids = Object.keys(S.items).filter((id) => S.items[id].seen > 0);
+  const ids = reviewIds().filter((id) => S.items[id].seen > 0);
   const by = (f: (id: string) => number) => [...ids].sort((a, b) => f(a) - f(b));
   const picked: string[] = [];
   const lists = [by((id) => recall(S.items[id], now)), by((id) => -S.items[id].wrong), by((id) => -S.items[id].last)];
@@ -211,7 +230,7 @@ export function fadeSample(n = 8, now = today()): string[] {
 export function applyFadeCheck(results: Record<string, boolean>, now = today()) {
   const sampled = Object.keys(results), right = sampled.filter((id) => results[id]).length;
   const rate = sampled.length ? right / sampled.length : 1;
-  const overdue = Object.keys(S.items).filter((id) => !(id in results) && S.items[id].due <= now)
+  const overdue = reviewIds().filter((id) => !(id in results) && S.items[id].due <= now)
     .sort((a, b) => recall(S.items[a], now) - recall(S.items[b], now));
   overdue.forEach((id, i) => {
     const it = S.items[id], keep = recall(it, now) >= 0.5 && rate >= 0.6;
@@ -220,7 +239,7 @@ export function applyFadeCheck(results: Record<string, boolean>, now = today()) 
     it.box = boxOf(it.s);
   });
   S.backDay = now; save();
-  const all = Object.keys(S.items).filter((id) => S.items[id].seen > 0);
+  const all = reviewIds().filter((id) => S.items[id].seen > 0);
   const gone = sampled.filter((id) => !results[id]).length / Math.max(1, sampled.length);
   const solid = all.filter((id) => strength(id, now) === 'solid').length / Math.max(1, all.length);
   return { solid: Math.round(solid * 100), gone: Math.round(gone * 100), fading: Math.max(0, 100 - Math.round(solid * 100) - Math.round(gone * 100)), back: overdue.filter((id) => S.items[id].due <= now + 3).slice(0, 6) };

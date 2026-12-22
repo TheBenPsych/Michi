@@ -30,9 +30,13 @@ export const testOpen = (lv: JLevel) => dev.on || S.step > testOpenAt(lv);
 const strip = (s: string) => s.replace(/[。、？！\s]/g, '');
 interface W { id: string; at: number }
 const words = (): W[] => [...WORDS.map((w) => ({ id: w.id, at: w.step - 1 })), ...(VOCAB as W[])].filter((w) => L[w.id]);
-/** Words of the level written with kanji that are all taught by the level's end. */
-function kanjiWords(lv: JLevel): W[] {
-  const [a, b] = levelRange(lv), known = new Set(STEP_KANA[b - 1]);
+/** A stretch of the course: steps from a up to (not including) b. */
+export type Range = [number, number];
+export type Tally = Record<string, [number, number]>;
+export const newTally = (): Tally => Object.fromEntries(SECTIONS.map((s) => [s, [0, 0]])) as Tally;
+/** Words of a stretch written with kanji that are all taught by its end. */
+function kanjiWords([a, b]: Range): W[] {
+  const known = new Set(STEP_KANA[b - 1]);
   const seen = new Set<string>();
   return words().filter((w) => {
     const t = strip(L[w.id].tts), k = strip(L[w.id].ja);
@@ -41,12 +45,12 @@ function kanjiWords(lv: JLevel): W[] {
   });
 }
 
-interface Q { sec: Sec; card: Card; right?: string; wrong?: string[] }
-type Sec = 'Kanji reading' | 'Writing in kanji' | 'Grammar' | 'Reading' | 'Listening';
-export const SECTIONS: Sec[] = ['Kanji reading', 'Writing in kanji', 'Grammar', 'Reading', 'Listening'];
+export interface Q { sec: Sec; card: Card; right?: string; wrong?: string[] }
+type Sec = 'Words' | 'Kanji reading' | 'Writing in kanji' | 'Grammar' | 'Reading' | 'Listening';
+export const SECTIONS: Sec[] = ['Words', 'Kanji reading', 'Writing in kanji', 'Grammar', 'Reading', 'Listening'];
 
 /** A four-choice question that records its own section's score. */
-function four(sec: Sec, tally: Record<string, [number, number]>, o: { prompt: string; big?: () => Node; audio?: () => void; right: string; wrong: string[]; why: string; jp?: boolean }): Q {
+function four(sec: Sec, tally: Tally, o: { prompt: string; big?: () => Node; audio?: () => void; right: string; wrong: string[]; why: string; jp?: boolean }): Q {
   return { sec, right: o.right, wrong: o.wrong, card: { tag: sec === 'Listening' ? 'listen' : 'read', practice: true, build(run, body) {
     const opts = shuffle([o.right, ...o.wrong]), grid = h('div', { class: 'opts one' });
     body.append(h('p', { class: 'ey' }, `${sec}`), h('p', { class: 'p' }, o.prompt));
@@ -68,8 +72,8 @@ function four(sec: Sec, tally: Record<string, [number, number]>, o: { prompt: st
 }
 
 /** Kanji reading: a word in kanji, four readings. */
-function readingQs(lv: JLevel, n: number, tally: Record<string, [number, number]>): Q[] {
-  const pool = kanjiWords(lv);
+export function readingQs(at: Range, n: number, tally: Tally): Q[] {
+  const pool = kanjiWords(at);
   return pick(pool, n).map((w) => {
     const k = strip(L[w.id].ja), len = k.length;
     const near = pool.filter((x) => x.id !== w.id && Math.abs(strip(L[x.id].ja).length - len) <= 1 && strip(L[x.id].ja) !== k);
@@ -77,9 +81,18 @@ function readingQs(lv: JLevel, n: number, tally: Record<string, [number, number]
       right: k, wrong: pick([...new Set(near.map((x) => strip(L[x.id].ja)))], 3), why: `${strip(L[w.id].tts)} (${k}): ${L[w.id].en}.` });
   }).filter((q) => q.card);
 }
+/** Words: a word as the course writes it by then, four English meanings (used by the level check). */
+export function wordQs([a, b]: Range, n: number, tally: Tally): Q[] {
+  const known = new Set(STEP_KANA[b - 1]), pool = words().filter((w) => w.at >= a && w.at < b);
+  return pick(pool, n).map((w) => {
+    const t = strip(L[w.id].tts), k = strip(L[w.id].ja), show = [...t].every((c) => !isKanji(c) || known.has(c)) ? t : k;
+    return four('Words', tally, { prompt: 'What does this mean?', big: () => bigWord(show), right: L[w.id].en,
+      wrong: pick([...new Set(pool.map((x) => L[x.id].en))].filter((e) => e !== L[w.id].en), 3), why: `${show}${show === k ? '' : ` (${k})`}: ${L[w.id].en}.`, jp: false });
+  });
+}
 /** Writing in kanji: a word in kana, four spellings; the wrong ones share a kanji with it where they can. */
-function writingQs(lv: JLevel, n: number, tally: Record<string, [number, number]>): Q[] {
-  const pool = kanjiWords(lv);
+function writingQs(at: Range, n: number, tally: Tally): Q[] {
+  const pool = kanjiWords(at);
   return pick(pool, n).map((w) => {
     const t = strip(L[w.id].tts), others = pool.filter((x) => x.id !== w.id && strip(L[x.id].tts) !== t);
     const share = others.filter((x) => [...strip(L[x.id].tts)].some((c) => isKanji(c) && t.includes(c)));
@@ -95,14 +108,15 @@ function gapOf(gid: string, title: string, ex: string): number {
   const k = hira(key).slice(0, Math.min(3, key.length));
   return L[ex].chunks.findIndex((c) => hira(c[0]).includes(k));
 }
-/** Grammar: a sentence with the grammar point taken out, four chunks to fill it. */
-function grammarQs(lv: JLevel, n: number, tally: Record<string, [number, number]>, wide = false): Q[] {
-  const i = JLEVELS.indexOf(lv), [a, b] = [levelRange(wide && i ? JLEVELS[i - 1] : lv)[0], levelRange(lv)[1]], light = new Set(LIGHT as string[]), firstAt = new Map<string, number>();
+/** Grammar: a sentence with the grammar point taken out, four chunks to fill it. With too few points in the stretch, it starts
+ * from the earlier step `wider` instead. */
+export function grammarQs([a, b]: Range, n: number, tally: Tally, wider?: number): Q[] {
+  const light = new Set(LIGHT as string[]), firstAt = new Map<string, number>();
   STEPS.forEach((s, i) => s.items.forEach((x) => { if (x.startsWith('g:') && !firstAt.has(x)) firstAt.set(x, i); }));
   const cands = GRAMMAR.filter((g) => !light.has(g.id) && g.title.includes('…') && (firstAt.get(`g:${g.id}`) ?? -1) >= a && firstAt.get(`g:${g.id}`)! < b)
     .flatMap((g) => g.examples.map((ex) => ({ g, ex, at: gapOf(g.id, g.title, ex) })).filter((x) => x.at >= 0).slice(0, 2));
   const fillers = [...new Set(cands.map((x) => L[x.ex].chunks[x.at][0].replace(/[。、]/g, '')))];
-  if (!wide && new Set(cands.map((x) => x.g.id)).size < n) return grammarQs(lv, n, tally, true);
+  if (wider != null && wider < a && new Set(cands.map((x) => x.g.id)).size < n) return grammarQs([wider, b], n, tally);
   const used = new Set<string>();
   return shuffle(cands).filter((x) => !used.has(x.g.id) && used.add(x.g.id)).slice(0, n).map(({ g, ex, at }) => {
     const ch = L[ex].chunks, right = ch[at][0].replace(/[。、]/g, '');
@@ -111,14 +125,13 @@ function grammarQs(lv: JLevel, n: number, tally: Record<string, [number, number]
   });
 }
 /** Reading: a short passage of the level and a question on it. */
-function readingTextQs(lv: JLevel, n: number, tally: Record<string, [number, number]>): Q[] {
-  const [a, b] = levelRange(lv);
+function readingTextQs([a, b]: Range, n: number, tally: Tally): Q[] {
   return pick(REUSE.filter((e) => !e.w && e.q && e.at >= a && e.at < b), n).map((e) => four('Reading', tally, {
     prompt: `Read the passage. ${e.q}`, big: () => rl(e.id), right: e.a!, wrong: [...(e.no ?? [])], why: L[e.id].en, jp: false }));
 }
 /** Listening: hear one thing someone says in a chapter conversation (no text) and pick what it means. */
-function listeningQs(lv: JLevel, n: number, tally: Record<string, [number, number]>): Q[] {
-  const [a, b] = levelRange(lv), C = CONVOS as unknown as Record<string, { voice: 'm' | 'f'; turns: unknown[] }>;
+export function listeningQs([a, b]: Range, n: number, tally: Tally): Q[] {
+  const C = CONVOS as unknown as Record<string, { voice: 'm' | 'f'; turns: unknown[] }>;
   const inLv = Object.keys(C).filter((k) => { const ch = +k - 1; return ch < CHAPTERS.length && firstStep(ch) >= a && firstStep(ch) < b; });
   const said = inLv.flatMap((k) => C[k].turns.map((_, ti) => ({ id: `cv${k}_${ti}_p`, v: C[k].voice }))).filter((x) => L[x.id] && L[x.id].ja.length >= 6);
   const ens = [...new Set(said.map((x) => L[x.id].en))];
@@ -126,11 +139,11 @@ function listeningQs(lv: JLevel, n: number, tally: Record<string, [number, numbe
     wrong: pick(ens.filter((e) => e !== L[x.id].en), 3), why: `${L[x.id].ja}`, jp: false }));
 }
 
-const COUNTS: Record<Sec, number> = { 'Kanji reading': 6, 'Writing in kanji': 5, Grammar: 8, Reading: 3, Listening: 6 };
+const COUNTS: Record<Sec, number> = { Words: 0, 'Kanji reading': 6, 'Writing in kanji': 5, Grammar: 8, Reading: 3, Listening: 6 };
 export function buildTest(lv: JLevel) {
-  const tally = Object.fromEntries(SECTIONS.map((s) => [s, [0, 0]])) as Record<string, [number, number]>;
-  const qs = [...readingQs(lv, COUNTS['Kanji reading'], tally), ...writingQs(lv, COUNTS['Writing in kanji'], tally), ...grammarQs(lv, COUNTS.Grammar, tally),
-    ...readingTextQs(lv, COUNTS.Reading, tally), ...listeningQs(lv, COUNTS.Listening, tally)];
+  const tally = newTally(), at = levelRange(lv), i = JLEVELS.indexOf(lv);
+  const qs = [...readingQs(at, COUNTS['Kanji reading'], tally), ...writingQs(at, COUNTS['Writing in kanji'], tally), ...grammarQs(at, COUNTS.Grammar, tally, i ? levelRange(JLEVELS[i - 1])[0] : 0),
+    ...readingTextQs(at, COUNTS.Reading, tally), ...listeningQs(at, COUNTS.Listening, tally)];
   return { qs, tally };
 }
 /** Minutes suggested for the test, like the real one: a little longer for higher levels. */

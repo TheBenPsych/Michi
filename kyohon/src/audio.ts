@@ -1,9 +1,10 @@
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, registerPlugin, PluginListenerHandle } from '@capacitor/core';
 import { TextToSpeech } from '@capacitor-community/text-to-speech';
 import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
 import { S } from './store';
 import { L } from './data/content';
 import { hira, kata, isKanji, kanaOf } from './data/kana';
+import { localPack, packaged } from './voices';
 
 const native = Capacitor.isNativePlatform();
 /* Recorded clips play through one shared Web Audio context, not a new <audio> element each time.
@@ -22,33 +23,34 @@ async function wake() {
   await Promise.race([c.resume().catch(() => {}), new Promise((r) => setTimeout(r, 400))]);
   return (c.state as string) === 'running';
 }
-/* Built apps keep each line's clips in one pack file (scripts/pack-voice.mjs), because an Android APK can hold
- * at most 65,535 files. A pack is a 4-byte header length, a JSON header {"f": [offset, length], ...}, then the clips.
- * Line clips are Ogg Opus (half the size of the old mp3s); kana clips are mp3. The dev server has no packs, so a
- * missing pack falls back to the single file. */
+/* In the installed apps each line's clips are one pack on the device, downloaded once (voices.ts). A pack is a 4-byte header
+ * length, a JSON header {"f": [offset, length], ...}, then the clips. Line clips are Ogg Opus (half the size of the old mp3s);
+ * kana clips are mp3 and part of the app. A line that is not here yet comes from the internet; the dev server has single files. */
 const packs = new Map<string, Promise<{ head: Record<string, [number, number]>; data: ArrayBuffer } | null>>();
 function pack(id: string) {
   let p = packs.get(id);
   if (!p) {
-    p = fetch(`voice/${id}.pack`).then((r) => (r.ok ? r.arrayBuffer() : null)).then((b) => {
+    p = localPack(id).then((b) => {
       if (!b || b.byteLength < 4) return null;
       const n = new DataView(b).getUint32(0, true);
       return { head: JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), data: b.slice(4 + n) };
     }).catch(() => null);
     packs.set(id, p);
     if (packs.size > 20) packs.delete(packs.keys().next().value!);
+    p.then((x) => { if (!x) packs.delete(id); }); // not downloaded yet: look again next time
   }
   return p;
 }
-/** Fetch one clip file's bytes, from its line's pack when there is one. */
+const ONLINE = 'https://raw.githubusercontent.com/TheBenPsych/Michi/main/kyohon/public/';
+/** Fetch one clip file's bytes: from its line's pack, or from the internet while the voices are still downloading. */
 export async function clipBytes(src: string): Promise<ArrayBuffer> {
-  const m = /^voice\/(.+)-((?:f|m)q?(?:-s)?)\.ogg$/.exec(src);
-  if (m) {
+  const m = /^voice\/(.+)-((?:f|m)q?(?:-s)?)\.ogg$/.exec(src), away = !!m && packaged;
+  if (away) {
     const pk = await pack(m[1]);
     const at = pk?.head[m[2]];
     if (at) return pk!.data.slice(at[0], at[0] + at[1]);
   }
-  const r = await fetch(src);
+  const r = await fetch(away ? ONLINE + src : src, away ? { signal: AbortSignal.timeout(8000) } : undefined);
   if (!r.ok) throw new Error('missing clip');
   return r.arrayBuffer();
 }
@@ -62,8 +64,38 @@ function load(src: string): Promise<AudioBuffer | null> {
   }
   return p;
 }
-// Leaving the app: stop talking and let the audio output sleep.
-if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.hidden) { stopAll(); ctx?.suspend().catch(() => {}); } });
+// Leaving the app: stop talking and let the audio output sleep, unless something is meant to play on (the radio).
+if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.hidden && !onAction) { stopAll(); ctx?.suspend().catch(() => {}); } });
+
+/* ---------- playing with the screen off ---------- */
+export type PlayAction = 'play' | 'pause' | 'next' | 'stop';
+interface PlayingPlugin {
+  set(o: { title: string; sub: string; playing: boolean }): Promise<void>;
+  end(): Promise<void>;
+  addListener(e: 'action', cb: (a: { action: PlayAction }) => void): Promise<PluginListenerHandle>;
+}
+const Playing = registerPlugin<PlayingPlugin>('Playing');
+let onAction: ((a: PlayAction) => void) | null = null, listening = false;
+/** Keep the sound going when the screen turns off or another app opens. On Android a small service (PlayService.java) keeps the
+ * phone awake and shows the title with play, pause and skip on the lock screen; `act` hears those buttons. Call it again to change
+ * the title. It ends with endPlaying(), and by itself on any page change. */
+export function keepPlaying(title: string, sub: string, playing: boolean, act: (a: PlayAction) => void) {
+  onAction = act;
+  if (Capacitor.getPlatform() !== 'android') return;
+  if (!listening) { listening = true; Playing.addListener('action', (e) => onAction?.(e.action)).catch(() => {}); }
+  Playing.set({ title, sub, playing }).catch(() => {}); // refused: it still plays while the app is open
+}
+export function endPlaying() {
+  if (!onAction) return;
+  onAction = null;
+  if (Capacitor.getPlatform() === 'android') Playing.end().catch(() => {});
+}
+/** A pause between lines. It is a silent sound, because plain timers run late once the screen is off. */
+export async function rest(ms: number) {
+  const c = ac();
+  if (c.state !== 'running') return new Promise<void>((r) => setTimeout(r, ms));
+  return new Promise<void>((r) => { const s = c.createBufferSource(); s.buffer = c.createBuffer(1, Math.max(1, Math.round((c.sampleRate * ms) / 1000)), c.sampleRate); s.connect(c.destination); s.onended = () => r(); s.start(); });
+}
 
 /** Stop any clip or speech that is playing, and drop any clip still loading. */
 export const stopAudio = () => stopAll();
@@ -104,10 +136,17 @@ async function play(src: string): Promise<boolean> {
  * which changes how the voice sounds). Every line has both; scripts/voice.py records them and a test checks they exist. */
 export async function sayLine(id: string, kind: 'f' | 'm' = 'f', slow = false): Promise<void> {
   const voice = L[id].voices.includes(kind) ? kind : L[id].voices[0];
-  await play(`voice/${id}-${voice}${slow ? '-s' : ''}.ogg`);
+  await clip(id, voice, slow);
+}
+/** A recorded line. With no recording to be had (no internet, voices not downloaded), the device's own Japanese voice reads it. */
+async function clip(id: string, voice: string, slow: boolean) {
+  const my = gen + 1; // the number play() is about to take
+  if (await play(`voice/${id}-${voice}${slow ? '-s' : ''}.ogg`)) return true;
+  if (packaged && my === gen && L[id]) await sayText(L[id].tts, slow);
+  return false;
 }
 /** Play any recorded clip by line id and voice file suffix (f, m, fq, mq). */
-export const playClip = (id: string, voice: string, slow = false) => play(`voice/${id}-${voice}${slow ? '-s' : ''}.ogg`);
+export const playClip = (id: string, voice: string, slow = false) => clip(id, voice, slow);
 /** Say one kana, from a recording by Nanami (normal or real slow). Recorded from katakana, so は is "ha" and へ is "he",
  * not the particles "wa" and "e". Katakana sound exactly like hiragana, so they share the recordings. */
 export async function sayKana(k: string, slow = false) {
