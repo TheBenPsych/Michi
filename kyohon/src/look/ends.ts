@@ -42,8 +42,8 @@ const PLACES: string[] = [
   + G(P('M-26 60V20C-26 4 -19 -2 -16 -8L-19 -26L-6 -17H8L20 -26L18 -8C24 0 32 12 32 30V60Z', INK) + L('M30 56C48 58 50 38 42 30', INK, 8), 'translate(104 222)') + G(P('M-26 60V20C-26 4 -19 -2 -16 -8L-19 -26L-6 -17H8L20 -26L18 -8C24 0 32 12 32 30V60Z', '#EFA653') + L('M30 56C48 58 50 38 42 30', '#EFA653', 8), 'translate(182 222) scale(.9)') + R(48, 280, 196, 12, '#3E5E6A', 3) + G(R(0, 0, 60, 70, INK, 4) + R(6, 6, 48, 52, '#3B4A44', 2) + L('M14 20H44M14 32H36M14 44H42', W, 4) + L('M6 70L0 86M54 70L60 86', DB, 6), 'translate(64 322)') + glow(-60, 90, 70, 80) + R(-900, 60, 900, 280, '#C98A6A') + R(390, 90, 900, 250, '#B5735A'),
 ];
 const place = (ch: number) => raw(svg(PLACES[ch], 390, 430, '', 'preserveAspectRatio="xMidYMid slice"'), 'lk-art place');
-/** The place of a chapter, for its page in the Course tab. */
-export const coverArt = (ch: number) => place(ch);
+/** The place of a chapter, for its page in the Course tab: the whole scene, however wide the page is. */
+export const coverArt = (ch: number) => raw(svg(PLACES[ch], 390, 352).replace('viewBox="0 0', 'viewBox="0 14'), 'lk-art place');
 
 export interface Opening { ch: number; title: string; story: string; can: string; count: number; go: () => void; back: () => void }
 export function openChapter(o: Opening) {

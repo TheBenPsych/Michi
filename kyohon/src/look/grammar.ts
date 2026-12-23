@@ -54,19 +54,17 @@ export const grammar: Skins['grammar'] = (run, body, gid, examples, rest) => {
 };
 
 /* ---------- the train ---------- */
-const HUE = ['#2F62A8', '#1F7468', '#75508F', '#B0602A', '#A83E55', '#4D6B32', '#5A5F7A'];
 const LAND = `${R(-1200, -400, 2790, 1000, 'var(--sky)')}<g class="clouds">${cloud(262, 6, .95)}${cloud(28, 42, .7)}</g>${P('M-1200 170C-700 90 -300 100 0 160C70 92 130 98 190 142C250 92 330 92 390 148C700 90 1100 120 1590 170V500H-1200Z', 'var(--h1)')}${P('M-1200 206C-600 170 -200 180 0 214C120 176 270 180 390 210C800 170 1200 180 1590 214V500H-1200Z', 'var(--h2)')}`;
 export const build: Skins['build'] = (m) => {
   const { run, body, id, want } = m, n = want.length;
   stage(body, 'wagon').classList.add('quiz');
   const built: string[][] = [], used: HTMLButtonElement[] = []; let locked = false;
-  const hue = new Map(m.tiles.map((c, i) => [c, HUE[i % HUE.length]]));
   const rail = h('div', { class: 'cars', lang: 'ja', 'aria-live': 'polite' }), size = want.reduce((q, c) => q + Math.max(2, [...c[0]].length), 0);
   rail.style.setProperty('--n', `${size}`); rail.style.setProperty('--c', `${n}`);
-  const draw = (cs: string[][] = built) => rail.replaceChildren(...want.map((w, i) => { const c = cs[i]; return h('div', { class: `car${i === n - 1 ? ' eng' : ''}${c ? '' : ' ghost'}`, style: `flex-grow:${Math.max(2, [...(c ?? w)[0]].length)};${c ? `--c1:${hue.get(c) ?? HUE[i]}` : 'flex-grow:2.6'}` }, c ? h('div', { class: 'rl' }, bit(c)) : null, raw('<i></i><i></i>', 'wh')); }));
+  const draw = (cs: string[][] = built) => rail.replaceChildren(...want.map((w, i) => { const c = cs[i]; return h('div', { class: `car${i === n - 1 ? ' eng' : ''}${c ? '' : ' ghost'}`, style: `flex-grow:${Math.max(2, [...(c ?? w)[0]].length)};${c ? '' : 'flex-grow:2.6'}` }, c ? h('div', { class: 'rl' }, bit(c)) : null, raw('<i></i><i></i>', 'wh')); }));
   const undo = h('button', { class: 'tile undo', 'aria-label': 'Delete', onclick: () => { if (locked || !built.length) return; sfx('tap'); built.pop(); used.pop()!.disabled = false; undo.disabled = !built.length; draw(); } }, 'Undo');
   undo.disabled = true;
-  const tiles = h('div', { class: 'tiles' }, ...m.tiles.map((c) => { const b = h('button', { class: 'tile', lang: 'ja', 'data-k': c[0], style: `--c1:${hue.get(c)}`, onclick: () => {
+  const tiles = h('div', { class: 'tiles' }, ...m.tiles.map((c) => { const b = h('button', { class: 'tile', lang: 'ja', 'data-k': c[0], onclick: () => {
     if (locked || b.disabled) return;
     sfx('tap'); b.disabled = true; used.push(b); built.push(c); undo.disabled = false; draw();
     if (built.length < n) return;
@@ -96,7 +94,7 @@ export const gap: Skins['gap'] = (m) => {
     if (m.right(c)) land(); else { hole.className = 'stone sink'; hole.replaceChildren(h('div', { class: 'rl' }, bit(c)), raw('', 'ripple')); later(land, 900); }
     m.finish(c);
   } }, h('div', { class: 'rl' }, bit(c))); return b; }));
-  body.append(raw(svg(lily(322, 60, 1, '#4C9A6A') + lily(18, 250, .9, '#4C9A6A') + lily(352, 380, .8, '#5DAE74') + '<g opacity=".55"><path d="M0 0C10 -12 34 -12 46 0L60 -10V12L46 2C34 14 10 14 0 0Z" fill="#E5835F" transform="translate(300 180) rotate(28)"/><path d="M0 0C10 -12 34 -12 46 0L60 -10V12L46 2C34 14 10 14 0 0Z" fill="#FFFCF6" transform="translate(40 350) rotate(-20) scale(.85)"/></g>', 390, 470, '', 'preserveAspectRatio="xMidYMin slice"'), 'water'),
+  body.append(raw(svg(lily(330, 44, 1, '#58ABA0') + lily(10, 262, .9, '#58ABA0'), 390, 470, '', 'preserveAspectRatio="xMidYMin slice"'), 'water'),
     path, h('div', { class: 'row c engl' }, t('lk-h c', L[id].en), sound(m.say, 's', 'play')), h('div', { class: 'lk-ask' }, t('lk-q', 'Which stone fits?'), row));
   run.footer('Next', run.next, false);
 };

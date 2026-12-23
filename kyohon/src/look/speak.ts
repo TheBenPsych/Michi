@@ -35,11 +35,13 @@ export const say: Skins['say'] = (body, s) => {
 export const shadow: Skins['shadow'] = (body, voice, p) => {
   stage(body, 'shadow');
   const key = voice === 'f' ? 'mika' : 'kato', her = voice === 'f' ? 'her' : 'him';
-  const bricks = [[20, 20], [230, 4], [300, 70], [60, 96], [196, 150], [330, 160], [-60, 60], [420, 30]].map(([x, y]) => R(x, y, 74, 32, '#F6B269', 3)).join('');
-  const pic = people(raw(svg(R(-600, -500, 1590, 1100, '#F0A353') + bricks + C(48, 40, 34, '#FFE3A1') + R(-600, 214, 1590, 400, '#8E4A28') + `<g class="shade">${who(key, 252, 224, 206)}</g>` + El(150, 232, 48, 7, '#2B1810', 'opacity=".25"') + `<g class="real">${who(key, 150, 234, 190)}</g>`, 390, 260, '', ''), 'lk-art alley'));
+  const bricks = [[230, 4], [320, 80], [40, 110], [-60, 60], [420, 30]].map(([x, y]) => R(x, y, 74, 32, '#FADBB4', 3)).join('');
+  const pic = people(raw(svg(R(-600, -500, 1590, 1100, '#F8CF9E') + bricks + C(48, 40, 34, '#FFE3A1') + R(-600, 214, 1590, 400, '#C98B57') + `<g class="shade">${who(key, 252, 224, 206)}</g>` + El(150, 232, 48, 7, '#2B1810', 'opacity=".25"') + `<g class="real">${who(key, 150, 234, 190)}</g>`, 390, 260, '', ''), 'lk-art alley'));
   p.along[0].textContent = `Speak with ${her}`; p.along[0].className = 'btn'; if (p.along[1]) { p.along[1].className = 'play lk-p slow m'; p.along[1].setAttribute('aria-label', 'Speak along slowly'); p.along[1].replaceChildren(h('b', null, '½')); }
   body.append(h('div', { class: 'view1' }, pic), h('div', { class: 'along1' }, t('lk-h c', `Be ${voice === 'f' ? 'her' : 'his'} shadow.`), t('lk-sub c', 'Listen, then speak at the same time.'), p.text, ...(p.reveal ? [p.reveal] : []),
-    h('div', { class: 'row c along' }, p.listen, ...p.along), p.count, t('lk-b c', 'Now without the voice:'), p.alone, p.result));
+    h('div', { class: 'row c along' }, p.listen, ...p.along), p.count, h('div', { class: 'solo' }, t('lk-b c', 'Now without the voice:'), p.alone, p.result)));
+  // One thing at a time: your own try appears after the first round together.
+  p.along.forEach((b) => b.addEventListener('click', () => body.classList.add('tried')));
   return () => { cast(pic, '.real')?.play('talk'); setTimeout(() => cast(pic, '.shade')?.play('talk'), 350); };
 };
 
