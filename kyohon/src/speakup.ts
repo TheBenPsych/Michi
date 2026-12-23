@@ -1,6 +1,6 @@
 /** Speak up: longer, freer talking, without AI. In review chapters from chapter 62 on, and as one Practice tool.
- * - Talk it out: an open question, a timed answer, then a model answer at your level and a second, shorter try (output, then
- *   noticing the gap, then output again).
+ * - Say it, fix it, say it again: an open question answered a sentence at a time, what was heard fixed by typing, then the whole
+ *   answer once more (output, then noticing the gap, then output again).
  * - Retell it: retell the last diary entry from its English outline, then hear Mika's version.
  * - Talk around it: describe something you have no word for, with words you know, then compare with a model.
  * - Rapid answers: questions from your finished conversations and About-you answers, with only a few seconds to start.
@@ -11,6 +11,11 @@ import { playClip, stopAudio } from './audio';
 import { SERIALS } from './serial';
 import { chDone, diaryDone, prompts } from './extras';
 import { practiceHub } from './gym';
+import { S } from './store';
+import { load } from './dict';
+import { liveKana } from './answer';
+import { canListen, listenJa, MicDenied } from './speech';
+import { findSlips } from './slips';
 import SU from './data/speakup.json';
 
 export interface Topic { id: string; ch: number; q: [string, string]; m: [string, string] }
@@ -40,29 +45,64 @@ function countdown(secs: number, onEnd: () => void, label = 'Start talking') {
   return h('div', { class: 'mid' }, big, h('div', { class: 'row c' }, go));
 }
 
-/** Talk it out: the question, a timed answer, the model, then a shorter second try. */
+/** Say it, fix it, say it again. You talk a sentence at a time and the app writes down what it heard; you fix that by typing, with
+ * the known slips pointed out (slips.ts) and a model answer to borrow from; then you say it all once more, with the words covered. */
 export function talkItOut(t: Topic): Card {
   return {
-    tag: 'speak', practice: true,
+    tag: 'speak', practice: true, typed: 'fix',
     build(run, body) {
-      const secs = talkSecs(t.ch), after = h('div');
+      const secs = Math.round(talkSecs(t.ch) * 0.66), step = h('p', { class: 'ey' }), lead = h('p', { class: 'p' }), notes = h('div', { class: 'slips', 'aria-live': 'polite' }), status = h('p', { class: 'hint c', 'aria-live': 'polite' }), foot = h('div', { class: 'fixfoot' });
+      const ta = h('textarea', { class: 'in jp', lang: 'ja', rows: '2', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', placeholder: 'What you say appears here. Or type it: ka becomes か', 'aria-label': 'Your answer in Japanese' }) as HTMLTextAreaElement;
+      const mic = h('button', { class: 'mic', 'aria-label': 'Tap and say a sentence', hidden: true }, ic('mic', ''));
       const ask = () => playClip(`su_t_${t.id}_q`, 'm');
-      const second = () => after.append(h('p', { class: 'ey' }, 'Round two'), h('p', { class: 'p' }, `Say it again in ${fmt(Math.round(secs * 0.66))}. Borrow anything you liked from the model. The second try is usually smoother: that is the point.`),
-        countdown(Math.round(secs * 0.66), () => run.footer('Next', run.next), 'Start round two'));
-      const model = () => {
-        after.append(h('p', { class: 'ey' }, 'One model answer at your level'), h('div', { class: 'chat' }, h('div', { class: 'bub r' }, ja(t.m[0]), h('small', null, t.m[1]))),
-          h('div', { class: 'row c' }, h('button', { class: 'btn ghost', onclick: () => playClip(`su_t_${t.id}_m`, 'f') }, '▶ Hear it')),
-          h('p', { class: 'hint' }, 'Notice one or two things it says that you couldn’t. That gap is your next thing to learn.'));
-        playClip(`su_t_${t.id}_m`, 'f');
-        second();
+      let phase: 'say' | 'fix' | 'again' = 'say', timer = 0;
+      const grow = () => { ta.style.height = 'auto'; ta.style.height = `${Math.min(ta.scrollHeight + 4, 260)}px`; };
+      const ready = () => run.footer('Fix it', fix, phase !== 'say' || !!ta.value.trim());
+      liveKana(ta);
+      /** The slips in the text now, each with the piece it is about. */
+      const check = () => {
+        const found = findSlips(ta.value);
+        notes.replaceChildren(...(found.length ? found.map(({ text, slip }) => h('div', { class: 'note slip' }, h('b', null, ja(text)), h('p', null, slip.tip), h('p', { class: 'hint' }, ja(slip.no), ' → ', ja(slip.yes))))
+          : [h('p', { class: 'hint c' }, 'No common slips found. The app only knows some of them, so compare with the model too.')]));
       };
-      body.append(h('div', { class: 'note' }, h('b', null, 'Talk it out'), h('p', null, `Answer out loud for up to ${fmt(secs)}. Don’t stop to fix mistakes; keep going, use えーと while you think. Nobody is marking this.`)),
-        h('div', { class: 'chat' }, h('div', { class: 'bub l' }, ja(t.q[0]), h('small', null, t.q[1]))),
-        h('button', { class: 'link', onclick: ask }, '▶ Hear the question'),
-        h('p', { class: 'hint' }, 'Ideas: when? where? who with? why? how did it feel? what next?'),
-        countdown(secs, model), after);
-      ask();
-      run.footer('Skip', run.next);
+      ta.addEventListener('input', () => { grow(); if (phase === 'say') ready(); else { clearTimeout(timer); timer = window.setTimeout(() => { if (ta.isConnected) check(); }, 500); } });
+      mic.onclick = async () => {
+        if (mic.classList.contains('on')) return;
+        mic.classList.add('on'); status.textContent = 'Listening… one sentence at a time.';
+        try {
+          const heard = await listenJa(); if (!ta.isConnected || phase !== 'say') return;
+          if (heard.length) { ta.value = `${ta.value.trim()}${ta.value.trim() && !/[。！？]$/.test(ta.value.trim()) ? '。' : ''}${heard[0].replace(/[。.]$/, '')}。`; grow(); ready(); }
+          status.textContent = heard.length ? 'Good. Tap again for the next sentence.' : 'Nothing clear came through. Try again, or type it.';
+        } catch (e) { mic.hidden = true; status.textContent = e instanceof MicDenied ? 'Shirube is not allowed to use the microphone, so type your answer.' : 'The microphone did not start, so type your answer.'; }
+        finally { mic.classList.remove('on'); }
+      };
+      function fix() {
+        phase = 'fix'; stopAudio(); idea.remove(); hear.remove(); ta.classList.add('fit'); grow(); step.textContent = '2 of 3 · Fix it'; mic.hidden = true; status.textContent = '';
+        lead.textContent = 'Read it slowly and fix it by typing: any slips, and words the phone misheard.';
+        load().catch(() => {}).then(() => { if (ta.isConnected && phase === 'fix') check(); });
+        const model = h('div'), show = h('button', { class: 'btn ghost', onclick: () => {
+          show.remove(); model.append(h('p', { class: 'ey' }, 'A model answer at your level'), h('div', { class: 'chat' }, h('div', { class: 'bub r' }, ja(t.m[0]), h('small', null, t.m[1]))),
+            h('div', { class: 'row c' }, h('button', { class: 'btn ghost', onclick: () => playClip(`su_t_${t.id}_m`, 'f') }, '▶ Hear it')), h('p', { class: 'hint' }, 'Borrow one thing it says that you couldn’t, and add it to yours.'));
+          playClip(`su_t_${t.id}_m`, 'f');
+        } }, 'Show a model answer');
+        foot.replaceChildren(h('div', { class: 'row c' }, show), model);
+        run.footer('Say it again', again); body.scrollTo?.({ top: 0 }); ta.focus();
+      }
+      function again() {
+        phase = 'again'; stopAudio(); clearTimeout(timer); step.textContent = '3 of 3 · Say it again'; status.textContent = ''; notes.replaceChildren(); box.hidden = true;
+        lead.textContent = 'Now say the whole thing out loud, without reading it. The second time is usually smoother: that is the point.';
+        const mine = h('div', { class: 'bub r fixmine', hidden: true }, ja(ta.value.trim())), peek = h('button', { class: 'link c', 'aria-expanded': 'false', onclick: () => { mine.hidden = !mine.hidden; peek.textContent = mine.hidden ? 'Peek at my answer' : 'Cover it again'; peek.setAttribute('aria-expanded', String(!mine.hidden)); } }, 'Peek at my answer');
+        foot.replaceChildren(countdown(secs, () => { mine.hidden = false; peek.remove(); run.footer('Next', run.next); }), peek, h('div', { class: 'chat' }, mine));
+        run.footer('Skip', run.next);
+      }
+      const box = h('div', { class: 'fixbox' }, ta, mic), idea = h('p', { class: 'hint' }, 'Ideas: when? where? who with? why? how did it feel? what next?'), hear = h('button', { class: 'link', onclick: ask }, '▶ Hear the question');
+      step.textContent = '1 of 3 · Say it';
+      lead.textContent = 'Answer out loud, one sentence at a time, three or four sentences in all. Don’t stop to fix mistakes yet.';
+      body.append(h('div', { class: 'chat' }, h('div', { class: 'bub l' }, ja(t.q[0]), h('small', null, t.q[1]))), hear,
+        step, lead, idea, box, status, notes, foot);
+      foot.append(h('button', { class: 'link c', onclick: run.next }, 'Skip this one'));
+      canListen().then((ok) => { if (ok && S.settings.speech && !S.settings.quiet && phase === 'say') { mic.hidden = false; status.textContent = 'Tap the microphone and say a sentence.'; } else lead.textContent = 'Answer by typing, three or four sentences. Say each one out loud as you write it, if you can.'; });
+      ask(); ready();
     },
   };
 }
@@ -157,9 +197,9 @@ export function speakUp() {
   const row = (name: string, sub: string, fn: () => void) => h('button', { class: 'li', onclick: fn }, h('span', { class: 'shw wide' }, h('span', null, name), h('span', { class: 'hint' }, sub)), ic('chev', 'ico'));
   const group = (title: string, kids: Node[]) => (kids.length ? [h('p', { class: 'ey' }, title), h('div', { class: 'list2 plist' }, ...kids)] : []);
   show(top('Speak up', practiceHub), h('div', { class: 'pg' },
-    h('p', { class: 'p' }, 'Longer, freer talking. The app can’t mark free speech, so none of this is graded: the goal is to get words out, then compare with a model and try again.'),
+    h('p', { class: 'p' }, 'Longer, freer talking. None of this is graded: the goal is to get words out, fix what you can, and say it better the second time.'),
     h('div', { class: 'list2 plist' }, row('Rapid answers', '15 questions, a few seconds each', () => go(rapidCards(15)))),
-    ...group('Talk it out', topics.map((t) => row(t.q[1], `Chapter ${t.ch} · ${fmt(talkSecs(t.ch))}`, () => go([talkItOut(t)])))),
+    ...group('Say it, fix it, say it again', topics.map((t) => row(t.q[1], `Chapter ${t.ch} · ${fmt(talkSecs(t.ch))}`, () => go([talkItOut(t)])))),
     ...group('Retell a diary entry', diary.map((n) => row(SERIALS[String(n)].t, `Chapter ${n}`, () => go([retell(n)!])))),
     ...group('Talk around it', around.map((x) => row(x.en, `Chapter ${x.ch}`, () => go([aroundCard(x)]))))));
 }
