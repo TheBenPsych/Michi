@@ -63,7 +63,7 @@ export function spot(who: string, cx: number, ground: number, h: number, a: Arms
   return `<g class="toon" transform="translate(${cx.toFixed(1)} ${ground.toFixed(1)})" data-cast="${[who, h.toFixed(1), a.pose || '', a.expr || '', at(a.l), at(a.r), a.wave ? 1 : '', a.shadow === false ? 1 : ''].join(';')}"></g>`;
 }
 const waving = mv((t, T) => { T.Rx += Math.sin(t * 9) * 0.16; }, Infinity);
-const chatting = mv((t, T, c) => { const on = Math.sin(t * 1.3) > -0.5; T.mo = on ? 0.15 + Math.abs(Math.sin(t * 9.5)) * 0.6 : 0; if (on) T.hr += Math.sin(t * 4) * 2.5; if (c.d.tail) T.tail += 0.2; }, Infinity);
+const chatting = mv((t, T, c) => { const on = Math.sin(t * 1.3) > -0.5; T.mo = on ? 0.26 + Math.sin(t * 13) * 0.12 + Math.sin(t * 8.3) * 0.14 : 0; if (on) T.hr += Math.sin(t * 2.6) * 2; if (c.d.tail) T.tail += 0.2; }, Infinity);
 
 /** Draws everyone marked by spot() inside a picture. */
 export function fill(pic: Element) {
