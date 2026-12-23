@@ -6,6 +6,7 @@ import { show, runSession, Card } from './engine';
 import { L } from './data/content';
 import { shuffle } from './cards';
 import { S } from './store';
+import { look, skins } from './look/on';
 import P from './data/pitch.json';
 
 export const PITCH = P as Record<string, number>;
@@ -24,6 +25,17 @@ export function pitchLine(kana: string, n: number, big = false): HTMLElement {
 }
 /** For a word card: its pitch, if known. */
 export const wordPitch = (id: string) => (S.settings.pitch !== false && id in PITCH ? h('p', { class: 'c' }, pitchLine(L[id].ja, PITCH[id])) : null);
+
+/** Once, right after the first two words: what the red line over a word means. */
+export const tuneCard = (words: string[]): Card => ({
+  tag: 'listen',
+  build(run, body) {
+    if (look.on && skins.tune) return skins.tune(run, body, words);
+    body.append(h('p', { class: 'p' }, 'The line over a word shows the tune: your voice is high where the line is, and low where there is none. Listen and copy it.'),
+      ...words.map((id) => h('p', { class: 'c' }, pitchLine(L[id].ja, PITCH[id], true))));
+    run.footer('Next', run.next);
+  },
+});
 
 /* ---------- the tool ---------- */
 /** Pairs that differ only in pitch. The app's voices don't reliably say these differently, so they are drilled by the line. */

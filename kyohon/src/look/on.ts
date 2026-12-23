@@ -2,7 +2,7 @@
  * Chapters listed in LOOK_CHAPTERS use them; everywhere else the plain cards in cards.ts are drawn as before.
  * cards.ts keeps all the rules (what is right, what is graded); a skin only draws and calls back. */
 import type { Run } from './../engine';
-import type { Opt, PickSpec, Tier1, SpellModel, BuildModel } from '../cards';
+import type { Opt, PickSpec, Tier1, SpellModel, BuildModel, SaySpec } from '../cards';
 
 /** How many chapters, from the first, have the new looks. */
 export const LOOK_CHAPTERS = 3;
@@ -26,6 +26,12 @@ export interface Skins {
   dialogue(run: Run, body: HTMLElement, title: string, lines: [string, 'f' | 'm', string][]): void;
   recall(run: Run, body: HTMLElement, item: string): boolean;
   rowDone(run: Run, body: HTMLElement, letters: string[]): void;
+  tune(run: Run, body: HTMLElement, words: string[]): void;
+  /** The scene and the task of a speaking card. Gives back what happens when it went well. */
+  say(body: HTMLElement, s: SaySpec): () => void;
+  /** Speaking along. Gives back what to do each time the voice starts. */
+  shadow(body: HTMLElement, voice: 'f' | 'm', parts: { text: HTMLElement; reveal: HTMLElement | null; listen: HTMLElement; along: HTMLElement[]; count: HTMLElement; alone: HTMLElement; result: HTMLElement }): () => void;
+  theatre(body: HTMLElement, words: string[], ask: string, chips: HTMLElement[], after: HTMLElement[]): () => void;
 }
 /** Filled in by look/index.ts. Empty in tests that have no page to draw on. */
 export const skins: Partial<Skins> = {};
