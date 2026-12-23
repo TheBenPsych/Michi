@@ -3,7 +3,7 @@ import { mix } from './people';
  *  - an outline takes a darker shade of the shape it goes round, instead of one black line for everything (people have no black lines either);
  *  - plain fills get a soft light-to-shade gradient;
  *  - the wall or sky behind is lit from the top left, with window light on a plain wall and a pale disc behind a single object.
- * People (.pbob) carry their own shading and are left alone. */
+ * People (.toon) carry their own shading and are left alone. */
 const INK = '#3A2E26', HEX = /^#[0-9a-f]{6}$/i, NS = 'http://www.w3.org/2000/svg';
 const full = (h: string) => (/^#[0-9a-f]{3}$/i.test(h) ? '#' + [...h.slice(1)].map((c) => c + c).join('') : h);
 const luma = (h: string) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); return 0.3 * r + 0.59 * g + 0.11 * b; };
@@ -26,7 +26,7 @@ export function polish(svg: SVGSVGElement, sign = false) {
     hasFloor = [...pc.children].slice(1).some((e) => e.getAttribute('width') === '280' || /280|300/.test(e.getAttribute('d') || ''));
   }
   const walk = (e: Element, fill: string, stroke: string) => {
-    if (e.classList.contains('pbob') || e.tagName === 'text' || e.tagName === 'defs') return;
+    if (e.classList.contains('toon') || e.tagName === 'text' || e.tagName === 'defs') return;
     fill = full(e.getAttribute('fill') || fill); stroke = e.getAttribute('stroke') || stroke;
     if (e.tagName === 'g') { for (const k of [...e.children]) walk(k, fill, stroke); return; }
     if (e === bg || !HEX.test(fill)) return;
@@ -37,7 +37,7 @@ export function polish(svg: SVGSVGElement, sign = false) {
   if (wall && bg) {
     const dark = luma(wall) < 110;
     bg.setAttribute('fill', grad('wall', 'radialGradient', { cx: 0.28, cy: 0.1, r: 1.15 }, [[0, mix(wall, dark ? '#8FA0D0' : '#FFFFFF', dark ? 0.18 : 0.55)], [0.5, wall], [1, mix(wall, dark ? '#000000' : '#8A5A3C', dark ? 0.25 : 0.16)]]));
-    const [r, , b] = [1, 3, 5].map((k) => parseInt(wall.slice(k, k + 2), 16)), warm = r >= b && r - b < 45, people = !!svg.querySelector('.pbob');
+    const [r, , b] = [1, 3, 5].map((k) => parseInt(wall.slice(k, k + 2), 16)), warm = r >= b && r - b < 45, people = !!svg.querySelector('.toon');
     if (!sign && luma(wall) > 200) {
       if (hasFloor ? warm : people) bg.after(el('path', { d: 'M34 0H74L26 160H-14ZM88 0H112L64 160H40Z', fill: '#FFFFFF', opacity: 0.2, class: 'lit' }));
       else if (!hasFloor) bg.after(el('circle', { cx: 140, cy: 80, r: 71, fill: '#FFFFFF', opacity: 0.34, class: 'lit' }));
