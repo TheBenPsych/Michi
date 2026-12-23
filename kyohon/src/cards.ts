@@ -343,7 +343,9 @@ export const sayIt = (s: SaySpec): Card => ({
     const id = s.id, line = L[id], loud = !!s.text && /read .*aloud/i.test(s.cue), n = line.chunks.length;
     const model = () => sayLine(id), spelled = [...line.ja].every((c) => knows(c) || punct(c));
     const full = () => h('div', { class: 'full' }, rl(id), h('p', { class: 'hint c' }, line.en));
+    let cheer = () => {};
     const top = () => {
+      if (look.on && skins.say) { cheer = skins.say(body, s); return; }
       body.append(h('p', { class: 'p' }, s.cue));
       if (s.scene) body.append(ill(s.scene));
       if (s.partner) body.append(h('div', { class: 'dl' }, av(sexOf(s.partner.who)), h('div', null, h('div', { class: 'who' }, s.partner.who), h('div', { class: 'ja' }, rl(s.partner.id))), playBtn(() => sayLine(s.partner!.id, sexOf(s.partner!.who)), '▶', 'sm')));
@@ -359,10 +361,10 @@ export const sayIt = (s: SaySpec): Card => ({
       const cov = h('div'), slot = h('div', { class: 'slot' }), hintBtn = h('button', { class: 'link c' }, HINTS[0]);
       const draw = (hits?: boolean[]) => cov.replaceChildren(hint === 3 ? full() : covered(id, hint, hits), ...(hint !== 3 && (s.text || hint || hits) ? [h('p', { class: 'hint c' }, line.en)] : []));
       hintBtn.onclick = () => { slot.replaceChildren(); if (hint === 3) { hint = 0; hintBtn.textContent = HINTS[0]; } else { hint = (n === 1 && hint === 0 ? 2 : hint + 1) as Hint | 3; hintBtn.textContent = hint === 3 ? 'Cover it again' : HINTS[hint]; if (hint === 3) { helped = true; model(); } } draw(); };
-      const finish = (ok: boolean, msg: string) => { if (over) return; over = true; bar.off(); hintBtn.remove(); slot.replaceChildren(); hint = 3; draw(); model(); run.answer(ok, msg, { undo: !ok, free: helped && ok }); };
+      const finish = (ok: boolean, msg: string) => { if (over) return; over = true; bar.off(); hintBtn.remove(); slot.replaceChildren(); hint = 3; draw(); model(); if (ok) cheer(); run.answer(ok, msg, { undo: !ok, free: helped && ok }); };
       const show = (spoken: boolean) => {
         if (!spoken) return finish(false, `It is ${line.ja} (${line.chunks.map((c) => c[1]).join(' ')}).`);
-        over = true; bar.off(); hintBtn.remove(); slot.replaceChildren(h('p', { class: 'hint c' }, 'Say it once more with the voice, then go on.')); hint = 3; draw(); model(); run.footer('Next', run.next);
+        over = true; bar.off(); hintBtn.remove(); slot.replaceChildren(h('p', { class: 'hint c' }, 'Say it once more with the voice, then go on.')); hint = 3; draw(); model(); cheer(); run.footer('Next', run.next);
       };
       const bar = answerBar({ expect: line.heard, live: spelled, onInput: (on) => { if (!over) run.enable(on); },
         onAnswer(texts, spoken) {
@@ -393,18 +395,19 @@ export const sayIt = (s: SaySpec): Card => ({
 });
 
 /* ---------- questions built from what the learner knows ---------- */
-const kanaDistractors = (k: string, n = 2): string[] => {
+/** `met`: in the middle of a new row, only the letters seen so far. */
+const kanaDistractors = (k: string, n = 2, met?: string[]): string[] => {
   // きゃ against きゅ and きょ: the same letter with the other small ones, never a plain vowel that gives the answer away.
   if ([...k].length === 2 && /[ゃゅょャュョ]$/.test(k)) return pick((isKata(k[0]) ? ['ャ', 'ュ', 'ョ'] : ['ゃ', 'ゅ', 'ょ']).filter((y) => y !== k[1]).map((y) => k[0] + y), n);
-  const kind = (x: string) => (isKanji(x) ? 2 : isKata(x) ? 1 : 0), kt = kind(k), mine = S.kana.filter((x) => kind(x) === kt && x !== 'ー' && [...x].length === [...k].length);
-  const like = kanaOf(k).like, r = kanaOf(k).r, pool = (mine.length >= 3 ? mine : [ALL, KALL, KANJI][kt].slice(0, 5).map((x) => x.k)).filter((x) => x !== k && x !== like && kanaOf(x)?.r !== r && !(kt === 2 && kanaOf(x)?.line === kanaOf(k).line));
-  const out = like && (knows(like) || mine.length < 3) ? [like] : [];
+  const kind = (x: string) => (isKanji(x) ? 2 : isKata(x) ? 1 : 0), kt = kind(k), mine = (met ?? S.kana).filter((x) => kind(x) === kt && x !== 'ー' && [...x].length === [...k].length);
+  const like = kanaOf(k).like, r = kanaOf(k).r, pool = (met || mine.length >= 3 ? mine : [ALL, KALL, KANJI][kt].slice(0, 5).map((x) => x.k)).filter((x) => x !== k && x !== like && kanaOf(x)?.r !== r && !(kt === 2 && kanaOf(x)?.line === kanaOf(k).line));
+  const out = like && (met ? met.includes(like) : knows(like) || mine.length < 3) ? [like] : [];
   return [...out, ...pick(pool, n)].slice(0, n);
 };
 const likeNote = (k: string) => { const d = kanaOf(k); if (!d.like) return d.mean ? exampleNote(k) : ''; const o = kanaOf(d.like); return d.mean && o?.mean && knows(d.like) ? ` ${k} is ${d.mean}; ${d.like} is ${kread(d.like)}, ${o.mean}. ${d.hook}${exampleNote(k)}` : ` ${d.hook}`; };
 /** See a letter, recall its sound, then choose. */
-export const recallSound = (k: string): Card => {
-  const d = kanaOf(k), rs = [...new Map(kanaDistractors(k).filter((x) => kanaOf(x).r !== d.r).map((x) => [kanaOf(x).r, x])).entries()];
+export const recallSound = (k: string, met?: string[]): Card => {
+  const d = kanaOf(k), rs = [...new Map(kanaDistractors(k, 2, met).filter((x) => kanaOf(x).r !== d.r).map((x) => [kanaOf(x).r, x])).entries()];
   // Kanji: choices are readings in kana with romaji under them, so "ten" reads as てん and not the English number.
   if (d.mean) return choose({ item: `k:${k}`, prompt: 'How is this kanji read? Say it to yourself first. Then choose.', big: k, delay: true,
     opts: [{ jp: kread(k), small: d.r, ok: true }, ...rs.map(([r, x]) => ({ jp: kread(x), small: r, conf: x }))], ok: `Correct. ${k} is ${sayOf(k)}.`, no: `${k} is read ${sayOf(k)}.${likeNote(k)}` });
@@ -412,9 +415,9 @@ export const recallSound = (k: string): Card => {
     opts: [{ label: d.r, ok: true }, ...rs.map(([r, x]) => ({ label: r, conf: x }))], ok: `Correct. ${k} is ${d.r}.`, no: `This one is ${d.r}.${likeNote(k)}` });
 };
 /** Hear a sound, choose the letter. A known sound-alike (え for へ) is always one of the choices, so the ear learns the difference. */
-export const recallLetter = (k: string): Card => {
+export const recallLetter = (k: string, met?: string[]): Card => {
   const d = kanaOf(k), alike = soundAlike(k).filter((x) => knows(x.other)), near = alike[0];
-  const rest = kanaDistractors(k).filter((x) => x !== near?.other);
+  const rest = kanaDistractors(k, 2, met).filter((x) => x !== near?.other);
   return choose({ item: `k:${k}`, prompt: 'Listen. Which letter is it?', audio: () => sayKana(k), look: d.mean ? undefined : ['karuta', k],
     opts: [{ jp: k, ok: true }, ...(near ? [near.other, rest[0]] : rest).filter(Boolean).map((x) => ({ jp: x, conf: x }))], ok: `Correct. ${k} is ${sayOf(k)}.`,
     no: `That sound is ${sayOf(k)}, written ${k}.${near ? ` ${near.tip}` : likeNote(k)}` });

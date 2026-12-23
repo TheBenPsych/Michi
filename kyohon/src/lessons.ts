@@ -14,6 +14,7 @@ import { soundAlike, KANJI } from './data/kana';
 import { sayLine } from './audio';
 import { h } from './ui';
 import { S, LIGHT } from './store';
+import { tuneCard } from './pitch';
 import { phrase, L, GRAMMAR, WORDS, STEP_ITEMS, STEP_KANA, where } from './data/content';
 
 /** Teach a row: meet, trace and write each letter (practice, not graded), with an ungraded recall after three. Only then the graded mix. Known letters skip the teaching. */
@@ -38,6 +39,29 @@ export function wordSet(ids: string[], old: string[] = []): Card[] {
     cards.push(...pair.map((id, j) => meetWord(id, [i + j + 1, ids.length])), ...shuffle(pair).map((id) => pickPic(id, pool, 'hear')));
   }
   return [...cards, ...shuffle(ids).map((id) => pickPic(id, pool, 'read'))];
+}
+
+/** A row and its words together (chapters 1 to 3): two letters at most before something else happens. After a letter come the
+ * words it completes, met and heard two at a time, or a quick recall; only then is that letter written from memory. The graded mix
+ * comes last. `after` follows the first two words. Known letters and a step opened again keep the plain order. */
+export function rowLesson(row: string[], review: string[], base: string[], words: string[], old: string[] = [], after?: Card): Card[] {
+  if (row.some((k) => base.includes(k))) return [...kanaLesson(row, review, base), rowDone(row), ...wordSet(words, old), ...(after ? [after] : [])];
+  const cards: Card[] = [], met = [...base], write: string[] = [], recall: string[] = [], left = [...words], seen: string[] = [];
+  const twoWords = (pair: string[]) => { for (const id of pair) { left.splice(left.indexOf(id), 1); seen.push(id); }
+    const at = seen.length - pair.length, pool = seen.length + old.length > 2 ? [...seen, ...old] : [...words, ...old];
+    return [...pair.map((id, j) => meetWord(id, [at + j + 1, words.length])), ...(after && !at ? [after] : []), ...shuffle(pair).map((id) => pickPic(id, pool, 'hear'))]; };
+  row.forEach((k, i) => {
+    cards.push(meetKana(k), writeKana(k, 'trace')); met.push(k); write.push(k); recall.push(k);
+    for (const x of soundAlike(k)) if (met.includes(x.other)) cards.push(compareSounds(x.other, k, x.tip));
+    const ready = left.filter((id) => [...L[id].ja].every((c) => met.includes(c))).slice(0, 2);
+    if (ready.length === 2) cards.push(...twoWords(ready));
+    else if (i) { const r = recall.shift()!; cards.push(practise((i % 2 ? recallLetter : recallSound)(r, met))); }
+    else return;
+    cards.push(...write.splice(0).map((x) => practise(writeKana(x, 'free'))));
+  });
+  while (left.length) cards.push(...twoWords(left.slice(0, 2)));
+  const mix = shuffle(row).map((k, i) => (i % 2 ? recallLetter(k) : recallSound(k))), back = pick(review, 3).map((k, i) => (i % 2 ? recallSound(k) : recallLetter(k)));
+  return [...cards, ...shuffle([...mix, ...back]), rowDone(row), ...shuffle(words).map((id) => pickPic(id, [...words, ...old], 'read'))];
 }
 
 const GREET = ['ohayo', 'konnichiwa', 'konbanwa'], ALLP = [...GREET, 'arigato', 'sumimasen'];
@@ -1044,7 +1068,7 @@ function stepCards0(n: number, base: string[] = S.kana): Card[] {
   if (n >= 5) return chapter2(n - 5, base);
   // Every new item: study it, practise it without grading, and only then test it.
   if (n === 0) return [...GREET.map(hear), ...shuffle(GREET).map((id) => practise(whenPhrase(id, GREET))), ...shuffle(GREET).map((id) => whichPhrase(id, GREET))];
-  if (n === 1) return [...kanaLesson([...'あいうえお'], [], base), rowDone([...'あいうえお']), ...wordSet(['ie', 'ao']), spell('ie', 'pic'), spell('ao', 'pic')];
+  if (n === 1) return [...rowLesson([...'あいうえお'], [], base, ['ie', 'ao'], [], tuneCard(['ie', 'ao'])), spell('ie', 'pic'), spell('ao', 'pic')];
   if (n === 2) return [
     ...GREET.map((id) => sayIt({ id, cue: phrase(id).cue, scene: phrase(id).scene, item: `p:${id}` })),
     hear('arigato'), hear('sumimasen'),
@@ -1054,7 +1078,7 @@ function stepCards0(n: number, base: string[] = S.kana): Card[] {
     practise(whenPhrase('arigato', ALLP)), practise(whenPhrase('sumimasen', ALLP)),
     whichPhrase('sumimasen', ALLP), whichPhrase('arigato', ALLP), whenPhrase('sumimasen', ALLP),
   ];
-  if (n === 3) return [...kanaLesson([...'かきくけこ'], [...'あいうえお'], base), rowDone([...'かきくけこ']), ...wordSet(['eki', 'kao', 'aka', 'ike'], ['ie', 'ao']),
+  if (n === 3) return [...rowLesson([...'かきくけこ'], [...'あいうえお'], base, ['eki', 'kao', 'aka', 'ike'], ['ie', 'ao']),
     typeSound('いこ'), ...shuffle([spell('eki', 'pic'), spell('kao', 'pic'), spell('aka', 'audio'), spell('ike', 'audio')])];
   // Step 5: short exchanges aloud, then the chapter check.
   const ks = shuffle(S.kana.length ? S.kana.slice(0, 10) : [...'あいうえおかきくけこ']);
@@ -1076,7 +1100,7 @@ function stepCards0(n: number, base: string[] = S.kana): Card[] {
 const MEET = ['hajimemashite', 'yoroshiku'], CH1W = ['ie', 'ao', 'eki', 'kao', 'aka', 'ike'], SW = ['sushi', 'kasa', 'isu', 'asa'], TW = ['tako', 'kuchi', 'te', 'tsukue'];
 const DESU = ['s_sushi', 's_kasa', 's_isu', 's_kato', 's_mika'], WA = ['s_wgaku', 's_wsensei', 's_wmika', 's_katosensei'];
 function chapter2(n: number, base: string[]): Card[] {
-  if (n === 0) return [...kanaLesson([...'さしすせそ'], [...'あいうえおかきくけこ'], base), rowDone([...'さしすせそ']), ...wordSet(SW, CH1W),
+  if (n === 0) return [...rowLesson([...'さしすせそ'], [...'あいうえおかきくけこ'], base, SW, CH1W),
     typeSound('すし'), ...shuffle([spell('sushi', 'pic'), spell('kasa', 'pic'), spell('isu', 'audio'), spell('asa', 'audio')])];
   if (n === 1) {
     const pool = [...ALLP, ...MEET];
@@ -1091,7 +1115,7 @@ function chapter2(n: number, base: string[]): Card[] {
       sayIt({ id: 'hajimemashite', cue: 'You meet a classmate for the first time. Say it first.', scene: 'meet', item: 'p:hajimemashite' }),
     ];
   }
-  if (n === 2) return [...kanaLesson([...'たちつてと'], [...'さしすせそ'], base), rowDone([...'たちつてと']), ...wordSet(TW, SW),
+  if (n === 2) return [...rowLesson([...'たちつてと'], [...'さしすせそ'], base, TW, SW),
     typeSound('たこ'), ...shuffle([spell('tako', 'pic'), spell('kuchi', 'pic'), spell('te', 'audio'), spell('tsukue', 'audio')])];
   if (n === 3) return [
     ...wordSet(['watashi', 'gakusei', 'sensei'], ['tako', 'tsukue', 'isu']),
@@ -1120,9 +1144,9 @@ function chapter2(n: number, base: string[]): Card[] {
 const NW = ['neko', 'inu', 'niku', 'kani'], HW = ['hana', 'hito', 'fune', 'hoshi'], MW = ['mimi', 'momo', 'mushi', 'namae'];
 const KA = ['s_neko_ka', 's_inu_ka', 's_gaku_ka', 's_hai_gaku', 's_iie_sensei', 's_hai_neko', 's_iie_inu'], NAN = ['s_nan', 's_onamae', 's_momo_desu', 's_mushi_desu', 's_namae_mika'];
 function chapter3(n: number, base: string[]): Card[] {
-  if (n === 0) return [...kanaLesson([...'なにぬねの'], [...'たちつてと'], base), rowDone([...'なにぬねの']), ...wordSet(NW, TW),
+  if (n === 0) return [...rowLesson([...'なにぬねの'], [...'たちつてと'], base, NW, TW),
     typeSound('ねこ'), ...shuffle([spell('neko', 'pic'), spell('inu', 'pic'), spell('niku', 'audio'), spell('kani', 'audio')])];
-  if (n === 1) return [...kanaLesson([...'はひふへほ'], [...'なにぬねの'], base), rowDone([...'はひふへほ']), ...wordSet(HW, NW),
+  if (n === 1) return [...rowLesson([...'はひふへほ'], [...'なにぬねの'], base, HW, NW),
     typeSound('ほし'), ...shuffle([spell('hana', 'pic'), spell('hito', 'pic'), spell('fune', 'audio'), spell('hoshi', 'audio')])];
   if (n === 2) return [
     ...wordSet(['hai', 'iie'], ['neko', 'inu']),
@@ -1132,7 +1156,7 @@ function chapter3(n: number, base: string[]): Card[] {
     meaningOf('s_gaku_ka', KA, 'g:ka'), buildLine('s_iie_inu', KA, 'g:ka'), buildLine('s_inu_ka', KA, 'g:ka'), meaningOf('s_iie_sensei', KA, 'g:ka'),
     sayIt({ id: 's_hai_gaku', cue: 'Mr Katō asks if you are a student. Answer: yes, I am a student.', partner: { id: 's_gaku_ka', who: 'Mr Katō' }, text: true, item: 'g:ka' }),
   ];
-  if (n === 3) return [...kanaLesson([...'まみむめも'], [...'はひふへほ'], base), rowDone([...'まみむめも']), ...wordSet(MW, HW),
+  if (n === 3) return [...rowLesson([...'まみむめも'], [...'はひふへほ'], base, MW, HW),
     grammarNote('nan', ['s_nan', 's_momo_desu', 's_onamae']),
     practise(meaningOf('s_onamae', NAN, 'g:nan')), practise(buildLine('s_nan', NAN, 'g:nan')), practise(buildLine('s_namae_mika', NAN, 'g:nan')),
     ...shuffle([spell('mimi', 'pic'), spell('momo', 'audio'), spell('mushi', 'pic'), spell('namae', 'audio')]),

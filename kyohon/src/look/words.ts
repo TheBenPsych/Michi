@@ -37,6 +37,7 @@ export const meetWord: Skins['meetWord'] = (run, body, id, n) => {
     if (!a || pic.classList.contains('go')) return;
     pic.classList.add('go'); if (a.rest) dress('word', a.tone); sfx('good'); hint.textContent = '\u00a0'; run.footer('Next', run.next);
   };
+  if (big.classList.contains('pit')) big.onclick = () => { hint.textContent = 'The red line is your voice. Go high where you see it.'; sayLine(id); };
   const box = h('div', { class: `lk-scene${a ? '' : ' old'}`, onclick: go }, pic, h('div', { class: 'lk-sides' }, sound(() => sayLine(id), 'l', 'play'), slow(() => sayLine(id, 'f', true), 'l')));
   const g = groundOf(id); if (g) { document.getElementById('app')!.style.setProperty('--ftg', g); body.classList.add('floor'); }
   body.append(h('div', { class: 'lk-wd' }, n ? t('lk-ey', `New word ${n[0]} of ${n[1]}`) : null, big, kanji ? h('p', { class: 'jp c', lang: 'ja' }, `Also written ${kj}`) : null, t('lk-h c', L[id].en), hint), box);

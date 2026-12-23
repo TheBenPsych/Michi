@@ -13,7 +13,7 @@ import { canListen, listenJa, heardWord } from './speech';
 import { answerBar, covered, liveKana, mark } from './answer';
 import { load } from './dict';
 import { knows } from './store';
-import { look } from './look/on';
+import { look, skins } from './look/on';
 import { swapCard } from './typing';
 import { CONVO, SLOT, fit, lineId, kanaOf as spoken } from './convo';
 import { VERBS, conj } from './conj';
@@ -49,10 +49,13 @@ export const shadow = (ids: string[], tier: Tier): Card => ({
   tag: 'speak', practice: true, drill: 'shadow',
   build(run, body) {
     const slow = tier === 1, text = h('div', { class: 'gbox' }, ...ids.map((id) => h('div', { class: 'gline' }, rl(id), h('div', { class: 'hint' }, L[id].en))));
-    const play = async (s = false) => { for (const id of ids) await sayLine(id, voiceOf(id), s); };
+    let talk = () => {};
+    const play = async (s = false) => { for (const id of ids) { talk(); await sayLine(id, voiceOf(id), s); } };
     let rounds = 0;
     const count = h('p', { class: 'hint c', 'aria-live': 'polite' }, 'Round 0 of 3');
-    const go = (s: boolean) => async () => { rounds++; count.textContent = `Round ${Math.min(rounds, 3)} of 3: speak with the voice, at the same time.`; sfx('tap'); await play(s); if (rounds >= 1) run.enable(true); };
+    const go = (s: boolean) => async () => { rounds++; count.textContent = `Round ${Math.min(rounds, 3)} of 3: speak with the voice, at the same time.`; sfx('tap');
+      setTimeout(() => { if (text.isConnected) run.enable(true); }, 4000); // the way on never waits for a sound that was cut off
+      await play(s); if (text.isConnected) run.enable(true); };
     const reveal = h('button', { class: 'link c', onclick: () => { text.hidden = false; reveal.remove(); } }, 'Show the words');
     if (tier >= 3) text.hidden = true;
     const result = h('div');
@@ -61,10 +64,12 @@ export const shadow = (ids: string[], tier: Tier): Card => ({
       result.replaceChildren(heardBox(heard, score >= 0.6 ? ' A close match. Well shadowed.' : ' Not quite yet. Shadow it once more, then try again.', score >= 0.6));
       text.hidden = false; reveal.remove();
     });
-    body.append(h('p', { class: 'ey' }, 'Shadowing'),
+    const along = [h('button', { class: 'btn ghost', onclick: go(false) }, 'Shadow'), ...(slow ? [h('button', { class: 'btn ghost', onclick: go(true) }, 'Shadow slowly')] : [])];
+    if (look.on && skins.shadow) talk = skins.shadow(body, voiceOf(ids[0]), { text, reveal: tier >= 3 ? reveal : null, listen: playBtn(() => play()), along, count, alone, result });
+    else body.append(h('p', { class: 'ey' }, 'Shadowing'),
       h('p', { class: 'p' }, tier >= 3 ? 'Listen first, without the words. Then tap Shadow and speak along with the voice, matching its speed and rhythm.' : 'Listen once. Then tap Shadow and speak along with the voice, matching its speed and rhythm.'),
       text, ...(tier >= 3 ? [reveal] : []),
-      h('div', { class: 'row c' }, playBtn(() => play()), h('button', { class: 'btn ghost', onclick: go(false) }, 'Shadow'), slow ? h('button', { class: 'btn ghost', onclick: go(true) }, 'Shadow slowly') : null),
+      h('div', { class: 'row c' }, playBtn(() => play()), ...along),
       count, h('p', { class: 'hint c' }, 'Then say it on your own:'), alone, result);
     play(slow);
     run.footer('Next', run.next, false);
@@ -392,7 +397,8 @@ export const pictureTalk = (ids: string[], n: number, tier: Tier): Card => ({
     const hint = h('details', { class: 'note' }, h('summary', null, 'A hint'), ...ids.map((id) => h('p', null, L[id].en)));
     const model = h('div', { class: 'gbox', hidden: true }, h('p', { class: 'ey' }, 'One way to say it'), ...ids.map((id) => h('div', { class: 'dl' }, h('div', null, rl(id), h('div', { class: 'hint' }, L[id].en)), playBtn(() => sayLine(id, voiceOf(id))))));
     const result = h('div');
-    const show = () => { model.hidden = false; sayAll(); run.enable(true); showBtn.remove(); };
+    let cheer = () => {};
+    const show = () => { model.hidden = false; sayAll(); cheer(); run.enable(true); showBtn.remove(); };
     const sayAll = async () => { for (const id of ids) await sayLine(id, voiceOf(id)); };
     const showBtn = h('button', { class: 'link c', onclick: show }, 'Show a model answer');
     const all = kws.flat();
@@ -402,7 +408,8 @@ export const pictureTalk = (ids: string[], n: number, tier: Tier): Card => ({
         h('div', { class: 'tiles' }, ...got.map(([w, ok]) => h('span', { class: `chip ${ok ? 'ok' : 'no'}` }, `${ok ? '✓' : '✗'} `, chunkEl([L[w].ja, L[w].chunks.map((c) => c[1]).join('')])))));
       show();
     } });
-    body.append(h('p', { class: 'ey' }, 'Picture talk'), h('p', { class: 'p' }, `Practice. ${ask}`), pics,
+    if (look.on && skins.theatre && tier === 1) cheer = skins.theatre(body, kws.map((k) => k[0]), ids.map((id) => L[id].en).join(' '), ids.map((_, i) => kwRow(i)), [mic.el, result, showBtn, model]);
+    else body.append(h('p', { class: 'ey' }, 'Picture talk'), h('p', { class: 'p' }, `Practice. ${ask}`), pics,
       ...(tier <= 3 ? ids.map((_, i) => kwRow(i)) : [hint]), ...(tier === 2 ? [hint] : []), mic.el, result, showBtn, model);
     run.footer('Next', run.next, false);
   },
