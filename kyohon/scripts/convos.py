@@ -30,22 +30,25 @@ for ch, g in goals.items(): assert len(g["g"]) == len(convos[ch]["turns"]), f"ch
 with open("src/data/goals.json", "w", encoding="utf8") as f:
     f.write("{\n" + ",\n".join(f'"{k}": {json.dumps(goals[k], ensure_ascii=False)}' for k in sorted(goals, key=int)) + "\n}\n")
 
-def line(ja, en, voice):
-    return {"ja": ja, "tts": ja, "en": en, "chunks": [[ja, ""]], "heard": [ja], "voices": [voice]}
+# Who has a voice of their own (Mika is Nanami and Kenji is Keita, the two main voices). scripts/cast_voice.py records their lines.
+CAST = {n: k for k, v in json.load(open("src/data/castvoices.json", encoding="utf8")).items() for n in v["who"]}
+
+def line(ja, en, voice, who=None):
+    return {"ja": ja, "tts": ja, "en": en, "chunks": [[ja, ""]], "heard": [ja], "voices": [voice], **({"by": CAST[who]} if who in CAST else {})}
 
 for ch in sorted(convos, key=int):
-    c = convos[ch]; them = c["voice"]; me = "m" if them == "f" else "f"
-    if c.get("open"): lines[f"cv{ch}_open"] = line(*c["open"], them)
+    c = convos[ch]; them = c["voice"]; who = c["who"]; me = "m" if them == "f" else "f"
+    if c.get("open"): lines[f"cv{ch}_open"] = line(*c["open"], them, who)
     surprise = goals.get(ch, {}).get("s")
     for i, t in [*enumerate(c["turns"]), *([("s", surprise)] if surprise else [])]:
-        lines[f"cv{ch}_{i}_p"] = line(*t["p"], them)
+        lines[f"cv{ch}_{i}_p"] = line(*t["p"], them, who)
         for j, (mj, men, rj, ren) in enumerate(t["o"]):
             if SLOT not in mj: lines[f"cv{ch}_{i}_{j}_me"] = line(mj, men, me)
-            lines[f"cv{ch}_{i}_{j}_re"] = line(rj, ren, them)
-    lines[f"cv{ch}_close"] = line(*c["close"], them)
+            lines[f"cv{ch}_{i}_{j}_re"] = line(rj, ren, them, who)
+    lines[f"cv{ch}_close"] = line(*c["close"], them, who)
     n = int(ch)
     if n >= 9 and n % 2 == 1 and c["turns"]:
-        lines[f"cb{ch}"] = line(*c["turns"][n % len(c["turns"])]["p"], them + "q")
+        lines[f"cb{ch}"] = line(*c["turns"][n % len(c["turns"])]["p"], them + "q", who)
 
 lines = {k: lines[k] for k in [*(k for k in order if k in lines), *(k for k in lines if k not in was)]}  # keep every line where it was
 with open("src/data/lines.json", "w", encoding="utf8") as f:

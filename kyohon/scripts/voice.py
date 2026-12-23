@@ -9,6 +9,7 @@ The test suite fails if any line or kana is missing a normal or slow clip, so ne
 
 Rules it enforces (Ben: speech must be natural and clear, never clipped):
 - Female lines and all kana/words: Nanami. Male lines: Keita (slightly slower, a touch brighter).
+- Story characters have a voice each: see cast_voice.py. Lines with "by" get a stand-in here only until those are recorded.
 - A lone kana is recorded from KATAKANA (ヘ, ハ): sent as hiragana, the voice reads へ and は as the particles "e" and "wa".
 - A word written in kanji is compared with a recording of its kana reading. If they differ (the voice picked another
   reading, e.g. 月 as "getsu"), the kana version is kept.
@@ -20,6 +21,7 @@ Rules it enforces (Ben: speech must be natural and clear, never clipped):
 import asyncio, json, os, re, ssl, subprocess, sys, tempfile
 import numpy as np
 import edge_tts, edge_tts.communicate as c
+import cast_voice
 
 ca = "/root/.ccr/ca-bundle.crt"  # cloud proxy CA; ignored elsewhere
 if os.path.exists(ca): c._SSL_CTX = c.SSL_CTX = ssl.create_default_context(cafile=ca)
@@ -61,11 +63,11 @@ def dist(a, b):
         for j in range(1, m + 1): row[j] = C[i - 1, j - 1] + min(prev[j], row[j - 1], prev[j - 1])
     return D[n, m] / (n + m)
 
-def finish(src, out, tempo=None):
+def finish(src, out, tempo=None, gain=0):
     """Trim the silence the voice left, then pad: a lead-in so nothing is swallowed, a long quiet tail so nothing is clipped."""
     af = ("silenceremove=start_periods=1:start_threshold=-55dB:start_silence=0.03,areverse,"
           "silenceremove=start_periods=1:start_threshold=-55dB:start_silence=0.08,areverse,"
-          + (f"atempo={tempo}," if tempo else "") + f"adelay={int(LEAD * 1000)}:all=1,apad=pad_dur={TAIL}")
+          + (f"atempo={tempo}," if tempo else "") + (f"volume={gain:.1f}dB,alimiter=limit=.9:level=0," if gain else "") + f"adelay={int(LEAD * 1000)}:all=1,apad=pad_dur={TAIL}")
     # Line clips are Ogg Opus at 32 kb/s (clear speech at half the size of the old 64 kb/s mp3s: the app must stay under
     # GitHub's 2 GB release-file limit). Kana clips stay mp3.
     enc = ["-c:a", "libopus", "-b:a", "32k", "-application", "audio"] if out.endswith(".ogg") else ["-ar", "24000", "-b:a", "64k"]
@@ -141,10 +143,13 @@ async def main():
     os.makedirs("public/voice", exist_ok=True); os.makedirs("public/kana", exist_ok=True)
     report, jobs, keep_v, keep_k = [], [], set(), set()
     word = lambda l: len(l["chunks"]) == 1 or not re.search(r"[、。？！]", l["tts"].rstrip("。？！"))
-    later = []
+    later, stand_ins = [], []
     for key, l in lines.items():
         for v in l["voices"]:
             n = f"{key}-{v}"; keep_v |= {f"{n}.ogg", f"{n}-s.ogg"}
+            if l.get("by"):  # a character's line: recorded in their own voice by cast_voice.py
+                if man.get(n) == cast_voice.signature(l) and all(os.path.exists(f"public/voice/{n}{e}.ogg") for e in ("", "-s")): continue
+                stand_ins.append(n)
             if word(l) and len(l["chunks"]) <= 2:
                 # A single word in kanji is checked against its kana reading (月 alone can come out as "getsu").
                 alt = say(l["ja"]) if KANJI.search(l["tts"]) and not KANJI.search(l["ja"]) else None
@@ -173,6 +178,7 @@ async def main():
     for a, b in [p for p in pairs if p[0] in "あいうえお"]:
         fa, fb = (f"public/kana/{'-'.join(f'{ord(ch):x}' for ch in x)}.mp3" for x in (a, b))
         d = dist(fa, fb); report.append(f"pair {a}/{b}: diff {d:.1f}" + ("  <-- TOO CLOSE" if d < 3 else ""))
+    if stand_ins: report.append(f"{len(stand_ins)} character clips are Nanami or Keita stand-ins for now: push the branch and GitHub records them in the character's own voice")
     print("\n".join(report))
     # Loudness + fingerprint of every kana clip, checked by the test suite (silent clips fail the build).
     subprocess.run([sys.executable, "scripts/kana_check.py"], check=True)
