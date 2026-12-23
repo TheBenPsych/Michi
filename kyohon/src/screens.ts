@@ -700,6 +700,7 @@ function me() {
         seg(s.remind, REMIND_TIMES, (v) => { s.remind = v; if (v >= 0) allowReminders().then(() => planReminders()); else planReminders(); }),
         h('span', { class: 'hint' }, 'One plain note. Never on a day you have already studied.')),
       toggle('Check my speaking', s.speech, (v) => { s.speech = v; }),
+      ...(s.speech ? [toggle('Quiet mode: answer by keyboard only', !!s.quiet, (v) => { s.quiet = v; })] : []),
       h('div', { class: 'li', style: { flexDirection: 'column', alignItems: 'stretch', gap: '8px' } }, h('span', null, 'Where do you write?'),
         seg(s.paper, [[false, 'On screen'], [true, 'On paper']], (v) => { s.paper = v; }),
         h('span', { class: 'hint' }, 'On paper: write in your notebook, then compare with the model and mark it yourself.')),

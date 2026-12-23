@@ -3,13 +3,13 @@ import { h, jp, ic, moreBtn, bigWord } from './ui';
 import { Card, Run, fb, Tag } from './engine';
 import { ill, av } from './art';
 import { sayLine, sayKana, sfx } from './audio';
-import { L, Scene, phrase, word, PHRASES, WORDS, STEPS, where, grammar } from './data/content';
+import { L, Scene, phrase, word, PHRASES, WORDS, STEPS, STEP_ITEMS, GRAMMAR, where, grammar } from './data/content';
 import { ALL, MARKED, COMBOS, KALL, KANJI, kanaOf, isKata, isKanji, soundAlike } from './data/kana';
 import { S, knows, meet, learnKana, confuse, reviewable } from './store';
 import { strokeAnim, strokesOf } from './strokes';
 import { writePad } from './pad';
-import { canListen, listenJa, heardWord } from './speech';
-import { DEVICE, desktop } from './desk';
+import { DEVICE } from './desk';
+import { answerBar, covered, Hint, liveKana, mark } from './answer';
 import { savedQuiz } from './shelf';
 import { wordPitch } from './pitch';
 
@@ -291,49 +291,74 @@ export const typeSound = (kana: string, o: { item?: string; skip?: (run: Run) =>
 /** Which voice and face a speaker gets: the women of the story, everyone else the man's voice. */
 export const sexOf = (who: string): 'f' | 'm' => (/^(Aya|Mika|Mother|Lin|Fumi|Yōko|Haruka|Interviewer|Neighbour|Friend)/.test(who) ? 'f' : 'm');
 export interface SaySpec { id: string; cue: string; scene?: Scene; text?: boolean; partner?: { id: string; who: string }; item?: string }
-/** Say a phrase or word aloud. The phone shows what it heard; it never blocks, and the learner can overrule it. */
+/** The step (0-based) whose grammar point first showed each example line. */
+let shownAt: Map<string, number> | null = null;
+/** True once the learner has met this line with its meaning: a phrase or word of their own, or an example of a point already reached. */
+export function metLine(id: string): boolean {
+  if (S.items[`p:${id}`] || S.items[`w:${id}`]) return true;
+  if (!shownAt) {
+    const first = new Map<string, number>(); STEP_ITEMS.forEach((items, n) => items.forEach((it) => { if (it.startsWith('g:') && !first.has(it.slice(2))) first.set(it.slice(2), n); }));
+    shownAt = new Map(); for (const g of GRAMMAR) for (const x of g.examples) shownAt.set(x, Math.min(shownAt.get(x) ?? Infinity, first.get(g.id) ?? Infinity));
+  }
+  return (shownAt.get(id) ?? Infinity) <= S.step;
+}
+const HINTS = ['Hint', 'More help', 'Show me'];
+/** Say (or type) a phrase or word from memory. The situation is given, never the Japanese: hints open one step at a time, and the
+ * check shows which parts were there. A line not met before is read first, then covered. It never blocks: the learner can overrule
+ * the check, and only a typed answer can count as a miss, because speech recognition mishears. */
 export const sayIt = (s: SaySpec): Card => ({
   item: s.item,
   tag: 'speak',
   build(run, body) {
-    const slot = h('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px' } }), hintSlot = h('div', null);
-    const model = () => sayLine(s.id);
-    body.append(h('p', { class: 'p' }, s.cue));
-    if (s.scene) body.append(ill(s.scene));
-    if (s.partner) {
-      const v = sexOf(s.partner.who);
-      body.append(h('div', { class: 'dl' }, av(v), h('div', null, h('div', { class: 'who' }, s.partner.who), h('div', { class: 'ja' }, rl(s.partner.id))), playBtn(() => sayLine(s.partner!.id, v), '▶', 'sm')));
-      sayLine(s.partner.id, v);
-    }
-    if (s.text) body.append(rl(s.id), h('p', { class: 'hint c' }, L[s.id].en));
-    else body.append(hintSlot, h('button', { class: 'link c', onclick: () => { hintSlot.replaceChildren(rl(s.id), h('p', { class: 'hint c' }, L[s.id].en)); } }, 'Hint'));
-    const selfReport = () => {
-      body.append(h('div', { class: 'row c' }, h('button', { class: 'btn ghost', onclick: model }, 'Hear the model')), h('p', { class: 'hint c' }, 'Say it aloud, then compare with the model.'));
-      run.footer('I said it', run.next);
+    const id = s.id, line = L[id], loud = !!s.text && /read .*aloud/i.test(s.cue), n = line.chunks.length;
+    const model = () => sayLine(id), spelled = [...line.ja].every((c) => knows(c) || punct(c));
+    const full = () => h('div', { class: 'full' }, rl(id), h('p', { class: 'hint c' }, line.en));
+    const top = () => {
+      body.append(h('p', { class: 'p' }, s.cue));
+      if (s.scene) body.append(ill(s.scene));
+      if (s.partner) body.append(h('div', { class: 'dl' }, av(sexOf(s.partner.who)), h('div', null, h('div', { class: 'who' }, s.partner.who), h('div', { class: 'ja' }, rl(s.partner.id))), playBtn(() => sayLine(s.partner!.id, sexOf(s.partner!.who)), '▶', 'sm')));
     };
-    canListen().then((can) => {
-      if (!can || !S.settings.speech) return selfReport();
-      let tries = 0, answered = false;
-      const mic = h('button', { class: 'rec', 'aria-label': 'Tap and speak' }, ic('mic', ''), h('span', { class: 'lbl' }, 'Tap and speak'));
-      const finish = (ok: boolean, msg: string) => { if (answered) return; answered = true; mic.parentElement?.remove(); run.answer(ok, msg); };
-      mic.addEventListener('click', async () => {
-        if (mic.classList.contains('live')) return;
-        mic.classList.add('live'); mic.lastChild!.textContent = 'Listening…'; slot.replaceChildren();
-        let heard: string[] = [];
-        try { heard = await listenJa(L[s.id].heard); } catch { mic.classList.remove('live'); mic.parentElement?.remove(); slot.replaceChildren(h('p', { class: 'hint c' }, `Shirube is not allowed to use the microphone, so this one is on your honour. ${desktop ? 'Allow it in Windows Settings > Privacy > Microphone.' : 'Allow it in your phone’s Settings > Apps > Shirube > Permissions.'}`)); return selfReport(); }
-        mic.classList.remove('live'); mic.lastChild!.textContent = 'Tap and speak'; tries++;
-        const ok = heardWord(heard, L[s.id].heard);
-        slot.replaceChildren(h('div', { class: 'res' }, h('span', { class: 'ey' }, `The ${DEVICE} heard`), h('span', { class: 'big', lang: 'ja' }, heard[0] || '(nothing clear)')));
-        if (ok) return finish(true, 'That matches. You were understood.');
-        slot.append(fb(false, heard[0] ? 'That is not quite what was expected. Listen to the model and try again.' : `Nothing clear came through. ${desktop ? 'Speak a little closer to the microphone' : 'Hold the phone closer'} and try again.`),
-          h('div', { class: 'row' }, h('button', { class: 'btn ghost', onclick: model }, 'Hear the model')),
-          h('button', { class: 'link c', onclick: () => { slot.replaceChildren(); finish(true, 'Noted. You said it correctly.'); } }, 'I said it correctly'));
-        sfx('bad');
-        if (tries >= 1) run.footer('Move on', () => { if (!answered && s.item) { answered = true; } run.next(); });
+    const partner = () => { if (s.partner) sayLine(s.partner.id, sexOf(s.partner.who)); };
+    /** The first time: read it, hear it, then cover it. */
+    const read = () => {
+      top(); body.append(full(), audioRow(id), h('p', { class: 'hint c' }, 'New sentence. Read it and listen, then cover it and say it from memory.'));
+      model(); run.footer('Cover it', () => { body.replaceChildren(); recall(); });
+    };
+    const recall = () => {
+      let hint: Hint | 3 = 0, helped = false, tries = 0, over = false;
+      const cov = h('div'), slot = h('div', { class: 'slot' }), hintBtn = h('button', { class: 'link c' }, HINTS[0]);
+      const draw = (hits?: boolean[]) => cov.replaceChildren(hint === 3 ? full() : covered(id, hint, hits), ...(hint !== 3 && (s.text || hint || hits) ? [h('p', { class: 'hint c' }, line.en)] : []));
+      hintBtn.onclick = () => { slot.replaceChildren(); if (hint === 3) { hint = 0; hintBtn.textContent = HINTS[0]; } else { hint = (n === 1 && hint === 0 ? 2 : hint + 1) as Hint | 3; hintBtn.textContent = hint === 3 ? 'Cover it again' : HINTS[hint]; if (hint === 3) { helped = true; model(); } } draw(); };
+      const finish = (ok: boolean, msg: string) => { if (over) return; over = true; bar.off(); hintBtn.remove(); slot.replaceChildren(); hint = 3; draw(); model(); run.answer(ok, msg, { undo: !ok, free: helped && ok }); };
+      const show = (spoken: boolean) => {
+        if (!spoken) return finish(false, `It is ${line.ja} (${line.chunks.map((c) => c[1]).join(' ')}).`);
+        over = true; bar.off(); hintBtn.remove(); slot.replaceChildren(h('p', { class: 'hint c' }, 'Say it once more with the voice, then go on.')); hint = 3; draw(); model(); run.footer('Next', run.next);
+      };
+      const bar = answerBar({ expect: line.heard, live: spelled, onInput: (on) => { if (!over) run.enable(on); },
+        onAnswer(texts, spoken) {
+          if (over) return;
+          const m = mark(id, texts, spoken, spoken || !spelled), got = m.hits.filter(Boolean).length; tries++;
+          if (m.ok) return finish(true, spoken ? `The ${DEVICE} understood you.` : helped ? 'That is it. Next time, without the answer.' : hint ? 'That is it.' : 'All from memory.');
+          sfx('bad'); hint = hint === 3 ? 0 : hint; hintBtn.textContent = HINTS[hint]; draw(m.hits);
+          slot.replaceChildren(
+            h('div', { class: 'fb no', role: 'status' }, h('b', null, got ? 'Nearly' : 'Not yet'), `${spoken ? `The ${DEVICE} heard ${m.said}. ` : ''}${m.extra ? 'Every part is there, but there is something extra.' : n === 1 ? 'Not that one yet.' : got ? `${got} of ${n} parts so far. Fill in the rest.` : 'None of the parts yet. Take a hint and try again.'}`),
+            h('div', { class: 'row c wrap' }, h('button', { class: 'btn ghost', onclick: () => finish(true, spoken ? 'Noted. You said it correctly.' : `Noted. Compare it with the usual way: ${line.ja}`) }, spoken ? 'I said it correctly' : 'Mine is right too'),
+              h('button', { class: 'btn ghost', onclick: () => show(spoken) }, 'Skip this one')));
+          slot.scrollIntoView({ block: 'nearest' });
+        },
+        onMic(can) {
+          // No microphone, or the speaking check is off: typing is checked, saying it aloud is on the learner's word.
+          if (can || over) return;
+          body.append(h('button', { class: 'link c', onclick: () => { if (!over) show(true); } }, 'I said it aloud: show the answer'));
+        },
       });
-      body.append(h("div", { class: "recwrap" }, mic), slot);
-      run.footer('Next', run.next, false);
-    });
+      top(); body.append(cov, slot, hintBtn, bar.el); draw(); partner();
+      run.footer('Check', bar.submit, false);
+    };
+    if (loud) {
+      // Reading aloud is the task here, so the text stays.
+      top(); body.append(full(), audioRow(id)); run.footer('I read it aloud', run.next);
+    } else if (s.text && !metLine(id)) read(); else recall();
   },
 });
 
@@ -583,6 +608,7 @@ export const fillGap = (id: string, pool: string[], item: string | undefined, ti
     if (tier === 3) {
       const c = want[0];
       const input = h('input', { class: 'in', type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', placeholder: 'kana or romaji', 'aria-label': 'The missing word' }) as HTMLInputElement;
+      if ([...c[0]].every((k) => knows(k) || punct(k))) liveKana(input);
       const check = () => { if (!input.value.trim() || input.disabled) return; input.disabled = true; slots[0].textContent = c[0]; finish(gapOk(c, input.value)); };
       input.addEventListener('input', () => run.enable(!!input.value.trim()));
       input.addEventListener('keydown', (e) => { if ((e as KeyboardEvent).key === 'Enter') check(); });
