@@ -607,15 +607,7 @@ small.who{color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-sp
 /* Japanese text inside pictures follows the one app-wide Japanese font setting (--jp) instead of the name written in the drawing. */
 .ill text[font-family^="BIZ"]{font-family:var(--jp)}
 [data-theme="dark"] .ill .grain{opacity:.14}
-.motion .ill .pbob{animation:pbob 2.8s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
-@keyframes pbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px) scaleY(1.01)}}
-.motion .ill .pblink{animation:pblink 4.2s infinite;transform-box:fill-box;transform-origin:50% 50%}
-@keyframes pblink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
-.motion .ill .pwave{animation:pwave 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:0% 100%}
-@keyframes pwave{0%,100%{transform:rotate(0)}50%{transform:rotate(-14deg)}}
-.motion .ill .ptalk{animation:ptalk .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 0%}
-@keyframes ptalk{from{transform:scaleY(.4)}to{transform:scaleY(1)}}
-@media (prefers-reduced-motion:reduce){.ill .pbob,.ill .pblink,.ill .pwave,.ill .ptalk{animation:none!important}}
+.ill .pc>.toon{filter:none!important}
 /* Shiru */
 .shiru{display:block;height:auto;max-width:100%;align-self:center}
 [data-theme="dark"] .shiru{filter:brightness(.88) saturate(.9)}
