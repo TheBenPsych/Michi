@@ -7,7 +7,7 @@ import { L, GRAMMAR, STEP_ITEMS, where } from './data/content';
 import { hira, KANJI } from './data/kana';
 import { tokenize, ruby, wordsWith, word, reading, gloss, Entry } from './dict';
 import { playClip, stopAudio, clipBytes } from './audio';
-import { canListen, listenJa } from './speech';
+import { answerBar } from './answer';
 import { pick, shuffle } from './cards';
 import { practiceHub } from './gym';
 import { withDict } from './shelf';
@@ -124,6 +124,7 @@ export function runSit(s: Sit) {
       chat.append(bubble(...t.p, false));
       const opts = h('div', { class: 'opts one' });
       const choose = (j: number, said?: string) => {
+        bar.off(); bar.el.hidden = true;
         opts.classList.add('done'); [...opts.children][j]?.classList.add('ok');
         const [mj, me2, rj, re] = t.o[j];
         log.push([`st_${s.id}_${i}_${j}_me`, mj, me2]);
@@ -133,20 +134,13 @@ export function runSit(s: Sit) {
         run.footer('Next', run.next);
       };
       t.o.forEach(([mj, me2], j) => opts.append(h('button', { class: 'opt gopt', onclick: () => choose(j) }, ja(mj), h('small', null, me2))));
-      const mic = h('button', { class: 'mic', 'aria-label': 'Answer aloud' }, ic('mic', ''));
-      mic.onclick = async () => {
-        mic.classList.add('on'); status.textContent = 'Listening…';
-        try {
-          const heard = await listenJa(t.o.map((o) => o[0])); mic.classList.remove('on');
-          if (!heard.length) { status.textContent = 'Nothing heard. Try again, or tap an answer.'; return; }
-          const scores = t.o.map((o) => Math.max(...heard.map((x) => sim(kanaOf(x), kanaOf(o[0])))));
-          const best = scores.indexOf(Math.max(...scores));
-          if (scores[best] < 0.35) { status.textContent = `Heard: ${heard[0]}. That doesn’t match an answer here. Try again, or tap one.`; slip('speak:situation'); return; }
-          status.textContent = ''; choose(best, heard[0]);
-        } catch { mic.classList.remove('on'); status.textContent = 'The microphone is not available. Tap an answer instead.'; }
-      };
-      body.append(chat, h('p', { class: 'p' }, 'Answer out loud, or tap one.'), opts);
-      canListen().then((ok) => { if (ok) body.append(h('div', { class: 'row c' }, mic), status); });
+      const bar = answerBar({ expect: t.o.map((o) => o[0]), onAnswer(heard, spoken) {
+        const scores = t.o.map((o) => Math.max(...heard.map((x) => sim(kanaOf(x), kanaOf(o[0])))));
+        const best = scores.indexOf(Math.max(...scores));
+        if (scores[best] < 0.35) { status.textContent = `${spoken ? 'Heard' : 'You wrote'}: ${heard[0]}. That doesn’t match an answer here. Try again, or tap one.`; slip('speak:situation'); return; }
+        status.textContent = ''; choose(best, heard[0]);
+      } });
+      body.append(chat, h('p', { class: 'p' }, 'Say it, type it, or tap one.'), bar.el, status, opts);
       (async () => { if (i === 0) await playClip(`st_${s.id}_open`, s.voice); await playClip(`st_${s.id}_${i}_p`, s.voice); })();
       run.footer('Next', run.next, false);
     },

@@ -4,10 +4,9 @@
 import { h, ic } from './ui';
 import { Card } from './engine';
 import { slip } from './store';
-import { hira } from './data/kana';
-import { load, tokenize, ruby } from './dict';
 import { playClip } from './audio';
-import { canListen, listenJa } from './speech';
+import { answerBar, AnswerBar, kanaOf } from './answer';
+export { kanaOf };
 import CONVOS from './data/convos.json';
 import { L, talkKnown, AIZUCHI } from './data/content';
 
@@ -20,8 +19,6 @@ export const SLOT = '＿＿';
 export const convoFor = (ch: number): Convo | undefined => CONVO[String(ch + 1)];
 
 const ja = (t: string, cls = '') => h('span', { class: `jp ${cls}`, lang: 'ja' }, t);
-/** Spoken Japanese as plain hiragana (kanji read through the dictionary), without spaces or punctuation. */
-export const kanaOf = (s: string) => hira(tokenize(s).map((t) => (t.hit ? ruby(t.t, t.hit).map(([a, r]) => r || a).join('') : t.t)).join('')).replace(/[\s。、！？!?.,「」…]/g, '');
 const bigrams = (s: string) => { const out = new Set<string>(); for (let i = 0; i < s.length - 1; i++) out.add(s.slice(i, i + 2)); return out; };
 const sim = (a: string, b: string) => { const A = bigrams(a), B = bigrams(b); let n = 0; A.forEach((x) => { if (B.has(x)) n++; }); return (2 * n) / (A.size + B.size || 1); };
 /** How well something heard fits an answer. With an open slot, only the fixed words count, and the slot may hold anything. */
@@ -57,7 +54,7 @@ export function convoCards(ch: number): Card[] {
         said.push([mj, me2, mj.includes(SLOT) ? null : lineId(ch, `${i}_${j}_me`)]);
         chat.append(bubble(heard && mj.includes(SLOT) ? heard : mj, heard ? `You said: ${heard}` : me2, true), bubble(rj, re, false));
         playClip(lineId(ch, `${i}_${j}_re`), c.voice);
-        mic.hidden = true;
+        bar.off(); bar.el.hidden = true;
         const react = talkKnown(ch).filter((id) => AIZUCHI.includes(id));
         if (react.length) {
           const row = h('div', { class: 'chips react' }, h('span', { class: 'hint' }, 'React (optional):'));
@@ -67,22 +64,14 @@ export function convoCards(ch: number): Card[] {
         run.footer('Next', run.next);
       };
       t.o.forEach(([mj, me2], j) => opts.append(h('button', { class: 'opt gopt', onclick: () => choose(j) }, ja(mj.replace(SLOT, '＿＿')), h('small', null, me2))));
-      const mic = h('button', { class: 'mic', 'aria-label': 'Answer out loud' }, ic('mic', ''));
-      mic.onclick = async () => {
-        mic.classList.add('on'); status.textContent = 'Listening…';
-        try {
-          const [heard] = await Promise.all([listenJa(t.o.map((o) => o[0].replace(SLOT, ''))), load()]);
-          mic.classList.remove('on');
-          if (!heard.length) { status.textContent = 'Nothing heard. Try again, or tap an answer.'; return; }
-          const scores = t.o.map((o) => Math.max(...heard.map((x) => fit(x, o[0]))));
-          const best = scores.indexOf(Math.max(...scores));
-          if (scores[best] < 0.45) { status.textContent = `Heard: ${heard[0]}. That doesn’t fit an answer here yet. Listen again, try once more, or tap one.`; slip('speak:convo'); return; }
-          status.textContent = ''; choose(best, heard[0]);
-        } catch { mic.classList.remove('on'); status.textContent = 'The microphone is not available. Tap an answer instead.'; }
-      };
+      const bar = answerBar({ expect: t.o.map((o) => o[0].replace(SLOT, '')), onAnswer(heard, spoken) {
+        const scores = t.o.map((o) => Math.max(...heard.map((x) => fit(x, o[0]))));
+        const best = scores.indexOf(Math.max(...scores));
+        if (scores[best] < 0.45) { status.textContent = `${spoken ? 'Heard' : 'You wrote'}: ${heard[0]}. That doesn’t fit an answer here yet. Listen again, try once more, or tap one.`; slip('speak:convo'); return; }
+        status.textContent = ''; choose(best, heard[0]);
+      } });
       const again = h('button', { class: 'link', onclick: async () => { if (i === 0 && c.open) await playClip(lineId(ch, 'open'), c.voice); playClip(lineId(ch, `${i}_p`), c.voice); } }, '▶ Hear it again');
-      body.append(chat, again, h('p', { class: 'p' }, t.o.some((o) => o[0].includes(SLOT)) ? 'Answer out loud. Fill ＿＿ with your own answer. Or tap one.' : 'Answer out loud, or tap one.'), opts);
-      canListen().then((ok) => { if (ok) body.append(h('div', { class: 'row c' }, mic), status); });
+      body.append(chat, again, h('p', { class: 'p' }, t.o.some((o) => o[0].includes(SLOT)) ? 'Say or type your answer. Fill ＿＿ with your own. Or tap one.' : 'Say it, type it, or tap one.'), bar.el, status, opts);
       (async () => { if (i === 0 && c.open) await playClip(lineId(ch, 'open'), c.voice); await playClip(lineId(ch, `${i}_p`), c.voice); })();
       run.footer('Next', run.next, false);
     },
@@ -153,26 +142,18 @@ function curveball(ch: number, c: Convo, me: string): Card {
         status.textContent = msg;
         playClip(pid, me).then(() => playClip('cb_sorry', c.voice));
         chat.append(h('div', { class: 'bub l' }, ja(L.cb_sorry.ja), h('small', null, L.cb_sorry.en)));
-        mic.hidden = true; run.footer('Next', run.next);
+        bar.off(); bar.el.hidden = true; run.footer('Next', run.next);
       };
       opts.forEach(([pid], k) => box.append(h('button', { class: 'opt gopt', onclick: () => { if (!box.classList.contains('done')) done(k); } }, ja(pid === '__yes' ? 'はい' : L[pid].ja), h('small', null, pid === '__yes' ? 'Yes (and hope for the best)' : L[pid].en))));
       const chat = h('div', { class: 'chat' }, h('div', { class: 'note' }, h('b', null, 'Real speed'), h('p', null, `${c.who[0].toUpperCase()}${c.who.slice(1)} says the next thing fast, the way people really talk. No text this time. If you didn’t catch it, say so.`)),
         h('div', { class: 'bub l' }, h('span', { class: 'hint' }, '(fast speech)')));
-      const mic = h('button', { class: 'mic', 'aria-label': 'Answer out loud' }, ic('mic', ''));
-      mic.onclick = async () => {
-        mic.classList.add('on'); status.textContent = 'Listening…';
-        try {
-          const heard = await listenJa(opts.filter((o) => o[0] !== '__yes').map((o) => L[o[0]].ja));
-          mic.classList.remove('on');
-          if (!heard.length) { status.textContent = 'Nothing heard. Try again, or tap one.'; return; }
-          const sc = opts.map(([pid]) => (pid === '__yes' ? Math.max(...heard.map((x) => fit(x, 'はい'))) : Math.max(...heard.map((x) => fit(x, L[pid].ja)))));
-          const best = sc.indexOf(Math.max(...sc));
-          if (sc[best] < 0.45) { status.textContent = `Heard: ${heard[0]}. Try a rescue phrase, or tap one.`; return; }
-          done(best, heard[0]);
-        } catch { mic.classList.remove('on'); status.textContent = 'The microphone is not available. Tap one instead.'; }
-      };
-      body.append(chat, h('button', { class: 'link', onclick: () => playClip(id, fast) }, '▶ Hear it again (still fast)'), h('p', { class: 'p' }, 'What do you say?'), box);
-      canListen().then((ok) => { if (ok) body.append(h('div', { class: 'row c' }, mic), status); else body.append(status); });
+      const bar = answerBar({ expect: opts.filter((o) => o[0] !== '__yes').map((o) => L[o[0]].ja), onAnswer(heard, spoken) {
+        const sc = opts.map(([pid]) => (pid === '__yes' ? Math.max(...heard.map((x) => fit(x, 'はい'))) : Math.max(...heard.map((x) => fit(x, L[pid].ja)))));
+        const best = sc.indexOf(Math.max(...sc));
+        if (sc[best] < 0.45) { status.textContent = `${spoken ? 'Heard' : 'You wrote'}: ${heard[0]}. Try a rescue phrase, or tap one.`; return; }
+        done(best, heard[0]);
+      } });
+      body.append(chat, h('button', { class: 'link', onclick: () => playClip(id, fast) }, '▶ Hear it again (still fast)'), h('p', { class: 'p' }, 'What do you say?'), bar.el, status, box);
       playClip(id, fast);
       run.footer('Next', run.next, false);
     },
@@ -196,26 +177,18 @@ function swapCards(ch: number, c: Convo, me: string): Card[] {
       let over = false;
       const finish = (said: string | null) => {
         if (over) return; over = true;
-        ans.replaceChildren(); mic.hidden = true; show.hidden = true;
+        ans.replaceChildren(); bar.off(); bar.el.hidden = true; show.hidden = true;
         chat.append(h('div', { class: 'bub r' }, ja(t.p[0]), h('small', null, said ? `You said: ${said}` : t.p[1])), h('div', { class: 'bub l' }, ja(mj.replace(SLOT, '…')), h('small', null, men)));
         (said ? Promise.resolve() : playClip(lineId(ch, `${i}_p`), c.voice)).then(() => { if (!mj.includes(SLOT)) playClip(lineId(ch, `${i}_${j}_me`), me); });
         run.footer('Next', run.next);
       };
       const show = h('button', { class: 'btn ghost', onclick: () => finish(null) }, 'Show me');
-      const mic = h('button', { class: 'mic', 'aria-label': 'Say it' }, ic('mic', ''));
-      mic.onclick = async () => {
-        mic.classList.add('on'); status.textContent = 'Listening…';
-        try {
-          const heard = await listenJa([t.p[0]]);
-          mic.classList.remove('on');
-          const score = heard.length ? Math.max(...heard.map((x) => fit(x, t.p[0]))) : 0;
-          if (score >= 0.5) { status.textContent = 'Understood.'; finish(heard[0]); return; }
-          slip('speak:swap');
-          status.textContent = heard.length ? `Heard: ${heard[0]}. Close, try again or tap Show me.` : 'Nothing heard. Try again, or tap Show me.';
-        } catch { mic.classList.remove('on'); status.textContent = 'The microphone is not available. Say it aloud, then tap Show me to check.'; }
-      };
-      body.append(h('p', { class: 'ey' }, `As ${c.who}, say:`), h('p', { class: 'p' }, h('b', null, t.p[1])), chat, ans, h('div', { class: 'row c' }, show), status);
-      canListen().then((ok) => { if (ok) body.insertBefore(h('div', { class: 'row c' }, mic), status); });
+      const bar: AnswerBar = answerBar({ expect: [t.p[0]], onAnswer(heard, spoken) {
+        const score = Math.max(...heard.map((x) => fit(x, t.p[0])));
+        if (score >= (spoken ? 0.5 : 0.7)) { status.textContent = 'Understood.'; finish(heard[0]); return; }
+        slip('speak:swap'); status.textContent = `${spoken ? 'Heard' : 'You wrote'}: ${heard[0]}. ${score > 0.3 ? 'Close, try' : 'Not yet. Try'} again or tap Show me.`;
+      } });
+      body.append(h('p', { class: 'ey' }, `As ${c.who}, say:`), h('p', { class: 'p' }, h('b', null, t.p[1])), chat, ans, bar.el, status, h('div', { class: 'row c' }, show));
       run.footer('Next', run.next, false);
     },
   }))];

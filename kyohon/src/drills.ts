@@ -8,9 +8,11 @@ import { Card } from './engine';
 import { L, WORDS, STEP_ITEMS, where, word as wordOf } from './data/content';
 import { ill, av } from './art';
 import { sayLine, playClip, sfx } from './audio';
-import { shuffle, pick, practise, rl, chunkEl, playBtn, voiceOf, gapOk, usable, CLASH, romaOf, toHira, normRo, choose, buildLine } from './cards';
+import { shuffle, pick, practise, punct, rl, chunkEl, playBtn, voiceOf, gapOk, usable, CLASH, romaOf, toHira, normRo, choose, buildLine } from './cards';
 import { canListen, listenJa, heardWord } from './speech';
+import { answerBar, covered, liveKana, mark } from './answer';
 import { load } from './dict';
+import { knows } from './store';
 import { CONVO, SLOT, fit, lineId, kanaOf as spoken } from './convo';
 import { VERBS, conj } from './conj';
 import { hira, isKanji } from './data/kana';
@@ -324,6 +326,7 @@ export const rewrite = (r: Rewrite, tier: Tier, item?: string): Card => ({
       h('div', { class: 'row c' }, playBtn(() => sayLine(r.id, voiceOf(r.id)))));
     if (tier >= 3) {
       const input = h('input', { class: 'in', type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', placeholder: 'kana or romaji', 'aria-label': 'The new ending' }) as HTMLInputElement;
+      liveKana(input);
       const check = () => { if (!input.value.trim() || input.disabled) return; input.disabled = true; const t = input.value; finish(gapOk([r.want[0], r.want[1]], t) || strip(hira(t)) === strip(hira(toHira(r.want[1])))); };
       input.addEventListener('input', () => run.enable(!!input.value.trim()));
       input.addEventListener('keydown', (e) => { if ((e as KeyboardEvent).key === 'Enter') check(); });
@@ -355,23 +358,20 @@ export const translateBack = (id: string, pool: string[], tier: Tier, item?: str
   item, tag: 'read', drill: 'translate',
   build(run, body) {
     const me = this as Card;
-    const input = h('textarea', { class: 'in', rows: 2, autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', placeholder: 'Japanese, in kana or romaji', 'aria-label': 'The sentence in Japanese', lang: 'ja' }) as HTMLTextAreaElement;
-    const check = async () => {
-      if (!input.value.trim() || input.disabled) return; input.disabled = true;
-      await load().catch(() => {});
-      const ok = sameLine(id, input.value);
+    const known = [...L[id].ja].every((c) => knows(c) || punct(c));
+    const bar = answerBar({ expect: L[id].heard, live: known, onInput: (on) => run.enable(on), onAnswer(texts, spoken) {
+      const m = mark(id, texts, spoken, spoken || !known), ok = m.ok || sameLine(id, texts[0]); bar.off();
       sayLine(id, voiceOf(id));
-      run.answer(ok, ok ? `Correct. ${L[id].ja}` : `It is ${L[id].ja} (${L[id].chunks.map((c) => c[1]).join(' ')}). You wrote: ${input.value.trim()}`, { undo: true });
-    };
-    input.addEventListener('input', () => run.enable(!!input.value.trim()));
+      if (!ok) bar.el.before(covered(id, 1, m.hits));
+      run.answer(ok, ok ? `Correct. ${L[id].ja}` : `It is ${L[id].ja} (${L[id].chunks.map((c) => c[1]).join(' ')}). You ${spoken ? 'said' : 'wrote'}: ${m.said}`, { undo: true });
+    } });
     const tiles = h('button', { class: 'link c', onclick: () => {
       // The hint swaps in the tile builder for the same sentence; a graded card stays graded.
       body.replaceChildren(); buildLine(id, pool, item).build.call(me, run, body);
     } }, 'Show tiles as a hint');
-    body.append(h('p', { class: 'ey' }, 'Translate back'), h('p', { class: 'p' }, lead(me, 'Write this in Japanese, from memory.')),
-      h('p', { class: 'p' }, h('b', null, L[id].en)), h('div', { class: 'row' }, input), tiles,
-      ...(tier <= 2 ? [h('p', { class: 'hint' }, 'Kana or romaji both count. Spaces and punctuation do not matter.')] : []));
-    run.footer('Check', check, false);
+    body.append(h('p', { class: 'ey' }, 'Translate back'), h('p', { class: 'p' }, lead(me, 'Say or write this in Japanese, from memory.')),
+      h('p', { class: 'p' }, h('b', null, L[id].en)), bar.el, tiles);
+    run.footer('Check', bar.submit, false);
   },
 });
 
@@ -393,14 +393,14 @@ export const pictureTalk = (ids: string[], n: number, tier: Tier): Card => ({
     const sayAll = async () => { for (const id of ids) await sayLine(id, voiceOf(id)); };
     const showBtn = h('button', { class: 'link c', onclick: show }, 'Show a model answer');
     const all = kws.flat();
-    const mic = micRow(ids.map((id) => L[id].ja), (heard) => {
+    const mic = answerBar({ expect: ids.map((id) => L[id].ja), live: all.every((w) => [...L[w].ja].every((c) => knows(c) || punct(c))), onAnswer(heard, spoken) {
       const got = all.map((w) => [w, heardWord(heard, [L[w].ja, ...L[w].heard])] as const), n = got.filter((g) => g[1]).length;
-      result.replaceChildren(heardBox(heard, ` ${n} of ${all.length} key words heard.`, n === all.length),
+      result.replaceChildren(h('div', { class: `fb ${n === all.length ? 'ok' : 'no'}` }, h('div', null, h('b', null, `${spoken ? 'Heard' : 'You wrote'}: ${heard[0]}`), ` ${n} of ${all.length} key words there.`)),
         h('div', { class: 'tiles' }, ...got.map(([w, ok]) => h('span', { class: `chip ${ok ? 'ok' : 'no'}` }, `${ok ? '✓' : '✗'} `, chunkEl([L[w].ja, L[w].chunks.map((c) => c[1]).join('')])))));
       show();
-    });
+    } });
     body.append(h('p', { class: 'ey' }, 'Picture talk'), h('p', { class: 'p' }, `Practice. ${ask}`), pics,
-      ...(tier <= 3 ? ids.map((_, i) => kwRow(i)) : [hint]), ...(tier === 2 ? [hint] : []), mic, result, showBtn, model);
+      ...(tier <= 3 ? ids.map((_, i) => kwRow(i)) : [hint]), ...(tier === 2 ? [hint] : []), mic.el, result, showBtn, model);
     run.footer('Next', run.next, false);
   },
 });

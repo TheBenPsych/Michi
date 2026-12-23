@@ -122,13 +122,6 @@ button.card{all:unset;box-sizing:border-box;cursor:pointer;width:100%;background
 .wc small{font-size:.82rem;color:var(--muted)}
 .in{font-family:var(--en);font-size:1.1rem;flex:1;min-width:0;border:0;border-radius:14px;background:var(--raise);color:var(--fg);padding:14px;box-shadow:var(--sh);outline:none}
 .in:focus{box-shadow:0 0 0 2px var(--accent)}
-.rec{all:unset;box-sizing:border-box;cursor:pointer;align-self:center;position:relative;width:96px;height:96px;margin:22px 0 4px;border-radius:50%;background:var(--speak);color:var(--raise);display:grid;place-items:center;box-shadow:0 0 0 14px var(--speakbg),0 0 0 30px color-mix(in srgb,var(--speakbg) 55%,transparent)}
-.rec svg{width:38px;height:38px}
-.rec .lbl{position:absolute;top:100%;margin-top:34px;white-space:nowrap;font-size:.9rem;font-weight:600;color:var(--speak)}
-.recwrap{display:flex;flex-direction:column;align-items:center;padding-bottom:40px}
-
-.rec.live{animation:ring 1.2s ease-in-out infinite}
-@keyframes ring{50%{box-shadow:0 0 0 20px var(--speakbg),0 0 0 40px color-mix(in srgb,var(--speakbg) 40%,transparent)}}
 @keyframes pulse{50%{opacity:.25}}
 .res{border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;background:var(--sunk)}
 .res .big{font-family:var(--jp);font-size:1.3rem}
@@ -768,3 +761,22 @@ button.li.swrow{all:unset;box-sizing:border-box;cursor:pointer;display:flex;alig
   .lesson .pg>.ill:not(.sm){width:min(100%,50vh)}
 }
 .opts.done~.idk{display:none}
+/* Answer bar (answer.ts): type or speak, with kanji to pick above, and the covered line with its hints. */
+.abar{display:flex;flex-direction:column;gap:6px}
+.abrow{display:flex;gap:10px;align-items:center}
+.abrow .in{min-height:56px;font-family:var(--jp);font-size:1.2rem}
+.abrow .mic{flex:none;width:56px;height:56px;margin:0;box-shadow:0 0 0 5px var(--speakbg)}
+.sug{display:flex;gap:8px;flex-wrap:wrap}
+.sug:empty,.abar .hint:empty{display:none}
+.sug .chip{font-family:var(--jp);font-size:1.15rem;font-weight:500;color:var(--fg);background:var(--raise);box-shadow:var(--sh);min-height:44px;padding:0 14px}
+.abar .quiet{padding:6px 0 0;color:var(--muted);font-size:.86rem}
+.abar .in:disabled{opacity:.65}
+.cov{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:6px}
+.cov[hidden]{display:none}
+.cov>span{display:flex;flex-direction:column;align-items:center;background:var(--sunk);border-radius:12px;padding:7px 11px;font-size:1.25rem;line-height:1.35}
+.cov>span>[lang=ja]{font-family:var(--jp)}
+.cov small{font-size:.76rem;color:var(--muted);font-family:var(--en)}
+.cov .ok{background:var(--goodbg);color:var(--good)} .cov .no{background:var(--badbg);color:var(--bad)}
+.cov .ok small,.cov .no small{color:inherit}
+.slot{display:flex;flex-direction:column;gap:10px} .slot:empty{display:none}
+.row.wrap{flex-wrap:wrap} .row.wrap>.btn{flex:1 1 9rem;width:auto}
