@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { L, PHRASES, STEP_KANA, STEP_ITEMS, CHAPTERS, STEPS, where, TALK_TEACH, RESCUE, AIZUCHI } from '../src/data/content';
 import { CONVO, curveTurn } from '../src/convo';
+import { GOAL } from '../src/goals';
 
 const lastStep = (ch: number) => where(STEPS.indexOf(CHAPTERS[ch].steps[0])).first + CHAPTERS[ch].steps.length - 1;
 
@@ -34,7 +35,9 @@ describe('talk phrases: rescue phrases and aizuchi', () => {
     const n9 = lastStep(8), withCv = stepCards(n9, [...STEP_KANA[n9 - 1]]);
     expect(withCv.filter((c) => c.tag === 'listen' && c.practice).length).toBeGreaterThan(0);
     const { convoCards } = await import('../src/convo');
-    expect(convoCards(8)).toHaveLength(CONVO['9'].turns.length * 2 + 3); // turns, recap, curveball, swap intro, swap turns
-    expect(convoCards(9)).toHaveLength(CONVO['10'].turns.length * 2 + 2); // even chapter: no curveball
+    expect(convoCards(8)).toHaveLength(CONVO['9'].turns.length + 3); // the conversation, recap, swap intro, swap turns
+    const old = Object.keys(CONVO).map(Number).filter((c) => !GOAL[String(c)] && c < 105), odd = old.find((c) => c % 2), even = old.find((c) => c % 2 === 0);
+    if (odd) expect(convoCards(odd - 1)).toHaveLength(CONVO[String(odd)].turns.length * 2 + 3); // turns, recap, curveball, swap intro, swap turns
+    if (even) expect(convoCards(even - 1)).toHaveLength(CONVO[String(even)].turns.length * 2 + 2); // even chapter: no curveball
   });
 });
