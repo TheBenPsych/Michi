@@ -6,6 +6,7 @@ import { show, runSession, Stats, Card, nav, tagEl, Tag, help } from './engine';
 import { S, save, reset, learnKana, knows, dueItems, today, weak, grade, away, fadeSample, applyFadeCheck, fadingFirst, reviewIds, strength, recall, needsRescue, markRescued, Size, Strength } from './store';
 import { planReminders, allowReminders, REMIND_TIMES } from './remind';
 import { STEPS, STEP_KANA, WORDS, L, PHRASES, storySoFar, STEP_ITEMS, phrase, CHAPTERS, where, grammar, LEVEL_END } from './data/content';
+import CASTVOICES from './data/castvoices.json';
 import { shiruSvg, wordmarkSvg } from './logo';
 import { dev, devOn, devOff, devJump, DEV_CODE } from './store';
 import { ROWS, ALL, kanaOf, ROW_NAMES, MARKED, KROWS, KALL, KMARKED, KANJI, kata, isKata, isKanji, SOUNDALIKE, soundAlike } from './data/kana';
@@ -767,10 +768,11 @@ function me() {
       : null,
     h('button', { class: 'link c', onclick: () => levelCheck(S.started ? home : welcome, home) }, 'Take the level check'),
     wipe,
-    h('p', { class: 'hint' }, `Your progress is kept on this ${DEVICE}, and in your own GitHub account if sync is on. Stroke order data: KanjiVG, by Ulrich Apel (CC BY-SA 3.0). Voices: Nanami and Keita.`),
+    h('p', { class: 'hint' }, `Your progress is kept on this ${DEVICE}, and in your own GitHub account if sync is on. Stroke order data: KanjiVG, by Ulrich Apel (CC BY-SA 3.0).`),
     dev.on ? devTools() : null,
     h('div', { class: 'grp' }, h('span', null, 'Sources'), h('div', { class: 'list2' }, h('p', { class: 'hint', style: { padding: '12px 16px' } },
-      'The dictionary uses JMdict and KANJIDIC2, the property of the Electronic Dictionary Research and Development Group, used under their licence (Creative Commons Attribution-ShareAlike 4.0): edrdg.org. Stroke order from KanjiVG by Ulrich Apel (CC BY-SA 3.0). Voices recorded with Microsoft Edge neural voices Nanami and Keita.'))),
+      'The dictionary uses JMdict and KANJIDIC2, the property of the Electronic Dictionary Research and Development Group, used under their licence (Creative Commons Attribution-ShareAlike 4.0): edrdg.org. Stroke order from KanjiVG by Ulrich Apel (CC BY-SA 3.0). Words, Mika, Kenji and people without a name are recorded with the Microsoft Edge neural voices Nanami and Keita.'),
+      voiceCredits())),
     versionLine());
   const cog = h('button', { class: 'x cog', 'aria-label': 'Settings', onclick: () => meSettings() }, ic('gear', ''));
   const meSettings = () => { meAgain = meSettings; const sc = [...document.querySelectorAll<HTMLElement>('#app .view, #app .view .pg')].map((e) => e.scrollTop), wy = window.scrollY; show(h('div', { class: 'pg mepg' }, h('div', { class: 'top' }, h('button', { class: 'x', 'aria-label': 'Back', onclick: me }, ic('back', '')), h('h2', null, 'Settings'), h('span', { class: 'sp' })), settingsCol()), tabs('me')); document.querySelectorAll<HTMLElement>('#app .view, #app .view .pg').forEach((e, i) => { e.scrollTop = sc[i] ?? 0; }); window.scrollTo(0, wy); };
@@ -779,6 +781,13 @@ function me() {
     h('div', { class: 'dcol c1' }, cando, h('span', { class: 'hint' }, 'Missing a day costs nothing. After a break, a short catch-up picks up where you left off.'), memoryMap(), progressRows(me)),
     wide() ? settingsCol() : null),
   tabs('me'));
+}
+
+/** Who lent each character their voice. The voice makers ask for this credit, so it must stay in the app. */
+function voiceCredits() {
+  return h('details', { class: 'credits' }, h('summary', null, 'The characters’ voices'),
+    h('p', { class: 'hint' }, 'Made with AivisSpeech, VOICEVOX and Microsoft Edge neural voices.'),
+    h('dl', null, ...Object.values(CASTVOICES).filter((c) => c.who.length).flatMap((c) => [h('dt', null, c.name), h('dd', { lang: 'ja' }, c.credit)])));
 }
 
 /* ---------- dev tools (unlocked with a secret code) ---------- */
