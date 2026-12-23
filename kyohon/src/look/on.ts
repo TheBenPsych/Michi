@@ -1,0 +1,38 @@
+/** The custom lesson looks: every kind of lesson card has its own picture, colours and movement (station signs, lanterns, a train…).
+ * Chapters listed in LOOK_CHAPTERS use them; everywhere else the plain cards in cards.ts are drawn as before.
+ * cards.ts keeps all the rules (what is right, what is graded); a skin only draws and calls back. */
+import type { Run } from './../engine';
+import type { Opt, PickSpec, Tier1, SpellModel, BuildModel } from '../cards';
+
+/** How many chapters, from the first, have the new looks. */
+export const LOOK_CHAPTERS = 3;
+export const look = { on: false };
+export const lookFor = (ch: number) => ch < LOOK_CHAPTERS;
+
+export interface PickCtx { run: Run; body: HTMLElement; spec: PickSpec; opts: Opt[]; practice: boolean;
+  /** Record the answer. The skin then shows it in its own picture. */
+  answer(o: Opt, say?: { title?: string; msg?: string | Node }): boolean }
+export interface Skins {
+  meetKana(run: Run, body: HTMLElement, k: string, then: string): void;
+  writeKana(run: Run, body: HTMLElement, k: string, mode: 'trace' | 'free', name: string): void;
+  pick(kind: string, c: PickCtx): boolean;
+  typeSound(run: Run, body: HTMLElement, kana: string, want: string, done: (typed: string, say: (ok: boolean) => { title?: string; msg?: string }) => boolean): void;
+  meetWord(run: Run, body: HTMLElement, id: string, n?: [number, number]): boolean;
+  spell(m: SpellModel): void;
+  hear(run: Run, body: HTMLElement, id: string): boolean;
+  grammar(run: Run, body: HTMLElement, gid: string, examples: string[], rest: string[]): boolean;
+  build(m: BuildModel): void;
+  gap(m: Tier1): void;
+  dialogue(run: Run, body: HTMLElement, title: string, lines: [string, 'f' | 'm', string][]): void;
+  recall(run: Run, body: HTMLElement, item: string): boolean;
+  rowDone(run: Run, body: HTMLElement, letters: string[]): void;
+}
+/** Filled in by look/index.ts. Empty in tests that have no page to draw on. */
+export const skins: Partial<Skins> = {};
+
+/** Put a look on the whole screen: its colours come from look.css. Cleared by show() when the screen changes. */
+export const dress = (name: string, tone = '') => {
+  const a = document.getElementById('app'); if (!a) return;
+  a.dataset.look = name; if (tone) a.dataset.tone = tone; else delete a.dataset.tone;
+};
+export const undress = () => { const a = document.getElementById('app'); if (a) { delete a.dataset.look; delete a.dataset.tone; } };

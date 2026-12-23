@@ -11,6 +11,7 @@ import { openText } from './shelf';
 import { installLookup } from './lookup';
 import { quizHooks } from './cards';
 import { fixQuiz } from './extras';
+import './look/index'; // the drawn lesson screens
 
 quizHooks.x = fixQuiz; // corrections from a partner or tutor join the warm-up reviews
 

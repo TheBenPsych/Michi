@@ -3,6 +3,7 @@ import { h, clear, ic } from './ui';
 import { sfx, stopAudio, endPlaying } from './audio';
 import { grade, ungrade, snapshot, Graded, S, dev } from './store';
 import { resetKeys } from './desk';
+import { look, undress } from './look/on';
 
 export interface Card {
   /** The item this card tests (k:あ, w:ie, p:ohayo). Graded on the first try only. */
@@ -41,7 +42,9 @@ export interface Run {
   footer(label: string, fn: () => void, enabled?: boolean): void;
   enable(on: boolean): void;
   /** Show the result of an answer, record it, and bring a missed card back a little later. */
-  answer(ok: boolean, msg: string | Node, o?: { undo?: boolean; extra?: Node; /** The answer was looked at first: go on, but record nothing. */ free?: boolean }): void;
+  answer(ok: boolean, msg: string | Node, o?: { undo?: boolean; extra?: Node; /** The answer was looked at first: go on, but record nothing. */ free?: boolean; /** Instead of "Right" or "Not this time". */ title?: string; /** Instead of Next. */ then?: [string, () => void] }): void;
+  /** Show the same result panel without recording anything. */
+  tell(ok: boolean, msg: string | Node, title: string, then: [string, () => void]): void;
   /** Record a self-marked answer and go straight on (a miss comes back a little later). */
   mark(ok: boolean): void;
   redraw(): void;
@@ -58,6 +61,7 @@ export const lookupLock = { on: false };
 export const leaving: { fn?: () => void } = {};
 /** Swap the whole screen. */
 export function show(...kids: (Node | null | false)[]) {
+  undress(); look.on = false;
   const off = leaving.fn; leaving.fn = undefined; off?.();
   endPlaying(); stopAudio(); // a new screen never hears the last screen's voice
   lookupLock.on = false; document.querySelector('.msheet.lk')?.remove();
@@ -70,9 +74,9 @@ export function show(...kids: (Node | null | false)[]) {
   return v;
 }
 /** Feedback: a mark, a one-word verdict and the explanation. */
-export const fb = (ok: boolean, msg: string | Node) => {
+export const fb = (ok: boolean, msg: string | Node, title = ok ? 'Right' : 'Not this time') => {
   const text = typeof msg === 'string' ? msg.replace(/^Correct\.\s*/, '') : msg;
-  return h('div', { class: `fb ${ok ? 'ok' : 'no'}`, role: 'status' }, h('span', { class: 'mk' }, ic(ok ? 'check' : 'close', '')), h('div', null, h('b', null, ok ? 'Right' : 'Not this time'), text));
+  return h('div', { class: `fb ${ok ? 'ok' : 'no'}`, role: 'status' }, h('span', { class: 'mk' }, ic(ok ? 'check' : 'close', '')), h('div', null, h('b', null, title), text));
 };
 
 /** Wide screens only: the notes panel beside a lesson. Shown in full on teaching cards, folded away during questions. */
@@ -91,14 +95,14 @@ function notesPanel(notes: () => Node[], testing: boolean) {
 /** Keep a centred question where it was when the answer sheet shortens the page; move it up only as far as the sheet needs. */
 function hold(body: HTMLElement, y0: number) {
   const first = body.firstElementChild, last = body.lastElementChild;
-  if (!first || !last || body.querySelector(':scope>.mid')) return;
+  if (!first || !last || body.querySelector(':scope>.mid') || body.classList.contains('stage')) return;
   body.classList.add('held');
   const need = last.getBoundingClientRect().bottom - first.getBoundingClientRect().top;
   body.style.paddingTop = `${Math.max(10, Math.min(y0, body.clientHeight - need - 18))}px`;
   body.querySelector('.opt.ok')?.scrollIntoView({ block: 'nearest' });
 }
 
-export function runSession(o: { cards: Card[]; start?: number; /** A test: a missed card does not come back. */ noRetry?: boolean; onPos?: (i: number) => void; onDone: (s: Stats) => void; onExit: () => void; notes?: () => Node[] }) {
+export function runSession(o: { cards: Card[]; start?: number; /** A test: a missed card does not come back. */ noRetry?: boolean; onPos?: (i: number) => void; onDone: (s: Stats) => void; onExit: () => void; notes?: () => Node[]; /** Draw the cards with the custom looks (look/on.ts). */ look?: boolean }) {
   const queue = [...o.cards], total = queue.length, stats: Stats = { asked: 0, right: 0, missed: [] };
   let i = Math.min(o.start ?? 0, Math.max(0, total - 1));
   // Cards of the lesson itself that are behind the learner. Missed cards that come back are extra, so they must not count:
@@ -132,7 +136,8 @@ export function runSession(o: { cards: Card[]; start?: number; /** A test: a mis
         // The answer rises from the bottom with the Next button inside it, so the thumb never moves.
         clearSheet();
         ft.classList.add('sheet', ok ? 'ok' : 'no');
-        const extra: Node[] = [fb(ok, msg)];
+        body.classList.add('answered', ok ? 'ok' : 'no');
+        const extra: Node[] = [fb(ok, msg, opt.title)];
         if (opt.extra) body.append(opt.extra);
         if (!ok && opt.undo) {
           extra.push(h('button', { class: 'link', onclick: () => {
@@ -145,8 +150,16 @@ export function runSession(o: { cards: Card[]; start?: number; /** A test: a mis
         if (hook) extra.splice(1, 0, hook);
         ft.prepend(...extra);
         sheet = true;
-        run.footer('Next', run.next);
+        run.footer(...(opt.then ?? ['Next', run.next] as [string, () => void]));
         hold(body, y0);
+      },
+      tell(ok, msg, title, then) {
+        sfx(ok ? 'good' : 'bad');
+        clearSheet();
+        ft.classList.add('sheet', ok ? 'ok' : 'no');
+        ft.prepend(fb(ok, msg, title));
+        sheet = true;
+        run.footer(...then);
       },
     };
     const v = show(
@@ -157,6 +170,7 @@ export function runSession(o: { cards: Card[]; start?: number; /** A test: a mis
     v.classList.add('lesson');
     if (o.notes) { v.classList.add('has-notes'); v.append(notesPanel(o.notes, !!card.item && !card.practice)); }
     lookupLock.on = !!card.item && !card.practice;
+    look.on = !!o.look;
     card.build(run, body);
   };
   draw();

@@ -9,7 +9,7 @@ import { fromMemory } from './typing';
 import { vocabCards } from './vocab';
 import { reuseCards } from './reuse';
 import { Card } from './engine';
-import { hearNumber, grammarNote, buildLine, meaningOf, dialogue, pickPic, hear, meetKana, writeKana, recallSound, recallLetter, meetWord, spell, typeSound, sayIt, whenPhrase, whichPhrase, choose, shuffle, pick, practise, rl, compareSounds, fillGap, gapTier, GapTier } from './cards';
+import { hearNumber, grammarNote, buildLine, meaningOf, dialogue, pickPic, hear, meetKana, writeKana, recallSound, recallLetter, meetWord, spell, rowDone, typeSound, sayIt, whenPhrase, whichPhrase, choose, shuffle, pick, practise, rl, compareSounds, fillGap, gapTier, GapTier } from './cards';
 import { soundAlike, KANJI } from './data/kana';
 import { sayLine } from './audio';
 import { h } from './ui';
@@ -1044,17 +1044,17 @@ function stepCards0(n: number, base: string[] = S.kana): Card[] {
   if (n >= 5) return chapter2(n - 5, base);
   // Every new item: study it, practise it without grading, and only then test it.
   if (n === 0) return [...GREET.map(hear), ...shuffle(GREET).map((id) => practise(whenPhrase(id, GREET))), ...shuffle(GREET).map((id) => whichPhrase(id, GREET))];
-  if (n === 1) return [...kanaLesson([...'あいうえお'], [], base), ...wordSet(['ie', 'ao']), spell('ie', 'pic'), spell('ao', 'pic')];
+  if (n === 1) return [...kanaLesson([...'あいうえお'], [], base), rowDone([...'あいうえお']), ...wordSet(['ie', 'ao']), spell('ie', 'pic'), spell('ao', 'pic')];
   if (n === 2) return [
     ...GREET.map((id) => sayIt({ id, cue: phrase(id).cue, scene: phrase(id).scene, item: `p:${id}` })),
     hear('arigato'), hear('sumimasen'),
-    choose({ note: { title: 'Polite or casual', text: 'With friends, people say just Ohayō and Arigatō. Adding gozaimasu makes it polite, and polite is the safe choice.' },
+    choose({ note: { title: 'Polite or casual', text: 'With friends, people say just Ohayō and Arigatō. Adding gozaimasu makes it polite, and polite is the safe choice.' }, look: ['polite', ''],
       prompt: 'A stranger holds the door for you. Which do you say?', cols: 1,
       opts: [{ label: 'Arigatō gozaimasu', ok: true }, { label: 'Arigatō' }], ok: 'Correct. With a stranger, use the polite form.', no: 'With a stranger the polite form is safer: Arigatō gozaimasu.' }),
     practise(whenPhrase('arigato', ALLP)), practise(whenPhrase('sumimasen', ALLP)),
     whichPhrase('sumimasen', ALLP), whichPhrase('arigato', ALLP), whenPhrase('sumimasen', ALLP),
   ];
-  if (n === 3) return [...kanaLesson([...'かきくけこ'], [...'あいうえお'], base), ...wordSet(['eki', 'kao', 'aka', 'ike'], ['ie', 'ao']),
+  if (n === 3) return [...kanaLesson([...'かきくけこ'], [...'あいうえお'], base), rowDone([...'かきくけこ']), ...wordSet(['eki', 'kao', 'aka', 'ike'], ['ie', 'ao']),
     typeSound('いこ'), ...shuffle([spell('eki', 'pic'), spell('kao', 'pic'), spell('aka', 'audio'), spell('ike', 'audio')])];
   // Step 5: short exchanges aloud, then the chapter check.
   const ks = shuffle(S.kana.length ? S.kana.slice(0, 10) : [...'あいうえおかきくけこ']);
@@ -1076,7 +1076,7 @@ function stepCards0(n: number, base: string[] = S.kana): Card[] {
 const MEET = ['hajimemashite', 'yoroshiku'], CH1W = ['ie', 'ao', 'eki', 'kao', 'aka', 'ike'], SW = ['sushi', 'kasa', 'isu', 'asa'], TW = ['tako', 'kuchi', 'te', 'tsukue'];
 const DESU = ['s_sushi', 's_kasa', 's_isu', 's_kato', 's_mika'], WA = ['s_wgaku', 's_wsensei', 's_wmika', 's_katosensei'];
 function chapter2(n: number, base: string[]): Card[] {
-  if (n === 0) return [...kanaLesson([...'さしすせそ'], [...'あいうえおかきくけこ'], base), ...wordSet(SW, CH1W),
+  if (n === 0) return [...kanaLesson([...'さしすせそ'], [...'あいうえおかきくけこ'], base), rowDone([...'さしすせそ']), ...wordSet(SW, CH1W),
     typeSound('すし'), ...shuffle([spell('sushi', 'pic'), spell('kasa', 'pic'), spell('isu', 'audio'), spell('asa', 'audio')])];
   if (n === 1) {
     const pool = [...ALLP, ...MEET];
@@ -1091,7 +1091,7 @@ function chapter2(n: number, base: string[]): Card[] {
       sayIt({ id: 'hajimemashite', cue: 'You meet a classmate for the first time. Say it first.', scene: 'meet', item: 'p:hajimemashite' }),
     ];
   }
-  if (n === 2) return [...kanaLesson([...'たちつてと'], [...'さしすせそ'], base), ...wordSet(TW, SW),
+  if (n === 2) return [...kanaLesson([...'たちつてと'], [...'さしすせそ'], base), rowDone([...'たちつてと']), ...wordSet(TW, SW),
     typeSound('たこ'), ...shuffle([spell('tako', 'pic'), spell('kuchi', 'pic'), spell('te', 'audio'), spell('tsukue', 'audio')])];
   if (n === 3) return [
     ...wordSet(['watashi', 'gakusei', 'sensei'], ['tako', 'tsukue', 'isu']),
@@ -1120,9 +1120,9 @@ function chapter2(n: number, base: string[]): Card[] {
 const NW = ['neko', 'inu', 'niku', 'kani'], HW = ['hana', 'hito', 'fune', 'hoshi'], MW = ['mimi', 'momo', 'mushi', 'namae'];
 const KA = ['s_neko_ka', 's_inu_ka', 's_gaku_ka', 's_hai_gaku', 's_iie_sensei', 's_hai_neko', 's_iie_inu'], NAN = ['s_nan', 's_onamae', 's_momo_desu', 's_mushi_desu', 's_namae_mika'];
 function chapter3(n: number, base: string[]): Card[] {
-  if (n === 0) return [...kanaLesson([...'なにぬねの'], [...'たちつてと'], base), ...wordSet(NW, TW),
+  if (n === 0) return [...kanaLesson([...'なにぬねの'], [...'たちつてと'], base), rowDone([...'なにぬねの']), ...wordSet(NW, TW),
     typeSound('ねこ'), ...shuffle([spell('neko', 'pic'), spell('inu', 'pic'), spell('niku', 'audio'), spell('kani', 'audio')])];
-  if (n === 1) return [...kanaLesson([...'はひふへほ'], [...'なにぬねの'], base), ...wordSet(HW, NW),
+  if (n === 1) return [...kanaLesson([...'はひふへほ'], [...'なにぬねの'], base), rowDone([...'はひふへほ']), ...wordSet(HW, NW),
     typeSound('ほし'), ...shuffle([spell('hana', 'pic'), spell('hito', 'pic'), spell('fune', 'audio'), spell('hoshi', 'audio')])];
   if (n === 2) return [
     ...wordSet(['hai', 'iie'], ['neko', 'inu']),
@@ -1132,7 +1132,7 @@ function chapter3(n: number, base: string[]): Card[] {
     meaningOf('s_gaku_ka', KA, 'g:ka'), buildLine('s_iie_inu', KA, 'g:ka'), buildLine('s_inu_ka', KA, 'g:ka'), meaningOf('s_iie_sensei', KA, 'g:ka'),
     sayIt({ id: 's_hai_gaku', cue: 'Mr Katō asks if you are a student. Answer: yes, I am a student.', partner: { id: 's_gaku_ka', who: 'Mr Katō' }, text: true, item: 'g:ka' }),
   ];
-  if (n === 3) return [...kanaLesson([...'まみむめも'], [...'はひふへほ'], base), ...wordSet(MW, HW),
+  if (n === 3) return [...kanaLesson([...'まみむめも'], [...'はひふへほ'], base), rowDone([...'まみむめも']), ...wordSet(MW, HW),
     grammarNote('nan', ['s_nan', 's_momo_desu', 's_onamae']),
     practise(meaningOf('s_onamae', NAN, 'g:nan')), practise(buildLine('s_nan', NAN, 'g:nan')), practise(buildLine('s_namae_mika', NAN, 'g:nan')),
     ...shuffle([spell('mimi', 'pic'), spell('momo', 'audio'), spell('mushi', 'pic'), spell('namae', 'audio')]),

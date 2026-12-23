@@ -28,6 +28,8 @@ import { practiceHub, newTools, chapterPractice } from './gym';
 import { progressRows, testOut, paceLine } from './progress';
 import { levelCheck } from './placement';
 import { corrections } from './extras';
+import { look, lookFor } from './look/on';
+import { openChapter, stampPage, scrollPage, signPage, hasSign, coverArt } from './look/ends';
 
 const top = (title: string, back: () => void = home) => h('div', { class: 'top' }, h('button', { class: 'x', 'aria-label': 'Back', onclick: back }, ic('back', '')), h('h2', null, title), h('span', { class: 'sp' }));
 /** The bottom bar (side menu on wide screens) on the five main screens. My words lives in the Shelf. */
@@ -328,7 +330,7 @@ function chapterCover(ch = here().ch) {
   show(h('div', { class: 'pg course' },
     h('div', { class: 'dcol c2 dsk' }, contents(ch, (i) => chapterCover(i < 0 ? ch : i))),
     h('div', { class: 'dcol c1' },
-      h('div', { class: 'cover' }, ill(c.cover), wide() ? null : h('button', { class: 'back', 'aria-label': 'Contents', onclick: courseList }, ic('back', ''))),
+      h('div', { class: 'cover' }, lookFor(ch) ? coverArt(ch) : ill(c.cover), wide() ? null : h('button', { class: 'back', 'aria-label': 'Contents', onclick: courseList }, ic('back', ''))),
       h('p', { class: 'ey' }, `Chapter ${ch + 1} · ${levelOf(ch)}`), h('h1', { class: 'lt', style: { fontSize: '1.75rem' } }, c.title),
       h('p', { class: 'story' }, c.story),
       inThis && S.step ? h('div', { class: 'sofar' }, h('span', { class: 'ey' }, 'Story so far'), ...storySoFar(S.step).map((t) => h('p', null, t))) : null,
@@ -347,37 +349,53 @@ function chapterCover(ch = here().ch) {
 }
 
 /* ---------- chapter steps ---------- */
+/** A chapter with its own look opens with its painted doors. */
+function doors(ch: number, go: () => void, back: () => void) { const c = CHAPTERS[ch]; openChapter({ ch, title: c.title, story: c.story, can: c.can, count: c.steps.length, go, back }); }
 function startStep() {
+  const w = where(S.step);
+  if (S.step < STEPS.length && S.pos === 0 && w.i === 0 && lookFor(w.ch)) doors(w.ch, runStep, quit); else runStep();
+}
+function runStep() {
   const n = S.step;
   if (n >= STEPS.length) return home();
   const fresh0 = S.pos === 0;
   if (fresh0) { S.base = [...S.kana]; save(); }
   const t0 = Date.now(), recap = fresh0 ? [...lastTime(n), ...missedCards(n)] : [];
-  runSession({ cards: [...recap, ...stepCards(n, S.base)], start: S.pos, notes: () => notesFor(STEP_ITEMS[n], `Step ${where(n).i + 1} · ${STEPS[n].title}`), onPos: (i) => { S.pos = Math.max(0, i - recap.length); save(); }, onExit: quit, onDone: (stats) => {
+  runSession({ cards: [...recap, ...stepCards(n, S.base)], start: S.pos, look: lookFor(where(n).ch), notes: () => notesFor(STEP_ITEMS[n], `Step ${where(n).i + 1} · ${STEPS[n].title}`), onPos: (i) => { S.pos = Math.max(0, i - recap.length); save(); }, onExit: quit, onDone: (stats) => {
     const fresh = [...STEP_KANA[n]].filter((k) => !S.base.includes(k)).length;
     learnKana([...STEP_KANA[n]]);
     S.step = n + 1; S.pos = 0; S.caught = false; S.stepDays = [...S.stepDays, today()].slice(-200); save(); sfx('done');
     const w = where(n);
-    if (w.i === w.count - 1) chapterResult(stats, w.ch); else stepDone(n, stats, fresh, Math.max(1, Math.round((Date.now() - t0) / 60000)));
+    const mins = Math.max(1, Math.round((Date.now() - t0) / 60000));
+    if (lookFor(w.ch)) stamp(n, stats, fresh, mins, w.i === w.count - 1 ? ['Next', () => chapterResult(stats, w.ch)] : parts.length ? ['Continue', nextPart] : [`Go to step ${w.i + 2}`, startStep], w.i === w.count - 1 ? undefined : ['Stop here for today', parts.length ? quit : home]);
+    else if (w.i === w.count - 1) chapterResult(stats, w.ch); else stepDone(n, stats, fresh, mins);
   } });
+}
+/** The stamp for a finished step, in the chapters that have their own look. */
+function stamp(n: number, stats: Stats, letters: number, mins: number, main: [string, () => void], link?: [string, () => void]) {
+  const st = STEPS[n], w = where(n);
+  stampPage({ i: w.i, first: w.first, count: w.count, ch: w.ch, earned: Math.min(w.count, S.step - w.first), title: st.title, chapter: w.chapter.title, can: st.can, next: S.step === n + 1 ? st.next : '',
+    stats: [...(stats.asked ? [[`${stats.right} of ${stats.asked}`, 'right first time']] : []), ...(letters ? [[String(letters), letters === 1 ? 'new letter' : 'new letters']] : []), [`${mins} min`, 'today']] as [string, string][], main, link });
 }
 /** Go through a finished step again, taught from the start as it was the first time. The course position does not move. */
 function replayStep(n: number) {
-  const w = where(n), back = () => chapterCover(w.ch);
-  runSession({ cards: stepCards(n, [...(STEP_KANA[n - 1] ?? '')]), notes: () => notesFor(STEP_ITEMS[n], `Step ${w.i + 1} · ${STEPS[n].title}`), onExit: back, onDone: (stats) => {
+  const w = where(n), back = () => chapterCover(w.ch), own = lookFor(w.ch), t0 = Date.now();
+  const run = () => runSession({ look: own, cards: stepCards(n, [...(STEP_KANA[n - 1] ?? '')]), notes: () => notesFor(STEP_ITEMS[n], `Step ${w.i + 1} · ${STEPS[n].title}`), onExit: back, onDone: (stats) => {
     const next = w.i + 1 < w.count && n + 1 < S.step; sfx('done');
+    if (own) return stamp(n, stats, 0, Math.max(1, Math.round((Date.now() - t0) / 60000)), w.i === w.count - 1 ? ['Next', () => chapterResult({ asked: 0, right: 0, missed: [] }, w.ch, back)] : next ? [`Step ${w.i + 2} again`, () => replayStep(n + 1)] : [`Back to chapter ${w.ch + 1}`, back], next ? [`Back to chapter ${w.ch + 1}`, back] : undefined);
     show(h('div', { class: 'pg' }, h('div', { class: 'mid', style: { alignItems: 'center', textAlign: 'center' } },
       h('div', { class: 'seal', 'aria-hidden': 'true' }, SEAL[w.i]),
       h('p', { class: 'ey' }, `Step ${w.i + 1} of ${w.count} · done again`), h('h2', { class: 'lt' }, STEPS[n].title),
       stats.asked ? h('p', { class: 'p muted' }, `${stats.right} of ${stats.asked} right first time.`) : null)),
     h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: back }, `Back to chapter ${w.ch + 1}`), next ? h('button', { class: 'link c', onclick: () => replayStep(n + 1) }, `Step ${w.i + 2} again`) : null));
   } });
+  if (own && w.i === 0) doors(w.ch, run, back); else run();
 }
 /** Two or three quick questions from the step before, so new work builds on what is still there. */
 function lastTime(n: number): Card[] {
   if (n === 0) return [];
   const ids = pick(STEP_ITEMS[n - 1].filter((id) => S.items[id] && quizFor(id)), 3);
-  return ids.map(quizFor).filter((c): c is Card => !!c).map((c, i) => ({ ...c, build(run, body) { body.append(h('p', { class: 'ey', style: { color: 'var(--good)' } }, `Last time · ${i + 1} of ${ids.length}`)); c.build(run, body); } }));
+  return ids.map(quizFor).filter((c): c is Card => !!c).map((c, i) => ({ ...c, build(run, body) { const ey = h('p', { class: 'ey', style: { color: 'var(--good)' } }, `Last time · ${i + 1} of ${ids.length}`); body.append(ey); c.build(run, body); if (look.on && !ey.isConnected) body.prepend(h('p', { class: 'lk-last' }, ey.textContent)); } }));
 }
 /** The notes panel beside a lesson on a wide screen: what this lesson has taught so far, like the textbook page. */
 function notesFor(ids: string[], title: string): Node[] {
@@ -406,11 +424,18 @@ function stepDone(n: number, stats: Stats, letters: number, mins: number) {
     : h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: startStep }, `Continue to step ${w.i + 2}`), h('button', { class: 'link c', onclick: home }, 'Stop here for today')));
 }
 const label = (item: string) => { const [k, id] = item.split(':'); return k === 'k' ? id : k === 'g' ? grammar(id).title : k === 'w' ? `${L[id].ja} (${L[id].en})` : k === 'd' ? S.saved[item.slice(2)]?.w ?? '' : k === 'x' ? S.fixes.find((f) => `x:${f.id}` === item)?.fix ?? '' : L[id].chunks.map((c) => c[1]).join(' ').replace(/^./, (c) => c.toUpperCase()); };
-function chapterResult(stats: Stats, ch: number) {
+/** Again = the chapter was finished before, and these pages are only being looked at once more. */
+function chapterResult(stats: Stats, ch: number, again?: () => void) {
   const c = CHAPTERS[ch], newKana = [...(c.steps[c.steps.length - 1].kana)].filter((k) => !(ch ? CHAPTERS[ch - 1].steps.at(-1)!.kana : '').includes(k));
   const missed = Object.keys(S.items).filter(weak).slice(0, 4);
-  const on = () => (c.sign ? signMoment(c.sign) : nextPart());
+  const on = () => (c.sign ? signMoment(c.sign, again) : (again ?? nextPart)());
   const date = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
+  const go = () => (!again && LEVEL_END[levelOf(ch)] === ch ? levelMoment(ch, on) : on());
+  const extra = again ? [] : [
+    stats.asked ? h('p', { class: 'hint c' }, `Chapter check: ${stats.right} of ${stats.asked} right on the first try.`) : null,
+    missed.length ? h('div', { class: 'res' }, h('span', { class: 'ey' }, 'Worth another look'), h('span', { class: 'p' }, missed.map(label).join(' · ')), h('span', { class: 'hint' }, 'These open tomorrow’s warm-up.')) : null,
+    nowInPractice(ch)];
+  if (lookFor(ch)) return scrollPage({ ch, title: c.title, can: c.can, letters: newKana, date, extra, go });
   show(h('div', { class: 'pg' },
     shiru('seal', 150),
     h('div', { class: 'cert' },
@@ -418,10 +443,8 @@ function chapterResult(stats: Stats, ch: number) {
       h('p', { class: 'p muted' }, `You can now ${c.can}.`),
       newKana.length ? h('div', { class: 'kg5', lang: 'ja', style: { width: '100%' } }, ...newKana.map((k) => h('span', null, k))) : null,
       h('div', { class: 'foot' }, h('span', { class: 'hint', style: { textAlign: 'left' } }, 'Finished', h('br'), h('b', { style: { color: 'var(--fg)' } }, date)), h('div', { class: 'seal sm', 'aria-hidden': 'true' }, SEAL[ch] ?? '終'))),
-    stats.asked ? h('p', { class: 'hint c' }, `Chapter check: ${stats.right} of ${stats.asked} right on the first try.`) : null,
-    missed.length ? h('div', { class: 'res' }, h('span', { class: 'ey' }, 'Worth another look'), h('span', { class: 'p' }, missed.map(label).join(' · ')), h('span', { class: 'hint' }, 'These open tomorrow’s warm-up.')) : null,
-    nowInPractice(ch)),
-  h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: () => (LEVEL_END[levelOf(ch)] === ch ? levelMoment(ch, on) : on()) }, 'Next')));
+    ...extra),
+  h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: go }, 'Next')));
 }
 /** The end of a whole JLPT level: the one place the long dragon appears. */
 function levelMoment(ch: number, on: () => void) {
@@ -443,11 +466,12 @@ function nowInPractice(ch: number) {
     ...items.slice(0, 4).map((x) => row(x.k, x.name, x.sub, x.go)),
     h('span', { class: 'hint' }, 'Optional. It is all waiting in the Practice tab whenever you want it.'));
 }
-function signMoment(sg: NonNullable<(typeof CHAPTERS)[number]['sign']>) {
+function signMoment(sg: NonNullable<(typeof CHAPTERS)[number]['sign']>, again?: () => void) {
+  if (hasSign(sg.scene)) return signPage({ ...sg, main: [again ? 'Back to the chapter' : parts.length ? 'Continue' : 'Done for today', again ?? nextPart] });
   show(h('div', { class: 'pg' }, ill(sg.scene),
     h('span', { class: 'tag', style: { background: 'var(--goodbg)', color: 'var(--good)' } }, 'Real Japan'), h('h2', { class: 'lt', style: { fontSize: '1.3rem' } }, sg.title),
     h('p', { class: 'p' }, sg.text)),
-  h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: nextPart }, parts.length ? 'Continue' : 'Done for today')));
+  h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: again ?? nextPart }, parts.length ? 'Continue' : 'Done for today')));
 }
 
 /* ---------- kana trainer ---------- */
