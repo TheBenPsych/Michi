@@ -9,6 +9,7 @@ import { answerBar, AnswerBar, kanaOf } from './answer';
 export { kanaOf };
 import CONVOS from './data/convos.json';
 import { L, talkKnown, AIZUCHI } from './data/content';
+import { GOAL, goalCard, Said } from './goals';
 
 /** One option for the learner: [what you say, English, their reply, English]. ＿＿ in what you say is an open slot (your name, age, a time…). */
 export type Opt = [string, string, string, string];
@@ -38,6 +39,7 @@ export const curveTurn = (n: number, turns: number) => (n >= 9 && n % 2 === 1 &&
 /** The conversation as lesson cards: one card per turn, then a recap of both sides to listen to and say along. */
 export function convoCards(ch: number): Card[] {
   const c = convoFor(ch); if (!c) return [];
+  if (GOAL[String(ch + 1)]) return goalCards(ch, c);
   const me = c.voice === 'f' ? 'm' : 'f', said: [string, string, string | null][] = [];
   const bubble = (j: string, en: string, mine: boolean) => h('div', { class: `bub ${mine ? 'r' : 'l'}` }, ja(j.replace(SLOT, '…')), h('small', null, en));
   const turns: Card[] = c.turns.map((t, i) => ({
@@ -88,19 +90,39 @@ export function convoCards(ch: number): Card[] {
       run.footer('Next', run.next);
     },
   };
-  const out = [...turns, ...(ch + 1 >= SAY_MORE_CH ? [sayMore(ch, c, said)] : []), recap], ct = curveTurn(ch + 1, c.turns.length);
+  const out = [...turns, ...(ch + 1 >= SAY_MORE_CH ? [sayMore(ch, c, () => said.at(-1))] : []), recap], ct = curveTurn(ch + 1, c.turns.length);
   if (ct >= 0) out.splice(ct, 0, curveball(ch, c, me));
   return [...out, ...swapCards(ch, c, me)];
+}
+
+/** A conversation with goals (goals.ts): one card to talk through, then your side by a native speaker, then the roles swapped. */
+function goalCards(ch: number, c: Convo): Card[] {
+  const me = c.voice === 'f' ? 'm' : 'f', said: Said[] = [];
+  const recap: Card = {
+    tag: 'speak', practice: true,
+    build(run, body) {
+      body.append(h('p', { class: 'ey' }, 'Your side, said by a native speaker'),
+        ...said.map(({ text, opt: [j, e], id, own }) => {
+          const line = [ja(j.replace(SLOT, '＿＿')), h('span', { class: 'hint' }, e), text && kanaOf(text) !== kanaOf(j) ? h('span', { class: 'hint' }, own ? 'You said it your own way: ' : 'You said: ', ja(text)) : null];
+          return id ? h('button', { class: 'rowcard', onclick: () => playClip(id, me) }, h('span', { class: 'ib speak' }, ic('sound')), h('span', { class: 'tx' }, ...line))
+            : h('div', { class: 'rowcard' }, h('span', { class: 'ib speak' }, ic('mic')), h('span', { class: 'tx' }, ...line));
+        }),
+        h('p', { class: 'hint' }, 'These are one way to say it, and yours can be just as good. Play each line and say it along with the speaker.'));
+      run.footer('Next', run.next);
+    },
+  };
+  const last = () => { const s = said.at(-1); return s && ([s.opt[0], s.opt[1], s.id] as [string, string, string | null]); };
+  return [goalCard(ch, c, said), ...(ch + 1 >= SAY_MORE_CH ? [sayMore(ch, c, last)] : []), recap, ...swapCards(ch, c, me)];
 }
 
 /** From this chapter (1-based) on, every conversation asks for more after your last answer. */
 export const SAY_MORE_CH = 105;
 /** Say more: the other person asks you to go on; build your last answer into three or four sentences, out loud. */
-function sayMore(ch: number, c: Convo, said: [string, string, string | null][]): Card {
+function sayMore(ch: number, c: Convo, lastSaid: () => [string, string, string | null] | undefined): Card {
   return {
     tag: 'speak', practice: true,
     build(run, body) {
-      const last = said.at(-1), secs = ch + 1 < 300 ? 30 : ch + 1 < 550 ? 45 : 60;
+      const last = lastSaid(), secs = ch + 1 < 300 ? 30 : ch + 1 < 550 ? 45 : 60;
       let left = secs, t = 0;
       const big = h('div', { class: 'big c', style: { fontSize: '2.4rem', fontWeight: '600', fontVariantNumeric: 'tabular-nums' } }, `0:${String(secs).padStart(2, '0')}`);
       const go = h('button', { class: 'btn' }, 'Start');
