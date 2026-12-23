@@ -9,6 +9,7 @@ import { STEPS, STEP_KANA, STEP_ITEMS, CHAPTERS, LEVEL_END } from './data/conten
 import { ALL, KALL, Kana } from './data/kana';
 import { typeSound, shuffle, pick } from './cards';
 import { sfx } from './audio';
+import { shiru, shiruRow } from './shiru';
 import { JLEVELS, Range, newTally, wordQs, readingQs, grammarQs, listeningQs } from './jlpt';
 
 const endOf = (ch: number) => STEPS.indexOf(CHAPTERS[ch - 1].steps.at(-1)!) + 1;
@@ -47,7 +48,7 @@ export function placeAt(step: number) {
 }
 
 const page = (ey: string, title: string, text: (string | null)[], ...foot: (HTMLElement | null)[]): void => void show(
-  h('div', { class: 'pg' }, h('div', { class: 'mid' }, h('p', { class: 'ey' }, ey), h('h2', { class: 'lt' }, title), ...text.map((t) => (t ? h('p', { class: 'p muted' }, t) : null)))),
+  h('div', { class: 'pg' }, h('div', { class: 'mid' }, ey.endsWith('finished') ? shiru('hello', 150) : null, h('p', { class: 'ey' }, ey), h('h2', { class: 'lt' }, title), ...text.map((t) => (t ? h('p', { class: 'p muted' }, t) : null)))),
   h('div', { class: 'ft' }, ...foot));
 const btn = (t: string, go: () => void) => h('button', { class: 'btn', onclick: go }, t);
 const link = (t: string, go: () => void) => h('button', { class: 'link c', onclick: go }, t);
@@ -56,7 +57,7 @@ const levelAt = (ch: number) => JLEVELS.find((l) => ch - 1 <= LEVEL_END[l]) ?? '
 export function levelCheck(back: () => void, home: () => void) {
   show(h('div', { class: 'top' }, h('button', { class: 'x', 'aria-label': 'Back', onclick: back }, ic('back', '')), h('h2', null, 'Level check'), h('span', { class: 'sp' })),
     h('div', { class: 'pg' },
-      h('p', { class: 'p' }, 'This finds the right chapter to start from, so you skip what you already know. It takes 2 to 15 minutes: the more you know, the longer it goes.'),
+      shiruRow('think', h('p', { class: 'p' }, 'This finds the right chapter to start from, so you skip what you already know. It takes 2 to 15 minutes: the more you know, the longer it goes.')),
       h('div', { class: 'card' }, h('b', null, 'What it asks'), h('span', { class: 'hint' }, 'First hiragana, then katakana, then words, kanji, grammar and listening that get harder, up to N1.'),
         h('span', { class: 'hint' }, 'Do not guess: “I don’t know this one” is always there, and a good guess would only put you too far ahead.')),
       S.step ? h('p', { class: 'hint' }, `You are on chapter ${chapterNow()}. The check can only move you forward.`) : null),

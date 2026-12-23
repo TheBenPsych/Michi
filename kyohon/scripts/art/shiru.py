@@ -1,470 +1,397 @@
-# Shiru v2: detailed jade dragon, Bold and round style. Original design.
-import math
-C=dict(b='#2E9A88',bl='#63C2AE',bd='#1F7768',bdd='#185E52',belly='#F6E7C6',bline='#DDBF86',g='#EDB24A',gd='#C98D2C',ant='#E6B65C',antd='#B98532',eye='#F2BE45',ink='#1F1B18',blush='#F29C86')
-def f(v): return f'{v:.1f}'
-def bez(P,n):
-  (x0,y0),(x1,y1),(x2,y2),(x3,y3)=P; out=[]
-  for i in range(n+1):
-    t=i/n;a=(1-t)**3;b_=3*(1-t)**2*t;c=3*(1-t)*t*t;d=t**3
-    out.append((a*x0+b_*x1+c*x2+d*x3,a*y0+b_*y1+c*y2+d*y3))
-  return out
-def path_pts(segs,n=40):
-  pts=[]
-  for s in segs:
-    p=bez(s,n); pts+= p if not pts else p[1:]
-  return pts
-def frames(pts):
-  out=[];L=0;prev=None
-  for i,p in enumerate(pts):
-    a=pts[max(0,i-1)];b=pts[min(len(pts)-1,i+1)]
-    dx,dy=b[0]-a[0],b[1]-a[1];l=math.hypot(dx,dy) or 1
-    tx,ty=dx/l,dy/l
-    if prev: L+=math.hypot(p[0]-prev[0],p[1]-prev[1])
-    out.append((p,(tx,ty),(-ty,tx),L));prev=p
-  return out
-def off(fr,k): (x,y),_,(nx,ny),_=fr; return (x+nx*k,y+ny*k)
-def poly(pts): return 'M'+' L'.join(f'{f(x)} {f(y)}' for x,y in pts)+'Z'
-def taper(segs,w0,w1,ease=.7,n=40):
-  fr=frames(path_pts(segs,n)); N=len(fr)
-  W=[w1+(w0-w1)*(1-i/(N-1))**ease for i in range(N)]
-  return fr,W
-def ribbon(fr,W,a,b):  # band between offsets a*w and b*w
-  return poly([off(fr[i],a*W[i]) for i in range(len(fr))]+[off(fr[i],b*W[i]) for i in reversed(range(len(fr)))])
-def flame(x,y,ang,L,W,col,curl=.35):
-  dx,dy=math.cos(ang),math.sin(ang);nx,ny=-dy,dx
-  T=(x+dx*L+nx*L*curl*.4,y+dy*L+ny*L*curl*.4)
-  a=(x+nx*W/2,y+ny*W/2);b=(x-nx*W/2,y-ny*W/2)
-  c1=(x+dx*L*.55+nx*W*.75,y+dy*L*.55+ny*W*.75)
-  c2=(x+dx*L*.6-nx*W*.1+nx*L*curl*.2,y+dy*L*.6-ny*W*.1+ny*L*curl*.2)
-  return f'<path d="M{f(a[0])} {f(a[1])} Q{f(c1[0])} {f(c1[1])} {f(T[0])} {f(T[1])} Q{f(c2[0])} {f(c2[1])} {f(b[0])} {f(b[1])}Z" fill="{col}" stroke="{col}" stroke-width="3.5" stroke-linejoin="round"/>'
-def strand(segs,w0,w1,col,cls=''):
-  fr,W=taper(segs,w0,w1,1,24)
-  return f'<path class="{cls}" d="{ribbon(fr,W,-1,1)}" fill="{col}"/>'
-def foot(x,y,ang,col,s=1):
-  # three toes (Japanese dragon) with cream claws
-  g=''
-  for k in (-1,0,1):
-    a=ang+k*.55; tx,ty=x+math.cos(a)*7*s,y+math.sin(a)*7*s
-    cx,cy=x+math.cos(a)*12.5*s,y+math.sin(a)*12.5*s
-    g+=f'<path d="M{f(tx+math.cos(a+1.57)*3*s)} {f(ty+math.sin(a+1.57)*3*s)} Q{f(cx+math.cos(a+1.57)*2.5*s)} {f(cy+math.sin(a+1.57)*2.5*s)} {f(cx+math.cos(a)*1*s)} {f(cy+math.sin(a)*1*s)} L{f(tx-math.cos(a+1.57)*2*s)} {f(ty-math.sin(a+1.57)*2*s)}Z" fill="#FBF3DF"/>'
-    g+=f'<circle cx="{f(tx)}" cy="{f(ty)}" r="{f(4.4*s)}" fill="{col}"/>'
-  return g+f'<circle cx="{f(x)}" cy="{f(y)}" r="{f(7*s)}" fill="{col}"/>'
-def limb(x0,y0,x1,y1,x2,y2,fang,tuft_ang,w=11,col=None,tcol=None):
-  col=col or C['b']; near=col==C['b']
-  g=f'<circle cx="{x0}" cy="{y0}" r="{f(w*.72)}" fill="{col}"/>'
-  if near: g+=''.join(f'<path d="M{f(x0+dx-3)} {f(y0+dy)} Q{f(x0+dx)} {f(y0+dy+4.500)} {f(x0+dx+3)} {f(y0+dy)}" stroke="{C["bl"]}" stroke-width="1.500" stroke-linecap="round" fill="none"/>' for dx,dy in [(-3,-4),(3,-1),(-2,3)])
-  g+=f'<path d="M{x0} {y0} Q{x1} {y1} {x2} {y2}" stroke="{col}" stroke-width="{w}" stroke-linecap="round" fill="none"/>'
-  g+=flame(x1,y1,tuft_ang,17,10,tcol or C['g'])+flame(x1,y1,tuft_ang+.5,12,7,tcol or C['gd'])+(flame(x1,y1,tuft_ang-.35,10,5,'#F6CF7A') if near else '')
-  return g+foot(x2,y2,fang,col,1.12)
-def pearl(x,y,r,uid,glow=True):
-  g=f'<defs><radialGradient id="pg{uid}" cx=".36" cy=".32" r=".75"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#F7EDD3"/><stop offset="1" stop-color="#DCC08A"/></radialGradient></defs>'
-  if glow: g+=f'<circle class="sglow" cx="{x}" cy="{y}" r="{f(r*1.55)}" fill="#FFE6A3" opacity=".5"/>'
-  g+=flame(x-r*.25,y-r*.55,-1.75,r*1.25,r*.9,'#F0BE55',.5)+flame(x+r*.3,y-r*.5,-1.35,r*.9,r*.6,'#F7D27A',-.4)
-  if glow:
-    for k,(dx,dy,sz) in enumerate([(-1.5,-1.1,.32),(1.45,-.9,.24),(1.2,1.25,.2)]):
-      cx,cy,q=x+dx*r,y+dy*r,sz*r
-      g+=f'<path class="stw" style="animation-delay:{k*.7}s" d="M{f(cx)} {f(cy-q)} Q{f(cx)} {f(cy)} {f(cx+q)} {f(cy)} Q{f(cx)} {f(cy)} {f(cx)} {f(cy+q)} Q{f(cx)} {f(cy)} {f(cx-q)} {f(cy)} Q{f(cx)} {f(cy)} {f(cx)} {f(cy-q)}Z" fill="#FFF3C4"/>'
-  return g+f'<circle cx="{x}" cy="{y}" r="{r}" fill="url(#pg{uid})"/><ellipse cx="{f(x-r*.35)}" cy="{f(y-r*.35)}" rx="{f(r*.22)}" ry="{f(r*.14)}" fill="#FFF" opacity=".9" transform="rotate(-30 {f(x-r*.35)} {f(y-r*.35)})"/>'
-def cloud(x,y,s,col='#FBF4E4',edge='#E7D6B4'):
-  # Japanese scroll cloud
-  return (f'<g transform="translate({x} {y}) scale({s})"><path d="M-60 10 Q-62 -8 -44 -8 Q-40 -26 -20 -22 Q-10 -38 10 -30 Q28 -36 34 -20 Q54 -22 56 -4 Q70 0 64 12Z" fill="{col}"/>'
-          f'<path d="M-36 6 Q-38 -6 -26 -6 Q-18 -6 -20 2 M2 2 Q0 -14 14 -14 Q26 -14 24 -2 Q22 4 16 2" stroke="{edge}" stroke-width="3" fill="none" stroke-linecap="round"/></g>')
-def head(eyes='calm',mouth='smile',uid=''):
-  g=''
-  # back mane, two layers
-  for i,a in enumerate([2.05,2.6,3.15,3.7,4.25]):
-    g+=flame(-14+math.cos(a)*16,-2+math.sin(a)*16,a+.3,32-abs(i-2)*3,26,C['g'],.55)
-  for a in [2.35,2.9,3.45,4.0]:
-    g+=flame(-14+math.cos(a)*14,-2+math.sin(a)*14,a+.35,20,16,C['gd'],.55)
-  # antlers
-  g+=f'<path d="M-8 -26 Q-16 -48 -30 -62 M-19 -46 Q-32 -46 -40 -54 M-24 -55 Q-24 -66 -20 -74" stroke="{C["antd"]}" stroke-width="8" stroke-linecap="round" fill="none"/>'
-  g+=f'<path d="M10 -28 Q12 -50 4 -70 M10 -48 Q22 -52 28 -62 M7 -62 Q-2 -66 -6 -74" stroke="{C["ant"]}" stroke-width="8" stroke-linecap="round" fill="none"/><path d="M11 -34 Q12 -50 6 -64" stroke="#F6D693" stroke-width="2.4" stroke-linecap="round" fill="none"/>'
-  # cheek frill
-  g+=flame(-12,14,2.3,26,16,C['bl'],-.5)+flame(-8,20,1.95,22,13,C['b'],-.4)
-  # skull + snout
-  g+=f'<ellipse cx="0" cy="-2" rx="34" ry="31" fill="{C["b"]}"/>'
-  g+=f'<path d="M10 -24 Q36 -30 58 -22 Q74 -18 74 -4 Q74 10 60 12 L20 14 Q6 6 10 -24Z" fill="{C["b"]}"/>'
-  g+=f'<ellipse cx="-6" cy="-20" rx="18" ry="8" fill="{C["bl"]}" opacity=".55"/>'
-  # nose pad + nostril
-  g+=f'<ellipse cx="64" cy="-12" rx="13" ry="11" fill="{C["bd"]}"/><path d="M62 -15 Q68 -19 71 -13" stroke="{C["ink"]}" stroke-width="2.6" stroke-linecap="round" fill="none" opacity=".75"/>'
-  # jaw
-  op = mouth=='open'
-  g+=f'<path d="M14 12 Q40 {24 if op else 18} 66 10 Q62 {32 if op else 26} 40 {34 if op else 28} Q20 {32 if op else 26} 14 12Z" fill="{C["belly"]}"/>'
-  if op: g+=f'<path d="M22 13 Q44 24 64 11 Q56 24 42 25 Q28 24 22 13Z" fill="#9A3B2E"/><path d="M34 21 Q42 26 50 21 Q44 18 34 21Z" fill="#E77D6C"/>'
-  g+=f'<path d="M14 10 Q40 {16 if op else 14} 66 8" stroke="{C["bdd"]}" stroke-width="2.6" stroke-linecap="round" fill="none"/><path d="M14 10 Q10 6 12 2" stroke="{C["bdd"]}" stroke-width="2.6" stroke-linecap="round" fill="none"/>'
-  g+=f'<path d="M58 9 L60 15 L63 9Z" fill="#FFFDF6"/>'
-  g+=f'<ellipse cx="18" cy="16" rx="6" ry="3.6" fill="{C["blush"]}" opacity=".75"/>'
-  # eye
-  if eyes=='closed':
-    g+=f'<path d="M14 -8 Q22 -1 31 -8" stroke="{C["ink"]}" stroke-width="3.2" stroke-linecap="round" fill="none"/><path d="M30 -8 L34 -10" stroke="{C["ink"]}" stroke-width="2.4" stroke-linecap="round"/>'
-  else:
-    g+=f'<path d="M11 -8 Q22 -24 35 -10 Q24 4 11 -8Z" fill="#FFFDF6"/><circle cx="24" cy="-9" r="7.5" fill="{C["eye"]}"/><circle cx="25" cy="-9" r="4.4" fill="{C["ink"]}"/><circle cx="27.3" cy="-11.6" r="1.9" fill="#FFF"/>'
-    lid = 'M10 -9 Q22 -26 36 -10 Q24 -14 10 -9Z' if eyes=='calm' else 'M10 -9 Q22 -26 36 -10 Q24 -20 10 -9Z'
-    g+=f'<path class="sblink" d="{lid}" fill="{C["bd"]}"/>'
-  # brow ridge + long trailing brow
-  g+=f'<path d="M6 -22 Q22 -32 40 -20" stroke="{C["bdd"]}" stroke-width="6" stroke-linecap="round" fill="none"/>'
-  g+=strand([((40,-22),(22,-38),(-2,-34),(-30,-46))],3.4,1,C['g'],'swh2')
-  # beard
-  g+=flame(30,28,1.75,26,14,C['g'],.4)+flame(22,26,1.95,20,11,C['gd'],.5)+flame(40,26,1.45,18,10,C['gd'],-.3)
-  # whiskers (long, tapering)
-  g+=strand([((66,0),(92,-2),(100,22),(126,14))],3.2,.7,C['gd'],'swh')
-  g+=strand([((62,6),(80,24),(70,44),(92,56))],3.2,.7,C['gd'],'swh2')
-  return g
-CSS='''.sfloat{animation:sfl 4.4s ease-in-out infinite}
-@keyframes sfl{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-.swh{animation:swh 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:100% 15%}
-.swh2{animation:swhb 3.4s ease-in-out .6s infinite;transform-box:fill-box;transform-origin:100% 100%}
-@keyframes swhb{0%,100%{transform:rotate(0)}50%{transform:rotate(-5deg)}}
-@keyframes swh{0%,100%{transform:rotate(0)}50%{transform:rotate(7deg)}}
-.sblink{animation:sbl 5.2s infinite;transform-box:fill-box;transform-origin:50% 0%}
-@keyframes sbl{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(2)}}
-.sglow{animation:sgl 2.8s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 50%}
-@keyframes sgl{0%,100%{opacity:.45;transform:scale(1)}50%{opacity:.9;transform:scale(1.14)}}
-.stail{animation:sta 3.8s ease-in-out infinite;transform-box:fill-box;transform-origin:100% 50%}
-@keyframes sta{0%,100%{transform:rotate(0)}50%{transform:rotate(-10deg)}}
-.swave{animation:swv 1.3s ease-in-out infinite;transform-box:fill-box;transform-origin:8% 100%}
-@keyframes swv{0%,100%{transform:rotate(0)}50%{transform:rotate(-14deg)}}
-.szz{animation:szz 3s ease-in-out infinite}
-@keyframes szz{0%{opacity:0;transform:translate(0,0)}30%{opacity:1}100%{opacity:0;transform:translate(8px,-14px)}}
-.scloud{animation:scl 6s ease-in-out infinite}
-.scloud2{animation:scl 8s ease-in-out infinite reverse}
-@keyframes scl{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
-.stw{animation:stw 2.1s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 50%}
-@keyframes stw{0%,100%{transform:scale(.4);opacity:.3}50%{transform:scale(1);opacity:1}}
-@media (prefers-reduced-motion:reduce){.scloud2,.stw,.sfloat,.swh,.swh2,.sblink,.sglow,.stail,.swave,.szz,.scloud{animation:none}}'''
-SEGS=[((150,120),(150,156),(96,170),(104,212)),((104,212),(112,256),(222,262),(250,220)),((250,220),(268,192),(270,160),(292,150)),((292,150),(306,144),(312,128),(306,116))]
-def body(uid):
-  fr,W=taper(SEGS,27,5,.5,36); N=len(fr); g=''
-  s=1  # belly side sign
-  # dorsal spines (behind), on back side
-  Lmax=fr[-1][3];step=13;nxt=10
-  for i,(p,(tx,ty),(nx,ny),L) in enumerate(fr):
-    if L>=nxt and L<Lmax-18:
-      nxt+=step; w=W[i]; bx,by=p[0]+nx*w*.8,p[1]+ny*w*.8; hgt=6+w*.28
-      ax,ay=bx+tx*6,by+ty*6; cx,cy=bx-tx*6,by-ty*6; px,py=bx+nx*hgt-tx*4,by+ny*hgt-ty*4
-      g+=f'<path d="M{f(ax)} {f(ay)} Q{f(px+tx*2)} {f(py+ty*2)} {f(px)} {f(py)} Q{f(cx)} {f(cy-0)} {f(cx)} {f(cy)}Z" fill="{C["gd"]}" stroke="{C["gd"]}" stroke-width="2" stroke-linejoin="round"/>'
-  g+=f'<path d="{ribbon(fr,W,-1,1)}" fill="{C["b"]}"/>'
-  g+=f'<path d="{ribbon(fr,W,.55,1)}" fill="{C["bd"]}" opacity=".55"/>'
-  g+=f'<path d="{ribbon(fr,W,-.08,-.9)}" fill="{C["belly"]}"/>'
-  # belly plate lines
-  nxt=6
-  for i,(p,t_,n_,L) in enumerate(fr):
-    if L>=nxt and L<Lmax-10:
-      nxt+=7.5; a=off(fr[i],-.12*W[i]); b=off(fr[i],-.86*W[i])
-      g+=f'<path d="M{f(a[0])} {f(a[1])} L{f(b[0])} {f(b[1])}" stroke="{C["bline"]}" stroke-width="1.6" stroke-linecap="round"/>'
-  # scales: small arcs on the back half
-  nxt=8;row=0
-  for i,(p,(tx,ty),(nx,ny),L) in enumerate(fr):
-    if L>=nxt and L<Lmax-16:
-      nxt+=8;row^=1; k=(.5 if row else .22)*W[i]; cx,cy=p[0]+nx*k,p[1]+ny*k; r=2.2+W[i]*.07
-      g+=f'<path d="M{f(cx-nx*r)} {f(cy-ny*r)} Q{f(cx-tx*r*1.6)} {f(cy-ty*r*1.6)} {f(cx+nx*r)} {f(cy+ny*r)}" stroke="{C["bl"]}" stroke-width="1.7" stroke-linecap="round" fill="none"/>'
-  # tail tuft
-  (tx_,ty_),_=fr[-1][0],0
-  x,y=fr[-1][0]
-  g+='<g class="stail">'+flame(x,y+4,-1.9,30,18,C['g'],.6)+flame(x,y+4,-1.2,26,15,C['g'],.5)+flame(x,y+4,-2.6,22,12,C['gd'],-.5)+'</g>'
-  return g
-def shiru(pose='hold',uid='a',anim=True,clouds=True):
-  g=''
-  if clouds: g+=f'<g class="scloud">{cloud(246,276,1.0)}{cloud(84,266,.75)}</g>'
-  # back legs (far side, darker)
-  g+=limb(226,236,244,256,248,272,1.4,.9,10,C['bd'],C['gd'])
-  g+=limb(150,160,176,170,186,186,0.9,.3,9,C['bd'],C['gd'])
-  g+=body(uid)
-  # near back leg
-  g+=limb(160,250,146,266,134,276,1.9,2.2,12)
-  e='closed' if pose in ('think','sleep') else ('open' if pose in ('hello','seal') else 'calm')
-  m='open' if pose in ('hello','seal') else 'smile'
-  # head placed at neck top
-  hs=1.18
-  g+=f'<g transform="translate(146 78) scale({hs})">{head(e,m,uid)}</g>'
-  # near front leg + prop
-  if pose=='hold':
-    g+=pearl(70,140,17,uid,anim)
-    g+=limb(116,140,94,160,76,160,-2.2,2.6,12)
-  elif pose=='think':
-    g+=limb(116,140,96,152,82,160,-1.6,2.6,12)
-    g+=pearl(78,118,15,uid,True)
-  elif pose=='hello':
-    g+=f'<g class="swave">{limb(118,136,96,120,86,96,-1.9,2.8,12)}</g>'
-    g+=pearl(36,150,13,uid,anim)
-  elif pose=='seal':
-    g+=limb(116,140,94,146,82,150,-2.6,2.6,12)
-    g+=f'<g transform="rotate(-8 62 140)"><rect x="38" y="114" width="50" height="50" rx="10" fill="#B5432B"/><rect x="43" y="119" width="40" height="40" rx="7" fill="none" stroke="#F6D9CC" stroke-width="1.8"/><text x="63" y="149" font-size="28" text-anchor="middle" font-family="BIZ UDPGothic,sans-serif" font-weight="700" fill="#FFF4EC">標</text></g>'
-    g+=foot(82,150,-2.6,C['b'])
-  elif pose=='sleep':
-    g+=limb(116,140,100,156,86,164,-2.4,2.6,12)
-    g+=pearl(64,166,13,uid,False)
-    g+=f'<text class="szz" x="232" y="40" font-size="24" font-weight="700" fill="{C["bd"]}" font-family="Lexend,sans-serif">z</text><text class="szz" style="animation-delay:1.3s" x="250" y="20" font-size="16" font-weight="700" fill="{C["bd"]}" font-family="Lexend,sans-serif">z</text>'
-  return f'<g class="{"sfloat" if anim else ""}">{g}</g>'
-def ssvg(pose='hold',h=300,uid='a',anim=True,clouds=True,vb='0 -26 336 318',headonly=False):
-  inner = f'<g transform="translate(76 76)">{head("calm","smile",uid)}</g>' if headonly else shiru(pose,uid,anim,clouds)
-  if headonly: vb='-4 -8 214 168'
-  return f'<svg viewBox="{vb}" height="{h}" role="img" aria-label="Shiru the dragon"><style>{CSS}</style><defs><filter id="ssh{uid}" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2.4" stdDeviation="1.6" flood-color="#3A2614" flood-opacity=".3"/></filter></defs><g filter="url(#ssh{uid})">{inner}</g></svg>'
+"""Shiru, the Shirube dragon: every drawing of him, made from tapered ribbons and flame-shaped locks around one front-facing head.
+His sitting body writes し, the first letter of しるべ. build_shiru.py turns these into the app's files."""
+import math, os, re
+_LOGO = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'src', 'logo.ts')
+HYO = re.search(r"HYO = '([^']+)'", open(_LOGO, encoding='utf8').read()).group(1)  # 標, as in the name seal
+P = dict(hdt='#55C1AC', mzt='#9BE3D0', mzb='#5CC3AE', b='#2FA08D', bl='#74D0BA', bm='#4DB8A3', bd='#1F7D6E', bdd='#155A50', belly='#FBEFD2', bline='#E3C68E',
+         g='#F3B94B', gl='#FFDD8C', gd='#CF8E2B', gdd='#A66B1C', ink='#2A201B', amber='#E9A93A', blush='#F4917C', claw='#FFF9EA', red='#B5432B')
+f = lambda v: f'{v:.1f}'.rstrip('0').rstrip('.') if '.' in f'{v:.1f}' else f'{v:.1f}'
 
-# ---- v3: facing the reader ----
-def side(g): return g+f'<g transform="scale(-1 1)">{g}</g>'
-def headF(eyes='calm',mouth='smile',uid=''):
-  g=''
-  # mane halo behind (left half mirrored)
-  m1=''.join(flame(math.cos(a)*26,-6+math.sin(a)*24,a+.2,30+(6 if i in (1,2) else 0),26,C['g'],.5) for i,a in enumerate([-1.75,-2.25,-2.75,-3.25,-3.75]))
-  m2=''.join(flame(math.cos(a)*24,-6+math.sin(a)*22,a+.25,18,16,C['gd'],.5) for a in [-2.0,-2.5,-3.0,-3.5])
-  m3=''.join(flame(math.cos(a)*24,-6+math.sin(a)*22,a+.15,12,8,'#F6CF7A',.4) for a in [-1.9,-2.4,-2.95,-3.45])
-  g+=side(m1)+side(m2)+side(m3)
-  # antlers
-  ant=(f'<path d="M-18 -34 Q-26 -56 -42 -70 M-28 -54 Q-42 -54 -50 -62 M-34 -62 Q-34 -74 -30 -82" stroke="{C["antd"]}" stroke-width="8.5" stroke-linecap="round" fill="none"/>'
-       f'<path d="M-19 -40 Q-26 -56 -38 -67" stroke="{C["ant"]}" stroke-width="3" stroke-linecap="round" fill="none"/>')
-  g+=side(ant)
-  # ear fins + cheek frills
-  g+=side(flame(-38,-8,3.4,20,13,C['bd'],.3)+flame(-36,12,2.85,20,12,C['bl'],-.4)+flame(-32,18,2.5,16,10,C['b'],-.4))
-  # head
-  g+=f'<ellipse cx="0" cy="-4" rx="44" ry="38" fill="{C["b"]}"/>'
-  g+=side(f'<path d="M-44 -4 Q-44 24 -26 34 Q-38 14 -36 -10Z" fill="{C["bd"]}" opacity=".5"/>')
-  g+=f'<ellipse cx="0" cy="-26" rx="24" ry="11" fill="{C["bl"]}" opacity=".55"/>'
-  # forehead mark (small pearl flame)
-  g+=f'<path d="M0 -42 Q6 -34 4 -30 Q0 -26 -4 -30 Q-6 -34 0 -42Z" fill="{C["g"]}"/>'
-  g+='<ellipse cx="-1" cy="-37" rx="1.3" ry="2.2" fill="#FFF3C4"/>'
-  # scales on cheeks and brow, pores on the muzzle
-  g+=side(''.join(f'<path d="M{x-3.500} {y} Q{x} {y+5} {x+3.500} {y}" stroke="{C["bl"]}" stroke-width="1.600" stroke-linecap="round" fill="none"/>' for x,y in [(-6,-21),(0,-15),(-41,-3),(-38,22)]))
-  # jaw / mouth
-  op=mouth=='open'
-  g+=f'<ellipse cx="0" cy="{41 if op else 38}" rx="22" ry="{12 if op else 8}" fill="{C["belly"]}"/>'
-  if op: g+=f'<path d="M-15 34 Q0 54 15 34Z" fill="#9A3B2E"/><path d="M-8 45 Q0 50 8 45 Q0 41 -8 45Z" fill="#E77D6C"/>'
-  # muzzle coming toward the viewer
-  g+=f'<ellipse cx="0" cy="18" rx="31" ry="19" fill="{C["bl"]}"/>'
-  g+=f'<ellipse cx="0" cy="11" rx="20" ry="7" fill="#8FD6C6" opacity=".7"/>'
-  g+=f'<path d="M-20 {34 if op else 35} Q0 {38 if op else 47} 20 {34 if op else 35}" stroke="{C["bdd"]}" stroke-width="2.6" stroke-linecap="round" fill="none"/>'
-  g+=side(f'<path d="M-20 35 Q-25 34 -25 30" stroke="{C["bdd"]}" stroke-width="2.4" stroke-linecap="round" fill="none"/><path d="M-11 {35 if op else 37} L-9 {41 if op else 41} L-6 {35 if op else 37}Z" fill="#FFFDF6"/>')
-  # nose + nostrils
-  g+=f'<ellipse cx="0" cy="17" rx="15" ry="8" fill="{C["bd"]}"/>'
-  g+=side('<path d="M-9 18 Q-7 13 -3 15" stroke="#173F38" stroke-width="2.4" stroke-linecap="round" fill="none"/>')
-  g+=f'<ellipse cx="-4" cy="13" rx="5" ry="1.8" fill="#9BD9CB" opacity=".8"/>'
-  g+=side(''.join(f'<circle cx="{x}" cy="{y}" r="1.1" fill="{C["bd"]}"/>' for x,y in [(-22,22),(-25,26),(-20,27)]))
-  # eyes
-  if eyes=='closed':
-    g+=side(f'<path d="M-30 -10 Q-21 -3 -12 -10" stroke="{C["ink"]}" stroke-width="3.2" stroke-linecap="round" fill="none"/>')
-  else:
-    lid='M-33 -11 Q-21 -28 -9 -11 Q-21 -21 -33 -11Z' if eyes=='calm' else 'M-33 -11 Q-21 -28 -9 -11 Q-21 -22 -33 -11Z'
-    eye=(f'<path d="M-32 -10 Q-21 -26 -10 -10 Q-21 2 -32 -10Z" fill="#FFFDF6"/><circle cx="-20" cy="-10" r="7.2" fill="{C["eye"]}" stroke="{C["gd"]}" stroke-width="1.2"/><path d="M-25.500 -8 A6 6 0 0 0 -15 -6" stroke="#FBDD8A" stroke-width="1.4" fill="none" stroke-linecap="round"/><circle cx="-19.5" cy="-9.5" r="4.3" fill="{C["ink"]}"/><circle cx="-17.4" cy="-12.2" r="1.8" fill="#FFF"/>'
-         f'<path class="sblink" d="{lid}" fill="{C["bd"]}"/>')
-    g+=eye+f'<g transform="scale(-1 1)">{eye.replace("cx=\"-17.4\"","cx=\"-21.6\"")}</g>'
-  g+=f'<ellipse cx="-34" cy="6" rx="6" ry="3.6" fill="{C["blush"]}" opacity=".75"/><ellipse cx="34" cy="6" rx="6" ry="3.6" fill="{C["blush"]}" opacity=".75"/>'
-  # brow ridges + long brows
-  g+=side(f'<path d="M-33 -30 Q-23 -38 -12 -33" stroke="{C["bd"]}" stroke-width="4" stroke-linecap="round" fill="none"/>')
-  g+=strand([((-33,-31),(-50,-42),(-62,-34),(-80,-46))],3.4,1,C['g'],'swh2')+f'<g transform="scale(-1 1)">{strand([((-33,-31),(-50,-42),(-62,-34),(-80,-46))],3.4,1,C["g"],"swh2r")}</g>'
-  # beard
-  g+=flame(0,50,1.57,20,13,C['g'],.3)+flame(-7,48,1.9,15,9,C['gd'],.4)+flame(7,48,1.24,15,9,C['gd'],-.4)
-  # whiskers
-  wk=[((-28,19),(-50,12),(-60,32),(-84,18))]
-  g+=strand(wk,3.2,.7,C['gd'],'swh')+f'<g transform="scale(-1 1)">{strand(wk,3.2,.7,C["gd"],"swhr")}</g>'
-  return g
-CSS+='''
-.swhr{animation:swh 3.4s ease-in-out .2s infinite;transform-box:fill-box;transform-origin:100% 15%}
-.swh2r{animation:swhb 3.4s ease-in-out .8s infinite;transform-box:fill-box;transform-origin:100% 100%}
-@media (prefers-reduced-motion:reduce){.swhr,.swh2r{animation:none}}'''
-SEGSF=[((170,126),(168,160),(112,160),(108,196)),((108,196),(104,240),(190,256),(240,236)),((240,236),(292,216),(294,170),(252,158)),((252,158),(206,146),(140,140),(86,142)),((86,142),(64,143),(48,156),(28,150))]
-def bodyF(uid):
-  fr,W=taper(SEGSF,27,5,.5,36); N=len(fr); s0=36*3   # s0: where the body turns away and goes behind
-  Lmax=fr[-1][3]
-  def marks(i0,i1,step,first):  # evenly spaced along the WHOLE body, so pieces line up
-    out=[];k=0
-    for i in range(1,N):
-      while fr[i][3]>=first+k*step:
-        if i0<=i<i1: out.append((i,k))
-        k+=1
-    return out
-  def deco(i0,i1):
-    g=''
-    for i,k in marks(i0,i1,13,10):
-      p,(tx,ty),(nx,ny),L=fr[i]
-      if L>Lmax-18: continue
-      w=W[i]; bx,by=p[0]+nx*w*.8,p[1]+ny*w*.8; hgt=6+w*.28
-      def sp(sc,col):
-        ax,ay=bx+tx*6*sc,by+ty*6*sc; cx,cy=bx-tx*6*sc,by-ty*6*sc; px,py=bx+nx*(w*.18+hgt*sc*.8)-tx*4*sc,by+ny*(w*.18+hgt*sc*.8)-ty*4*sc
-        return f'<path d="M{f(ax)} {f(ay)} Q{f(px+tx*2)} {f(py+ty*2)} {f(px)} {f(py)} Q{f(cx)} {f(cy)} {f(cx)} {f(cy)}Z" fill="{col}" stroke="{col}" stroke-width="2" stroke-linejoin="round"/>'
-      g+=sp(1,C['gd'])+sp(.55,C['g'])
-    sl=fr[i0:i1];Wl=W[i0:i1]
-    g+=f'<path d="{ribbon(sl,Wl,-1,1)}" fill="{C["b"]}"/>'
-    g+=f'<path d="{ribbon(sl,Wl,.6,1)}" fill="{C["bd"]}" opacity=".55"/>'
-    g+=f'<path d="{ribbon(sl,Wl,-.02,.1)}" fill="{C["bl"]}" opacity=".45"/>'
-    g+=f'<path d="{ribbon(sl,Wl,-.08,-.9)}" fill="{C["belly"]}"/>'
-    g+=f'<path d="{ribbon(sl,Wl,-.55,-.9)}" fill="#FCF3DE"/>'
-    g+=f'<path d="{ribbon(sl,Wl,-.02,-.1)}" fill="{C["bdd"]}" opacity=".45"/>'
-    for i,k in marks(i0,i1,7.5,5):
-      if fr[i][3]>Lmax-10: continue
-      a_=off(fr[i],-.13*W[i]); b_=off(fr[i],-.87*W[i]); m_=off(fr[i],-.5*W[i]); tx,ty=fr[i][1]
-      g+=f'<path d="M{f(a_[0])} {f(a_[1])} Q{f(m_[0]-tx*2.2)} {f(m_[1]-ty*2.2)} {f(b_[0])} {f(b_[1])}" stroke="{C["bline"]}" stroke-width="1.6" stroke-linecap="round" fill="none"/>'
-    for i,k in marks(i0,i1,6.5,4):
-      p,(tx,ty),(nx,ny),L=fr[i]
-      if L>Lmax-14: continue
-      for row,kk in enumerate((.2,.42,.64)):
-        if (k+row)%2: continue
-        q=kk*W[i]; cx,cy=p[0]+nx*q,p[1]+ny*q; r=2+W[i]*.085
-        g+=f'<path d="M{f(cx-nx*r)} {f(cy-ny*r)} Q{f(cx-tx*r*1.7)} {f(cy-ty*r*1.7)} {f(cx+nx*r)} {f(cy+ny*r)}" stroke="{C["bl"] if row<2 else "#4DAE9B"}" stroke-width="1.6" stroke-linecap="round" fill="none"/>'
+# ---------- geometry ----------
+def cr(pts, n=10):
+    """Catmull-Rom samples through the points."""
+    Q = [pts[0]] + list(pts) + [pts[-1]]; out = []
+    for i in range(1, len(Q) - 2):
+        p0, p1, p2, p3 = Q[i-1:i+3]
+        for k in range(n):
+            t = k / n
+            out.append(tuple(.5*((2*p1[j]) + (-p0[j]+p2[j])*t + (2*p0[j]-5*p1[j]+4*p2[j]-p3[j])*t*t + (-p0[j]+3*p1[j]-3*p2[j]+p3[j])*t**3) for j in (0, 1)))
+    return out + [tuple(pts[-1])]
+def smooth(pts, closed=False, start='M'):
+    """Points to a compact cubic path."""
+    n = len(pts); g = lambda i: pts[i % n] if closed else pts[max(0, min(n-1, i))]
+    d = f'{start}{f(pts[0][0])} {f(pts[0][1])}'
+    for i in range(n if closed else n-1):
+        a, b, c, e = g(i-1), g(i), g(i+1), g(i+2)
+        d += f'C{f(b[0]+(c[0]-a[0])/6)} {f(b[1]+(c[1]-a[1])/6)} {f(c[0]-(e[0]-b[0])/6)} {f(c[1]-(e[1]-b[1])/6)} {f(c[0])} {f(c[1])}'
+    return d + ('Z' if closed else '')
+class Spine:
+    """A centre line with a width at every point; t runs 0..1 along its length."""
+    def __init__(s, pts, widths, n=10):
+        s.p = cr(pts, n); N = len(s.p); L = [0]
+        for i in range(1, N): L.append(L[-1] + math.dist(s.p[i], s.p[i-1]))
+        s.L = L[-1]; s.t = [l / s.L for l in L]; s.wk = widths
+    def w(s, t):
+        k = s.wk
+        for (t0, w0), (t1, w1) in zip(k, k[1:]):
+            if t <= t1:
+                u = (t-t0)/(t1-t0); u = u*u*(3-2*u); return w0+(w1-w0)*u
+        return k[-1][1]
+    def at(s, t):
+        t = max(0, min(1, t))
+        for i in range(1, len(s.t)):
+            if t <= s.t[i]:
+                u = (t-s.t[i-1])/((s.t[i]-s.t[i-1]) or 1); a, b = s.p[i-1], s.p[i]
+                j, k = max(0, i-2), min(len(s.p)-1, i+1); c, e = s.p[j], s.p[k]
+                l = math.dist(c, e) or 1
+                return (a[0]+(b[0]-a[0])*u, a[1]+(b[1]-a[1])*u), ((e[0]-c[0])/l, (e[1]-c[1])/l)
+        return s.p[-1], (0, 1)
+    def off(s, t, k, px=0):
+        (x, y), (tx, ty) = s.at(t); r = k*s.w(t)+px
+        return (x+ty*r, y-tx*r)          # +k = right-hand side when the line runs down
+    def band(s, a, b, t0=0, t1=1, n=22):
+        """Closed band between offsets a(t) and b(t) (fractions of the width)."""
+        A = a if callable(a) else lambda t: a
+        B = b if callable(b) else lambda t: b
+        T = [t0+(t1-t0)*i/n for i in range(n+1)]
+        l = [s.off(t, A(t)) for t in T]; r = [s.off(t, B(t)) for t in reversed(T)]
+        return smooth(l) + smooth(r, start='L') + 'Z'
+def lock(x, y, ang, L, W, col, curl=.5, extra=''):
+    """A flame-shaped lock of mane. ang in degrees, 0 = right, -90 = up."""
+    a = math.radians(ang); dx, dy = math.cos(a), math.sin(a); nx, ny = -dy, dx
+    q = lambda u, v: f'{f(x+dx*u*L+nx*v*W)} {f(y+dy*u*L+ny*v*W)}'
+    c = curl
+    return (f'<path d="M{q(-.15,-.42)} C{q(.18,-.66-.25*c)} {q(.55,-.62-.2*c)} {q(.74,-.12+.1*c)} C{q(.82,.12+.3*c)} {q(.9,.35*c)} {q(1.04,.25*c)} C{q(.92,.42+.75*c)} {q(.62,.55+.7*c)} {q(.42,.6+.35*c)} C{q(.2,.66)} {q(0,.6)} {q(-.15,.42)}Z" fill="{col}"{extra}/>')
+def strand(pts, w0, w1, col, extra=''):
+    s = Spine(pts, [(0, w0*.35), (.16, w0), (1, w1)], 6)
+    return f'<path d="{s.band(-1, 1, n=11)}" fill="{col}"{extra}/>'
+def branch(pts, w0, w1, col):
+    s = Spine(pts, [(0, w0), (1, w1)], 6); e = s.p[-1]
+    return f'<path d="{s.band(-1, 1, n=7)}" fill="{col}"/><circle cx="{f(e[0])}" cy="{f(e[1])}" r="{f(w1)}" fill="{col}"/>'
+mir = lambda g: g + f'<g transform="scale(-1 1)">{g}</g>'
+
+# ---------- defs ----------
+def defs(u):
+    lg = lambda i, a, b, v='x1="0" y1="0" x2="0" y2="1"': f'<linearGradient id="{i}{u}" {v}><stop offset="0" stop-color="{a}"/><stop offset="1" stop-color="{b}"/></linearGradient>'
+    return ('<defs>' + lg('hd', P['hdt'], P['b']) + lg('ft', '#48B5A1', P['b']) + lg('mz', P['mzt'], P['mzb']) + lg('an', '#F9D488', '#C27F26', 'gradientUnits="userSpaceOnUse" x1="0" y1="-126" x2="0" y2="-46"') + lg('mn', P['gl'], P['g'])
+            + lg('bl', '#FFF7E3', '#F3DDAF') + lg('rd', '#C9553A', '#A33A24')
+            + f'<radialGradient id="pr{u}" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#FFF3D6"/><stop offset="1" stop-color="#E9BE76"/></radialGradient>'
+            + f'<radialGradient id="gw{u}"><stop offset="0" stop-color="#FFE9AE" stop-opacity=".95"/><stop offset="1" stop-color="#FFE9AE" stop-opacity="0"/></radialGradient>'
+            + f'<filter id="ds{u}" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="2.2" stdDeviation="2.2" flood-color="#0C3B34" flood-opacity=".42"/></filter>'
+            + '</defs>')
+
+# ---------- head (about 150 wide, centre 0,0) ----------
+SKULL = 'M0 -60C36 -60 62 -40 65 -8C67 12 60 30 46 42C34 52 16 58 0 58C-16 58 -34 52 -46 42C-60 30 -67 12 -65 -8C-62 -40 -36 -60 0 -60Z'
+MUZZLE = 'M0 8C10 -1 30 0 36 12C52 18 58 32 52 45C46 60 24 68 0 68C-24 68 -46 60 -52 45C-58 32 -52 18 -36 12C-30 0 -10 -1 0 8Z'
+def antlers():
+    g = branch([(20, -44), (30, -72), (31, -98), (46, -124)], 8.5, 4.6, 'url(#an@)')
+    g += branch([(30, -76), (46, -86), (64, -88)], 6, 3.8, 'url(#an@)')
+    g += branch([(32, -99), (24, -110), (21, -122)], 5, 3.4, 'url(#an@)')
+    return mir(g)
+def mane():
+    g = ''
+    for x, y, a, L, W, c in [(34, -42, -52, 50, 30, .5), (52, -20, -24, 58, 34, .55), (56, 8, 2, 60, 36, .55), (48, 32, 26, 54, 34, .5)]:
+        g += lock(x, y, a, L, W, P['gd'], -c)
+    for x, y, a, L, W, c in [(44, -30, -38, 46, 24, .5), (55, -6, -12, 50, 27, .55), (52, 20, 14, 48, 28, .55), (38, 42, 40, 42, 26, .45)]:
+        g += lock(x, y, a, L, W, 'url(#mn@)', -c)
+    return mir(g) + lock(0, -50, -90, 40, 30, P['g'], 0) + mir(lock(12, -50, -72, 30, 20, P['gd'], -.5))
+def ears(d=0):
+    e = (f'<g transform="rotate({d} 58 -8)"><path d="M52 -24C74 -38 96 -46 120 -44C112 -34 112 -28 116 -20C104 -20 100 -14 98 -6C84 -6 70 -2 56 6Z" fill="{P["bd"]}"/>'
+         f'<path d="M58 -18C74 -29 90 -35 106 -37C98 -28 90 -18 84 -12C76 -12 68 -9 60 -4Z" fill="{P["bl"]}" opacity=".75"/><path d="M62 -14L102 -36M66 -9L104 -22" stroke="{P["bd"]}" stroke-width="2.4" stroke-linecap="round" opacity=".7"/></g>')
+    return mir(e)
+def eye(kind, x=28, y=-6):
+    I, w = P['ink'], '#fff'
+    if kind == 'happy': return f'<path d="M{x-12} {y+5}Q{x} {y-14} {x+12} {y+5}" fill="none" stroke="{I}" stroke-width="5.4" stroke-linecap="round"/>'
+    if kind == 'closed': return f'<path d="M{x-12} {y-1}Q{x} {y+11} {x+12} {y-1}" fill="none" stroke="{I}" stroke-width="5" stroke-linecap="round"/>'
+    dx, dy = {'up': (-2.5, -4), 'side': (4, 0), 'down': (0, 4)}.get(kind, (0, 0))
+    g = f'<ellipse cx="{x}" cy="{y}" rx="14.5" ry="16.5" fill="#FFFDF6"/><ellipse cx="{x-1.5+dx}" cy="{y+1+dy*.7}" rx="11.4" ry="13.4" fill="{I}"/>'
+    g += f'<path d="M{f(x-10.2+dx)} {f(y+6+dy*.7)}A11.4 13.4 0 0 0 {f(x+7.2+dx)} {f(y+6+dy*.7)}A12 9 0 0 1 {f(x-10.2+dx)} {f(y+6+dy*.7)}Z" fill="{P["amber"]}"/>'
+    return g + f'<circle cx="{f(x+2.4+dx)}" cy="{f(y-4.4+dy*.7)}" r="4.3" fill="{w}"/><circle cx="{f(x-6+dx)}" cy="{f(y+4+dy*.7)}" r="1.9" fill="{w}" opacity=".9"/>'
+def lid(x=28, y=-6, k=0):
+    """Heavy upper lid: gives the calm, wise look. k lowers it."""
+    return f'<path d="M{x-17} {y-2+k}C{x-13} {y-24} {x+13} {y-25} {x+17} {y-4+k}C{x+9} {y-15+k*1.3} {x-9} {y-14+k*1.3} {x-17} {y-2+k}Z" fill="{P["bd"]}"/>'
+def mouth(kind):
+    D = P['bdd']; s = f'fill="none" stroke="{D}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"'
+    fang = mir(f'<path d="M20 43.500L24.500 52L29.500 42Z" fill="#FFFDF6"/>')
+    if kind == 'open':
+        return (f'<path d="M-30 38Q0 50 30 38Q26 64 0 64Q-26 64 -30 38Z" fill="#8E2F26"/><path d="M-17 57Q0 46 17 57Q10 64 0 64Q-10 64 -17 57Z" fill="#F08674"/>'
+                + mir('<path d="M17 42.500L21.500 51L27 40Z" fill="#FFFDF6"/>') + f'<path d="M-37 33Q-33 38 -30 38Q0 50 30 38Q33 38 37 33" {s}/>')
+    if kind == 'o': return f'<ellipse cx="0" cy="51" rx="8" ry="9" fill="#8E2F26"/><path d="M-6 55Q0 51 6 55Q4 60 0 60Q-4 60 -6 55Z" fill="#F08674"/>'
+    if kind == 'small': return f'<path d="M-15 44Q0 52 17 42" {s}/>'
+    if kind == 'flat': return f'<path d="M-24 45Q-2 47 24 40" {s}/>'
+    return fang + f'<path d="M-37 34Q-31 44 -16 45Q-6 45.500 0 40Q6 45.500 16 45Q31 44 37 34" {s}/>'
+def head(eyes='open', mth='smile', brow=0, ear=0, whisk=True, lidk=0, parts='all'):
+    g = ''
+    if parts in ('all', 'back'):
+        g += f'<g class="mane">{mane()}</g>' + antlers() + ears(ear)
+    if parts == 'back': return g
+    # beard sits under the chin
+    g += lock(0, 58, 90, 40, 26, P['g'], .12) + mir(lock(14, 56, 76, 28, 18, P['gd'], -.3))
+    g += f'<path d="{SKULL}" fill="url(#hd@)"/>'
+    g += f'<path d="M-65 -8C-67 12 -60 30 -46 42C-34 52 -16 58 0 58C16 58 34 52 46 42C60 30 67 12 65 -8C60 22 36 36 0 36C-36 36 -60 22 -65 -8Z" fill="{P["bd"]}" opacity=".55"/>'
+    g += f'<path d="M-40 -42C-24 -56 24 -56 40 -42C24 -48 -24 -48 -40 -42Z" fill="#A5EAD8" opacity=".7"/>'
+    g += mir(f'<ellipse cx="50" cy="19" rx="9.500" ry="6.500" fill="{P["blush"]}" opacity=".8"/>')
+    # muzzle
+    g += f'<path d="{MUZZLE}" transform="translate(0 3)" fill="{P["bdd"]}" opacity=".35"/><path d="{MUZZLE}" fill="url(#mz@)"/>'
+    g += mir(f'<path d="M12 19C12 11 23 9 27 16C22 14 17 15 16 21C15 23 12 22 12 19Z" fill="{P["bdd"]}"/><path d="M12 7C17 3 26 3 30 8" fill="none" stroke="#D5F7EC" stroke-width="3" stroke-linecap="round" opacity=".85"/>')
+    g += mouth(mth)
+    # eyes, lids, brows
+    ks = [eyes, eyes] if eyes != 'wink' else ['open', 'happy']
+    g += '<g class="eyes">'
+    for i, k in enumerate(ks):
+        e = eye(k)
+        lids = lid(k=lidk) if k not in ('happy', 'closed') else ''
+        if i: g += e + lids
+        elif k in ('up', 'side', 'down', 'open'):   # keep catchlights on the same side of both eyes
+            g += f'<g transform="translate(-56 0)">{e}</g><g transform="scale(-1 1)">{lids}</g>'
+        else: g += f'<g transform="scale(-1 1)">{e}</g>'
+    g += '</g>'
+    b = (f'<g transform="translate(0 {-brow}) rotate({-brow*.8} 14 -30)"><path d="M13 -33C15 -44 29 -50 44 -46C59 -42 71 -50 80 -68C86 -47 73 -29 54 -30C41 -31 28 -36 20 -29C16 -26 12 -28 13 -33Z" fill="{P["gd"]}"/>'
+         f'<path d="M13 -34C15 -44 29 -50 44 -46C59 -42 71 -50 80 -68C82.500 -50 70 -35 53 -35.500C40 -36 27 -41 19 -34C16 -31 12.500 -30 13 -34Z" fill="url(#mn@)"/></g>')
+    g += mir(b)
+    g += f'<path d="M0 -50C6 -42 8 -37 8 -33C8 -28 4.500 -25 0 -25C-4.500 -25 -8 -28 -8 -33C-8 -37 -6 -42 0 -50Z" fill="{P["red"]}"/><ellipse cx="-2.500" cy="-34" rx="1.900" ry="3.200" fill="#F3A48F"/>'
+    if whisk:
+        w = strand([(40, 27), (60, 19), (80, 28), (97, 45), (116, 48), (130, 34)], 4.6, .8, P['gd'])
+        g += f'<g class="wr">{w}</g><g transform="scale(-1 1)"><g class="wl">{w}</g></g>'
     return g
-  back=deco(s0-3,N)
-  # the far part gets gradually darker, no hard edge
-  for j in range(6):
-    i0=s0+4+j*5
-    if i0<N-2: back+=f'<path d="{ribbon(fr[i0:],W[i0:],-1,1)}" fill="#0E3A33" opacity=".045"/>'
-  x,y=fr[-1][0]
-  back+=f'<g class="stail" style="transform-box:view-box;transform-origin:{f(x)}px {f(y)}px">'+flame(x+6,y,3.25,36,22,C['gd'],.5)+flame(x+5,y,2.6,28,16,C['g'],.5)+flame(x+5,y,3.9,26,14,C['g'],-.5)+flame(x+4,y,3.2,22,11,'#F6CF7A',.4)+'</g>'
-  # soft shadow the neck drops on what is behind it
-  nk=fr[4:30];nw=W[4:30]
-  shadow=f'<g transform="translate(0 5)" filter="url(#sbl{uid})"><path d="{ribbon(nk,nw,-1,1)}" fill="#0B2E28" opacity=".38"/></g>'
-  front=deco(0,s0+1)
-  return back+shadow,front
-def shiruF(pose='hold',uid='a',anim=True,clouds=True):
-  g=''
-  if clouds: g+=f'<g class="scloud2">{cloud(176,278,1.15,"#F3E8CF","#E0CDA6")}</g><g class="scloud">{cloud(254,284,1.0)}{cloud(86,276,.8)}</g>'
-  back,front=bodyF(uid)
-  g+=back
-  # far back leg (right, behind)
-  g+=limb(250,236,268,256,270,272,1.4,.6,11,C['bd'],C['gd'])
-  g+=front
-  # near back leg (left front)
-  g+=limb(132,246,122,264,114,278,1.9,2.4,12)
-  # neck shadow under head
-  g+=f'<ellipse cx="170" cy="134" rx="26" ry="8" fill="{C["bdd"]}" opacity=".45"/>'
-  e='closed' if pose in ('think','sleep') else ('open' if pose in ('hello','seal') else 'calm')
-  m='open' if pose in ('hello','seal') else 'smile'
-  # right front arm (viewer's right)
-  if pose!='hello':
-    g+=limb(196,156,220,170,228,186,1.1,.3,12)
-  g+=f'<g transform="translate(170 76) scale(1.2)">{headF(e,m,uid)}</g>'
-  if pose=='hello':
-    g+=f'<g class="swave">{limb(206,152,252,142,262,92,-1.5,.2,12)}</g>'
-  # left front arm + prop
-  if pose=='hold':
-    g+=pearl(104,176,17,uid,anim)+limb(146,156,122,176,104,190,-1.6,2.8,12)
-  elif pose=='think':
-    g+=limb(146,156,124,176,108,184,-2.0,2.8,12)+pearl(100,158,14,uid,True)
-  elif pose=='hello':
-    g+=pearl(100,190,13,uid,anim)+limb(146,156,124,176,108,196,-1.6,2.8,12)
-  elif pose=='seal':
-    g+=f'<g transform="rotate(-6 100 178)"><rect x="76" y="152" width="50" height="50" rx="10" fill="#B5432B"/><rect x="81" y="157" width="40" height="40" rx="7" fill="none" stroke="#F6D9CC" stroke-width="1.8"/><text x="101" y="187" font-size="28" text-anchor="middle" font-family="BIZ UDPGothic,sans-serif" font-weight="700" fill="#FFF4EC">標</text></g>'
-    g+=limb(146,156,128,176,118,190,-1.6,2.8,12)
-  elif pose=='sleep':
-    g+=pearl(110,200,13,uid,False)+limb(146,156,124,178,112,196,-1.9,2.8,12)
-    g+=f'<text class="szz" x="236" y="26" font-size="24" font-weight="700" fill="{C["bd"]}" font-family="Lexend,sans-serif">z</text><text class="szz" style="animation-delay:1.3s" x="254" y="8" font-size="16" font-weight="700" fill="{C["bd"]}" font-family="Lexend,sans-serif">z</text>'
-  return f'<g class="{"sfloat" if anim else ""}">{g}</g>'
-def ssvg(pose='hold',h=300,uid='a',anim=True,clouds=True,vb='-10 -30 350 330',headonly=False):
-  inner = f'<g transform="translate(110 96)">{headF("calm","smile",uid)}</g>' if headonly else shiruF(pose,uid,anim,clouds)
-  if headonly: vb='0 -4 220 176'
-  return f'<svg viewBox="{vb}" height="{h}" role="img" aria-label="Shiru the dragon"><style>{CSS}</style><defs><filter id="ssh{uid}" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2.4" stdDeviation="1.6" flood-color="#3A2614" flood-opacity=".3"/></filter><filter id="sbl{uid}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter></defs><g filter="url(#ssh{uid})">{inner}</g></svg>'
 
-# ---- v4: real hands, feet, grip, and a proper blink ----
-CLAW='#FBF3DF';CLAWE='#D9C394';PAD='#F6E7C6'
-def _claw(tx,ty,dx,dy,s=1):
-  nx,ny=-dy,dx
-  bl=(tx+nx*2.7*s,ty+ny*2.7*s);br=(tx-nx*2.7*s,ty-ny*2.7*s)
-  pt=(tx+dx*6*s-nx*1.6*s,ty+dy*6*s-ny*1.6*s)
-  c1=(tx+dx*4.2*s+nx*1.8*s,ty+dy*4.2*s+ny*1.8*s)
-  return f'<path d="M{f(bl[0])} {f(bl[1])} Q{f(c1[0])} {f(c1[1])} {f(pt[0])} {f(pt[1])} Q{f(tx+dx*1.6*s)} {f(ty+dy*1.6*s)} {f(br[0])} {f(br[1])}Z" fill="{CLAW}" stroke="{CLAWE}" stroke-width=".8" stroke-linejoin="round"/>'
-def _finger(p0,c,p1,w,col,s=1):
-  # tapered finger with a knuckle crease and a claw that follows the finger's last direction
-  dx,dy=p1[0]-c[0],p1[1]-c[1];l=math.hypot(dx,dy) or 1;dx,dy=dx/l,dy/l
-  g=f'<path d="M{f(p0[0])} {f(p0[1])} Q{f(c[0])} {f(c[1])} {f(p1[0])} {f(p1[1])}" stroke="{col}" stroke-width="{f(w)}" stroke-linecap="round" fill="none"/>'
-  g+=_claw(p1[0]+dx*w*.3,p1[1]+dy*w*.3,dx,dy,s)
-  mx,my=(p0[0]+2*c[0]+p1[0])/4,(p0[1]+2*c[1]+p1[1])/4
-  g+=f'<path d="M{f(mx-dy*w*.35)} {f(my+dx*w*.35)} L{f(mx+dy*w*.35)} {f(my-dx*w*.35)}" stroke="{C["bd"]}" stroke-width="1.2" stroke-linecap="round" opacity=".55"/>'
-  return g
-def hand(x,y,rot,mode='open',col=None,s=1):
-  """Local coords: wrist at (0,8), palm centre (0,0), fingers point up (-y). rot in degrees."""
-  col=col or C['b'];g=''
-  if mode=='open':      # palm facing you, fingers spread: waving or offering
-    F=[((-6,-4),(-10,-11),(-12,-17)),((0,-6),(0,-13),(0,-19)),((6,-4),(10,-11),(12,-17))]
-    g+=f'<ellipse cx="0" cy="0" rx="10" ry="9" fill="{col}"/>'
-    for a,b,c in F: g+=_finger(a,b,c,6.4,col,s)
-    g+=f'<ellipse cx="0" cy="1" rx="6" ry="5" fill="{PAD}"/>'+''.join(f'<circle cx="{c[0]*.86}" cy="{c[1]*.86}" r="2" fill="{PAD}"/>' for a,b,c in F)
-    g+=f'<path d="M8 4 Q14 2 15 -4" stroke="{col}" stroke-width="5.6" stroke-linecap="round" fill="none"/>'+_claw(15.6,-5.6,.3,-1,s*.8)
-  elif mode=='cup':     # back of hand toward you, three fingers curl up around something
-    g+=f'<ellipse cx="0" cy="0" rx="12.500" ry="9.500" fill="{col}"/>'
-    F=[((-10,-2),(-20,-12),(-13,-23)),((0,-5),(0,-11),(1.500,-15)),((10,-2),(20,-12),(13,-23))]
-    for a,b,c in F: g+=_finger(a,b,c,8,col,s)
-    g+=''.join(f'<path d="M{x_-2.500} {y_} Q{x_} {y_+3.500} {x_+2.500} {y_}" stroke="{C["bl"]}" stroke-width="1.300" stroke-linecap="round" fill="none"/>' for x_,y_ in [(-5,2),(4,3)])
-  elif mode=='rest':    # relaxed, fingers draped down
-    g+=f'<ellipse cx="0" cy="0" rx="10" ry="8" fill="{col}"/>'
-    F=[((-6,2),(-9,8),(-9,14)),((0,3),(0,9),(1,15)),((6,2),(9,8),(10,13))]
-    for a,b,c in F: g+=_finger(a,b,c,6.2,col,s)
-  elif mode=='foot':    # planted foot: ankle, three toes fanning toward you, claws resting on the cloud
-    g+=f'<ellipse cx="0" cy="-5" rx="11" ry="9" fill="{col}"/>'
-    for x_,r_ in ((-10,-14),(0,0),(10,14)):
-      g+=f'<ellipse cx="{x_}" cy="2.500" rx="5.800" ry="7" fill="{col}" transform="rotate({r_} {x_} 2.500)"/>'
-      g+=_claw(x_+r_*.08,9,r_*.012,1,s*.9)
-    g+=f'<path d="M-6 -9 Q0 -12 6 -9" stroke="{C["bl"]}" stroke-width="1.400" stroke-linecap="round" fill="none" opacity=".8"/>'
-    g+=f'<path d="M-5 -1 L-5 4 M5 -1 L5 4" stroke="{C["bd"]}" stroke-width="1.200" stroke-linecap="round" opacity=".5"/>'
-  return f'<g transform="translate({f(x)} {f(y)}) rotate({rot}) scale({s})">{g}</g>'
-def arm(sh,el,wr,w0=15,w1=9,col=None,tuft=None,tcol=None):
-  """Tapered arm from shoulder to wrist through elbow, with a gold tuft behind the elbow."""
-  col=col or C['b'];near=col==C['b']
-  P0,P1,P2=sh,el,wr
-  segs=[(P0,(P0[0]+(P1[0]-P0[0])*.66,P0[1]+(P1[1]-P0[1])*.66),(P2[0]+(P1[0]-P2[0])*.66,P2[1]+(P1[1]-P2[1])*.66),P2)]
-  fr,W=taper(segs,w0/2,w1/2,1,20)
-  g=''
-  if tuft is not None:
-    g+=flame(el[0],el[1],tuft,15,10,tcol or C['g'],.4)+flame(el[0],el[1],tuft+.45,11,7,tcol or C['gd'],.4)
-  g+=f'<circle cx="{sh[0]}" cy="{sh[1]}" r="{f(w0*.55)}" fill="{col}"/>'
-  g+=f'<path d="{ribbon(fr,W,-1,1)}" fill="{col}"/>'
-  if near:
-    g+=f'<path d="{ribbon(fr,W,.45,1)}" fill="{C["bd"]}" opacity=".4"/>'
-    for i in range(3,len(fr)-3,4):
-      (px,py),(tx,ty),(nx,ny),L=fr[i];r=2.2
-      g+=f'<path d="M{f(px-nx*r)} {f(py-ny*r)} Q{f(px-tx*r*1.6)} {f(py-ty*r*1.6)} {f(px+nx*r)} {f(py+ny*r)}" stroke="{C["bl"]}" stroke-width="1.4" stroke-linecap="round" fill="none"/>'
-  return g
-def leg(hip,knee,ank,rot=0,col=None,tcol=None):
-  col=col or C['b']
-  return arm(hip,knee,ank,18,11,col,tuft=math.atan2(knee[1]-hip[1],knee[0]-hip[0])+2.6,tcol=tcol)+hand(ank[0],ank[1]+6,rot,'foot',col,1.0)
-CSS+='''
-.sbk{animation:sbk 5.2s infinite;transform-box:fill-box;transform-origin:50% 55%}
-@keyframes sbk{0%,93%,100%{transform:scaleY(1)}95.5%{transform:scaleY(.02)}97%{transform:scaleY(1)}}
-.sbk2{animation-delay:.04s}
-.sbkl{animation:sbkl 5.2s infinite;opacity:0}
-@keyframes sbkl{0%,94.2%{opacity:0}94.8%,96.4%{opacity:1}97%,100%{opacity:0}}
-@media (prefers-reduced-motion:reduce){.sbk,.sbkl{animation:none}}'''
-_oldheadF=headF
-def headF(eyes='calm',mouth='smile',uid=''):
-  g=_oldheadF(eyes,mouth,uid)
-  if eyes=='closed': return g
-  # make the whole eye (white, iris, lid) close to a line and reopen: a real blink
-  import re
-  g=g.replace('<path class="sblink" ','<path ')
-  i=g.index('<path d="M-32 -10 Q-21 -26');j=g.index('</g>',g.index('<g transform="scale(-1 1)"><path d="M-32 -10'))+4
-  eyes_=g[i:j]
-  k=eyes_.index('<g transform="scale(-1 1)">')
-  left,right=eyes_[:k],eyes_[k+len('<g transform="scale(-1 1)">'):-4]
-  ln=f'<path class="sbkl" d="M-31 -10 Q-21 -5 -11 -10" stroke="{C["ink"]}" stroke-width="3" stroke-linecap="round" fill="none"/>'
-  new=f'<g class="sbk">{left}</g><g transform="scale(-1 1)"><g class="sbk sbk2">{right}</g></g>'+ln+f'<g transform="scale(-1 1)">{ln}</g>'
-  return g[:i]+new+g[j:]
-def shiruF(pose='hold',uid='a',anim=True,clouds=True):
-  g=''
-  if clouds: g+=f'<g class="scloud2">{cloud(176,278,1.15,"#F3E8CF","#E0CDA6")}</g><g class="scloud">{cloud(254,284,1.0)}{cloud(86,276,.8)}</g>'
-  back,front=bodyF(uid)
-  g+=back
-  g+=leg((250,232),(266,250),(268,266),-8,C['bd'],C['gd'])
-  g+=front
-  g+=leg((134,242),(122,258),(116,270),6)
-  g+=f'<ellipse cx="170" cy="134" rx="26" ry="8" fill="{C["bdd"]}" opacity=".45"/>'
-  e='closed' if pose in ('think','sleep') else ('open' if pose in ('hello','seal') else 'calm')
-  m='open' if pose in ('hello','seal') else 'smile'
-  if pose!='hello':   # viewer's right arm rests on the coil
-    g+=arm((182,150),(204,168),(212,182),tuft=-.6)+hand(214,190,-20,'rest')
-  g+=f'<g transform="translate(170 76) scale(1.2)">{headF(e,m,uid)}</g>'
-  if pose=='hello':
-    g+=f'<g class="swave" style="transform-box:view-box;transform-origin:182px 150px">{arm((182,150),(222,148),(238,120),tuft=.5)}{hand(240,110,12,"open")}</g>'
-  sh=(148,154)
-  if pose=='hold':      # pearl sits in a cupped hand, fingers wrap its lower front
-    g+=pearl(106,168,17,uid,anim)
-    g+=arm(sh,(126,196),(112,196),tuft=2.0)+hand(106,188,-4,'cup',s=1.12)
-  elif pose=='think':   # pearl floats just above an open palm
-    g+=arm(sh,(128,188),(112,186),tuft=2.0)+hand(108,182,-6,'open')
-    g+=pearl(108,148,14,uid,True)
-  elif pose=='hello':
-    g+=pearl(106,170,15,uid,anim)+arm(sh,(126,196),(112,194),tuft=2.0)+hand(106,188,-4,'cup',s=1.02)
-  elif pose=='seal':    # holds the seal up by its bottom edge, fingers over the front
-    g+=arm(sh,(128,190),(112,188),tuft=2.0)
-    g+=f'<g transform="rotate(-6 104 156)"><rect x="80" y="130" width="50" height="50" rx="10" fill="#B5432B"/><rect x="85" y="135" width="40" height="40" rx="7" fill="none" stroke="#F6D9CC" stroke-width="1.8"/><text x="105" y="165" font-size="28" text-anchor="middle" font-family="BIZ UDPGothic,sans-serif" font-weight="700" fill="#FFF4EC">標</text></g>'
-    g+=hand(106,184,-6,'cup',s=1.05)
-  elif pose=='sleep':   # hand rests over the pearl in his lap
-    g+=pearl(108,196,13,uid,False)+arm(sh,(130,186),(118,190),tuft=2.0)+hand(114,194,30,'rest')
-    g+=f'<text class="szz" x="236" y="26" font-size="24" font-weight="700" fill="{C["bd"]}" font-family="Lexend,sans-serif">z</text><text class="szz" style="animation-delay:1.3s" x="254" y="8" font-size="16" font-weight="700" fill="{C["bd"]}" font-family="Lexend,sans-serif">z</text>'
-  return f'<g class="{"sfloat" if anim else ""}">{g}</g>'
+# ---------- limbs and props ----------
+def paw(x, y, ang=90, s=1, col=None, pad=False, spread=34):
+    """Three toes and three claws, as on a Japanese dragon."""
+    col = col or P['b']; g = c = ''
+    for k in (-1, 1, 0):
+        a = math.radians(ang + k*spread); d = math.degrees(a); ux, uy = math.cos(a), math.sin(a)
+        tx, ty = x+ux*12*s, y+uy*12*s; bx, by = x+ux*16*s, y+uy*16*s
+        g += f'<path d="M{f(bx-uy*4.4*s)} {f(by+ux*4.4*s)}Q{f(x+ux*25*s-uy*2.5*s)} {f(y+uy*25*s+ux*2.5*s)} {f(x+ux*28*s)} {f(y+uy*28*s)}Q{f(x+ux*25*s+uy*3.5*s)} {f(y+uy*25*s-ux*3.5*s)} {f(bx+uy*4.4*s)} {f(by-ux*4.4*s)}Z" fill="{P["claw"]}"/>'
+        g += f'<ellipse cx="{f(tx)}" cy="{f(ty)}" rx="{f(8.4*s)}" ry="{f(6.6*s)}" transform="rotate({f(d)} {f(tx)} {f(ty)})" fill="{col}"/>'
+        c += f'<path d="M{f(x+ux*13*s-uy*4*s)} {f(y+uy*13*s+ux*4*s)}Q{f(x+ux*16.5*s)} {f(y+uy*16.5*s)} {f(x+ux*13*s+uy*4*s)} {f(y+uy*13*s-ux*4*s)}" fill="none" stroke="{P["bl"]}" stroke-width="{f(1.8*s)}" stroke-linecap="round" opacity=".8"/>' if not pad else f'<circle cx="{f(tx)}" cy="{f(ty)}" r="{f(3.2*s)}" fill="#BFEBDD"/>'
+    g += f'<circle cx="{f(x)}" cy="{f(y)}" r="{f(12.5*s)}" fill="{col}"/>'
+    if pad: g += f'<ellipse cx="{f(x)}" cy="{f(y+1*s)}" rx="{f(7.4*s)}" ry="{f(6.4*s)}" fill="#BFEBDD"/>'
+    return g + c
+def arm(pts, ang, s=1, w=14, col=None, tuft=None, pad=False, spread=34):
+    col = col or P['b']; S = Spine(pts, [(0, w*1.25), (.5, w*.95), (1, w*.8)], 8); g = ''
+    if tuft is not None:
+        (x, y), _ = S.at(.48); a = math.radians(tuft); x += math.cos(a)*w*.5; y += math.sin(a)*w*.5
+        g += lock(x, y, tuft-16, 24, 15, P['gd'], .4) + lock(x, y, tuft+10, 28, 16, P['g'], .4)
+    g += f'<circle cx="{pts[0][0]}" cy="{pts[0][1]}" r="{f(w*1.25)}" fill="{col}"/><path d="{S.band(-1,1,n=9)}" fill="{col}"/>'
+    g += f'<path d="{S.band(lambda t: 1-.75*math.sin(math.pi*min(1,t*1.02)), 1, .02, .98, n=12)}" fill="{P["bd"]}" opacity=".4"/>'
+    return f'<g filter="url(#ds@)">{g}{paw(*pts[-1], ang, s, col, pad, spread)}</g>'
+def bent(p, e, h, ang, s=1, tuft=0, w=14):
+    """An arm folded tightly at the elbow: upper arm behind, forearm in front."""
+    a = math.radians(tuft); x, y = e[0]+math.cos(a)*w*.5, e[1]+math.sin(a)*w*.5
+    seg = lambda u, v, w0, w1: f'<path d="{Spine([u, v], [(0, w0), (1, w1)], 6).band(-1, 1, n=5)}" fill="{P["b"]}"/>'
+    ball = lambda q, k: f'<circle cx="{q[0]}" cy="{q[1]}" r="{f(k)}" fill="{P["b"]}"/>'
+    return (f'<g filter="url(#ds@)">{lock(x, y, tuft-16, 24, 15, P["gd"], .4)}{lock(x, y, tuft+10, 28, 16, P["g"], .4)}{ball(p, w*1.25)}{seg(p, e, w*1.25, w)}{ball(e, w)}</g>'
+            f'<g filter="url(#ds@)">{ball(e, w*.98)}{seg(e, h, w*.98, w*.8)}{paw(*h, ang, s)}</g>')
+def foot(x, y, s=1, m=1):
+    """A hind foot planted toward the viewer."""
+    g = f'<path d="M{f(x-27*s)} {f(y)}C{f(x-31*s)} {f(y-26*s)} {f(x-17*s)} {f(y-40*s)} {x} {f(y-40*s)}C{f(x+17*s)} {f(y-40*s)} {f(x+31*s)} {f(y-26*s)} {f(x+27*s)} {f(y)}Z" fill="url(#ft@)"/>'
+    for k in (-1, 1, 0):
+        tx, ty = x+k*17*s, y+(3 if k == 0 else 0)*s
+        g += f'<path d="M{f(tx-4.500*s)} {f(ty+4*s)}Q{f(tx-1+k*2)} {f(ty+17*s)} {f(tx+k*3)} {f(ty+17*s)}Q{f(tx+4*s)} {f(ty+14*s)} {f(tx+4.500*s)} {f(ty+4*s)}Z" fill="{P["claw"]}"/><ellipse cx="{f(tx)}" cy="{f(ty)}" rx="{f(11*s)}" ry="{f(8.6*s)}" fill="{P["b"]}"/><path d="M{f(tx-5*s)} {f(ty-1*s)}Q{f(tx)} {f(ty-6*s)} {f(tx+5*s)} {f(ty-1*s)}" fill="none" stroke="{P["bl"]}" stroke-width="{f(2*s)}" stroke-linecap="round" opacity=".8"/>'
+    return f'<g filter="url(#ds@)">{g}</g>'
+def pearl(x, y, r, glow=True):
+    g = f'<circle class="glow" cx="{x}" cy="{y}" r="{f(r*2)}" fill="url(#gw@)"/>' if glow else ''
+    g += f'<circle cx="{x}" cy="{y}" r="{r}" fill="url(#pr@)"/><ellipse cx="{f(x-r*.34)}" cy="{f(y-r*.38)}" rx="{f(r*.26)}" ry="{f(r*.17)}" fill="#fff" transform="rotate(-32 {f(x-r*.34)} {f(y-r*.38)})"/>'
+    return g
+def tail(x, y, ang, s=1):
+    g = ''
+    for da, L, W, c, k in [(-46, 44, 24, P['gd'], .5), (44, 42, 24, P['gd'], -.5), (-22, 58, 28, P['g'], .45), (24, 56, 28, P['g'], -.45), (0, 72, 30, 'url(#mn@)', .15)]:
+        g += lock(x, y, ang+da, L*s, W*s, c, k)
+    return g
+def body(S, b0, b1, spines=(0, 1), side=-1, scales=()):
+    """Skin, belly plates that roll from the front to the inner side, back spines and a few scales."""
+    g = ''
+    t0, t1 = spines; n = max(2, int(S.L*(t1-t0)/21))
+    for i in range(n):
+        t = t0+(t1-t0)*(i+.5)/n; (tx, ty) = S.at(t)[1]; x, y = S.off(t, side*.9)
+        out = math.degrees(math.atan2(-tx*side, ty*side)); fwd = 26*side
+        k = min(1, S.w(t)/26); g += lock(x, y, out+fwd, 24*k+6, 19*k+4, P['g'] if i % 2 == 0 else P['gd'], -.35*side)
+    g += f'<path d="{S.band(-1, 1, n=30)}" fill="{P["b"]}"/>'
+    lo, hi = b0, b1
+    g += f'<path d="{S.band(lambda t: side*.52, lambda t: side*1.0, .0, 1, n=30)}" fill="{P["bd"]}" opacity=".5"/>'
+    g += f'<path d="{S.band(lo, hi, 0, .97, n=34)}" fill="url(#bl@)"/>'
+    m = int(S.L/17)
+    for i in range(1, m):
+        t = i/m*.94; a, b = lo(t), hi(t)
+        if abs(b-a)*S.w(t) < 7: continue
+        p, q, c = S.off(t, a+.06*(b-a)), S.off(t, b-.06*(b-a)), S.off(min(1, t+7/S.L), (a+b)/2)
+        g += f'<path d="M{f(p[0])} {f(p[1])}Q{f(c[0])} {f(c[1])} {f(q[0])} {f(q[1])}" fill="none" stroke="{P["bline"]}" stroke-width="2.4" stroke-linecap="round"/>'
+    for t, k in scales:
+        (x, y), (tx, ty) = S.at(t); x, y = S.off(t, k); a = math.degrees(math.atan2(ty, tx))
+        g += f'<path d="M-5 -6Q5 0 -5 6" transform="translate({f(x)} {f(y)}) rotate({f(a)})" fill="none" stroke="{P["bl"]}" stroke-width="2.800" stroke-linecap="round"/>'
+    return g
+def wrap(inner, vb, u, h=None, cls='', shadow=True, title='Shiru the dragon', css=''):
+    x, y, w, hh = vb
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x} {y} {w} {hh}"' + (f' height="{h}" width="{h*w/hh:.0f}"' if h else '') + f' role="img" aria-label="{title}"{cls and f" class={chr(34)}{cls}{chr(34)}"}>' + css + defs(u) + inner + '</svg>').replace('@)', f'{u})').replace('%%', u)
+ease = lambda a, b, t: 0 if t <= a else 1 if t >= b else ((t-a)/(b-a))**2*(3-2*(t-a)/(b-a))
+
+def book(x, y, s=1):
+    """An open book seen from behind its cover."""
+    return (f'<g transform="translate({x} {y}) scale({s})" filter="url(#ds@)"><path d="M-54 -30C-36 -40 -14 -38 0 -28C14 -38 36 -40 54 -30V26C36 16 14 18 0 28C-14 18 -36 16 -54 26Z" fill="#FFFBEF"/>'
+            f'<path d="M-58 -24C-38 -34 -14 -32 0 -21C14 -32 38 -34 58 -24V34C38 24 14 26 0 36C-14 26 -38 24 -58 34Z" fill="url(#rd@)"/><path d="M0 -21V36" stroke="#8A2E1B" stroke-width="3"/>'
+            f'<g transform="translate(18 -13) scale(.027) rotate(4)"><path d="{HYO}" fill="#F6E7C6"/></g></g>')
+def stamp(x, y, s=1, rot=0):
+    """The name seal, 標."""
+    return (f'<g transform="translate({x} {y}) rotate({rot}) scale({s})" filter="url(#ds@)"><rect x="-34" y="-34" width="68" height="68" rx="12" fill="url(#rd@)"/><rect x="-28.500" y="-28.500" width="57" height="57" rx="8" fill="none" stroke="#F9EBD0" stroke-width="2.2"/>'
+            f'<g transform="translate(-23 -23.500) scale(.047)"><path d="{HYO}" fill="#FBEFD6"/></g></g>')
+def brush(x, y, rot=0, s=1):
+    return (f'<g transform="translate({x} {y}) rotate({rot}) scale({s})"><rect x="-5" y="-92" width="10" height="104" rx="5" fill="#8A5A34"/><rect x="-5" y="-92" width="4" height="104" rx="2" fill="#B07A4A"/><rect x="-7.500" y="6" width="15" height="12" rx="3" fill="{P["red"]}"/>'
+            f'<path d="M-9 18C-13 34 -7 48 1 62C8 48 13 34 9 18Z" fill="#F7EAD0"/><path d="M-9.500 34C-8 46 -4 54 1 62C6 53 10 44 10.500 34C4 39 -4 29 -9.500 34Z" fill="{P["ink"]}"/></g>')
+def cloud(x, y, s=1, col='#FFFFFF', edge='#E5D5B5', op=1):
+    """A scroll cloud from old Japanese prints."""
+    return (f'<g transform="translate({x} {y}) scale({s})" opacity="{op}"><path d="M-78 16C-92 16 -92 -6 -74 -7C-74 -26 -46 -34 -34 -20C-26 -44 16 -46 24 -22C40 -34 62 -22 58 -5C80 -8 88 16 72 16Z" fill="{col}"/>'
+            f'<path d="M-52 4C-60 -2 -54 -14 -44 -11C-35 -8 -38 3 -45 1M-8 2C-20 -6 -14 -26 2 -24C16 -22 15 -4 3 -5C-3 -6 -3 -14 2 -14M36 6C30 0 34 -10 42 -8C49 -6 47 2 42 1" fill="none" stroke="{edge}" stroke-width="3.4" stroke-linecap="round"/></g>')
+
+# ---------- sitting: the body is the letter し ----------
+def sit(eyes='open', mth='smile', tilt=0, arms='', front='', behind='', hx=150, hy=132, hs=1.0, brow=0, ear=0, lidk=0):
+    S = Spine([(150, 160), (146, 208), (144, 256), (155, 297), (183, 325), (222, 335), (261, 325), (289, 297), (301, 256), (299, 216)],
+              [(0, 32), (.16, 35), (.4, 42), (.6, 33), (.85, 17), (1, 8)], 10)
+    roll = lambda t: ease(.34, .74, t)
+    lo = lambda t: -.6 + roll(t)*.72; hi = lambda t: .6 + roll(t)*.32
+    e, (tx, ty) = S.at(1)
+    skin = S.band(-1, 1, n=30)
+    g = '<ellipse cx="196" cy="378" rx="134" ry="11" fill="#3A2614" opacity=".14"/>' + behind
+    g += body(S, lo, hi, (.66, .97), -1, [(.6, -.62), (.68, -.52), (.76, -.42), (.84, -.36), (.3, -.82), (.37, -.84), (.44, -.82), (.3, .82), (.37, .84)])
+    g += '<g class="tail">' + tail(e[0]+1, e[1]+8, -98, .92) + '</g>'
+    g += f'<clipPath id="cb@)"><path d="{skin}"/></clipPath><g clip-path="url(#cb@)"><ellipse cx="{hx}" cy="{hy+62}" rx="60" ry="24" fill="{P["bdd"]}" opacity=".34"/></g>'.replace('id="cb@)"', 'id="cb%%"')
+    g += foot(114, 364, .94) + foot(188, 371, .94, -1)
+    hd = f'<g transform="translate({hx} {hy}) rotate({tilt}) scale({hs})">'
+    return g + arms + f'<g class="hd" filter="url(#ds@)">{hd}{head(eyes, mth, brow, ear, lidk=lidk)}</g></g>' + front
+VB = (0, -4, 380, 400)
+R0, L0 = (116, 218), (180, 218)   # shoulders
+def glow(x, y, r): return f'<circle class="glow" cx="{x}" cy="{y}" r="{r*2.1}" fill="url(#gw@)"/>'
+RA = lambda *k, **o: arm([R0, *k], **o)
+LA = lambda *k, **o: arm([L0, *k], **o)
+RT, LT = 165, 15
+def hold(eyes='open', mth='smile', **k):
+    return sit(eyes, mth, 0, glow(148, 252, 25) + pearl(148, 250, 26, False) + LA((208, 252), (180, 275), ang=196, s=.95, tuft=LT) + RA((88, 252), (116, 275), ang=-16, s=.95, tuft=RT), **k)
+def hello():
+    w = '<g class="wave">' + RA((66, 244), (36, 206), ang=-112, s=1.15, tuft=100, pad=True, spread=40) + '</g>'
+    return sit('open', 'open', 4, glow(154, 262, 21) + pearl(152, 262, 22, False) + w + LA((210, 252), (180, 280), ang=196, s=.95, tuft=LT), brow=4)
+def think():
+    t = bent(R0, (92, 266), (134, 230), -52, .95, 165)
+    return sit('up', 'small', 5, LA((214, 256), (176, 282), ang=186, s=.95, tuft=LT), t, brow=5)
+def read():
+    return sit('down', 'smile', 0, '', book(148, 262, 1.02) + RA((80, 244), (92, 276), ang=20, s=.9, tuft=RT) + LA((216, 244), (204, 276), ang=160, s=.9, tuft=LT), lidk=5)
+def write():
+    b = brush(46, 270, 12, 1.22)
+    return sit('side', 'smile', 3, LA((212, 254), (190, 284), ang=150, s=.95, tuft=LT) + b + RA((82, 258), (52, 246), ang=196, s=1, tuft=110), brow=2, behind='<path d="M-6 344L66 344L78 382L-18 382Z" fill="#FFFDF4"/><path d="M20 349C17 358 16 373 27 373C33 373 37 368 40 362" stroke="#2A201B" stroke-width="5" fill="none" stroke-linecap="round"/>')
+def listen():
+    return sit('closed', 'smile', 9, RA((90, 254), (126, 280), ang=8, s=.95, tuft=RT), LA((236, 226), (262, 172), ang=-108, s=1.0, tuft=60, pad=False), ear=-8, brow=4)
+def seal():
+    return sit('happy', 'open', 0, '', stamp(148, 258, 1.0, -5) + RA((84, 256), (106, 276), ang=-8, s=1, tuft=RT) + LA((212, 256), (190, 276), ang=188, s=1, tuft=LT), brow=6)
+def sleep():
+    """Curled up, chin on the ground."""
+    S = Spine([(140, 300), (166, 248), (226, 218), (288, 234), (318, 286), (292, 336), (228, 353), (165, 358), (108, 361)],
+              [(0, 34), (.2, 42), (.5, 40), (.72, 27), (.9, 15), (1, 9)], 10)
+    g = '<ellipse cx="186" cy="374" rx="168" ry="13" fill="#3A2614" opacity=".14"/>'
+    g += f'<path d="M150 300C190 240 290 240 306 290C300 330 230 350 150 350Z" fill="{P["bdd"]}"/>'
+    g += body(S, lambda t: -.98, lambda t: -.5 - .48*ease(.45, .7, t), (.1, .6), 1, [(.26, .3), (.34, -.05), (.4, .4), (.46, 0), (.52, .4), (.58, -.1), (.64, .3), (.7, -.2)])
+    g += '<g class="tail">' + tail(124, 361, 184, .82) + '</g>' + f'<g filter="url(#ds@)">{paw(206, 334, 105, .95)}</g>'
+    g += f'<g class="hd" filter="url(#ds@)"><g transform="translate(128 274) rotate(-5) scale(.98)">{head("closed", "smile", -1, 14)}</g></g>'
+    return g
+def fly():
+    """Chasing his pearl through the clouds."""
+    S = Spine([(168, 160), (196, 236), (268, 274), (344, 236), (400, 168), (474, 150), (528, 200), (520, 268), (470, 306)],
+              [(0, 28), (.12, 35), (.34, 40), (.6, 33), (.85, 17), (1, 8)], 10)
+    roll = lambda t: ease(.1, .3, t)
+    e = S.p[-1]; g = cloud(470, 330, 1.25, '#FFFFFF', '#E5D5B5', .95) + cloud(96, 338, 1.0, '#FFFFFF', '#E5D5B5', .95) + cloud(330, 96, .8, '#FFFFFF', '#E5D5B5', .8)
+    # far legs
+    g += arm([(300, 262), (322, 306), (292, 326)], 150, .95, w=13, col=P['bd'], tuft=30) + arm([(452, 152), (440, 112), (470, 92)], -20, .85, w=11, col=P['bd'])
+    g += body(S, lambda t: -.6 - roll(t)*.36, lambda t: .6 - roll(t)*.72, (.16, .95), 1, [(.3, .5), (.36, .1), (.42, .55), (.5, .2), (.56, .6), (.64, .3), (.7, .6), (.78, .4)])
+    g += '<g class="tail">' + tail(e[0]+7, e[1]-4, 148, .92) + '</g>'
+    g += arm([(262, 268), (244, 318), (274, 340)], 30, 1.0, w=14, tuft=190) + arm([(498, 176), (536, 158), (552, 128)], -60, .9, w=11, tuft=20)
+    g += f'<g class="hd" filter="url(#ds@)"><g transform="translate(150 140) rotate(-6)">{head("open", "open", 4, -4)}</g></g>'
+    g += glow(64, 262, 24) + pearl(64, 262, 25, False) + arm([(150, 226), (118, 262), (90, 268)], 190, .95, tuft=80)
+    return g
+FLYVB = (-24, -6, 640, 400)
+SLEEPVB = (-24, 84, 392, 308)
+POSES = dict(hold=hold, hello=hello, think=think, read=read, write=write, listen=listen, seal=seal, sleep=sleep)
+ALLVB = (-24, -4, 404, 400)
+
+# ---------- the long dragon: only for finishing a level ----------
+DEEP = dict(hdt='#43A0A3', mzt='#A3DAD2', mzb='#5FB0AF', b='#22707A', bl='#79C3BF', bm='#3C929A', bd='#16525F', bdd='#0D3843', g='#E3B65A', gl='#F8DE9E', gd='#B98330', belly='#F6E9CC', bline='#CFAE74')
+def noble_head():
+    g = f'<g class="mane">'
+    m = ''
+    for x, y, a, L, W, c, col in [(30, -40, -64, 74, 26, .5, 'gd'), (46, -26, -40, 92, 28, .6, 'gd'), (52, -4, -16, 100, 30, .6, 'gd'), (50, 18, 8, 92, 28, .6, 'gd'), (40, 40, 34, 74, 26, .5, 'gd'),
+                              (38, -34, -52, 66, 21, .5, 'g'), (50, -14, -28, 82, 23, .6, 'g'), (52, 8, -3, 82, 23, .6, 'g'), (46, 30, 22, 70, 22, .5, 'g')]:
+        m += lock(x, y, a, L, W, P[col], -c)
+    g += mir(m) + '</g>' + antlers() + f'<g transform="scale(.86)">{ears(4)}</g>'
+    g += lock(0, 78, 90, 60, 24, P['g'], .2) + mir(lock(12, 74, 74, 44, 17, P['gd'], -.4))
+    g += '<path d="M0 -58C32 -58 54 -40 57 -10C58 6 50 18 42 30C36 44 32 58 22 70C14 78 -14 78 -22 70C-32 58 -36 44 -42 30C-50 18 -58 6 -57 -10C-54 -40 -32 -58 0 -58Z" fill="url(#hd@)"/>'
+    g += mir(f'<path d="M57 -10C58 6 50 18 42 30C36 44 32 58 22 70C26 52 26 36 34 22C42 12 52 4 57 -10Z" fill="{P["bd"]}" opacity=".6"/>')
+    g += f'<path d="M-9 -20C-6 4 -8 20 -14 30H14C8 20 6 4 9 -20C6 -26 -6 -26 -9 -20Z" fill="{P["bm"]}" opacity=".75"/>'
+    g += ''.join(f'<path d="M-8 {y}Q0 {y+6} 8 {y}" fill="none" stroke="{P["bl"]}" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>' for y in (-8, 3, 14))
+    g += '<path d="M0 26C10 18 28 22 34 34C42 44 40 60 28 68C18 74 -18 74 -28 68C-40 60 -42 44 -34 34C-28 22 -10 18 0 26Z" fill="url(#mz@)"/>'
+    g += mir(f'<path d="M10 40C10 32 20 30 25 37C20 35 15 36 14 42C13 44 10 43 10 40Z" fill="{P["bdd"]}"/><path d="M20 60L23.500 67L27 58Z" fill="#FFFDF6"/><path d="M34 52Q28 62 13 61Q5 61 0 56" fill="none" stroke="{P["bdd"]}" stroke-width="3.2" stroke-linecap="round"/>')
+    e = f'<path d="M12 -6C18 -20 38 -22 48 -12C42 4 22 6 12 -6Z" fill="#FFF8E4"/><circle cx="30" cy="-8.500" r="8.600" fill="#E9A93A"/><circle cx="30" cy="-8.500" r="5" fill="{P["ink"]}"/><circle cx="33" cy="-11.500" r="2.200" fill="#fff"/><path d="M9 -7C16 -25 40 -27 51 -13C40 -16 22 -17 9 -7Z" fill="{P["bdd"]}"/>'
+    g += mir(e)
+    g += mir(strand([(10, -22), (30, -33), (56, -28), (84, -40), (104, -72)], 6.5, .8, '#FBF1DA') + strand([(16, -20), (36, -27), (58, -21), (80, -27)], 3.6, .6, P['g']))
+    g += f'<path d="M0 -48C6 -40 8 -35 8 -31C8 -26 4.500 -23 0 -23C-4.500 -23 -8 -26 -8 -31C-8 -35 -6 -40 0 -48Z" fill="{P["red"]}"/>'
+    w = strand([(30, 46), (60, 34), (92, 48), (112, 84), (146, 98), (170, 76)], 4.6, .7, P['g'])
+    return g + mir(w)
+def long_dragon(uid):
+    keep = dict(P); P.update(DEEP)
+    S = Spine([(250, 150), (238, 214), (156, 252), (92, 316), (142, 386), (258, 386), (346, 420), (352, 500), (262, 536), (166, 520), (108, 556)],
+              [(0, 24), (.1, 29), (.35, 33), (.6, 29), (.86, 14), (1, 5)], 10)
+    g = f'<circle cx="250" cy="150" r="128" fill="#E9785A" opacity=".6"/>'
+    g += cloud(352, 268, 1.1) + cloud(66, 214, .8)
+    g += arm([(116, 292), (70, 268), (42, 292)], 130, .85, w=11, col=P['bd'], tuft=250)
+    e = S.p[-1]; 
+    g += body(S, lambda t: -.6-.36*ease(.04, .16, t), lambda t: .6-.62*ease(.04, .16, t), (.1, .28), 1)
+    # scale rows on the back
+    for i in range(int(S.L/13)):
+        t = .1+i*13/S.L
+        if t > .9: break
+        for k in ((.2, .72) if i % 2 else (.46,)):
+            if S.w(t) < 13: continue
+            (x, y), (tx, ty) = S.at(t); x, y = S.off(t, k); a = math.degrees(math.atan2(ty, tx)); q = S.w(t)/33
+            g += f'<path d="M-5 -6.500Q6 0 -5 6.500" transform="translate({f(x)} {f(y)}) rotate({f(a)}) scale({f(q)})" fill="none" stroke="{P["bl"]}" stroke-width="2.200" stroke-linecap="round" opacity=".7"/>'
+    n = int(S.L*.68/19)
+    for i in range(n):
+        t = .29+.68*i/n; (tx, ty) = S.at(t)[1]; x, y = S.off(t, .92); out = math.degrees(math.atan2(-tx, ty)); k = S.w(t)/33
+        g += lock(x, y, out+28, 20*k+6, 16*k+4, P['g'] if i % 2 else P['gd'], -.35)
+    g += arm([(262, 392), (300, 344), (336, 356)], 40, .95, w=12, tuft=250) + arm([(330, 516), (372, 544), (356, 574)], 110, .95, w=12, tuft=20) + arm([(228, 536), (222, 578), (190, 586)], 170, .85, w=11, tuft=20)
+    g += '<g class="tail">' + tail(e[0]+8, e[1]-5, 146, .9) + '</g>'
+    g += cloud(226, 470, .82, '#fff', '#E5D5B5') + cloud(70, 440, .9) + cloud(300, 610, 1.15) 
+    g += arm([(214, 226), (150, 196), (112, 160)], -120, .95, w=12.5, tuft=100)
+    g += f'<circle cx="92" cy="122" r="46" fill="url(#gw@)"/>' + pearl(92, 122, 22, False)
+    g += f'<g class="hd" filter="url(#ds@)"><g transform="translate(262 148) scale(.94)">{noble_head()}</g></g>'
+    out = wrap(g, (-10, -8, 460, 656), uid, title='Shiru as the long dragon, rising through the clouds with his pearl'); P.clear(); P.update(keep); return out
+
+# ---------- the logo: flat shapes that stay clear at icon size ----------
+COL = dict(b='#2FA08D', bl='#86D8C5', bd='#1C7566', g='#F3B94B', gd='#CF8E2B', an='#D9982F', line='#155A50', eye='#2A201B', hi='#fff', red='#B5432B', w='#1C7566')
+def flat_head(c):
+    """Shiru's face for small sizes: same features, a third of the shapes. c = colours."""
+    g = ''
+    m = lock(36, -36, -50, 50, 42, c['gd'], -.5) + lock(50, 6, 4, 62, 46, c['g'], -.55) + lock(42, 36, 34, 46, 40, c['g'], -.5)
+    g += mir(m)
+    a = strand([(20, -40), (32, -66), (32, -88), (44, -112)], 11, 7, c['an']) + f'<circle cx="44" cy="-112" r="7" fill="{c["an"]}"/>' + strand([(32, -70), (48, -82), (66, -84)], 8, 6, c['an']) + '<circle cx="66" cy="-84" r="6" fill="%s"/>' % c['an']
+    g += mir(a)
+    g += mir(f'<path d="M50 -24C72 -40 94 -46 116 -44C110 -32 104 -14 96 -4C82 -2 70 0 56 6Z" fill="{c["bd"]}"/>')
+    g += lock(0, 58, 90, 34, 34, c['g'], 0)
+    g += f'<path d="{SKULL}" fill="{c["b"]}"/>'
+    g += f'<path d="{MUZZLE}" fill="{c["bl"]}"/>'
+    g += mir(f'<ellipse cx="18" cy="20" rx="5.600" ry="4.600" fill="{c["line"]}"/>')
+    g += f'<path d="M-32 38Q-20 48 0 48Q20 48 32 38" fill="none" stroke="{c["line"]}" stroke-width="6" stroke-linecap="round"/>'
+    g += mir(f'<ellipse cx="29" cy="-7" rx="13" ry="15.500" fill="{c["eye"]}"/>') + f'<circle cx="33.500" cy="-13" r="5" fill="{c["hi"]}"/><circle cx="-24.500" cy="-13" r="5" fill="{c["hi"]}"/>'
+    g += mir(f'<path d="M12 -34C15 -47 30 -52 45 -47C59 -43 71 -51 79 -68C88 -46 74 -26 54 -28C41 -29 28 -34 20 -28C15 -25 11 -28 12 -34Z" fill="{c["g"]}"/>')
+    g += f'<path d="M0 -54C7 -44 9.500 -39 9.500 -34C9.500 -28 5 -24.500 0 -24.500C-5 -24.500 -9.500 -28 -9.500 -34C-9.500 -39 -7 -44 0 -54Z" fill="{c["red"]}"/>'
+    g += mir(strand([(40, 28), (60, 21), (77, 32), (88, 50), (104, 53)], 6.5, 2.6, c['w']))
+    return g
+def shi(c=COL, belly='#FBEFD2'):
+    """The letter し, written with a dragon."""
+    S = Spine([(80, 62), (76, 98), (78, 130), (94, 157), (122, 163), (147, 146), (157, 116)], [(0, 17), (.25, 18.5), (.55, 18), (.8, 12), (1, 5.5)], 10)
+    g = ''
+    for t in (.5, .6, .7, .8, .89):
+        (tx, ty) = S.at(t)[1]; x, y = S.off(t, -.8); o = math.degrees(math.atan2(tx, -ty)); g += lock(x, y, o-26, 13, 11, c['g'], .35)
+    e = S.p[-1]
+    g += ''.join(lock(e[0], e[1]+3, a, L, W, k, q) for a, L, W, k, q in [(-122, 27, 15, c['gd'], .5), (-38, 26, 15, c['gd'], -.5), (-80, 42, 20, c['g'], .2)])
+    g += f'<path d="{S.band(-1, 1, n=26)}" fill="{c["b"]}"/>'
+    if belly: g += f'<path d="{S.band(lambda t: -.42+.6*ease(.3, .6, t), lambda t: .42+.42*ease(.3, .6, t), 0, .95, n=24)}" fill="{belly}"/>'
+    return g + f'<g transform="translate(80 66) scale(.46)">{flat_head(c)}</g>'
+def mark():
+    """The logo on a 200-unit square: Shiru as し around his red pearl."""
+    return f'<g transform="translate(-6 0)"><circle cx="118" cy="120" r="12.5" fill="#C64A30"/>{shi()}</g>'
