@@ -106,12 +106,14 @@ export function practiceHub() {
   const grouped = GROUPS.map(([name, tone, ids]) => [name, tone, ids.map((id) => tools.find((t) => t.id === id)).filter((t): t is Tool => !!t)] as const);
   const loose = tools.filter((t) => !GROUPS.some((g) => g[2].includes(t.id)));
   if (loose.length) grouped[grouped.length - 1][2].push(...loose);
+  const closed = tools.filter((t) => !isOpen(t)).sort((a, b) => a.at - b.at);
   show(h('div', { class: 'pg phub' }, h('div', { class: 'hello' }, h('h1', null, 'Practice'), h('span', { class: 'hint' }, 'Beside the course, any time')),
     forCh.length ? h('div', { class: 'forch' }, h('p', { class: 'ey' }, `For chapter ${ch + 1} · ${CHAPTERS[ch].title}`),
       h('div', { class: 'strip' }, ...forCh.map((x) => h('button', { class: 'fchip', onclick: x.go }, h('span', { class: 'jp', lang: 'ja' }, x.k), h('span', { class: 'tx' }, h('b', null, x.name), h('small', null, x.sub)))))) : null,
-    h('div', { class: 'pgroups' }, ...grouped.map(([name, tone, list]) => h('section', { class: 'pgroup' }, h('p', { class: 'ey' }, name),
-      ...list.map((t) => isOpen(t) ? rowOf(t.k, t.name, t.sub, () => openTool(t), t.at >= 0 && !S.tools.includes(t.id), tone)
-        : h('div', { class: 'rowcard locked', 'aria-disabled': 'true' }, h('span', { class: 'ib jp', lang: 'ja', style: { fontSize: '1.3rem' } }, t.k), h('span', { class: 'tx' }, h('b', null, t.name), h('span', { class: 'hint' }, opensLine(t.at))), ic('lock', 'ico lk0')))))),
+    h('div', { class: 'pgroups' }, ...grouped.map(([name, tone, list]) => [name, tone, list.filter(isOpen)] as const).filter(([, , list]) => list.length).map(([name, tone, list]) => h('section', { class: 'pgroup' }, h('p', { class: 'ey' }, name),
+      ...list.map((t) => rowOf(t.k, t.name, t.sub, () => openTool(t), t.at >= 0 && !S.tools.includes(t.id), tone))))),
+    // What is still closed waits in one fold, soonest first, so the page shows only what can be used today.
+    closed.length ? h('details', { class: 'plater' }, h('summary', null, `Opens later (${closed.length})`), h('div', { class: 'list2 plist' }, ...closed.map((t) => h('div', { class: 'li' }, h('span', { class: 'shw wide' }, h('span', null, t.name), h('span', { class: 'hint' }, opensLine(t.at))), ic('lock', 'ico lk0'))))) : null,
     h('p', { class: 'hint' }, 'Nothing here is graded. Each tool opens when the course has taught what it needs, and fills up as you go.')),
   tabs('kana'));
 }

@@ -58,9 +58,9 @@ function machine(c: PickCtx, id: string) {
       c.answer(o, { title: o.ok ? `${say}, ${L[id].en}.` : `That was ${say}, ${L[id].en}.`, msg: o.ok ? 'That is the one you heard.' : `You pressed ${L[o.id!].en}.` });
     } }, h('span', { class: 'win', 'data-tone': ART[o.id!]?.tone ?? 'sand' }, pics[i]!), h('span', { class: 'key' }, L[o.id!].en));
     return b;
-  }), c.opts.length % 2 ? raw(svg(R(20, 12, 100, 66, '#22363F', 8) + '<text x="70" y="55" text-anchor="middle" font-size="26" font-weight="700" fill="#7FE0B0" font-family="Lexend,sans-serif">¥ 0</text>' + R(64, 96, 12, 40, '#22363F', 6) + C(70, 170, 17, '#22363F') + C(70, 170, 9, '#8CA0A8'), 140, 200), 'coin') : null);
+  }));
   body.append(h('div', { class: 'lk-top' }, sound(() => spec.audio?.(), 'l'), h('div', { class: 'g' }, t('lk-h', 'Press what you hear.'), waves())),
-    h('div', { class: 'vend' }, h('div', { class: 'glass' }, wins), h('div', { class: 'low' }, tray, raw('<i></i><b></b>', 'change'))));
+    h('div', { class: 'vend' }, h('div', { class: 'glass' }, wins), h('div', { class: 'low' }, tray)));
   spec.audio?.();
 }
 
