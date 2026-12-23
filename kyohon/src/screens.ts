@@ -1,12 +1,12 @@
 /** The screens around the lessons: welcome, today, chapter cover, step results, warm-up, kana trainer, words, level check and Me. */
 import { flashDeck, dueCards } from './flash';
-import { shiru } from './shiru';
+import { shiru, shiruRow } from './shiru';
 import { h, jp, ic, pct } from './ui';
 import { show, runSession, Stats, Card, nav, tagEl, Tag, help } from './engine';
 import { S, save, reset, learnKana, knows, dueItems, today, weak, grade, away, fadeSample, applyFadeCheck, fadingFirst, reviewIds, strength, recall, needsRescue, markRescued, Size, Strength } from './store';
 import { planReminders, allowReminders, REMIND_TIMES } from './remind';
 import { STEPS, STEP_KANA, WORDS, L, PHRASES, storySoFar, STEP_ITEMS, phrase, CHAPTERS, where, grammar, LEVEL_END } from './data/content';
-import { shiruSvg } from './logo';
+import { shiruSvg, wordmarkSvg } from './logo';
 import { dev, devOn, devOff, devJump, DEV_CODE } from './store';
 import { ROWS, ALL, kanaOf, ROW_NAMES, MARKED, KROWS, KALL, KMARKED, KANJI, kata, isKata, isKanji, SOUNDALIKE, soundAlike } from './data/kana';
 import { stepCards, kanaLesson } from './lessons';
@@ -39,7 +39,7 @@ export const tabs = (cur: TabName | 'words', side = false) => { if (cur === 'wor
 let lastTab: TabName = 'today';
 nav.side = () => { const t = tabs(lastTab, true); t.classList.add('sub'); return t; };
 const SEAL = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
-/** Shiru, the Shirube dragon, in his simple icon form. */
+/** The logo: Shiru as the letter し. */
 const logo = () => { const s = h('span', { class: 'logo' }); s.innerHTML = shiruSvg(); return s; };
 /** The chapter the learner is in (or the last one, once everything is finished). */
 const here = () => where(Math.min(S.step, STEPS.length - 1));
@@ -60,12 +60,13 @@ export function onResize() { if (document.querySelector('#app .view .kc')) kanaC
 /* ---------- welcome ---------- */
 export function welcome() {
   const feat = (cls: string, icon: string, text: string) => h('div', { class: 'row', style: { gap: '12px' } }, h('span', { class: `ib ${cls}`, style: { width: '36px', height: '36px', borderRadius: '12px', display: 'grid', placeItems: 'center' } }, ic(icon)), h('span', null, text));
+  const word = h('div', { class: 'wordmark' });
+  word.innerHTML = wordmarkSvg();
   show(h('div', { class: 'pg' },
-    ill('morning'),
-    h('p', { class: 'ey', style: { marginTop: '8px' } }, 'Shirube 標'),
+    h('div', { class: 'welhero' }, shiru('fly', 160)),
+    word, h('p', { class: 'ey' }, 'Shirube'),
     h('h1', { class: 'lt', style: { fontSize: '1.85rem', lineHeight: '1.15', letterSpacing: '-.015em' } }, 'Learn Japanese properly, a few minutes at a time.'),
-    feat('listen', 'ear', 'Hear real Japanese voices'), feat('speak', 'mic', 'Speak, and see what was understood'), feat('read', 'pen', 'Write every letter with your finger'),
-    shiru('hello', 150, 'welshiru')),
+    feat('listen', 'ear', 'Hear real Japanese voices'), feat('speak', 'mic', 'Speak, and see what was understood'), feat('read', 'pen', 'Write every letter with your finger')),
   h('div', { class: 'ft' },
     h('button', { class: 'btn', onclick: () => { S.started = true; save(); startStep(); } }, 'Start with your first word'),
     h('button', { class: 'link c', onclick: () => levelCheck(S.started ? home : welcome, home) }, 'I already know some Japanese'),
@@ -161,7 +162,7 @@ export function home() {
             return h('li', { class: state }, h('span', { class: 'n' }, p.done ? ic('check', '') : String(i + 1)), h('span', { class: 't' }, h('b', null, p.t), h('small', null, p.sub)), h('span', { class: 'hint' }, p.done ? 'Done' : `${p.mins} min`));
           })) : null,
           plan.some((p) => !p.done) ? h('button', { class: 'btn', onclick: () => startToday(size) }, firstOpen > 0 ? `Continue: ${plan[firstOpen].t.toLowerCase().replace(/^chapter \d+ · /, '')}` : 'Start')
-            : h('div', { class: 'shiru-row' }, shiru('sleep', 84), h('p', { class: 'hint' }, 'Nothing is due. Learn a new row of letters in the kana trainer, or come back tomorrow.')),
+            : shiruRow('sleep', h('p', { class: 'hint' }, 'Nothing is due. Learn a new row of letters in the kana trainer, or come back tomorrow.')),
           h('p', { class: 'hint c' }, ...sizeLinks),
           plan.some((p) => p.t === 'Extra review' && !p.done) ? h('p', { class: 'hint' }, 'Reviews have piled up, so one extra round comes first. Your new step opens right after it.') : null,
           S.warmDay === today() && due.length ? h('button', { class: 'link c', onclick: () => review(due.slice(0, reviewCap(size)), 'Review', home) }, `Keep reviewing · ${due.length.toLocaleString()} more due`) : null,
@@ -202,7 +203,7 @@ function lettersCard() {
 function welcomeBack() {
   const done = allDone(), story = storySoFar(Math.min(S.step, STEPS.length)), w = here();
   show(h('div', { class: 'pg' },
-    h('div', { class: 'shiru-row' }, shiru('hello', 92), h('div', null, h('p', { class: 'ey', style: { color: 'var(--muted)' } }, 'Today'), h('h1', { class: 'lt', style: { fontSize: '1.75rem' } }, 'Good to see you'))),
+    shiruRow('hello', h('p', { class: 'ey', style: { color: 'var(--muted)' } }, 'Today'), h('h1', { class: 'lt', style: { fontSize: '1.75rem' } }, 'Good to see you')),
     h('div', { class: 'card', style: { gap: '6px' } }, h('span', { class: 'hint' }, 'Where you were'),
       h('b', null, done ? `Chapter ${CHAPTERS.length} · complete` : `Chapter ${w.ch + 1} · Step ${w.i + 1} of ${w.count}: ${STEPS[S.step].title}`),
       story.length ? h('div', { class: 'sofar' }, ...story.map((t) => h('p', null, t))) : null),
@@ -254,7 +255,7 @@ function review(ids: string[], title: string, back: () => void = quit) {
     if (title === 'Warm-up' || title === 'Two-minute review') { S.warmDay = today(); save(); }
     if (title === 'Extra review') { S.caught = true; save(); }
     sfx('done');
-    show(h('div', { class: 'pg' }, h('div', { class: 'mid', style: { alignItems: 'center', textAlign: 'center' } }, h('span', { class: 'ib good', style: { width: '64px', height: '64px', borderRadius: '50%', display: 'grid', placeItems: 'center' } }, ic('check')), h('p', { class: 'ey' }, `${title} finished`),
+    show(h('div', { class: 'pg' }, h('div', { class: 'mid', style: { alignItems: 'center', textAlign: 'center' } }, shiru('hold', 150), h('p', { class: 'ey' }, `${title} finished`),
       h('h2', { class: 'lt' }, `${stats.asked} items, ${stats.right} right first time`),
       stats.missed.length ? h('p', { class: 'p muted' }, `Coming back tomorrow: ${stats.missed.slice(0, 8).map(label).join(' · ')}${stats.missed.length > 8 ? ` and ${stats.missed.length - 8} more` : ''}`) : h('p', { class: 'p muted' }, 'Nothing you missed.'))),
     h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: parts.length ? nextPart : back }, parts.length ? 'Continue' : 'Done')));
@@ -402,6 +403,7 @@ const label = (item: string) => { const [k, id] = item.split(':'); return k === 
 function chapterResult(stats: Stats, ch: number) {
   const c = CHAPTERS[ch], newKana = [...(c.steps[c.steps.length - 1].kana)].filter((k) => !(ch ? CHAPTERS[ch - 1].steps.at(-1)!.kana : '').includes(k));
   const missed = Object.keys(S.items).filter(weak).slice(0, 4);
+  const on = () => (c.sign ? signMoment(c.sign) : nextPart());
   const date = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
   show(h('div', { class: 'pg' },
     shiru('seal', 150),
@@ -413,7 +415,17 @@ function chapterResult(stats: Stats, ch: number) {
     stats.asked ? h('p', { class: 'hint c' }, `Chapter check: ${stats.right} of ${stats.asked} right on the first try.`) : null,
     missed.length ? h('div', { class: 'res' }, h('span', { class: 'ey' }, 'Worth another look'), h('span', { class: 'p' }, missed.map(label).join(' · ')), h('span', { class: 'hint' }, 'These open tomorrow’s warm-up.')) : null,
     nowInPractice(ch)),
-  h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: () => (c.sign ? signMoment(c.sign) : nextPart()) }, 'Next')));
+  h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: () => (LEVEL_END[levelOf(ch)] === ch ? levelMoment(ch, on) : on()) }, 'Next')));
+}
+/** The end of a whole JLPT level: the one place the long dragon appears. */
+function levelMoment(ch: number, on: () => void) {
+  const lv = levelOf(ch), next = LEVELS[LEVELS.indexOf(lv) + 1], n = CHAPTERS.filter((_, i) => levelOf(i) === lv).length;
+  sfx('done');
+  show(h('div', { class: 'pg' }, h('div', { class: 'mid lvlend' }, shiru('long', 380),
+    h('p', { class: 'ey' }, `${lv} · complete`), h('h2', { class: 'lt' }, next ? `You have finished ${lv}` : 'You have finished the whole course'),
+    h('p', { class: 'p muted' }, `All ${n} ${lv} chapters are behind you. The ${lv} practice test is open in Practice whenever you want to try it.`),
+    next ? h('p', { class: 'hint' }, `Next is ${next}.`) : null)),
+  h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: on }, 'Continue')));
 }
 /** What this chapter opened in the Practice tab: new tools, and practice built on what it just taught. */
 function nowInPractice(ch: number) {
@@ -532,7 +544,7 @@ function practice() {
   cards.push(...pick(ws, 3).map((w, i) => spell(w.id, i % 2 ? 'audio' : 'pic')));
   runSession({ cards: shuffle(cards), onExit: parts.length ? quit : () => kanaChart(), onDone: (stats) => {
     sfx('done');
-    show(h('div', { class: 'pg' }, h('div', { class: 'mid' }, h('p', { class: 'ey' }, 'Practice finished'), h('h2', { class: 'lt' }, `${stats.right} of ${stats.asked} right first time`),
+    show(h('div', { class: 'pg' }, h('div', { class: 'mid' }, shiru('hold', 150), h('p', { class: 'ey' }, 'Practice finished'), h('h2', { class: 'lt' }, `${stats.right} of ${stats.asked} right first time`),
       h('p', { class: 'p muted' }, stats.missed.length ? `Worth another look: ${stats.missed.map(label).join(' · ')}` : 'Every letter was right first time.'))),
     h('div', { class: 'ft' }, parts.length ? h('button', { class: 'btn', onclick: nextPart }, 'Continue') : h('button', { class: 'btn', onclick: () => kanaChart() }, 'Back to the chart')));
   } });
@@ -546,7 +558,7 @@ function soundsAlike() {
   cards.push(...shuffle(pairs.flatMap(([a, b, tip]) => [pairHear(a, b, tip), pairHear(b, a, tip)])));
   runSession({ cards, onExit: () => kanaChart(), onDone: (stats) => {
     sfx('done');
-    show(h('div', { class: 'pg' }, h('div', { class: 'mid' }, h('p', { class: 'ey' }, 'Sounds alike'), h('h2', { class: 'lt' }, `${stats.right} of ${stats.asked} right first time`),
+    show(h('div', { class: 'pg' }, h('div', { class: 'mid' }, shiru('listen', 150), h('p', { class: 'ey' }, 'Sounds alike'), h('h2', { class: 'lt' }, `${stats.right} of ${stats.asked} right first time`),
       h('p', { class: 'p muted' }, stats.missed.length ? `Worth another listen: ${stats.missed.map(label).join(' · ')}` : 'Your ear caught every difference.'))),
     h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: () => kanaChart() }, 'Back to the chart')));
   } });
@@ -555,7 +567,7 @@ function learnRow(i: number) {
   const row = rowsOf()[i].map((k) => k.k), before = [...S.kana];
   runSession({ cards: kanaLesson(row, before, before), notes: () => notesFor(row.map((k) => `k:${k}`), `The ${ROW_NAMES[i]}`), onExit: () => kanaChart(), onDone: () => {
     learnKana(row); sfx('done');
-    show(h('div', { class: 'pg' }, h('div', { class: 'mid' }, h('p', { class: 'ey' }, 'Row finished'), h('h2', { class: 'lt' }, `You can read and write the ${ROW_NAMES[i]}`),
+    show(h('div', { class: 'pg' }, h('div', { class: 'mid' }, shiru('write', 150), h('p', { class: 'ey' }, 'Row finished'), h('h2', { class: 'lt' }, `You can read and write the ${ROW_NAMES[i]}`),
       h('div', { class: 'kg5', lang: 'ja' }, ...row.map((k) => h('span', null, k))), h('p', { class: 'p muted' }, 'These letters now count in your chapters and your warm-up.'))),
     h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: () => kanaChart() }, 'Back to the chart')));
   } });
@@ -594,7 +606,7 @@ export function wordList() {
   const any = ws.length + ps.length > 0;
   show(h('div', { class: 'pg wpg' },
     h('div', { class: 'hello' }, h('button', { class: 'x', 'aria-label': 'Back to the Shelf', onclick: () => shelf() }, ic('back', '')), h('h1', null, 'My words'), h('span', { class: 'hint' }, `${ws.length.toLocaleString()} words`)),
-    any ? null : h('div', { class: 'shiru-row' }, shiru('think', 84), h('p', { class: 'p muted' }, 'Words and phrases appear here as you meet them in the chapters.')),
+    any ? null : shiruRow('think', h('p', { class: 'p muted' }, 'Words and phrases appear here as you meet them in the chapters.')),
     h('div', { class: 'wtools' },
       quizable.length >= 2 ? tool('good', 'redo', 'Quiz me', wordF === 'fading' ? '20 fading words' : '20 words at random', quiz) : null,
       tool('read', 'cards', 'Flashcards', saved ? `${saved} saved${due ? ` · ${due} to study` : ''}` : 'Words you save', () => flashDeck(wordList)),

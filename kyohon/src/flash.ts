@@ -6,6 +6,7 @@ import { show } from './engine';
 import { S, save, today, rate, nextIn, strength, recall } from './store';
 import { sayText, sfx } from './audio';
 import { kanaRo } from './lookup';
+import { shiruRow } from './shiru';
 
 type Front = 'ja' | 'en';
 const id = (k: string) => `d:${k}`;
@@ -26,7 +27,7 @@ export function flashDeck(back: () => void) {
   const segBtn = (m: 'ja' | 'en' | 'mix', name: string) => h('button', { 'aria-pressed': String(mode === m), onclick: () => { S.settings.flash = m; save(); again(); } }, name);
   const next = ks.map((k) => S.items[id(k)]?.due ?? 0).filter((d) => d > today()).sort((a, b) => a - b)[0];
   show(top('Flashcards', back), h('div', { class: 'pg' },
-    !ks.length ? h('div', { class: 'card' }, h('b', null, 'No cards yet'), h('p', { class: 'p' }, 'Tap any Japanese word in a lesson, story or conversation, then “Save to flashcards”. You can also save words from the dictionary on the Shelf.'))
+    !ks.length ? h('div', { class: 'card' }, shiruRow('think', h('b', null, 'No cards yet')), h('p', { class: 'p' }, 'Tap any Japanese word in a lesson, story or conversation, then “Save to flashcards”. You can also save words from the dictionary on the Shelf.'))
       : h('div', { class: 'card fdeck' }, h('b', null, due.length ? `${due.length} card${due.length > 1 ? 's' : ''} to study today` : 'All done for today'),
         h('span', { class: 'hint' }, due.length ? `${ks.length} saved words in your deck` : next ? `Next card comes back in ${when(next - today())}.` : `${ks.length} saved words in your deck`),
         h('button', { class: 'btn', onclick: () => study(due.length ? due : fading(ks), again) }, due.length ? 'Study now' : 'Study anyway')),

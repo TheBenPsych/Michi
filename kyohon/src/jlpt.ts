@@ -9,6 +9,7 @@ import { S, save, dev } from './store';
 import { L, WORDS, GRAMMAR, STEPS, STEP_KANA, CHAPTERS, where, LEVEL_END, JLevel } from './data/content';
 import { isKanji, hira } from './data/kana';
 import { sayLine } from './audio';
+import { shiru } from './shiru';
 import { shuffle, pick, rl, playBtn } from './cards';
 import VOCAB from './data/vocab.json';
 import LIGHT from './data/light.json';
@@ -177,7 +178,7 @@ function results(lv: JLevel, t: Record<string, [number, number]>, mins: number, 
   const got = SECTIONS.reduce((x, s) => x + t[s][0], 0), all = SECTIONS.reduce((x, s) => x + t[s][1], 0), pc = all ? Math.round((100 * got) / all) : 0, ok = passed(t);
   const best = bests();
   if (!(best[lv] >= pc)) { best[lv] = pc; S.me.jlpt = JSON.stringify(best); save(); }
-  show(h('div', { class: 'pg' }, h('div', { class: 'mid' }, h('p', { class: 'ey' }, `${lv} practice test`), h('h2', { class: 'lt' }, ok ? `Passed: ${pc}%` : `Not yet: ${pc}%`),
+  show(h('div', { class: 'pg' }, h('div', { class: 'mid' }, shiru(ok ? 'seal' : 'read', 150), h('p', { class: 'ey' }, `${lv} practice test`), h('h2', { class: 'lt' }, ok ? `Passed: ${pc}%` : `Not yet: ${pc}%`),
     h('p', { class: 'p muted' }, `${got} of ${all} right in ${mins} min (suggested ${MINS[lv]}).`),
     h('div', { class: 'card' }, ...SECTIONS.filter((s) => t[s][1]).map((s) => h('div', { class: 'row', style: { justifyContent: 'space-between', gap: '12px' } }, h('span', null, s), h('b', { style: { color: t[s][0] / t[s][1] < 1 / 3 ? 'var(--no, #b5482f)' : '' } }, `${t[s][0]} / ${t[s][1]}`)))),
     h('p', { class: 'hint' }, ok ? 'You would likely pass this level. Try again any time for a new set.' : 'A section under a third fails the real test even with a good total. The weakest section is the one to review.'))),
