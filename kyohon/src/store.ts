@@ -184,7 +184,14 @@ export function rate(id: string, r: 1 | 2 | 3 | 4, now = today()) {
   grade(id, r > 1, now);
   const it = S.items[id]; it.s = s; it.due = now + days; it.box = boxOf(s); save();
 }
-export function ungrade(id: string) { const it = S.items[id]; if (it && it.wrong > 0) { it.wrong--; save(); } }
+/** An item as it was before an answer, so a mistaken tap can be taken back completely. */
+export interface Graded { it?: Item; day: number; last: number; n: number }
+export const snapshot = (id: string, now = today()): Graded => ({ it: S.items[id] && { ...S.items[id] }, day: now, last: S.lastDay, n: S.log[now] ?? 0 });
+export function ungrade(id: string, was: Graded) {
+  if (was.it) S.items[id] = was.it; else delete S.items[id];
+  S.lastDay = was.last; if (was.n) S.log[was.day] = was.n; else delete S.log[was.day];
+  save();
+}
 /** Remember which letter an item was mixed up with, for the lookalike rescue. */
 export function confuse(id: string, other: string) { const it = S.items[id]; if (it && `k:${other}` !== id) { it.conf = other; save(); } }
 

@@ -16,7 +16,7 @@ describe('the order things are taught in', () => {
   it('word-bank words are listed in the order they are taught, once each', () => {
     BANK.forEach((v, i) => { if (i) expect(v.at, v.id).toBeGreaterThanOrEqual(BANK[i - 1].at); });
     expect(new Set(BANK.map((v) => v.id)).size).toBe(BANK.length);
-    expect(new Set(BANK.map((v) => L[v.id].tts)).size).toBeGreaterThan(BANK.length - 3);
+    expect(new Set(BANK.map((v) => L[v.id].tts)).size).toBe(BANK.length);
   });
   it('no verb in the dictionary form comes before the dictionary form is taught', () => {
     const early = BANK.filter((v) => v.at < dict && /^to /.test(L[v.id].en));

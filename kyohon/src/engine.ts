@@ -1,7 +1,7 @@
 /** Runs a list of cards one at a time: progress bar on top, one thing in the middle, one main button at the bottom. */
 import { h, clear, ic } from './ui';
 import { sfx, stopAudio, endPlaying } from './audio';
-import { grade, ungrade, S, dev } from './store';
+import { grade, ungrade, snapshot, Graded, S, dev } from './store';
 import { resetKeys } from './desk';
 
 export interface Card {
@@ -48,8 +48,11 @@ export const nav: { home: boolean; /** The side menu for tool pages on wide scre
 export const help: { hint?: (item: string) => Node | null } = {};
 /** True while a graded question is on screen, so tapping a word (lookup.ts) never shows the answer. */
 export const lookupLock = { on: false };
+/** Something a screen started that must end when the learner leaves it by any route (its own buttons, the side menu, Android Back). */
+export const leaving: { fn?: () => void } = {};
 /** Swap the whole screen. */
 export function show(...kids: (Node | null | false)[]) {
+  const off = leaving.fn; leaving.fn = undefined; off?.();
   endPlaying(); stopAudio(); // a new screen never hears the last screen's voice
   lookupLock.on = false; document.querySelector('.msheet.lk')?.remove();
   const v = h('div', { class: 'view' }, ...kids);
@@ -92,14 +95,17 @@ function hold(body: HTMLElement, y0: number) {
 export function runSession(o: { cards: Card[]; start?: number; /** A test: a missed card does not come back. */ noRetry?: boolean; onPos?: (i: number) => void; onDone: (s: Stats) => void; onExit: () => void; notes?: () => Node[] }) {
   const queue = [...o.cards], total = queue.length, stats: Stats = { asked: 0, right: 0, missed: [] };
   let i = Math.min(o.start ?? 0, Math.max(0, total - 1));
+  // Cards of the lesson itself that are behind the learner. Missed cards that come back are extra, so they must not count:
+  // the place saved for next time would run ahead and skip cards never seen.
+  let past = i;
   const draw = () => {
     if (i >= queue.length) return o.onDone(stats);
     const card = queue[i], body = h('div', { class: 'pg' }), btn = h('button', { class: 'btn', disabled: true }, 'Next'), ft = h('div', { class: 'ft' }, btn);
     let action = () => {}, sheet = false;
     const clearSheet = () => { ft.classList.remove('sheet', 'ok', 'no'); while (ft.firstChild !== btn) ft.firstChild!.remove(); };
     btn.addEventListener('click', () => action());
-    const done = Math.min(i, total), run: Run = {
-      next() { i++; if (!queue[i]?.retry) o.onPos?.(Math.min(i, total)); draw(); },
+    const run: Run = {
+      next() { if (!card.retry) past++; i++; if (!queue[i]?.retry) o.onPos?.(past); draw(); },
       footer(label, fn, enabled = true) { if (!sheet) clearSheet(); sheet = false; btn.textContent = label; action = fn; btn.disabled = !enabled; },
       enable(on) { btn.disabled = !on; },
       redraw: draw,
@@ -113,8 +119,8 @@ export function runSession(o: { cards: Card[]; start?: number; /** A test: a mis
       answer(ok, msg, opt = {}) {
         lookupLock.on = false;
         sfx(ok ? 'good' : 'bad');
-        let clone: Card | null = null;
-        if (card.item && !card.retry) { grade(card.item, ok); stats.asked++; if (ok) stats.right++; else if (!stats.missed.includes(card.item)) stats.missed.push(card.item); }
+        let clone: Card | null = null, before: Graded | null = null;
+        if (card.item && !card.retry) { before = snapshot(card.item); grade(card.item, ok); stats.asked++; if (ok) stats.right++; else if (!stats.missed.includes(card.item)) stats.missed.push(card.item); }
         if (!ok && !o.noRetry) { clone = { ...card, retry: true }; queue.splice(Math.min(i + 3, queue.length), 0, clone); }
         const first = body.firstElementChild, y0 = first ? first.getBoundingClientRect().top - body.getBoundingClientRect().top : 0;
         // The answer rises from the bottom with the Next button inside it, so the thumb never moves.
@@ -125,10 +131,10 @@ export function runSession(o: { cards: Card[]; start?: number; /** A test: a mis
         if (!ok && opt.undo) {
           extra.push(h('button', { class: 'link', onclick: () => {
             if (clone) queue.splice(queue.indexOf(clone), 1);
-            if (card.item && !card.retry) { ungrade(card.item); stats.asked--; stats.missed = stats.missed.filter((m) => m !== card.item); }
+            if (card.item && before) { ungrade(card.item, before); stats.asked--; stats.missed = stats.missed.filter((m) => m !== card.item); }
             draw();
           } }, 'I tapped by mistake · undo'));
-        } else if (!ok) extra.push(h('p', { class: 'hint' }, 'This one will come back in a moment.'));
+        } else if (clone) extra.push(h('p', { class: 'hint' }, 'This one will come back in a moment.'));
         const hook = !ok && card.item ? help.hint?.(card.item) : null;
         if (hook) extra.splice(1, 0, hook);
         ft.prepend(...extra);
@@ -139,8 +145,8 @@ export function runSession(o: { cards: Card[]; start?: number; /** A test: a mis
     };
     const v = show(
       h('div', { class: 'top' }, h('button', { class: 'x', 'aria-label': 'Close', onclick: o.onExit }, ic('close', '')),
-        h('div', { class: 'prog' }, h('i', { style: { width: `${(done / total) * 100}%` } }))),
-      h('div', { class: 'tagrow' }, card.tag ? tagEl(card.tag) : h('span'), h('span', { class: 'count' }, `${Math.min(i + 1, total)} of ${total}`)),
+        h('div', { class: 'prog' }, h('i', { style: { width: `${(past / total) * 100}%` } }))),
+      h('div', { class: 'tagrow' }, card.tag ? tagEl(card.tag) : h('span'), h('span', { class: 'count' }, `${Math.min(past + 1, total)} of ${total}`)),
       body, ft);
     v.classList.add('lesson');
     if (o.notes) { v.classList.add('has-notes'); v.append(notesPanel(o.notes, !!card.item && !card.practice)); }

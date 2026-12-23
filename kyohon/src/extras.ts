@@ -154,7 +154,9 @@ export function fixQuiz(item: string): Card | null {
       body.append(h('p', { class: 'p' }, 'You once said this, and someone corrected you. Say the better version, then check.'), h('div', { class: 'gbig jp', lang: 'ja', style: { textDecoration: 'line-through', opacity: '.7' } }, f.said), ans);
       run.footer('Show the correction', () => {
         ans.append(h('div', { class: 'bub r' }, ja(f.fix), f.note ? h('small', null, f.note) : null));
-        body.append(h('div', { class: 'row' }, h('button', { class: 'btn ghost', onclick: () => run.answer(false, `The better version: ${f.fix}`) }, 'Not yet'), h('button', { class: 'btn', onclick: () => run.answer(true, 'Good. It will come back later.') }, 'I had it')));
+        const done = (ok: boolean, msg: string) => { row.remove(); run.answer(ok, msg); };
+        const row = h('div', { class: 'row' }, h('button', { class: 'btn ghost', onclick: () => done(false, `The better version: ${f.fix}`) }, 'Not yet'), h('button', { class: 'btn', onclick: () => done(true, 'Good. It will come back later.') }, 'I had it'));
+        body.append(row);
         run.footer('Next', run.next, false);
       });
     },

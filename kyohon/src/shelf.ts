@@ -25,16 +25,21 @@ const POS: Record<string, string> = {
 const posName = (p: string) => POS[p] ?? (p.startsWith('v5') ? 'う-verb' : '');
 const ja = (t: string, cls = '') => h('span', { class: `jp ${cls}`, lang: 'ja' }, t);
 
-/** Words the learner has met in the course or saved, as written. */
+/** How a course word is written in a dictionary: its kanji, or * when it is a kana word (or a ます form, which no entry has). */
+const spelling = (id: string) => { const t = L[id].tts.replace(/[。、]/g, ''); return /[一-鿿々]/.test(t) && !/ます$/.test(t) ? t : '*'; };
+/** Words the learner has met in the course or saved, as written. Course words also leave "reading=kanji", so 箸 learned as はし does not make 橋 known. */
 function knownWords(): Set<string> {
   const s = new Set<string>();
-  for (const w of WORDS) if (S.items[`w:${w.id}`]) s.add(L[w.id].ja.replace(/[。、]/g, ''));
+  for (const w of WORDS) if (S.items[`w:${w.id}`]) {
+    const r = L[w.id].ja.replace(/[。、]/g, ''), k = spelling(w.id);
+    s.add(r); s.add(`${r}=`); s.add(`${r}=${k}`);
+  }
   for (const p of PHRASES) if (S.items[`p:${p.id}`]) s.add(L[p.id].ja.replace(/[。、]/g, ''));
   for (const g of GRAMMAR) if (S.items[`g:${g.id}`]) for (const m of g.pattern.match(/[ぁ-んァ-ヶー]{2,}/g) ?? []) s.add(m);
   for (const v of Object.values(S.saved)) { s.add(v.w); s.add(v.r); }
   return s;
 }
-const knownEntry = (e: Entry, ks = knownWords()) => e.k.some((k) => ks.has(k)) || e.r.some((r) => ks.has(r)) || e.s.some((x) => x.pos.some((p) => p === 'prt' || p === 'aux-v' || p === 'cop'));
+const knownEntry = (e: Entry, ks = knownWords()) => e.k.some((k) => ks.has(k)) || e.r.some((r) => ks.has(r) && (!e.k.length || !ks.has(`${r}=`) || ks.has(`${r}=*`) || e.k.some((k) => ks.has(`${r}=${k}`)))) || e.s.some((x) => x.pos.some((p) => p === 'prt' || p === 'aux-v' || p === 'cop'));
 /** A word in running text is known if its entry is, or the surface form (minus a trailing particle) is a word the course taught. */
 const knownTok = (x: Token, ks: Set<string>) => knownEntry(x.hit!.e, ks) || ks.has(x.t) || ks.has(x.t.replace(/[にでをはがもへとのや]$/, ''));
 const savedKey = (e: Entry) => `${word(e)}|${reading(e)}`;
@@ -78,7 +83,7 @@ export function shelf(tab: Tab = TAB) {
     h('div', { class: 'seg shseg', role: 'group', 'aria-label': 'Search in' }, segBtn('dict', 'Words'), segBtn('kanji', 'Kanji'), segBtn('grammar', 'Grammar'), h('button', { 'aria-pressed': 'false', onclick: () => wordList() }, 'Mine')),
     box,
     Q.trim() ? null : h('button', { class: 'rowcard', onclick: () => shelf('read') }, h('span', { class: 'ib good jp', lang: 'ja', style: { fontSize: '1.3rem' } }, '読'),
-      h('span', { class: 'tx' }, h('b', null, 'Read anything'), h('span', { class: 'hint' }, 'Paste Japanese text: see how much you know, with help only on the words you don’t')), ic('next', 'ico'))), tabs('shelf'));
+      h('span', { class: 'tx' }, h('b', null, 'Read anything'), h('span', { class: 'hint' }, 'Paste Japanese text: see how much you know, with help only on the words you don’t')), ic('chev', 'ico'))), tabs('shelf'));
   fill();
 }
 
@@ -134,7 +139,7 @@ export function entryPage(e: Entry, back: () => void, from?: Hit) {
   const w = word(e), kj = [...new Set([...w].filter((c) => kanjiInfo(c)))];
   const saveBtn = h('button', { class: 'btn ghost' }, isSaved(e) ? 'Saved · tap to remove' : 'Save to my words');
   saveBtn.onclick = () => { toggleSave(e); saveBtn.textContent = isSaved(e) ? 'Saved · tap to remove' : 'Save to my words'; };
-  const inCourse = WORDS.find((x) => e.k.includes(L[x.id].ja) || e.r.includes(L[x.id].ja));
+  const inCourse = WORDS.find((x) => e.r.includes(L[x.id].ja) && (!e.k.length || spelling(x.id) === '*' || e.k.includes(spelling(x.id))));
   show(top('Dictionary', back), h('div', { class: 'pg' },
     h('div', { class: 'card shent' },
       h('div', { class: 'row', style: { justifyContent: 'space-between', alignItems: 'flex-start' } },
@@ -142,7 +147,7 @@ export function entryPage(e: Entry, back: () => void, from?: Hit) {
         h('button', { class: 'play', 'aria-label': 'Play', onclick: () => sayText(reading(e)) }, '▶')),
       from?.why.length ? h('p', { class: 'hint' }, `${from.why.join(' · ')} of ${from.base}`) : null,
       h('div', { class: 'chips' }, common(e) ? h('span', { class: 'chip' }, 'Common word') : h('span', { class: 'chip' }, 'Less common'),
-        inCourse ? h('span', { class: 'chip ok' }, `In your course · Chapter ${where(inCourse.step).ch + 1}`) : null,
+        inCourse ? h('span', { class: 'chip ok' }, `In your course · Chapter ${where(inCourse.step - 1).ch + 1}`) : null,
         e.k.length > 1 ? h('span', { class: 'chip' }, `Also written ${e.k.slice(1, 4).join('、')}`) : null)),
     h('ol', { class: 'senses' }, ...e.s.map((s) => h('li', null, s.pos.length ? h('span', { class: 'hint' }, s.pos.map(posName).filter(Boolean).join(' · ')) : null, h('span', null, s.g)))),
     kj.length ? h('p', { class: 'ey' }, 'Kanji in this word') : null,

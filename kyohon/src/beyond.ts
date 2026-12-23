@@ -89,10 +89,10 @@ const RES: Res[] = [
   { ch: 40, kind: 'listen', name: 'Nihongo con Teppei for beginners', url: 'https://teppei.nihongoconteppei.com/', note: 'Four-minute episodes, all in Japanese. Listen to each one twice.' },
   { ch: 45, kind: 'talk', name: 'italki community tutors', url: 'https://www.italki.com/', note: 'Paid, but the cheapest real conversation practice. Send them your tutor sheet.' },
   { ch: 60, kind: 'read', name: 'Watanoc and Tadoku level 2', url: 'https://watanoc.com/', note: 'Short articles in easy Japanese about life in Japan.' },
-  { ch: 90, kind: 'read', name: 'NHK News Web Easy', url: 'https://www3.nhk.or.jp/news/easy/', note: 'Real news rewritten in simple Japanese. Open one in Read anything for the dictionary.' },
+  { ch: 90, kind: 'read', name: 'NHK Easy News', url: 'https://news.web.nhk/news/easy/', note: 'Real news rewritten in simple Japanese (NHKやさしいことばニュース). The first visit asks you to accept NHK’s terms. Open one in Read anything for the dictionary.' },
   { ch: 110, kind: 'listen', name: 'Nihongo con Teppei (regular)', url: 'https://teppei.nihongoconteppei.com/', note: 'Natural speed, everyday topics.' },
   { ch: 150, kind: 'read', name: 'Tadoku levels 3 to 5, then novels', url: 'https://tadoku.org/japanese/en/free-books-en/', note: 'Move to real books when level 4 feels easy.' },
-  { ch: 200, kind: 'read', name: 'NHK News (regular)', url: 'https://www3.nhk.or.jp/news/', note: 'The real thing.' },
+  { ch: 200, kind: 'read', name: 'NHK News (regular)', url: 'https://news.web.nhk/newsweb', note: 'The real thing.' },
 ];
 const KINDS: Record<Kind, string> = { read: 'Reading', listen: 'Listening', talk: 'Talking', write: 'Writing' };
 /** About how many hours the finished steps took, from each step's planned minutes. */

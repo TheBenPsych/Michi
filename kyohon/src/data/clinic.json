@@ -39,7 +39,7 @@
   "rule": [["と", "And: a complete list. パンと たまご means bread and eggs, nothing else."], ["や", "And so on: just examples. パンや たまご means things like bread and eggs."]],
   "ex": [["パンと たまごを かいました。", "I bought bread and eggs.", "と"], ["パンや たまごを かいました。", "I bought things like bread and eggs.", "や"], ["ミカさんと えいがを みました。", "I watched a film with Mika.", "と"]],
   "drill": [["ペン＿ノートを かいました。", "と", "I bought a pen and a notebook. (that’s all)", "A complete list: と."], ["かばんに ほん＿さいふが あります。", "や", "In the bag there are books, a wallet and so on.", "Just examples: や."], ["アヤさん＿テニスを しました。", "と", "I played tennis with Aya.", "With someone: と."],
-            ["きょうとや ならに いきました。", "や", "I went to places like Kyoto and Nara.", "Just examples: や."], ["すし＿てんぷらを たべました。", "と", "I ate sushi and tempura. (that’s all)", "A complete list: と."], ["やさい＿くだものを よく たべます。", "や", "I often eat vegetables, fruit and so on.", "Just examples: や."]]}
+            ["きょうと＿ならに いきました。", "や", "I went to places like Kyoto and Nara.", "Just examples: や."], ["すし＿てんぷらを たべました。", "と", "I ate sushi and tempura. (that’s all)", "A complete list: と."], ["やさい＿くだものを よく たべます。", "や", "I often eat vegetables, fruit and so on.", "Just examples: や."]]}
 ],
 "keigo": {
  "levels": [["casual", "Friends and family"], ["polite", "People you don’t know well, colleagues"], ["respectful", "Raising the other person: a customer, your boss, a teacher"], ["humble", "Lowering yourself, when talking to such a person about what you do"]],

@@ -124,7 +124,8 @@ r('よくない', 'いい', 'adj-i', 'adj-i', 'negative'); r('よかった', '�
 const BY_END = new Map<string, (typeof RULES)[number][]>();
 for (const x of RULES) if (x[0]) { const c = x[0].slice(-1); BY_END.set(c, [...(BY_END.get(c) ?? []), x]); }
 
-const fits = (e: Entry, t: T) => t === 'any' || e.s.some((s) => s.pos.some((p) => (t === 'v5' ? p.startsWith('v5') : t === 'vs' ? p.startsWith('vs') : t === 'adj-i' ? p.startsWith('adj-i') : p === t)));
+/** ある, くれる, いらっしゃる and other slightly irregular verbs are marked only vi/vt, with no verb group: their forms follow the usual rules. */
+const fits = (e: Entry, t: T) => t === 'any' || ((t === 'v5' || t === 'v1') && e.s.every((s) => !s.pos.some((p) => /^v(1|5|k|s)/.test(p))) && e.s.some((s) => s.pos.some((p) => p === 'vi' || p === 'vt')) && /る$/.test(e.r[0])) || e.s.some((s) => s.pos.some((p) => (t === 'v5' ? p.startsWith('v5') : t === 'vs' ? p.startsWith('vs') : t === 'adj-i' ? p.startsWith('adj-i') : p === t)));
 /** Every dictionary form a word could come from, with the steps taken ("past", "negative"…), closest first. */
 export function deinflect(w: string): { base: string; type: T; why: string[] }[] {
   const out = [{ base: w, type: 'any' as T, why: [] as string[] }], seen = new Set([w + '|any']);
@@ -143,9 +144,16 @@ export function deinflect(w: string): { base: string; type: T; why: string[] }[]
   }
   return out;
 }
+/** Kana that is far more often one word than the others that sound the same: [kana, how that word is written]. The course's
+ * own words are added when the app starts (lookup.ts), so ふるい is 古い (old) and not a sieve. */
+export const prefer = new Map<string, string>(('いる居る ある有る なる成る くる来る する為る いく行く いう言う みる見る でる出る かく書く とる取る もつ持つ くれる呉れる つく着く ねる寝る きる着る ' +
+  'かれ彼 かのじょ彼女 つぎ次 かわ川 あと後 はなし話 ふく服 いま今 き木 ひ日 とき時 かた方 ほか他 ところ所 むら村 かぜ風 うそ嘘 かさ傘 もの物 ひと人 こと事 わかい若い きょう今日 だれ誰 ふくろ袋 けんか喧嘩 ほう方 ほうほう方法 きく聞く なく泣く とち土地 もんく文句 たび旅 まま儘').split(' ').map((x) => { const i = x.search(/[一-鿿]/); return [x.slice(0, i), x.slice(i)] as [string, string]; }));
+/** Short verb forms that look like another word: した is nearly always する, not 舌 (tongue). */
+const FORMS: Record<string, string> = {};
+for (const [k, fs] of Object.entries({ 為る: 'した して しない しても しながら します しよう したい', 居る: 'いた いて いない います', 有る: 'あり あった あって', 来る: 'きた きて きました きます こない', 成る: 'なった なって なり', 行く: 'いった いって いきます いきました', 書く: 'かいた かいて', 取る: 'とって とった', 持つ: 'もって もった', 出る: 'でた でて でました でます', 呉れる: 'くれました くれた くれて', 聞く: 'きいて きいた ききました ききます' })) for (const f of fs.split(' ')) FORMS[f] = k;
 /** Dictionary entries for a written word, plain or conjugated. Best first. */
 export function lookup(w: string, max = 8): Hit[] {
-  const hits: Hit[] = [], got = new Set<number>();
+  const hits: Hit[] = [], got = new Set<number>(), form = FORMS[w], isForm = (x: Hit) => !!form && x.e.k.includes(form);
   for (const d of deinflect(w)) {
     for (const i of head.get(d.base) ?? head.get(hira(d.base)) ?? []) {
       if (got.has(i)) continue;
@@ -153,14 +161,14 @@ export function lookup(w: string, max = 8): Hit[] {
       if (d.why.length && !fits(e, d.type)) continue;
       got.add(i); hits.push({ e, base: d.base, why: d.why });
     }
-    if (hits.length >= max) break;
+    if (hits.length >= max && (!form || hits.some(isForm))) break;
   }
   // 行って is far more often 行く than 行う.
   // Written in kana only? Then prefer words normally written in kana (particles like で, not 出).
   const kanaOnly = !/[\u4e00-\u9fff々]/.test(w);
   const kanaWord = (e: Entry) => !e.k.length || e.s.some((x) => x.pos.includes('uk') || x.pos.includes('prt'));
-  const rank = (x: Hit) => x.e.f - (x.base === '行く' || x.base === 'いく' ? 60 : 0) + (kanaOnly && !kanaWord(x.e) ? 150 : 0);
-  return hits.sort((a, b) => a.why.length - b.why.length || rank(a) - rank(b)).slice(0, max);
+  const rank = (x: Hit) => x.e.f - (x.base === '行く' || x.base === 'いく' ? 60 : 0) + (kanaOnly && x.e.k.includes(prefer.get(x.base) ?? '-') ? -200 : 0) + (kanaOnly && !kanaWord(x.e) ? 150 : 0);
+  return hits.sort((a, b) => Number(isForm(b)) - Number(isForm(a)) || a.why.length - b.why.length || rank(a) - rank(b)).slice(0, max);
 }
 
 /** Search box: Japanese, romaji or English. Exact matches first, then words that start with it, then conjugated forms. */
@@ -173,13 +181,16 @@ export function search(q: string, max = 40): Hit[] {
     const hq = hira(ja);
     for (const k of [ja, hq]) for (const i of head.get(k) ?? []) push(i, k);
     for (const h of lookup(ja)) push(h.e.i, h.base, h.why);
-    if (hits.length < max) {
-      const pre: number[] = [];
-      for (const [k, is] of head) if (k.length > ja.length && (k.startsWith(ja) || k.startsWith(hq))) pre.push(...is);
-      [...new Set(pre)].sort((a, b) => a - b).slice(0, max).forEach((i) => push(i, ja));
-    }
   }
-  if (!isJa(q) && hits.length < max) {
+  // Words that only start with what was typed.
+  const longer = () => {
+    if (!ja || hits.length >= max) return;
+    const pre: number[] = [], hq = hira(ja);
+    for (const [k, is] of head) if (k.length > ja.length && (k.startsWith(ja) || k.startsWith(hq))) pre.push(...is);
+    [...new Set(pre)].sort((a, b) => a - b).slice(0, max).forEach((i) => push(i, ja));
+  };
+  if (isJa(q)) longer();
+  else if (hits.length < max) {
     const ql = q.toLowerCase(), rx = new RegExp(`(^|[^a-z])${ql.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-z]|$)`, 'i'), scored: [number, number][] = [];
     for (let i = 0; i < lines.length; i++) {
       const l = lines[i], sp = l.lastIndexOf('\t'), s = l.slice(sp + 1);
@@ -190,7 +201,12 @@ export function search(q: string, max = 40): Hit[] {
       const score = g1.length === 1 && exact(g1[0]) ? 0 : exact(g1[0]) ? 1 : g1.some(exact) ? 2 : first.includes(ql) ? 3 : 4;
       scored.push([score * 1000 + +l.split('\t')[2] + i / 1e6, i]);
     }
-    scored.sort((a, b) => a[0] - b[0]).slice(0, max).forEach(([, i]) => push(i, q));
+    scored.sort((a, b) => a[0] - b[0]);
+    // Many English words also read as romaji (take, home, same), so the words that mean exactly that come before longer Japanese ones.
+    const mean = scored.filter(([s]) => s < 3000);
+    mean.slice(0, max).forEach(([, i]) => push(i, q));
+    longer();
+    scored.slice(mean.length, mean.length + max).forEach(([, i]) => push(i, q));
   }
   return hits;
 }
@@ -203,7 +219,7 @@ export function wordsWith(c: string, max = 8): Entry[] {
 }
 
 /* ---------- splitting text into words ---------- */
-export interface Token { t: string; hit?: Hit }
+export interface Token { t: string; hit?: Hit; name?: boolean }
 const PUNCT = /[\s、。！？「」『』（）・…ー〜～!?.,()"'\-:;0-9０-９a-zA-Zａ-ｚＡ-Ｚ]/;
 /** Longest-match split, the way pop-up dictionaries do it: at each point take the longest stretch that is a word or a conjugated word. */
 export function tokenize(text: string): Token[] {
@@ -265,5 +281,47 @@ export function wordAt(text: string, at: number): Token | null {
   for (const t of tokenize(text.slice(a, b))) { if (at < pos + t.t.length) return t.hit ? t : null; pos += t.t.length; }
   return null;
 }
-
-
+/** People in the story: their names are not dictionary words. */
+const NAMES = new Set('アヤ ミカ ケンジ ユウ ユウタ リン ハルカ フミ ミンジ サトウ エマ リナ リョウ キヨ シゲル オノ ヨウコ リエ ソウタ タカシ モリ フジタ さくら あや みか けんじ さとう'.split(' '));
+/** The word at a place in a course sentence. The course already knows where each word starts and ends (its chunks), so a
+ * word is never made from the end of one and the start of the next (がっこう|の|せんせい is not のせ). A set phrase of whole
+ * chunks still counts (ほう|が|いい). chunks: [kana, romaji, kanji spelling?]; i: which chunk; at: the letter in what is
+ * shown; inKanji: whether the kanji spelling is what is shown. */
+export function wordInChunk(chunks: string[][], i: number, at: number, inKanji = false): Token | null {
+  const shown = (j: number) => (j === i && inKanji ? chunks[j][2] : chunks[j][0]);
+  if (chunks.length > 1) for (let n = Math.min(chunks.length, 6); n > 1; n--) for (let a = Math.max(0, i - n + 1); a <= i && a + n <= chunks.length; a++) {
+    const js = Array.from({ length: n }, (_, k) => a + k), kana = js.map((j) => chunks[j][0]).join('');
+    if ([...kana].length < 4 || [...kana].length > 12 || PUNCT.test(kana)) continue;
+    const kj = js.map((j) => chunks[j][2] ?? chunks[j][0]).join(''), hit = lookup(kj, 1)[0];
+    if (hit && !hit.why.length) return { t: js.map(shown).join(''), hit };
+  }
+  const [ja, , kj] = chunks[i];
+  // A name or a course word with a particle (リョウは, かれは): the word and the particle, never 両派 or 枯葉.
+  const tail = !kj && /^(.+?)(さんは|さんの|さんが|さんに|さんと|さんを|さんも|さん|には|では|から|まで|は|が|を|に|で|と|も|の|へ|や)?[、。]?$/.exec(ja);
+  if (tail && (NAMES.has(tail[1]) || (tail[2] && prefer.has(tail[1])))) {
+    const [, w, p = ''] = tail;
+    if (at < w.length) return NAMES.has(w) ? { t: w, name: true } : { t: w, hit: lookup(w, 1)[0] };
+    return wordAt(p, Math.min(at - w.length, p.length - 1));
+  }
+  if (inKanji) return wordAt(kj, at);
+  if (!kj) return wordAt(ja, at);
+  // The kana is shown, but the kanji spelling says which of the words that sound alike it is (はし: 橋, not 箸), as long as it
+  // is read the way the course reads it (今日は here is きょう + は, not こんにちは).
+  let k = 0, pos = 0;
+  while (k < kj.length && pos < ja.length) {
+    let step: { n: number; kana: string; hit?: Hit } | null = null;
+    for (let n = Math.min(12, kj.length - k); n >= 1 && !step; n--) {
+      const s = kj.slice(k, k + n);
+      if (PUNCT.test(s) && n > 1) continue;
+      for (const hit of lookup(s)) for (const r of hit.e.r) {
+        if (step) break;
+        const kana = ruby(s, { ...hit, e: { ...hit.e, r: [r] } }).map(([x, y]) => y || x).join('');
+        if (hira(ja).startsWith(hira(kana), pos)) step = { n, kana, hit };
+      }
+    }
+    if (!step) { if (kj[k] !== ja[pos]) return wordAt(ja, at); step = { n: 1, kana: kj[k] }; }
+    if (at < pos + step.kana.length) return step.hit ? { t: ja.slice(pos, pos + step.kana.length), hit: step.hit } : null;
+    k += step.n; pos += step.kana.length;
+  }
+  return null;
+}

@@ -1854,7 +1854,7 @@ GRAMMAR.push(
     examples: ['s_fuiki_tomokaku', 's_dezain_tomokaku', 's_kekka_tomokaku', 's_hoka_tomokaku'] },
   { id: 'wotowazu', title: 'Regardless of · …をとわず', pattern: '[noun] を とわず',
     note: 'を とわず means it does not matter which: ねんれいを とわず、だれでも さんかできます, “anyone can join, whatever their age”.',
-    more: 'It often takes pairs: だんじょ, men and women; ひるよる, day and night.',
+    more: 'It often takes pairs: だんじょ, men and women; ちゅうや, day and night.',
     examples: ['s_nenrei_towazu', 's_kisetsu_towazu', 's_danjo_towazu', 's_hiruyoru_towazu'] },
   { id: 'nihokanaranai', title: 'Nothing but, none other than · …にほかならない', pattern: '[noun / reason から] に ほかならない',
     note: 'に ほかならない says this, and only this, is the answer: せいこうは どりょくの けっかに ほかなりません, “success is nothing but the result of effort”.',

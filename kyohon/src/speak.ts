@@ -5,7 +5,7 @@ import { show, runSession, Card } from './engine';
 import { S, knows, slip } from './store';
 import { L, GRAMMAR, STEP_ITEMS, where } from './data/content';
 import { hira, KANJI } from './data/kana';
-import { tokenize, ruby, wordsWith, word, reading, gloss, Entry } from './dict';
+import { load, tokenize, ruby, wordsWith, word, reading, gloss, Entry } from './dict';
 import { playClip, stopAudio, clipBytes } from './audio';
 import { canListen, listenJa } from './speech';
 import { pick, shuffle } from './cards';
@@ -38,7 +38,7 @@ function pitchTrack(buf: AudioBuffer): number[] {
   const med = [...t.filter((v) => !isNaN(v))].sort((p, q) => p - q), m = med[Math.floor(med.length / 2)] ?? 0;
   return t.map((v) => v - m);
 }
-const decode = async (data: ArrayBuffer) => new AudioContext().decodeAudioData(data);
+const decode = async (data: ArrayBuffer) => new OfflineAudioContext(1, 1, 44100).decodeAudioData(data);
 /** Lines short enough to mirror: words and phrases the learner has met. */
 function mirrorLines(): string[] {
   const ids = GRAMMAR.filter((g) => S.items[`g:${g.id}`]).flatMap((g) => g.examples).filter((id) => L[id] && L[id].ja.length <= 14);
@@ -137,7 +137,7 @@ export function runSit(s: Sit) {
       mic.onclick = async () => {
         mic.classList.add('on'); status.textContent = 'Listening…';
         try {
-          const heard = await listenJa(t.o.map((o) => o[0])); mic.classList.remove('on');
+          const [heard] = await Promise.all([listenJa(t.o.map((o) => o[0])), load()]); mic.classList.remove('on');
           if (!heard.length) { status.textContent = 'Nothing heard. Try again, or tap an answer.'; return; }
           const scores = t.o.map((o) => Math.max(...heard.map((x) => sim(kanaOf(x), kanaOf(o[0])))));
           const best = scores.indexOf(Math.max(...scores));

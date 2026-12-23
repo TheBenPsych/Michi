@@ -18,16 +18,19 @@ interface Entry { at: number; id: string; w?: string; ws?: string[]; q?: string;
 export const REUSE = R as Entry[];
 const BY = new Map<number, Entry[]>();
 for (const e of R as Entry[]) { const a = BY.get(e.at) ?? []; a.push(e); BY.set(e.at, a); }
-const SENTS = (R as Entry[]).filter((e) => e.w).map((e) => e.id);
+export const SENTS = (R as Entry[]).filter((e) => e.w);
 const voice = (id: string) => (L[id].voices[0] === 'm' ? 'm' : 'f');
 const words = (ws: string[]) => ws.filter((w) => L[w]).map((w) => `${L[w].ja} (${L[w].en})`).join(', ');
+/** Two wrong answers from sentences the course shows at about the same point, so no choice stands out as too hard or too easy. */
+export const nearby = (list: { id: string; at: number }[], e: { id: string; at: number }): string[] =>
+  pick(list.filter((x) => x.id !== e.id && L[x.id].en !== L[e.id].en).sort((a, b) => Math.abs(a.at - e.at) - Math.abs(b.at - e.at)).slice(0, 24), 2).map((x) => x.id);
 
 const sentence = (e: Entry): Card => {
-  const others = pick(SENTS.filter((x) => x !== e.id && L[x].en !== L[e.id].en), 2);
+  const others = nearby(SENTS, e), w = L[e.w!];
   return choose({ item: `w:${e.w}`, tag: 'listen', cols: 1, prompt: 'Listen and read. What does it mean?',
-    note: { title: 'Seen again', text: words([e.w!]) },
+    note: { title: 'Seen again', text: `You have met ${w.ja} before. Do you remember it?` },
     audio: () => sayLine(e.id, voice(e.id)), pre: () => rl(e.id),
-    opts: [{ label: L[e.id].en, ok: true }, ...others.map((x) => ({ label: L[x].en }))], ok: `Correct. ${L[e.id].en}`, no: `It means: ${L[e.id].en}` });
+    opts: [{ label: L[e.id].en, ok: true }, ...others.map((x) => ({ label: L[x].en }))], ok: `Correct. ${w.ja}: ${w.en}.`, no: `It means: ${L[e.id].en} ${w.ja}: ${w.en}.` });
 };
 /** Vertical reading (tategaki), taught at ch150: the passage in columns, top to bottom and right to left, in a book font.
  * Same text as rl() (kanji once known). Tap to switch to the usual left-to-right view and back. */
@@ -57,12 +60,12 @@ export const KANJI_AGAIN = (KA as KEntry[]).map((e) => ({ ...e, at: Math.min((ta
 const KBY = new Map<number, (KEntry & { at: number })[]>();
 for (const e of KANJI_AGAIN) { const a = KBY.get(e.at) ?? []; a.push(e); KBY.set(e.at, a); }
 const meanOf = new Map(KANJI.map((k) => [k.k, k.mean]));
-const kanjiCard = (e: KEntry): Card => {
-  const others = pick(KANJI_AGAIN.filter((x) => x.id !== e.id && L[x.id].en !== L[e.id].en), 2).map((x) => x.id);
+const kanjiCard = (e: KEntry & { at: number }): Card => {
+  const others = nearby(KANJI_AGAIN, e), mean = meanOf.get(e.k) ?? '';
   return choose({ item: `k:${e.k}`, tag: 'read', cols: 1, prompt: 'Read it. What does it mean?',
-    note: { title: 'Kanji seen again', text: `${e.k}: ${meanOf.get(e.k) ?? ''}` }, pre: () => rl(e.id),
+    note: { title: 'Kanji seen again', text: `You have learned ${e.k}. Do you remember it?` }, pre: () => rl(e.id),
     opts: [{ label: L[e.id].en, ok: true }, ...others.map((x) => ({ label: L[x].en }))],
-    ok: `Correct. ${L[e.id].en}`, no: `It means: ${L[e.id].en} (${L[e.id].ja})` });
+    ok: `Correct. ${e.k}: ${mean}.`, no: `It means: ${L[e.id].en} (${L[e.id].ja}) ${e.k}: ${mean}.` });
 };
 
 /** Grammar seen again (src/data/grammaragain.json, scripts/grammaragain.py): N3-N1 grammar, adverbs and sound words that
@@ -71,15 +74,15 @@ interface GEntry { id: string; g: string }
 const gStep = new Map<string, number>();
 STEPS.forEach((s, i) => s.items.forEach((x) => { if (x.startsWith('g:') && !gStep.has(x)) gStep.set(x, i); }));
 export const GRAMMAR_AGAIN = (GA as GEntry[]).filter((e) => gStep.has(`g:${e.g}`)).map((e) => ({ ...e, at: Math.min(gStep.get(`g:${e.g}`)! + 40, STEPS.length - 1) }));
-const GBY = new Map<number, GEntry[]>();
+const GBY = new Map<number, (GEntry & { at: number })[]>();
 for (const e of GRAMMAR_AGAIN) { const a = GBY.get(e.at) ?? []; a.push(e); GBY.set(e.at, a); }
 const gTitle = new Map(GRAMMAR.map((g) => [g.id, g.title]));
-const grammarCard = (e: GEntry): Card => {
-  const others = pick(GRAMMAR_AGAIN.filter((x) => x.id !== e.id && L[x.id].en !== L[e.id].en), 2).map((x) => x.id);
+const grammarCard = (e: GEntry & { at: number }): Card => {
+  const others = nearby(GRAMMAR_AGAIN, e), title = gTitle.get(e.g) ?? '', mean = title.split(' · ')[0];
   return choose({ item: `g:${e.g}`, tag: 'listen', cols: 1, prompt: 'Listen and read. What does it mean?',
-    note: { title: 'Grammar seen again', text: gTitle.get(e.g) ?? '' },
+    note: { title: 'Grammar seen again', text: title.split(' · ').slice(1).join(' · ') || title },
     audio: () => sayLine(e.id, voice(e.id)), pre: () => rl(e.id),
-    opts: [{ label: L[e.id].en, ok: true }, ...others.map((x) => ({ label: L[x].en }))], ok: `Correct. ${L[e.id].en}`, no: `It means: ${L[e.id].en}` });
+    opts: [{ label: L[e.id].en, ok: true }, ...others.map((x) => ({ label: L[x].en }))], ok: `Correct. ${mean}.`, no: `It means: ${L[e.id].en} (${mean})` });
 };
 
 /** The seen-again cards for step n (0-based), shown at the start of the step. */
