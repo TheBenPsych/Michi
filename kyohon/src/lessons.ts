@@ -41,8 +41,10 @@ export function wordSet(ids: string[], old: string[] = []): Card[] {
 }
 
 const GREET = ['ohayo', 'konnichiwa', 'konbanwa'], ALLP = [...GREET, 'arigato', 'sumimasen'];
+/** A graded gap that became the whole sentence by ear (typing.ts). */
+const byEar = (c: Card) => c.typed === 'dictate' && L[c.line!].chunks.length > 1;
 /** A late sound word (store LIGHT) is practised, not tested: its graded cards become practice (its gap-fill stays, but grade() keeps it out of review). */
-const lightly = (c: Card): Card => (c.item && LIGHT.has(c.item) && !c.fill ? { ...c, item: undefined, learn: c.item, practice: true } : c);
+const lightly = (c: Card): Card => (c.item && LIGHT.has(c.item) && !c.fill && !byEar(c) ? { ...c, item: undefined, learn: c.item, practice: true } : c);
 /** A step's cards. The last step of a chapter ends with the chapter's spoken conversation, when it has one. */
 export function stepCards(n: number, base: string[] = S.kana): Card[] {
   const cards = [...reuseCards(n), ...vocabCards(n), ...withGaps(basicsCards(n), gapTier(where(n).ch)), ...withDrills(withGaps(stepCards0(n, base), gapTier(where(n).ch)), n)], w = where(n), mine = fromMemory(cards, n, gapTier(w.ch)).map(lightly);
