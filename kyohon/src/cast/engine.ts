@@ -30,8 +30,16 @@ const trunk = (tw: number, bw: number, h: number, r = 0.7, o = 0) => { const s =
 const INK = '#33211F';
 const REST: Pose = { y: 0, cr: 0, sx: 0, sq: 1, lean: 0, hr: 0, hx: 0, hy: 0, lx: 0, ly: 0, lid: 0, low: 0, br: 0, ba: 0, bs: 0, joy: 0, mo: 0, mw: 0, mr: 0, ms: 0.7, mk: 0, Lx: 0.2, Ly: 0.92, Rx: 0.2, Ry: 0.92, foot: 0, puff: 0, ear: 0, tail: 0 };
 // Springs: [stiffness, damping]. Quick for eyes and mouth, softer for the body, so parts arrive at different times.
-const SPR: Record<string, 0 | [number, number]> = { y: 0, sq: [420, 17], cr: [300, 22], lean: [130, 13], hr: [150, 12], hx: [150, 14], hy: [190, 14], sx: [120, 15], lx: [500, 40], ly: [500, 40], lid: [900, 55], low: [500, 40], br: [320, 20], ba: [300, 22], bs: [300, 22], mo: [1100, 58], mw: [700, 46], mr: [700, 46], ms: [300, 26], mk: [200, 22], Lx: [150, 14], Ly: [150, 14], Rx: [150, 14], Ry: [150, 14], foot: [140, 14], puff: [160, 12], ear: [120, 8], tail: [70, 7] };
-const VIS: Record<string, Pose> = { a: { mo: 1, mw: 0.1, mr: 0 }, i: { mo: 0.3, mw: 0.75, mr: 0 }, u: { mo: 0.3, mw: -0.65, mr: 1 }, e: { mo: 0.58, mw: 0.45, mr: 0 }, o: { mo: 0.75, mw: -0.42, mr: 1 }, n: { mo: 0, mw: 0, mr: 0 } };
+const SPR: Record<string, 0 | [number, number]> = { y: 0, sq: [420, 17], cr: [300, 22], lean: [130, 13], hr: [150, 12], hx: [150, 14], hy: [190, 14], sx: [120, 15], lx: [500, 40], ly: [500, 40], lid: [900, 55], low: [500, 40], br: [320, 20], ba: [300, 22], bs: [300, 22], mo: [520, 44], mw: [380, 38], mr: [380, 38], ms: [300, 26], mk: [200, 22], foot: [140, 14], puff: [160, 12], ear: [120, 8], tail: [70, 7] };
+// Mouth shapes for speech. Kept small and close to each other, so the mouth glides from one to the next instead of flapping.
+const VIS: Record<string, Pose> = { a: { mo: 0.72, mw: 0, mr: 0 }, i: { mo: 0.26, mw: 0.3, mr: 0 }, u: { mo: 0.24, mw: -0.4, mr: 0.8 }, e: { mo: 0.44, mw: 0.16, mr: 0 }, o: { mo: 0.5, mw: -0.32, mr: 0.8 }, n: { mo: 0, mw: -0.05, mr: 0 } };
+/** Arms swing round the shoulder: a is the angle (0 hangs down, 90 points outwards, minus is across the body), r the reach. */
+type Arm = { a: number; r: number; va: number; vr: number };
+const polar = (x: number, y: number) => ({ a: (Math.atan2(x, y) * 180) / Math.PI, r: Math.hypot(x, y) });
+const smooth = (v: number, a: number, b: number) => { const u = clamp((v - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); };
+/** Which way the elbow points: out for a hanging arm or a hand on the chest, down for a hand held out, out again overhead.
+ *  In between the arm is seen end-on and looks straight, so the elbow never jumps from one side to the other. */
+const elbow = (deg: number) => { const a = ((((deg + 180) % 360) + 360) % 360) - 180; return a < -90 ? 1 - 2 * smooth(a, -168, -128) : -1 + 2 * smooth(a, 14, 58); };
 
 // The hands, drawn hanging down from the wrist at 0,0
 const HAND: Record<string, (s: string) => string> = {
@@ -53,11 +61,15 @@ export class Toon {
   private swing = 0; private sv = 0; private vy = 0; private bob = 0; private wasJoy: boolean | undefined;
   private vis: { list: Mouths; clock?: () => number; t: number } | null = null;
   private hs: Record<string, string> = { L: '', R: '' };
+  private arms: Record<'L' | 'R', Arm>; private depth: number;
   private q: Record<string, SVGElement> = {};
   private sws: { e: SVGElement; x: number; y: number; k: number; part: string }[];
   constructor(readonly d: Person, base: Pose = {}) {
     this.id = 'cast' + ++Toon.n; this.rest = { L: d.handL || 'm', R: d.handR || 'm' };
     this.base = { ...REST, ...d.rest, ...base }; this.p = { ...this.base }; for (const k in SPR) this.v[k] = 0;
+    this.arms = { L: { ...polar(this.p.Lx, this.p.Ly), va: 0, vr: 0 }, R: { ...polar(this.p.Rx, this.p.Ry), va: 0, vr: 0 } };
+    // An open mouth stops short of the chin
+    const m = d.mouth || {}; this.depth = Math.min(m.h || 25, Math.max(12, (d.hh - (m.y || 20) - 3) / 0.75));
     this.t = Math.random() * 9; this.blinkAt = 1 + Math.random() * 3; this.lookAt = 1 + Math.random() * 2;
     const el = this.el = document.createElementNS('http://www.w3.org/2000/svg', 'g'); el.innerHTML = this.build();
     el.querySelectorAll<SVGElement>('[data-k]').forEach((e) => { this.q[e.dataset.k!] = e; });
@@ -94,10 +106,14 @@ export class Toon {
     T.lx += this.look[0]; T.ly += this.look[1]; T.hr += this.look[0] * 2; this.hands = { ...this.rest };
     let bl = 0; if (t > this.blinkAt) { const u = (t - this.blinkAt) / 0.17; if (u >= 1) this.blinkAt = t + (Math.random() < 0.18 ? 0.12 : 1.8 + Math.random() * 3.4); else bl = 1; }
     if (this.move) { const m = this.move; m.t += dt; if (m.t >= m.len) { this.move = null; } else m.f(m.t * tempo, T, this, m); }
-    if (this.vis) { const s = this.vis; s.t = s.clock ? s.clock() : s.t + dt; let cur = 'n'; for (const [at, v] of s.list) { if (at <= s.t) cur = v; else break; } const V = VIS[cur]; const g = d.gab || 1; T.mo = V.mo * g; T.mw = V.mw; T.mr = V.mr; if (cur !== 'n') T.hy -= 1.6; if (s.t > s.list[s.list.length - 1][0] + 0.25) this.vis = null; }
+    if (this.vis) { const s = this.vis; s.t = s.clock ? s.clock() : s.t + dt; let cur = 'n'; for (const [at, v] of s.list) { if (at <= s.t) cur = v; else break; } const V = VIS[cur]; const g = d.gab || 1; T.mo = V.mo * g; T.mw = V.mw; T.mr = V.mr; T.ms = Math.min(T.ms, 0.6); if (s.t > s.list[s.list.length - 1][0] + 0.25) this.vis = null; }
     if (bl) T.lid = 1;
     const p = this.p, v = this.v, soft = d.soft || 1, steps = 2, h = dt / steps, hr0 = p.hr, y0 = p.y;
     for (let s = 0; s < steps; s++) for (const k in SPR) { const sp = SPR[k]; if (!sp) continue; const fast = k === 'lid' || k[0] === 'm' || k === 'lx' || k === 'ly' ? 1 : soft; v[k] += ((T[k] - p[k]) * sp[0] * fast - v[k] * sp[1] * Math.sqrt(fast)) * h; p[k] += v[k] * h; }
+    for (const K of ['L', 'R'] as const) {
+      const m = this.arms[K], g = polar(T[K + 'x'], T[K + 'y']); let da = g.a - m.a; while (da > 210) da -= 360; while (da < -210) da += 360; const ta = m.a + da, tr = g.r * (1 - 0.3 * Math.min(1, Math.abs(da) / 90)); // the arm folds a little on a long swing
+      for (let s = 0; s < steps; s++) { m.va = clamp(m.va + ((ta - m.a) * 130 * soft - m.va * 17 * Math.sqrt(soft)) * h, -560, 560); m.a += m.va * h; m.vr += ((tr - m.r) * 130 * soft - m.vr * 19 * Math.sqrt(soft)) * h; m.r += m.vr * h; }
+    }
     p.y = T.y; p.joy = T.joy;
     // Hair, ears and tails lag behind the head
     const push = dt ? ((p.hr - hr0) / dt) * -0.9 - v.lean * 0.5 - v.sx * 0.6 : 0; this.sv += ((push - this.swing) * 90 - this.sv * 9) * dt; this.swing += this.sv * dt; this.vy = dt ? (p.y - y0) / dt : 0; this.bob = lerp(this.bob, clamp(this.vy * 0.06, -16, 16), 0.25);
@@ -133,21 +149,25 @@ export class Toon {
     }
     this.wasJoy = joy;
     if (!d.beak) {
-      const m = d.mouth || {}, W = m.w || 11, w = W * (1 + 0.38 * p.mw) * (1 - 0.1 * p.mo), o = clamp(p.mo, 0, 1.2), r = clamp(p.mr, 0, 1), depth = m.h || 25, yc = -p.ms * 3.4 * (1 - r), c = p.ms * 7.5 * (1 - r), tY = yc + c * (1 - o * 0.55) - o * (3 + r * 9), bY = yc + c + o * depth * (1 - r * 0.35), k = 0.72 + r * 0.28;
-      const path = `M${n1(-w)} ${n1(yc)}C${n1(-w * k)} ${n1(tY)} ${n1(w * k)} ${n1(tY)} ${n1(w)} ${n1(yc)}C${n1(w * k)} ${n1(bY)} ${n1(-w * k)} ${n1(bY)} ${n1(-w)} ${n1(yc)}Z`;
+      const m = d.mouth || {}, W = m.w || 11, w = W * (1 + 0.38 * p.mw) * (1 - 0.1 * p.mo), o = clamp(p.mo, 0, 1.2), r = clamp(p.mr, 0, 1), depth = this.depth, yc = -p.ms * 3.4 * (1 - r), c = p.ms * 7.5 * (1 - r), tY = yc + c * (1 - o * 0.55) - o * (3 + r * 9), bY = yc + c + o * depth * (1 - r * 0.35), k = 0.72 + r * 0.28, kb = 0.94;
+      const path = `M${n1(-w)} ${n1(yc)}C${n1(-w * k)} ${n1(tY)} ${n1(w * k)} ${n1(tY)} ${n1(w)} ${n1(yc)}C${n1(w * lerp(k, kb, o))} ${n1(bY)} ${n1(-w * lerp(k, kb, o))} ${n1(bY)} ${n1(-w)} ${n1(yc)}Z`;
       set('m', 'd', path); set('mc', 'd', path); set('mg', 'transform', `translate(${m.x || 0} ${m.y || 20}) rotate(${n1(p.mk * 9)})`);
-      const top = yc * 0.25 + tY * 0.75, bot = yc * 0.25 + bY * 0.75, gap = bot - top;
-      set('te', 'd', gap > 6 ? `M${-W * 2} ${n1(Math.min(top, yc) - 6)}H${W * 2}V${n1(top + Math.min(5, gap * 0.34))}Q0 ${n1(top + Math.min(5, gap * 0.34) + 1.5)} ${-W * 2} ${n1(top + Math.min(5, gap * 0.34))}Z` : '');
-      set('to', 'cy', n1(bot + 2.5)); set('to', 'cx', 0);
+      const top = yc * 0.25 + tY * 0.75, bot = yc * 0.25 + bY * 0.75, gap = bot - top, th = Math.min(4, gap * 0.3) * (1 - r);
+      // Teeth follow the curve of the upper lip, and only show in a mouth that is well open
+      set('te', 'd', gap > 7 && th > 1 ? `M${-W * 2} ${n1(Math.min(top, yc) - 6)}H${W * 2}V${n1(yc + th * 0.4)}Q0 ${n1(2 * (top + th) - yc)} ${-W * 2} ${n1(yc + th * 0.4)}Z` : '');
+      set('to', 'cy', gap > 6 ? n1(bot + 2.5) : 99); set('to', 'cx', 0);
     } else { q.beakL && q.beakL.setAttribute('transform', `rotate(${n1(p.mo * 24)} ${d.beak[0]} ${d.beak[1]})`); }
     if (q.puff) q.puff.setAttribute('transform', `translate(${d.puffAt[0]} ${d.puffAt[1]}) scale(${(0.55 + p.puff * 0.75).toFixed(3)})`);
     for (const s of this.sws) { const own = s.part === 'tail' ? p.tail * 14 : s.part === 'earL' ? -p.ear * 26 : s.part === 'earR' ? p.ear * 26 : 0; s.e.setAttribute('transform', `translate(0 ${n1((this.bob) * Math.abs(s.k) * 0.5)}) rotate(${n1(clamp(this.swing * 0.2 * s.k, -34, 34) + own)} ${s.x} ${s.y})`); }
     const A = d.arm || 60, aw = d.aw || 14, sl = d.sl === undefined ? 0.84 : d.sl, col = d.sleeve || dk(d.top, 0.1);
     for (const s of [-1, 1]) {
-      const K = s < 0 ? 'L' : 'R', Sx = s * (d.tw - (d.shIn || 5)), Sy = -d.bh + (d.shY || 15); let tx = s * p[K + 'x'] * A, ty = p[K + 'y'] * A, len = Math.hypot(tx, ty) || 1; if (len > A) { tx *= A / len; ty *= A / len; len = A; }
-      const Hx = Sx + tx, Hy = Sy + ty, L = A * 0.52, b = Math.sqrt(Math.max(0, L * L - (len * len) / 4)), nx = -ty / len, ny2 = tx / len; let sg = 1; if ((nx * s * 0.8 + ny2) < 0) sg = -1; if (d.elbowUp) sg = nx * s < 0 ? -1 : 1;
-      const cx = Sx + tx / 2 + nx * sg * b * 1.5, cy = Sy + ty / 2 + ny2 * sg * b * 1.5, a = (Math.atan2(Hy - cy, Hx - cx) * 180) / Math.PI - 90, at = (u: number) => [lerp(lerp(Sx, cx, u), lerp(cx, Hx, u), u), lerp(lerp(Sy, cy, u), lerp(cy, Hy, u), u)];
-      const seg = (u: number) => { const e2 = at(u); return `M${n1(Sx)} ${n1(Sy)}Q${n1(lerp(Sx, cx, u))} ${n1(lerp(Sy, cy, u))} ${n1(e2[0])} ${n1(e2[1])}`; };
+      const K = s < 0 ? 'L' : 'R', Sx = s * (d.tw - (d.shIn || 5)), Sy = -d.bh + (d.shY || 15), m = this.arms[K], th = (m.a * Math.PI) / 180, len = clamp(m.r, 0.12, 1) * A, ux = s * Math.sin(th), uy = Math.cos(th);
+      // Two bones of the same length: the elbow sits to one side of the line from shoulder to hand
+      const tx = ux * len, ty = uy * len, Hx = Sx + tx, Hy = Sy + ty, L = A * 0.52, b = Math.sqrt(Math.max(0, L * L - (len * len) / 4)) * elbow(m.a) * s, cx = Sx + tx / 2 - uy * b, cy = Sy + ty / 2 + ux * b;
+      const a = (Math.atan2(Hy - cy, Hx - cx) * 180) / Math.PI - 90, bend = 0.5, ax = lerp(cx, Sx, bend), ay = lerp(cy, Sy, bend), ex = lerp(cx, Hx, bend), ey = lerp(cy, Hy, bend), a0 = (1 - bend) / 2, a1 = 1 - a0;
+      // Straight upper arm, round elbow, straight forearm; u is how far along the arm (0 shoulder, 1 wrist)
+      const at = (u: number) => { if (u <= a0) return [lerp(Sx, ax, u / a0), lerp(Sy, ay, u / a0)]; if (u >= a1) return [lerp(ex, Hx, (u - a1) / a0), lerp(ey, Hy, (u - a1) / a0)]; const w = (u - a0) / (a1 - a0); return [lerp(lerp(ax, cx, w), lerp(cx, ex, w), w), lerp(lerp(ay, cy, w), lerp(cy, ey, w), w)]; };
+      const seg = (u: number) => { const e2 = at(u), w = clamp((u - a0) / (a1 - a0), 0, 1), q2 = w < 1 ? at(u) : [ex, ey]; return u <= a0 ? `M${n1(Sx)} ${n1(Sy)}L${n1(e2[0])} ${n1(e2[1])}` : `M${n1(Sx)} ${n1(Sy)}L${n1(ax)} ${n1(ay)}Q${n1(lerp(ax, cx, w))} ${n1(lerp(ay, cy, w))} ${n1(q2[0])} ${n1(q2[1])}${u > a1 ? `L${n1(e2[0])} ${n1(e2[1])}` : ''}`; };
       set('as' + s, 'd', seg(1)); set('as' + s, 'stroke', d.armC || d.skin); set('as' + s, 'stroke-width', aw * 0.74);
       set('ac' + s, 'd', sl ? seg(sl) : ''); set('ac' + s, 'stroke', col); set('ac' + s, 'stroke-width', aw);
       if (d.kim) { const a1 = at(0.3), a2 = at(0.86), dr = 24; set('ak' + s, 'd', `M${n1(a1[0])} ${n1(a1[1])}L${n1(a2[0])} ${n1(a2[1])}Q${n1(a2[0] + this.swing * -0.06)} ${n1(a2[1] + dr)} ${n1(a2[0] - s * 4 + this.swing * -0.1)} ${n1(a2[1] + dr)}L${n1(a1[0] + s * 3)} ${n1(a1[1] + dr * 0.8)}Z`); set('ak' + s, 'fill', dk(d.top, 0.2)); set('ak' + s, 'stroke', dk(d.top, 0.2)); set('ak' + s, 'stroke-width', 6); set('ak' + s, 'stroke-linejoin', 'round'); }
@@ -170,5 +190,11 @@ export const MOVES: Record<string, Move> = {
   yes: mv((t, T, c) => { hop(t, T, 0.2, 0.42, 34); hop(t, T, 0.86, 0.3, 14); if (t > 0.12 && t < 1.65) { c.hands.L = c.hands.R = 'o'; T.Lx = T.Rx = 0.62; T.Ly = T.Ry = -0.85 + Math.sin(t * 12) * 0.06; T.joy = 1; T.ms = 1.1; T.mo = 0.8; T.br = 1; T.hr = Math.sin(t * 6) * 6; T.tail += Math.sin(t * 14) * 1.2; T.ear = -0.4; } }, 1.95),
   no: mv((t, T, c) => { if (t < 1.15) { T.hr = -11; T.lean = 3; T.hx = -3; T.ba = -0.8; T.br = 0.7; T.ms = 0.12; T.mw = -0.3; T.mk = 0.9; T.lx = 0.3; T.ly = 0.1; c.hands.L = c.hands.R = 'o'; T.Lx = T.Rx = 0.72; T.Ly = T.Ry = 0.12; T.sq = 0.97; T.ear = 0.9; } else if (t < 2.3) { T.ms = 0.9; T.br = 0.6; T.hy += Math.sin((t - 1.15) * 11) * 4; T.Rx = 0.35; T.Ry = 0.05; c.hands.R = 't'; T.lx = T.ly = 0; T.low = 0.25; } }, 2.5),
   think: mv((t, T, c) => { if (t < 2.5) { [T.Rx, T.Ry] = chin(c); c.hands.R = 'm'; T.hr = 7; T.lx = -0.9; T.ly = -0.9; T.bs = 0.9; T.br = 0.1; T.ms = 0.1; T.mk = -0.8; T.mw = -0.25; T.lean = 2; T.tail += Math.sin(t * 3); T.Lx = 0.02; T.Ly = 0.62; if (t > 1.2) { T.lx = 0.8; T.hr = -5; } } else if (t < 3.3) { T.br = 1.3; T.ms = 1; T.mo = 0.5; c.hands.R = 'p'; T.Rx = 0.5; T.Ry = -0.8; T.sq = 1.05; T.lx = T.ly = 0; T.ear = -0.5; } }, 3.5),
-  talk: mv((t, T, c, m) => { const g = Math.floor(t / 1.1) % 2, on = t < m.len * (c.d.tempo || 1) - 0.25; if (on) { T.hr += Math.sin(t * 5.2) * 3.4; T.br = 0.35 + Math.sin(t * 3.7) * 0.35; T.lx *= 0.3; T.ly *= 0.3; if (g) { T.Rx = 0.5; T.Ry = 0.12 + Math.sin(t * 7) * 0.08; c.hands.R = 'o'; } else { T.Lx = c.d.propL ? T.Lx : 0.4; T.Ly = c.d.propL ? T.Ly : 0.3; } T.lean = Math.sin(t * 2.6) * 1.6; T.tail += Math.sin(t * 5) * 0.5; } }, 3),
+  // Talking is mostly the face. One hand lifts for a while, then the other; a hand that is carrying something stays put.
+  talk: mv((t, T, c, m) => {
+    const end = m.len * (c.d.tempo || 1), u = t % 2.8, out = 1 - ease(t, end - 0.55, end - 0.15), up = ease(u, 0.1, 0.55) * (1 - ease(u, 1.9, 2.4)) * out;
+    const free = (['R', 'L'] as const).filter((K) => !c.d['prop' + K]), K = free[Math.floor(t / 2.8) % (free.length || 1)];
+    T.hr += Math.sin(t * 2.6) * 2 * out; T.br += 0.25 * out; T.lx *= 0.3; T.ly *= 0.3; T.lean += Math.sin(t * 1.7) * out; T.tail += Math.sin(t * 5) * 0.4;
+    if (K) { T[K + 'x'] = lerp(T[K + 'x'], 0.4, up); T[K + 'y'] = lerp(T[K + 'y'], 0.22 + Math.sin(t * 5) * 0.03, up); if (up > 0.5) c.hands[K] = 'o'; }
+  }, 3),
 };
