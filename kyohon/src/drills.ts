@@ -13,6 +13,7 @@ import { canListen, listenJa, heardWord } from './speech';
 import { answerBar, covered, liveKana, mark } from './answer';
 import { load } from './dict';
 import { knows } from './store';
+import { look } from './look/on';
 import { swapCard } from './typing';
 import { CONVO, SLOT, fit, lineId, kanaOf as spoken } from './convo';
 import { VERBS, conj } from './conj';
@@ -252,10 +253,11 @@ export const listenAnswer = (lines: [string, 'f' | 'm', string][], pool: string[
   const play = tier === 1 ? lines.slice(j - 1, j + 1) : lines;
   const say = (slow = false) => (async () => { for (const [, v, x] of play) await sayLine(x, v, slow); })();
   const ask = tier === 1 ? `What did ${who} say?` : tier === 2 ? `After “${L[lines[j - 1][2]].en}”, what did ${who} say?` : j === lines.length - 1 ? `What did ${who} say at the end?` : `What did ${who} say after the line before?`;
-  const c = choose({ tag: 'listen', prompt: `Practice. Listen without reading. ${ask}`, cols: 1, audio: () => { say(); },
+  const c = choose({ tag: 'listen', prompt: `Practice. Listen without reading. ${ask}`, cols: 1, look: ['listenq', id], talk: { lines: play, ask }, audio: () => { say(); },
     pre: tier === 1 ? () => h('div', { class: 'row c' }, h('button', { class: 'play', 'aria-label': 'Play slowly', onclick: () => say(true) }, '½')) : undefined,
     opts: [{ label: L[id].en, ok: true }, ...extra.map((e) => ({ label: e }))], ok: `Correct. ${who} said ${L[id].ja}: ${L[id].en}`, no: `${who} said ${L[id].ja}: ${L[id].en}` });
   return { ...c, practice: true, drill: 'listenq', build(run, body) {
+    if (look.on) return c.build.call(this, run, body);
     body.append(h('p', { class: 'ey' }, 'Listen and answer'));
     c.build.call(this, run, body);
     const transcript = h('details', { class: 'note' }, h('summary', null, 'Show what was said'), ...play.map(([w, , x]) => h('div', { class: 'gline' }, h('small', { class: 'who' }, w), rl(x), h('div', { class: 'hint' }, L[x].en))));
