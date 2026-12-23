@@ -155,13 +155,17 @@ export interface BarSpec {
   onInput?(filled: boolean): void;
   /** False while the answer has letters not taught yet: then English letters stay English letters. */
   live?: boolean;
+  /** Keyboard only, whatever the settings: the task is to write. */
+  keys?: boolean;
+  /** Several answers in a row: the keyboard stays open. */
+  again?: boolean;
   /** Called once it is known whether the microphone can be used here. */
   onMic?(can: boolean): void;
 }
 const TALK_OFF = 'Can’t talk now? Keyboard only', TALK_ON = 'Turn the microphone back on';
 export function answerBar(o: BarSpec): AnswerBar {
   const live = o.live !== false;
-  const input = h('input', { class: 'in jp', type: 'text', lang: live ? 'ja' : 'en', autocomplete: 'off', autocorrect: 'off', autocapitalize: 'none', spellcheck: 'false', enterkeyhint: 'done',
+  const input = h('input', { class: 'in jp', type: 'text', lang: live ? 'ja' : 'en', autocomplete: 'off', autocorrect: 'off', autocapitalize: 'none', spellcheck: 'false', enterkeyhint: o.again ? 'send' : 'done',
     placeholder: live ? 'Type it: ka becomes か' : 'Type it in English letters', 'aria-label': 'Your answer in Japanese' }) as HTMLInputElement;
   const sug = h('div', { class: 'sug' }), status = h('p', { class: 'hint c', 'aria-live': 'polite' }), quiet = h('button', { class: 'link c quiet', hidden: true });
   const mic = h('button', { class: 'mic', 'aria-label': 'Tap and speak', hidden: true }, ic('mic', ''));
@@ -171,7 +175,7 @@ export function answerBar(o: BarSpec): AnswerBar {
     sug.replaceChildren(...(live ? suggest(input.value) : []).map((s) => h('button', { class: 'chip', lang: 'ja', onclick: () => { input.value = [...input.value].slice(0, s.from).join('') + s.word; draw(); input.focus(); } }, s.word)));
     o.onInput?.(!!input.value.trim());
   };
-  const usable = () => can && S.settings.speech, mode = () => { mic.hidden = !usable() || !!S.settings.quiet; quiet.hidden = !usable(); quiet.textContent = S.settings.quiet ? TALK_ON : TALK_OFF; };
+  const usable = () => can && S.settings.speech && !o.keys, mode = () => { mic.hidden = !usable() || !!S.settings.quiet; quiet.hidden = !usable(); quiet.textContent = S.settings.quiet ? TALK_ON : TALK_OFF; };
   if (live) liveKana(input);
   input.addEventListener('input', draw);
   const submit = () => { const t = input.value.trim(); if (off || !t) return; if (live) input.value = typeKana(t, true); status.textContent = '';
@@ -194,7 +198,7 @@ export function answerBar(o: BarSpec): AnswerBar {
     } finally { mic.classList.remove('on'); }
   });
   canListen().then((ok) => { can = ok; if (!off) mode(); o.onMic?.(usable()); });
-  if (S.settings.quiet) setTimeout(() => { if (el.isConnected && !off) input.focus({ preventScroll: true }); }, 60);
+  if (S.settings.quiet || o.keys) setTimeout(() => { if (el.isConnected && !off) input.focus({ preventScroll: true }); }, 60);
   return { el, submit, clear() { input.value = ''; draw(); }, focus: () => input.focus(), text: () => input.value.trim(),
     off() { off = true; input.disabled = true; mic.hidden = true; quiet.hidden = true; sug.replaceChildren(); status.textContent = ''; } };
 }

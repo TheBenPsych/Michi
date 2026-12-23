@@ -5,6 +5,7 @@ import { meCards } from './aboutme';
 import { serialCards } from './serial';
 import { basicsCards } from './basics';
 import { withDrills, HEAR } from './drills';
+import { fromMemory } from './typing';
 import { vocabCards } from './vocab';
 import { reuseCards } from './reuse';
 import { Card } from './engine';
@@ -44,8 +45,8 @@ const GREET = ['ohayo', 'konnichiwa', 'konbanwa'], ALLP = [...GREET, 'arigato', 
 const lightly = (c: Card): Card => (c.item && LIGHT.has(c.item) && !c.fill ? { ...c, item: undefined, learn: c.item, practice: true } : c);
 /** A step's cards. The last step of a chapter ends with the chapter's spoken conversation, when it has one. */
 export function stepCards(n: number, base: string[] = S.kana): Card[] {
-  const cards = [...reuseCards(n), ...vocabCards(n), ...withGaps(basicsCards(n), gapTier(where(n).ch)), ...withDrills(withGaps(stepCards0(n, base), gapTier(where(n).ch)), n)].map(lightly), w = where(n);
-  return w.i === w.count - 1 ? [...cards, ...talkLesson(w.ch), ...meCards(w.ch), ...serialCards(w.ch), ...convoCards(w.ch)] : cards;
+  const cards = [...reuseCards(n), ...vocabCards(n), ...withGaps(basicsCards(n), gapTier(where(n).ch)), ...withDrills(withGaps(stepCards0(n, base), gapTier(where(n).ch)), n)], w = where(n), mine = fromMemory(cards, n, gapTier(w.ch)).map(lightly);
+  return w.i === w.count - 1 ? [...mine, ...talkLesson(w.ch), ...meCards(w.ch), ...serialCards(w.ch), ...convoCards(w.ch)] : mine;
 }
 /** Fill-the-gap ladder: an ungraded gap before the step's first sentence build, and a graded one (another line, same grammar) before its first graded build. */
 export function withGaps(cards: Card[], tier: GapTier): Card[] {

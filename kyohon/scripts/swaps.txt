@@ -1,0 +1,913 @@
+# Quick swaps: one sentence changed a piece at a time (src/swaps.ts). scripts/swaps.py turns this into src/data/swaps.json and lines.json.
+# @grammar ids the run needs. First line: the whole sentence, chunk by chunk. Then N=chunk for each piece that changes.
+# A chunk is written kanji/kana, with its particle after a hyphen. A run opens at the first step where every word and point is taught.
+@masu,o,masen
+コーヒー-を 飲みます/のみます | I drink coffee.
+1=お茶/おちゃ-を | I drink tea.
+2=飲みません/のみません | I don’t drink tea.
+1=水/みず-を | I don’t drink water.
+2=飲みます/のみます | I drink water.
+1=お酒/おさけ-を | I drink sake.
+@masu,ni,masen
+学校/がっこう-に 行きます/いきます | I go to school.
+1=図書館/としょかん-に | I go to the library.
+2=行きません/いきません | I don’t go to the library.
+1=デパート-に | I don’t go to the department store.
+2=行きます/いきます | I go to the department store.
+1=駅/えき-に | I go to the station.
+@masu,toki,masenka
+七時/しちじ-に 食べます/たべます | I eat at seven.
+2=起きます/おきます | I get up at seven.
+1=六時/ろくじ-に | I get up at six.
+2=帰ります/かえります | I go home at six.
+1=十時/じゅうじ-に | I go home at ten.
+2=寝ます/ねます | I go to bed at ten.
+@de,o,masen
+うち-で 本/ほん-を 読みます/よみます | I read books at home.
+1=図書館/としょかん-で | I read books at the library.
+2=新聞/しんぶん-を | I read the newspaper at the library.
+3=読みません/よみません | I don’t read the newspaper at the library.
+1=学校/がっこう-で | I don’t read the newspaper at school.
+2=漫画/まんが-を | I don’t read manga at school.
+@masenka,mashou,ni
+映画/えいが-を 見ませんか/みませんか | Would you like to see a film?
+1=テレビ-を | Would you like to watch TV?
+2=見ましょう/みましょう | Let’s watch TV.
+1=写真/しゃしん-を | Let’s look at photos.
+2=撮りましょう/とりましょう | Let’s take photos.
+2=撮りませんか/とりませんか | Shall we take photos?
+@yoku,masen,o
+私/わたし-は よく 音楽/おんがく-を 聞きます/ききます | I often listen to music.
+2=毎日/まいにち | I listen to music every day.
+2=時々/ときどき | I sometimes listen to music.
+2=全然/ぜんぜん 4=聞きません/ききません | I never listen to music.
+2=あまり | I don’t listen to music much.
+2=いつも 4=聞きます/ききます | I always listen to music.
+@aru,ni
+机/つくえ-の 上/うえ-に 本/ほん-が あります | There is a book on the desk.
+3=鍵/かぎ-が | There is a key on the desk.
+2=下/した-に | There is a key under the desk.
+1=椅子/いす-の | There is a key under the chair.
+3=鞄/かばん-が | There is a bag under the chair.
+2=横/よこ-に | There is a bag beside the chair.
+@iru,aru
+公園/こうえん-に 犬/いぬ-が います | There is a dog in the park.
+2=猫/ねこ-が | There is a cat in the park.
+2=子ども/こども-が | There are children in the park.
+1=学校/がっこう-に | There are children at the school.
+2=先生/せんせい-が | There is a teacher at the school.
+2=図書館/としょかん-が 3=あります | There is a library at the school.
+@mashita,masendeshita,o
+昨日/きのう 映画/えいが-を 見ました/みました | I saw a film yesterday.
+1=先週/せんしゅう | I saw a film last week.
+3=見ませんでした/みませんでした | I didn’t see a film last week.
+2=テレビ-を | I didn’t watch TV last week.
+1=ゆうべ | I didn’t watch TV last night.
+3=見ました/みました | I watched TV last night.
+@mashita,masendeshita,ni
+今朝/けさ 学校/がっこう-に 行きました/いきました | I went to school this morning.
+2=スーパー-に | I went to the supermarket this morning.
+1=昨日/きのう | I went to the supermarket yesterday.
+3=行きませんでした/いきませんでした | I didn’t go to the supermarket yesterday.
+2=銀行/ぎんこう-に | I didn’t go to the bank yesterday.
+3=行きました/いきました | I went to the bank yesterday.
+@deshita,wa
+昨日/きのう-は 休み/やすみ でした | Yesterday was a day off.
+1=先週/せんしゅう-は | Last week was a holiday.
+2=テスト | Last week was the test.
+1=金曜日/きんようび-は | Friday was the test.
+1=明日/あした-は 3=です | Tomorrow is the test.
+2=コンサート | Tomorrow is the concert.
+@to,mashita,de
+友達/ともだち-と レストラン-で 食べました/たべました | I ate at a restaurant with a friend.
+1=母/はは-と | I ate at a restaurant with my mother.
+2=喫茶店/きっさてん-で | I ate at a café with my mother.
+3=話しました/はなしました | I talked with my mother at a café.
+1=先生/せんせい-と | I talked with my teacher at a café.
+2=公園/こうえん-で | I talked with my teacher in the park.
+@adj,kunai
+この 家/いえ-は 大きいです/おおきいです | This house is big.
+3=新しいです/あたらしいです | This house is new.
+3=新しくないです/あたらしくないです | This house isn’t new.
+2=カメラ-は | This camera isn’t new.
+3=高くないです/たかくないです | This camera isn’t expensive.
+3=高いです/たかいです | This camera is expensive.
+@katta,kunai
+映画/えいが-は 面白かったです/おもしろかったです | The film was interesting.
+1=本/ほん-は | The book was interesting.
+2=難しかったです/むずかしかったです | The book was difficult.
+1=テスト-は | The test was difficult.
+2=難しくなかったです/むずかしくなかったです | The test wasn’t difficult.
+2=よかったです | The test was good.
+@na,napast,adj
+この 町/まち-は 静かです/しずかです | This town is quiet.
+3=便利です/べんりです | This town is convenient.
+2=アパート-は | This flat is convenient.
+3=便利じゃないです/べんりじゃないです | This flat isn’t convenient.
+3=きれいじゃないです | This flat isn’t clean.
+3=きれいでした | This flat was clean.
+@suki,na
+私/わたし-は 犬/いぬ-が 好きです/すきです | I like dogs.
+2=猫/ねこ-が | I like cats.
+3=大好きです/だいすきです | I love cats.
+2=りんご-が | I love apples.
+3=嫌いです/きらいです | I hate apples.
+2=雨/あめ-が | I hate rain.
+@te,kudasai,o
+窓/まど-を 開けてください/あけてください | Please open the window.
+2=閉めてください/しめてください | Please close the window.
+1=ドア-を | Please close the door.
+2=開けてください/あけてください | Please open the door.
+1=本/ほん-を | Please open the book.
+2=読んでください/よんでください | Please read the book.
+@teu,kudasai
+名前/なまえ-を 書いてください/かいてください | Please write your name.
+1=住所/じゅうしょ-を | Please write your address.
+1=漢字/かんじ-を | Please write the kanji.
+2=読んでください/よんでください | Please read the kanji.
+1=新聞/しんぶん-を | Please read the newspaper.
+2=見てください/みてください | Please look at the newspaper.
+@temo,tewa,de
+ここ-で 写真/しゃしん-を 撮ってもいいです/とってもいいです | You may take photos here.
+3=撮ってはいけません/とってはいけません | You must not take photos here.
+2=お酒/おさけ-を 3=飲んではいけません/のんではいけません | You must not drink alcohol here.
+3=飲んでもいいです/のんでもいいです | You may drink alcohol here.
+1=ホテル-で | You may drink alcohol in the hotel.
+2=電話/でんわ-を 3=使ってもいいです/つかってもいいです | You may use the phone in the hotel.
+@tesq,mashita
+うち-に 帰って/かえって 新聞/しんぶん-を 読みます/よみます | I go home and read the paper.
+3=お茶/おちゃ-を 4=飲みます/のみます | I go home and drink tea.
+4=飲みました/のみました | I went home and drank tea.
+1=喫茶店/きっさてん-に 2=行って/いって | I went to a café and drank tea.
+3=友達/ともだち-と 4=話しました/はなしました | I went to a café and talked with a friend.
+1=公園/こうえん-に | I went to the park and talked with a friend.
+@teiru,o
+母/はは-は 今/いま 本/ほん-を 読んでいます/よんでいます | My mother is reading a book now.
+1=父/ちち-は | My father is reading a book now.
+3=漢字/かんじ-を 4=書いています/かいています | My father is writing kanji now.
+1=姉/あね-は | My older sister is writing kanji now.
+3=カレー-を 4=作っています/つくっています | My older sister is making curry now.
+4=食べています/たべています | My older sister is eating curry now.
+@teiru2,ni
+兄/あに-は 東京/とうきょう-に 住んでいます/すんでいます | My older brother lives in Tokyo.
+1=友達/ともだち-は | My friend lives in Tokyo.
+2=アメリカ-に | My friend lives in America.
+2=銀行/ぎんこう-で 3=働いています/はたらいています | My friend works at a bank.
+2=大学/だいがく-で | My friend works at a university.
+1=父/ちち-は | My father works at a university.
+@gaga,adj
+姉/あね-は 髪/かみ-が 長いです/ながいです | My older sister has long hair.
+3=短いです/みじかいです | My older sister has short hair.
+2=背/せ-が 3=高いです/たかいです | My older sister is tall.
+1=母/はは-は | My mother is tall.
+3=高くないです/たかくないです | My mother isn’t tall.
+2=目/め-が 3=大きいです/おおきいです | My mother has big eyes.
+@kute,adj
+この 店/みせ-は 安くて/やすくて おいしいです | This place is cheap and tasty.
+3=明るくて/あかるくて | This place is bright and tasty.
+4=きれいです | This place is bright and clean.
+2=アパート-は | This flat is bright and clean.
+3=広くて/ひろくて | This flat is spacious and clean.
+4=静かです/しずかです | This flat is spacious and quiet.
+@nini,ni,masenka
+映画/えいが-を 見に/みに 行きます/いきます | I’m going to see a film.
+1=本/ほん-を 2=借りに/かりに | I’m going to borrow a book.
+3=行きました/いきました | I went to borrow a book.
+1=ラーメン-を 2=食べに/たべに | I went to eat ramen.
+3=行きませんか/いきませんか | Shall we go and eat ramen?
+1=コーヒー-を 2=飲みに/のみに | Shall we go for a coffee?
+@plain,nai,ta
+明日/あした 学校/がっこう-に 行く/いく | I’m going to school tomorrow. (casual)
+3=行かない/いかない | I’m not going to school tomorrow. (casual)
+2=図書館/としょかん-に | I’m not going to the library tomorrow. (casual)
+1=昨日/きのう 3=行かなかった/いかなかった | I didn’t go to the library yesterday. (casual)
+3=行った/いった | I went to the library yesterday. (casual)
+2=プール-に | I went to the pool yesterday. (casual)
+@omou,nai,plain
+明日/あした-は 雨/あめ-だ-と 思います/おもいます | I think it will rain tomorrow.
+1=週末/しゅうまつ-は | I think it will rain at the weekend.
+2=寒い/さむい-と | I think it will be cold at the weekend.
+2=寒くない/さむくない-と | I think it won’t be cold at the weekend.
+2=忙しい/いそがしい-と | I think I will be busy at the weekend.
+1=来週/らいしゅう-は | I think I will be busy next week.
+@itte,plain
+友達/ともだち-は 忙しい/いそがしい-と 言っていました/いっていました | My friend said they were busy.
+2=行く/いく-と | My friend said they were going.
+2=行かない/いかない-と | My friend said they weren’t going.
+1=先生/せんせい-は | The teacher said they weren’t going.
+2=難しい/むずかしい-と | The teacher said it was difficult.
+2=難しくない/むずかしくない-と | The teacher said it wasn’t difficult.
+@naide,o
+ここ-で 写真/しゃしん-を 撮らないでください/とらないでください | Please don’t take photos here.
+2=お菓子/おかし-を 3=食べないでください/たべないでください | Please don’t eat sweets here.
+1=ホテル-で | Please don’t eat sweets in the hotel.
+2=お酒/おさけ-を 3=飲まないでください/のまないでください | Please don’t drink in the hotel.
+2=電話/でんわ-を 3=使わないでください/つかわないでください | Please don’t use the phone in the hotel.
+1=教室/きょうしつ-で | Please don’t use the phone in the classroom.
+@jouzu,na
+姉/あね-は ピアノ-が 上手です/じょうずです | My older sister is good at the piano.
+3=下手です/へたです | My older sister is bad at the piano.
+1=私/わたし-は | I’m bad at the piano.
+2=料理/りょうり-が | I’m bad at cooking.
+1=父/ちち-は | My father is bad at cooking.
+3=上手です/じょうずです | My father is good at cooking.
+@ga,suki
+肉/にく-が 好きなのは/すきなのは 兄/あに-です | The one who likes meat is my older brother.
+1=果物/くだもの-が | The one who likes fruit is my older brother.
+3=母/はは-です | The one who likes fruit is my mother.
+2=嫌いなのは/きらいなのは | The one who hates fruit is my mother.
+1=猫/ねこ-が | The one who hates cats is my mother.
+3=姉/あね-です | The one who hates cats is my older sister.
+@rel,ta
+昨日/きのう 買った/かった 本/ほん-は 面白いです/おもしろいです | The book I bought yesterday is interesting.
+2=読んだ/よんだ | The book I read yesterday is interesting.
+2=見た/みた 3=映画/えいが-は | The film I saw yesterday is interesting.
+4=長いです/ながいです | The film I saw yesterday is long.
+1=先週/せんしゅう | The film I saw last week is long.
+4=よかったです | The film I saw last week was good.
+@mada,teiru
+もう 宿題/しゅくだい-を しました | I’ve already done my homework.
+1=まだ 3=していません | I haven’t done my homework yet.
+2=昼ご飯/ひるごはん-を 3=食べていません/たべていません | I haven’t eaten lunch yet.
+1=もう 3=食べました/たべました | I’ve already eaten lunch.
+2=薬/くすり-を 3=飲みました/のみました | I’ve already taken my medicine.
+1=まだ 3=飲んでいません/のんでいません | I haven’t taken my medicine yet.
+@yori,adj
+電車/でんしゃ-は バス-より 速いです/はやいです | The train is faster than the bus.
+2=車/くるま-より | The train is faster than the car.
+3=安いです/やすいです | The train is cheaper than the car.
+1=バイク-は | A motorbike is cheaper than a car.
+3=遅いです/おそいです | A motorbike is slower than a car.
+2=電車/でんしゃ-より | A motorbike is slower than a train.
+@ichiban,iro
+果物/くだもの-の 中/なか-で りんご-が 一番/いちばん 好きです/すきです | Of all fruit, I like apples best.
+3=もも-が | Of all fruit, I like peaches best.
+5=嫌いです/きらいです | Of all fruit, I dislike peaches most.
+5=高いです/たかいです | Of all fruit, peaches are the most expensive.
+3=メロン-が | Of all fruit, melons are the most expensive.
+5=おいしいです | Of all fruit, melons are the tastiest.
+@tsumori,nai
+夏休み/なつやすみ-に 旅行/りょこう-を する つもりです | I plan to travel in the summer holidays.
+2=アルバイト-を | I plan to work part-time in the summer holidays.
+1=冬休み/ふゆやすみ-に | I plan to work part-time in the winter holidays.
+3=しない | I don’t plan to work part-time in the winter holidays.
+2=うち-に 3=帰らない/かえらない | I don’t plan to go home in the winter holidays.
+3=帰る/かえる | I plan to go home in the winter holidays.
+@naru,adj,na
+だんだん 暖かく/あたたかく なりました | It gradually got warmer.
+2=寒く/さむく | It gradually got colder.
+2=暗く/くらく | It gradually got darker.
+1=今日/きょう-は | It has got dark today.
+2=元気に/げんきに | I’m feeling better today.
+2=上手に/じょうずに | I’ve got good at it today.
+@tai,o
+新しい/あたらしい 傘/かさ-を 買いたいです/かいたいです | I want to buy a new umbrella.
+2=車/くるま-を | I want to buy a new car.
+3=買いたくないです/かいたくないです | I don’t want to buy a new car.
+1=古い/ふるい | I don’t want to buy an old car.
+2=映画/えいが-を 3=見たくないです/みたくないです | I don’t want to see an old film.
+3=見たいです/みたいです | I want to see an old film.
+@tari,ta
+週末/しゅうまつ-は 本/ほん-を 読んだり/よんだり します | At weekends I do things like reading.
+2=映画/えいが-を 3=見たり/みたり | At weekends I do things like watching films.
+4=しました | At the weekend I did things like watching films.
+2=料理/りょうり-を 3=作ったり/つくったり | At the weekend I did things like cooking.
+1=昨日/きのう-は | Yesterday I did things like cooking.
+2=友達/ともだち-と 3=遊んだり/あそんだり | Yesterday I did things like playing with friends.
+@koto,ta
+富士山/ふじさん-に 登ったことが/のぼったことが あります | I have climbed Mount Fuji.
+2=行ったことが/いったことが | I have been to Mount Fuji.
+1=京都/きょうと-に | I have been to Kyoto.
+3=ありません | I have never been to Kyoto.
+1=アフリカ-に | I have never been to Africa.
+1=着物/きもの-を 2=着たことが/きたことが | I have never worn a kimono.
+@naritai,ni
+医者/いしゃ-に なりたいです | I want to become a doctor.
+1=先生/せんせい-に | I want to become a teacher.
+2=なりたくないです | I don’t want to become a teacher.
+1=会社員/かいしゃいん-に | I don’t want to become an office worker.
+2=なりました | I became an office worker.
+1=大人/おとな-に | I became an adult.
+@ndesu
+頭/あたま-が 痛いんです/いたいんです | It’s that my head hurts.
+1=お腹/おなか-が | It’s that my stomach hurts.
+2=痛かったんです/いたかったんです | It’s that my stomach hurt.
+1=喉/のど-が | It’s that my throat hurt.
+1=熱/ねつ-が 2=あったんです | It’s that I had a temperature.
+2=あるんです | It’s that I have a temperature.
+@sugiru,ta
+昨日/きのう お酒/おさけ-を 飲みすぎました/のみすぎました | I drank too much yesterday.
+2=ケーキ-を 3=食べすぎました/たべすぎました | I ate too much cake yesterday.
+1=パーティー-で | I ate too much cake at the party.
+2=お菓子/おかし-を | I ate too many sweets at the party.
+2=お酒/おさけ-を 3=飲みすぎました/のみすぎました | I drank too much at the party.
+1=ゆうべ | I drank too much last night.
+@hougaii,nai,ta
+早く/はやく 寝た/ねた 方がいいです/ほうがいいです | You should go to bed early.
+2=帰った/かえった | You should go home early.
+1=今日/きょう-は | You should go home today.
+2=休んだ/やすんだ | You should rest today.
+2=働かない/はたらかない | You shouldn’t work today.
+2=泳がない/およがない | You shouldn’t swim today.
+@node,masu
+熱/ねつ-が ある-ので 休みます/やすみます | I have a temperature, so I’ll take the day off.
+3=帰ります/かえります | I have a temperature, so I’ll go home.
+1=用事/ようじ-が | I have something to do, so I’ll go home.
+3=行きません/いきません | I have something to do, so I won’t go.
+1=テスト-が | I have a test, so I won’t go.
+3=勉強します/べんきょうします | I have a test, so I’ll study.
+@nakereba,o
+明日/あした-は 早く/はやく 起きなければいけません/おきなければいけません | I have to get up early tomorrow.
+3=帰らなければいけません/かえらなければいけません | I have to go home early tomorrow.
+1=今日/きょう-は | I have to go home early today.
+2=薬/くすり-を 3=飲まなければいけません/のまなければいけません | I have to take medicine today.
+2=宿題/しゅくだい-を 3=しなければいけません | I have to do homework today.
+2=部屋/へや-を 3=掃除しなければいけません/そうじしなければいけません | I have to clean my room today.
+@deshou,nai
+明日/あした-は たぶん 晴れる/はれる でしょう | It will probably be sunny tomorrow.
+3=雨/あめ | It will probably rain tomorrow.
+1=今晩/こんばん-は | It will probably rain tonight.
+3=寒い/さむい | It will probably be cold tonight.
+3=寒くない/さむくない | It probably won’t be cold tonight.
+1=来週/らいしゅう-は | It probably won’t be cold next week.
+@kanou,kanou2
+私/わたし-は 漢字/かんじ-が 読めます/よめます | I can read kanji.
+3=書けます/かけます | I can write kanji.
+3=書けません/かけません | I can’t write kanji.
+2=英語/えいご-が 3=話せません/はなせません | I can’t speak English.
+1=母/はは-は | My mother can’t speak English.
+2=車/くるま-が 3=運転できません/うんてんできません | My mother can’t drive a car.
+@shi,adj
+この 店/みせ-は 安いし/やすいし おいしいし いい-です | This place is good: it’s cheap, and it’s tasty.
+3=近いし/ちかいし | This place is good: it’s near, and it’s tasty.
+4=静かだし/しずかだし | This place is good: it’s near, and it’s quiet.
+2=アパート-は | This flat is good: it’s near, and it’s quiet.
+3=広いし/ひろいし | This flat is good: it’s spacious, and it’s quiet.
+4=新しいし/あたらしいし | This flat is good: it’s spacious, and it’s new.
+@sou,adj
+この ケーキ-は おいしそうです | This cake looks tasty.
+3=甘そうです/あまそうです | This cake looks sweet.
+2=りんご-は | This apple looks sweet.
+2=本/ほん-は 3=面白そうです/おもしろそうです | This book looks interesting.
+3=難しそうです/むずかしそうです | This book looks difficult.
+2=仕事/しごと-は | This job looks difficult.
+@temiru,mashou
+この シャツ-を 着てみます/きてみます | I’ll try on this shirt.
+2=帽子/ぼうし-を 3=かぶってみます | I’ll try on this hat.
+3=かぶってみてください | Please try on this hat.
+2=ケーキ-を 3=食べてみてください/たべてみてください | Please try this cake.
+3=作ってみてください/つくってみてください | Please try making this cake.
+3=作ってみたいです/つくってみたいです | I want to try making this cake.
+@nara,suki
+肉/にく-なら 食べられます/たべられます | If it’s meat, I can eat it.
+1=野菜/やさい-なら | If it’s vegetables, I can eat them.
+2=好きです/すきです | If it’s vegetables, I like them.
+1=猫/ねこ-なら | If it’s cats, I like them.
+2=好きじゃないです/すきじゃないです | If it’s cats, I don’t like them.
+1=スポーツ-なら | If it’s sport, I don’t like it.
+@hoshii,na
+新しい/あたらしい 時計/とけい-が 欲しいです/ほしいです | I want a new watch.
+2=自転車/じてんしゃ-が | I want a new bicycle.
+3=欲しくないです/ほしくないです | I don’t want a new bicycle.
+1=高い/たかい | I don’t want an expensive bicycle.
+2=車/くるま-が | I don’t want an expensive car.
+3=欲しかったです/ほしかったです | I wanted an expensive car.
+@ageru,ni
+私/わたし-は 母/はは-に 花/はな-を あげました | I gave my mother flowers.
+2=友達/ともだち-に | I gave my friend flowers.
+3=お土産/おみやげ-を | I gave my friend a souvenir.
+4=もらいました | I got a souvenir from my friend.
+2=兄/あに-に | I got a souvenir from my older brother.
+3=本/ほん-を | I got a book from my older brother.
+@kureru,ageru
+友達/ともだち-が 本/ほん-を くれました | My friend gave me a book.
+2=プレゼント-を | My friend gave me a present.
+1=祖母/そぼ-が | My grandmother gave me a present.
+2=手紙/てがみ-を | My grandmother gave me a letter.
+2=お金/おかね-を | My grandmother gave me money.
+1=父/ちち-が | My father gave me money.
+@kamo,nai
+明日/あした 雪/ゆき-が 降る/ふる かもしれません | It might snow tomorrow.
+2=雨/あめ-が | It might rain tomorrow.
+1=今晩/こんばん | It might rain tonight.
+3=降らない/ふらない | It might not rain tonight.
+2=友達/ともだち-が 3=来ない/こない | My friend might not come tonight.
+3=来る/くる | My friend might come tonight.
+@tara,ikou
+雨/あめ-が 降ったら/ふったら 行きません/いきません | If it rains, I won’t go.
+3=うちにいます | If it rains, I’ll stay at home.
+1=時間/じかん-が 2=あったら | If I have time, I’ll stay at home.
+3=行きます/いきます | If I have time, I’ll go.
+1=お金/おかね-が | If I have money, I’ll go.
+3=車を買います/くるまをかいます | If I have money, I’ll buy a car.
+@shika,masen
+今/いま 百円/ひゃくえん-しか ありません | I only have a hundred yen now.
+2=千円/せんえん-しか | I only have a thousand yen now.
+2=少し/すこし-しか | I only have a little now.
+2=水/みず-しか | I only have water now.
+1=冷蔵庫/れいぞうこ-に-は | There’s only water in the fridge.
+2=チーズ-しか | There’s only cheese in the fridge.
+@ikouto,o
+来年/らいねん 日本/にほん-に 行こうと/いこうと 思っています/おもっています | I’m thinking of going to Japan next year.
+2=京都/きょうと-に | I’m thinking of going to Kyoto next year.
+1=夏休み/なつやすみ-に | I’m thinking of going to Kyoto in the summer holidays.
+2=日本語/にほんご-を 3=勉強しようと/べんきょうしようと | I’m thinking of studying Japanese in the summer holidays.
+2=本/ほん-を 3=書こうと/かこうと | I’m thinking of writing a book in the summer holidays.
+3=たくさん読もうと/たくさんよもうと | I’m thinking of reading a lot of books in the summer holidays.
+@teoku,mashita
+ホテル-を 予約しておきます/よやくしておきます | I’ll book the hotel in advance.
+2=調べておきます/しらべておきます | I’ll look up the hotel in advance.
+1=道/みち-を | I’ll look up the way in advance.
+2=調べておきました/しらべておきました | I looked up the way in advance.
+1=切符/きっぷ-を 2=買っておきました/かっておきました | I bought the tickets in advance.
+1=飲み物/のみもの-を | I bought the drinks in advance.
+@tekureru,temorau
+友達/ともだち-が 日本語/にほんご-を 教えてくれました/おしえてくれました | My friend taught me Japanese.
+2=道/みち-を | My friend told me the way.
+1=おまわりさん-が | A police officer told me the way.
+1=おまわりさん-に 3=教えてもらいました/おしえてもらいました | I got a police officer to tell me the way.
+1=先生/せんせい-に | I got my teacher to tell me the way.
+2=漢字/かんじ-を | I got my teacher to teach me kanji.
+@itadake,o
+すみません 窓/まど-を 開けて/あけて いただけませんか | Excuse me, could you open the window?
+3=閉めて/しめて | Excuse me, could you close the window?
+2=ドア-を | Excuse me, could you close the door?
+2=写真/しゃしん-を 3=撮って/とって | Excuse me, could you take a photo?
+2=住所/じゅうしょ-を 3=書いて/かいて | Excuse me, could you write down the address?
+3=教えて/おしえて | Excuse me, could you tell me the address?
+@toii,nai
+明日/あした 晴れると/はれると いい-ですね | I hope it’s sunny tomorrow.
+2=雨が降らないと/あめがふらないと | I hope it doesn’t rain tomorrow.
+1=週末/しゅうまつ | I hope it doesn’t rain at the weekend.
+2=暖かいと/あたたかいと | I hope it’s warm at the weekend.
+2=会えると/あえると | I hope we can meet at the weekend.
+1=また | I hope we can meet again.
+@tokini,plain
+日本/にほん-に 行く/いく 時に/ときに 買いました/かいました | I bought it when I was going to Japan.
+2=行った/いった | I bought it when I was in Japan.
+1=京都/きょうと-に | I bought it when I was in Kyoto.
+4=見ました/みました | I saw it when I was in Kyoto.
+1=学校/がっこう-に 2=いた | I saw it when I was at school.
+4=聞きました/ききました | I heard it when I was at school.
+@tesumimasen,mashita
+遅くなって/おそくなって すみません | Sorry I’m late.
+1=宿題を忘れて/しゅくだいをわすれて | Sorry I forgot my homework.
+2=すみませんでした | I’m sorry that I forgot my homework.
+1=返事が遅くなって/へんじがおそくなって | I’m sorry that my reply was late.
+1=電話しなくて/でんわしなくて | I’m sorry that I didn’t phone.
+2=ごめんね | Sorry I didn’t phone. (casual)
+@souda,plain
+ニュース-に-よると 明日/あした-は 雨/あめ-だ-そうです | The news says it will rain tomorrow.
+3=寒い/さむい-そうです | The news says it will be cold tomorrow.
+2=週末/しゅうまつ-は | The news says it will be cold at the weekend.
+3=晴れる/はれる-そうです | The news says it will be sunny at the weekend.
+1=友達/ともだち-に-よると | My friend says it will be sunny at the weekend.
+3=雪が降る/ゆきがふる-そうです | My friend says it will snow at the weekend.
+@tarajou,ta
+薬/くすり-を 飲んだら/のんだら どうですか | Why don’t you take some medicine?
+1=水/みず-を | Why don’t you drink some water?
+1=医者/いしゃ-に 2=行ったら/いったら | Why don’t you go to the doctor?
+1=先生/せんせい-に 2=聞いたら/きいたら | Why don’t you ask the teacher?
+1=友達/ともだち-に | Why don’t you ask a friend?
+2=電話したら/でんわしたら | Why don’t you phone a friend?
+@nakutemoii,masen
+今日/きょう-は 早く/はやく 起きなくてもいいです/おきなくてもいいです | You don’t have to get up early today.
+3=帰らなくてもいいです/かえらなくてもいいです | You don’t have to go home early today.
+2=薬/くすり-を 3=飲まなくてもいいです/のまなくてもいいです | You don’t have to take medicine today.
+1=明日/あした-から | You don’t have to take medicine from tomorrow.
+2=会社/かいしゃ-に 3=来なくてもいいです/こなくてもいいです | You don’t have to come to work from tomorrow.
+1=来週/らいしゅう-から | You don’t have to come to work from next week.
+@mitai,na
+この 犬/いぬ-は 猫/ねこ-みたいです | This dog is like a cat.
+3=子ども/こども-みたいです | This dog is like a child.
+2=人/ひと-は | This person is like a child.
+3=先生/せんせい-みたいです | This person is like a teacher.
+2=学生/がくせい-は | This student is like a teacher.
+3=医者/いしゃ-みたいです | This student is like a doctor.
+@maekara,ta
+寝る/ねる 前に/まえに 本を読みます/ほんをよみます | I read a book before I go to bed.
+3=歯を磨きます/はをみがきます | I brush my teeth before I go to bed.
+1=食べる/たべる 3=手を洗います/てをあらいます | I wash my hands before I eat.
+1=食べた/たべた 2=後で/あとで | I wash my hands after I eat.
+3=散歩します/さんぽします | I go for a walk after I eat.
+1=働いた/はたらいた | I go for a walk after I work.
+@jitadou,teiruopen
+窓/まど-が 開いています/あいています | The window is open.
+2=閉まっています/しまっています | The window is closed.
+1=店/みせ-が | The shop is closed.
+2=開いています/あいています | The shop is open.
+1=ドア-が | The door is open.
+1=電気/でんき-が 2=ついています | The light is on.
+@teshimau,mashita
+財布/さいふ-を なくしてしまいました | I’ve lost my wallet.
+2=落としてしまいました/おとしてしまいました | I’ve dropped my wallet.
+1=カメラ-を | I’ve dropped my camera.
+2=壊してしまいました/こわしてしまいました | I’ve broken the camera.
+1=花瓶/かびん-を | I’ve broken the vase.
+1=宿題/しゅくだい-を 2=忘れてしまいました/わすれてしまいました | I’ve forgotten my homework.
+@toto,plain
+この ボタン-を 押すと/おすと 電気がつきます/でんきがつきます | If you press this button, the light comes on.
+4=ドアが開きます/ドアがあきます | If you press this button, the door opens.
+4=お茶が出ます/おちゃがでます | If you press this button, tea comes out.
+2=道/みち-を 3=まっすぐ行くと/まっすぐいくと 4=駅があります/えきがあります | If you go straight along this road, there’s a station.
+4=銀行があります/ぎんこうがあります | If you go straight along this road, there’s a bank.
+2=角/かど-を 3=右に曲がると/みぎにまがると | If you turn right at this corner, there’s a bank.
+@nagara,masu
+音楽/おんがく-を 聞きながら/ききながら 勉強します/べんきょうします | I study while listening to music.
+3=走ります/はしります | I run while listening to music.
+1=ラジオ-を | I run while listening to the radio.
+3=運転します/うんてんします | I drive while listening to the radio.
+1=歌/うた-を 2=歌いながら/うたいながら | I drive while singing.
+3=料理します/りょうりします | I cook while singing.
+@bayokatta,mashita
+もっと 早く/はやく 起きればよかったです/おきればよかったです | I should have got up earlier.
+3=寝ればよかったです/ねればよかったです | I should have gone to bed earlier.
+3=言えばよかったです/いえばよかったです | I should have said so sooner.
+1=昨日/きのう 2=先生に/せんせいに | I should have told the teacher yesterday.
+3=聞けばよかったです/きけばよかったです | I should have asked the teacher yesterday.
+2=ニュースを/ニュースを 3=見ればよかったです/みればよかったです | I should have watched the news yesterday.
+@tekurete,temorau
+手伝ってくれて/てつだってくれて ありがとう | Thank you for helping me.
+1=来てくれて/きてくれて | Thank you for coming.
+1=待ってくれて/まってくれて | Thank you for waiting.
+2=ありがとうございました | Thank you very much for waiting.
+1=教えてくれて/おしえてくれて | Thank you very much for telling me.
+1=直してくれて/なおしてくれて | Thank you very much for fixing it.
+@hazu,plain
+友達/ともだち-は もうすぐ 来る/くる はずです | My friend should be here soon.
+1=バス-は | The bus should be here soon.
+2=九時に/くじに | The bus should come at nine.
+1=会議/かいぎ-は 3=始まる/はじまる | The meeting should start at nine.
+3=終わる/おわる | The meeting should end at nine.
+4=はずでした | The meeting should have ended at nine.
+@toiu,masu
+「さくら」-という 店/みせ-を 知っていますか/しっていますか | Do you know a shop called Sakura?
+2=歌/うた-を | Do you know a song called Sakura?
+3=聞いたことがありますか/きいたことがありますか | Have you ever heard a song called Sakura?
+1=「ゆめ」-という | Have you ever heard a song called Dream?
+2=本/ほん-を 3=読んだことがありますか/よんだことがありますか | Have you ever read a book called Dream?
+2=映画/えいが-を 3=見たことがありますか/みたことがありますか | Have you ever seen a film called Dream?
+@yasuinikui,adj
+この ペン-は 書きやすいです/かきやすいです | This pen is easy to write with.
+3=書きにくいです/かきにくいです | This pen is hard to write with.
+2=靴/くつ-は 3=歩きにくいです/あるきにくいです | These shoes are hard to walk in.
+3=歩きやすいです/あるきやすいです | These shoes are easy to walk in.
+2=道/みち-は | This road is easy to walk along.
+2=薬/くすり-は 3=飲みやすいです/のみやすいです | This medicine is easy to take.
+@kadouka,plain
+行く/いく かどうか まだ 分かりません/わかりません | I don’t know yet whether I’m going.
+1=来る/くる | I don’t know yet whether they’re coming.
+1=安い/やすい | I don’t know yet whether it’s cheap.
+4=聞いていません/きいていません | I haven’t heard yet whether it’s cheap.
+1=おいしい | I haven’t heard yet whether it’s tasty.
+3=食べないと/たべないと 4=分かりません/わかりません | You can’t tell whether it’s tasty unless you eat it.
+@ukemi,mashita
+先生/せんせい-に 褒められました/ほめられました | I was praised by the teacher.
+2=叱られました/しかられました | I was told off by the teacher.
+1=母/はは-に | I was told off by my mother.
+2=起こされました/おこされました | I was woken by my mother.
+1=地震/じしん-に | I was woken by an earthquake.
+1=赤ちゃん/あかちゃん-に 2=泣かれました/なかれました | I had the baby cry on me.
+@tehoshii,nai
+もう少し/もうすこし 静かに/しずかに してほしいです | I want you to be a bit quieter.
+2=早く/はやく 3=来てほしいです/きてほしいです | I want you to come a bit earlier.
+3=起きてほしいです/おきてほしいです | I want you to get up a bit earlier.
+2=ゆっくり 3=話してほしいです/はなしてほしいです | I want you to speak a bit more slowly.
+3=運転してほしいです/うんてんしてほしいです | I want you to drive a bit more slowly.
+3=食べてほしいです/たべてほしいです | I want you to eat a bit more slowly.
+@shieki,mashita
+母/はは-は 子ども/こども-に 野菜/やさい-を 食べさせました/たべさせました | The mother made the child eat vegetables.
+3=水/みず-を 4=飲ませました/のませました | The mother made the child drink water.
+3=薬/くすり-を | The mother made the child take medicine.
+3=本/ほん-を 4=読ませました/よませました | The mother made the child read a book.
+1=先生/せんせい-は | The teacher made the child read a book.
+3=作文/さくぶん-を 4=書かせました/かかせました | The teacher made the child write an essay.
+@nasai,masu
+早く/はやく 起きなさい/おきなさい | Get up, quickly.
+2=寝なさい/ねなさい | Go to bed, quickly.
+2=食べなさい/たべなさい | Eat up, quickly.
+1=野菜を/やさいを | Eat your vegetables.
+1=手を/てを 2=洗いなさい/あらいなさい | Wash your hands.
+1=顔を/かおを | Wash your face.
+@ba,adj
+安ければ/やすければ 買います/かいます | If it’s cheap, I’ll buy it.
+1=よければ | If it’s good, I’ll buy it.
+1=安くなれば/やすくなれば | If it gets cheaper, I’ll buy it.
+1=時間があれば/じかんがあれば 2=行きます/いきます | If I have time, I’ll go.
+2=手伝います/てつだいます | If I have time, I’ll help.
+1=できれば | If I can, I’ll help.
+@noni,ta
+たくさん 勉強した/べんきょうした のに 負けました/まけました | I studied a lot, and yet I lost.
+4=勝てませんでした/かてませんでした | I studied a lot, and yet I couldn’t win.
+2=食べた/たべた | I ate a lot, and yet I couldn’t win.
+4=お腹がすきました/おなかがすきました | I ate a lot, and yet I’m hungry.
+4=太りません/ふとりません | I eat a lot, and yet I don’t put on weight.
+2=寝た/ねた 4=眠いです/ねむいです | I slept a lot, and yet I’m sleepy.
+@shiekiukemi,mashita
+母/はは-に 野菜/やさい-を 食べさせられました/たべさせられました | I was made to eat vegetables by my mother.
+2=薬/くすり-を 3=飲ませられました/のませられました | I was made to take medicine by my mother.
+2=部屋/へや-を 3=掃除させられました/そうじさせられました | I was made to clean my room by my mother.
+1=先生/せんせい-に 2=教室/きょうしつ-を | I was made to clean the classroom by my teacher.
+2=作文/さくぶん-を 3=書かせられました/かかせられました | I was made to write an essay by my teacher.
+2=歌/うた-を 3=歌わせられました/うたわせられました | I was made to sing a song by my teacher.
+@temo2,masu
+雨/あめ-が 降っても/ふっても 行きます/いきます | Even if it rains, I’ll go.
+3=走ります/はしります | Even if it rains, I’ll run.
+1=雪/ゆき-が | Even if it snows, I’ll run.
+3=行きます/いきます | Even if it snows, I’ll go.
+1=お金/おかね-が 2=なくても | Even without money, I’ll go.
+3=楽しいです/たのしいです | Even without money, it’s fun.
+@kotonisuru,nai
+来年/らいねん 国/くに-に 帰る/かえる ことにしました | I’ve decided to go back to my country next year.
+3=帰らない/かえらない | I’ve decided not to go back to my country next year.
+2=会社/かいしゃ-を 3=やめる | I’ve decided to leave my company next year.
+1=今月/こんげつ | I’ve decided to leave my company this month.
+2=お酒/おさけ-を | I’ve decided to give up drinking this month.
+2=車/くるま-を 3=売る/うる | I’ve decided to sell my car this month.
+@kotonishiteiru,plain
+毎朝/まいあさ 早く/はやく 起きる/おきる ことにしています | I make a point of getting up early every morning.
+2=公園を/こうえんを 3=走る/はしる | I make a point of running in the park every morning.
+3=歩く/あるく | I make a point of walking in the park every morning.
+2=日記を/にっきを 1=毎晩/まいばん 3=書く/かく | I make a point of writing my diary every night.
+2=お酒を/おさけを 3=飲まない/のまない | I make a point of not drinking every night.
+2=早く/はやく 3=寝る/ねる | I make a point of going to bed early every night.
+@made,plain
+雨/あめ-が やむ-まで 待ちます/まちます | I’ll wait until the rain stops.
+1=友達/ともだち-が 2=来る/くる-まで | I’ll wait until my friend comes.
+3=ここにいます | I’ll be here until my friend comes.
+2=帰る/かえる-まで | I’ll be here until my friend goes home.
+1=仕事/しごと-が 2=終わる/おわる-まで | I’ll be here until work ends.
+3=帰りません/かえりません | I won’t go home until work ends.
+@younisuru,nai
+毎日/まいにち 野菜を/やさいを 食べる/たべる ようにしています | I try to eat vegetables every day.
+2=水を/みずを 3=飲む/のむ | I try to drink water every day.
+2=三十分/さんじゅっぷん 3=歩く/あるく | I try to walk for thirty minutes every day.
+1=できるだけ 2=早く/はやく 3=寝る/ねる | I try to go to bed as early as I can.
+2=お酒を/おさけを 3=飲まない/のまない | I try not to drink, as far as I can.
+2=車を/くるまを 3=使わない/つかわない | I try not to use the car, as far as I can.
+@youninaru,kanou2
+漢字/かんじ-が 読める/よめる ようになりました | I’ve become able to read kanji.
+2=書ける/かける | I’ve become able to write kanji.
+1=日本語/にほんご-が 2=話せる/はなせる | I’ve become able to speak Japanese.
+2=分かる/わかる | I’ve come to understand Japanese.
+1=ニュース-が | I’ve come to understand the news.
+1=自転車/じてんしゃ-に 2=乗れる/のれる | I’ve become able to ride a bicycle.
+@bakari,teiru
+弟/おとうと-は ゲーム-ばかり しています | My younger brother does nothing but play games.
+2=テレビ-ばかり 3=見ています/みています | My younger brother does nothing but watch TV.
+1=父/ちち-は | My father does nothing but watch TV.
+2=お酒/おさけ-ばかり 3=飲んでいます/のんでいます | My father does nothing but drink.
+2=仕事/しごと-ばかり 3=しています | My father does nothing but work.
+2=肉/にく-ばかり 3=食べています/たべています | My father eats nothing but meat.
+@tokoro,teiru
+今/いま ご飯を/ごはんを 食べている/たべている ところです | I’m in the middle of eating.
+3=食べた/たべた | I’ve just finished eating.
+3=食べる/たべる | I’m just about to eat.
+2=家を/いえを 3=出る/でる | I’m just about to leave the house.
+3=出た/でた | I’ve just left the house.
+2=駅に/えきに 3=着いた/ついた | I’ve just arrived at the station.
+@rashii,plain
+あの 二人/ふたり-は 結婚した/けっこんした らしいです | Apparently those two got married.
+3=別れた/わかれた | Apparently those two split up.
+3=忙しい/いそがしい | Apparently those two are busy.
+2=店/みせ-は 3=おいしい | Apparently that place is tasty.
+3=高い/たかい | Apparently that place is expensive.
+3=なくなった | Apparently that place is gone.
+@niyoruto,plain
+ニュース-に-よると 台風/たいふう-が 来る/くる そうです | According to the news, a typhoon is coming.
+1=母/はは-に-よると | According to my mother, a typhoon is coming.
+2=兄/あに-が 3=結婚する/けっこんする | According to my mother, my older brother is getting married.
+3=会社をやめる/かいしゃをやめる | According to my mother, my older brother is leaving his company.
+1=姉/あね-に-よると | According to my older sister, my older brother is leaving his company.
+3=引っ越す/ひっこす | According to my older sister, my older brother is moving house.
+@tameni,plain
+車/くるま-を 買う/かう ために 働いています/はたらいています | I’m working in order to buy a car.
+1=家/いえ-を | I’m working in order to buy a house.
+4=貯金しています/ちょきんしています | I’m saving in order to buy a house.
+1=留学/りゅうがく 2=する | I’m saving in order to study abroad.
+4=勉強しています/べんきょうしています | I’m studying in order to study abroad.
+1=試験/しけん-に 2=合格する/ごうかくする | I’m studying in order to pass the exam.
+@okagede,ta
+先生/せんせい-の おかげで 合格しました/ごうかくしました | Thanks to my teacher, I passed.
+1=友達/ともだち-の | Thanks to my friend, I passed.
+3=間に合いました/まにあいました | Thanks to my friend, I was in time.
+1=電車/でんしゃ-の | Thanks to the train, I was in time.
+1=薬/くすり-の 3=治りました/なおりました | Thanks to the medicine, I got better.
+3=元気になりました/げんきになりました | Thanks to the medicine, I’m well again.
+@kotoninaru,nai
+来月/らいげつ 大阪/おおさか-に 転勤する/てんきんする ことになりました | It’s been decided that I’ll transfer to Osaka next month.
+3=引っ越す/ひっこす | It’s been decided that I’ll move to Osaka next month.
+2=東京/とうきょう-に | It’s been decided that I’ll move to Tokyo next month.
+2=友達/ともだち-と 3=結婚する/けっこんする | It’s been decided that I’ll marry a friend next month.
+1=来年/らいねん | It’s been decided that I’ll marry a friend next year.
+2=海外/かいがい-で 3=働く/はたらく | It’s been decided that I’ll work abroad next year.
+@youtosuru,ta
+ドア-を 開けようとした/あけようとした 時/とき 電話が鳴りました/でんわがなりました | Just as I tried to open the door, the phone rang.
+1=うち-を 2=出ようとした/でようとした | Just as I was about to leave home, the phone rang.
+4=雨が降り出しました/あめがふりだしました | Just as I was about to leave home, it started to rain.
+1=写真/しゃしん-を 2=撮ろうとした/とろうとした | Just as I was about to take a photo, it started to rain.
+4=人が来ました/ひとがきました | Just as I was about to take a photo, somebody came.
+1=ご飯/ごはん-を 2=食べようとした/たべようとした | Just as I was about to eat, somebody came.
+@sae,masen
+忙しくて/いそがしくて ご飯/ごはん-さえ 食べられません/たべられません | I’m so busy I can’t even eat.
+2=水/みず-さえ 3=飲めません/のめません | I’m so busy I can’t even drink water.
+2=電話/でんわ-さえ 3=できません | I’m so busy I can’t even make a phone call.
+1=疲れて/つかれて | I’m so tired I can’t even make a phone call.
+2=お風呂/おふろ-に-さえ 3=入れません/はいれません | I’m so tired I can’t even have a bath.
+2=服/ふく-さえ 3=着替えられません/きがえられません | I’m so tired I can’t even get changed.
+@kawarini,mashita
+母/はは-の 代わりに/かわりに 料理/りょうり-を しました | I did the cooking in place of my mother.
+3=買い物/かいもの-を | I did the shopping in place of my mother.
+1=父/ちち-の | I did the shopping in place of my father.
+3=会議/かいぎ-に 4=出ました/でました | I went to the meeting in place of my father.
+1=社長/しゃちょう-の | I went to the meeting in place of the boss.
+3=電話/でんわ-に | I answered the phone in place of the boss.
+@uchini,nai
+若い/わかい うちに 旅行/りょこう-を したいです | I want to travel while I’m young.
+1=元気な/げんきな | I want to travel while I’m healthy.
+3=いろいろな所に/いろいろなところに 4=行きたいです/いきたいです | I want to go to all sorts of places while I’m healthy.
+1=日本にいる/にほんにいる | I want to go to all sorts of places while I’m in Japan.
+3=富士山に/ふじさんに 4=登りたいです/のぼりたいです | I want to climb Mount Fuji while I’m in Japan.
+1=天気がいい/てんきがいい | I want to climb Mount Fuji while the weather is good.
+@tabini,plain
+この 歌/うた-を 聞く/きく たびに 昔を思い出します/むかしをおもいだします | Every time I hear this song, I remember the past.
+2=写真/しゃしん-を 3=見る/みる | Every time I see this photo, I remember the past.
+5=笑ってしまいます/わらってしまいます | Every time I see this photo, I can’t help laughing.
+2=映画/えいが-を | Every time I see this film, I can’t help laughing.
+5=泣いてしまいます/ないてしまいます | Every time I see this film, I end up crying.
+2=本/ほん-を 3=読む/よむ | Every time I read this book, I end up crying.
+@nitsuite,mashita
+日本/にほん-の 文化/ぶんか-について 調べました/しらべました | I looked into Japanese culture.
+2=歴史/れきし-について | I looked into Japanese history.
+3=話しました/はなしました | I talked about Japanese history.
+1=町/まち-の | I talked about the history of the town.
+3=書いています/かいています | I’m writing about the history of the town.
+2=問題/もんだい-について | I’m writing about the town’s problems.
+@nitotte,na
+私/わたし-にとって 家族/かぞく-が 一番/いちばん 大切です/たいせつです | To me, family is the most important thing.
+2=友達/ともだち-が | To me, friends are the most important thing.
+1=子ども/こども-にとって | To children, friends are the most important thing.
+2=遊び/あそび-が | To children, play is the most important thing.
+4=楽しいです/たのしいです | To children, play is the most fun.
+2=夏休み/なつやすみ-が | To children, the summer holidays are the most fun.
+@zuni,mashita
+傘/かさ-を 持たずに/もたずに 出かけました/でかけました | I went out without taking an umbrella.
+1=財布/さいふ-を | I went out without taking my wallet.
+1=朝ご飯/あさごはん-を 2=食べずに/たべずに | I went out without eating breakfast.
+3=会社に行きました/かいしゃにいきました | I went to work without eating breakfast.
+1=何/なに-も 2=言わずに/いわずに | They went to work without saying anything.
+3=帰りました/かえりました | They went home without saying anything.
+@hazuganai,plain
+そんなこと-が ある はずがない | There’s no way that could happen.
+2=できる | There’s no way that could be done.
+1=子ども/こども-に | There’s no way a child could do it.
+2=分かる/わかる | There’s no way a child would understand.
+1=田中さん/たなかさん-が | There’s no way Tanaka would understand.
+2=忘れる/わすれる | There’s no way Tanaka would forget.
+@mama,ta
+電気/でんき-を つけたまま 寝てしまいました/ねてしまいました | I fell asleep with the light on.
+1=テレビ-を | I fell asleep with the TV on.
+3=出かけてしまいました/でかけてしまいました | I went out with the TV on.
+1=窓/まど-を 2=開けたまま/あけたまま | I went out with the window open.
+3=寝てしまいました/ねてしまいました | I fell asleep with the window open.
+1=眼鏡/めがね-を 2=かけたまま | I fell asleep with my glasses on.
+@youni2,nai
+忘れない/わすれない ように メモ-を します | I’ll make a note so that I don’t forget.
+3=写真を/しゃしんを 4=撮ります/とります | I’ll take a photo so that I don’t forget.
+3=手に/てに 4=書きます/かきます | I’ll write it on my hand so that I don’t forget.
+1=遅れない/おくれない 3=早く/はやく 4=出ます/でます | I’ll leave early so that I’m not late.
+4=起きます/おきます | I’ll get up early so that I’m not late.
+1=間に合う/まにあう | I’ll get up early so that I’m in time.
+@youniiu,nai
+先生/せんせい-に 早く/はやく 寝る/ねる ように言われました/ようにいわれました | My teacher told me to go to bed early.
+1=医者/いしゃ-に | The doctor told me to go to bed early.
+2=お酒を/おさけを 3=飲まない/のまない | The doctor told me not to drink.
+2=毎日/まいにち 3=歩く/あるく | The doctor told me to walk every day.
+1=母/はは-に | My mother told me to walk every day.
+3=電話する/でんわする | My mother told me to phone every day.
+@toori,ta
+先生/せんせい-が 言った/いった とおりに やってみました | I tried doing it as the teacher said.
+1=母/はは-が | I tried doing it as my mother said.
+2=教えてくれた/おしえてくれた | I tried doing it as my mother taught me.
+4=作りました/つくりました | I made it as my mother taught me.
+1=本/ほん-に 2=書いてある/かいてある | I made it as it says in the book.
+4=しました | I did it as it says in the book.
+@tsuideni,plain
+買い物/かいもの-の ついでに 郵便局/ゆうびんきょく-に 寄りました/よりました | I stopped by the post office while I was out shopping.
+3=銀行/ぎんこう-に | I stopped by the bank while I was out shopping.
+1=散歩/さんぽ-の | I stopped by the bank while I was out for a walk.
+3=スーパー-に | I stopped by the supermarket while I was out for a walk.
+3=パン-を 4=買いました/かいました | I bought bread while I was out for a walk.
+1=仕事/しごと-の | I bought bread while I was out for work.
+@saichuu,teiru
+食事/しょくじ-の 最中に/さいちゅうに 電話/でんわ-が 鳴りました/なりました | The phone rang right in the middle of the meal.
+1=会議/かいぎ-の | The phone rang right in the middle of the meeting.
+1=試験/しけん-の | The phone rang right in the middle of the exam.
+3=お腹/おなか-が | My stomach rumbled right in the middle of the exam.
+3=地震/じしん-が 4=ありました | There was an earthquake right in the middle of the exam.
+1=会議/かいぎ-の | There was an earthquake right in the middle of the meeting.
+@toshite,teiru
+父/ちち-は 医者/いしゃ-として 働いています/はたらいています | My father works as a doctor.
+2=先生/せんせい-として | My father works as a teacher.
+1=姉/あね-は | My older sister works as a teacher.
+3=有名です/ゆうめいです | My older sister is famous as a teacher.
+1=この人/このひと-は | This person is famous as a teacher.
+2=医者/いしゃ-として | This person is famous as a doctor.
+@niyotte,masu
+国/くに-によって 文化/ぶんか-が 違います/ちがいます | Culture differs from country to country.
+2=食べ物/たべもの-が | Food differs from country to country.
+1=季節/きせつ-によって | Food differs from season to season.
+2=服/ふく-が | Clothes differ from season to season.
+1=人/ひと-によって | Clothes differ from person to person.
+2=意見/いけん-が | Opinions differ from person to person.
+@nitsurete,plain
+年を取る/としをとる につれて 体が弱くなります/からだがよわくなります | As you get older, your body gets weaker.
+3=友達が少なくなります/ともだちがすくなくなります | As you get older, you have fewer friends.
+1=夜になる/よるになる 3=寒くなります/さむくなります | As night comes on, it gets colder.
+3=静かになります/しずかになります | As night comes on, it gets quieter.
+1=山を登る/やまをのぼる | As you climb the mountain, it gets quieter.
+3=寒くなります/さむくなります | As you climb the mountain, it gets colder.
+@totanni,ta
+窓/まど-を 開けた/あけた とたんに 虫が入ってきました/むしがはいってきました | The moment I opened the window, an insect came in.
+4=猫が逃げました/ねこがにげました | The moment I opened the window, the cat ran away.
+1=ドア-を | The moment I opened the door, the cat ran away.
+4=電気が消えました/でんきがきえました | The moment I opened the door, the light went out.
+1=外/そと-に 2=出た/でた 4=雨が降ってきました/あめがふってきました | The moment I went outside, it began to rain.
+4=寒くなりました/さむくなりました | The moment I went outside, I got cold.
+@seide,mashita
+雨/あめ-の せいで 遅れました/おくれました | I was late because of the rain.
+1=電車/でんしゃ-の | I was late because of the train.
+3=会えませんでした/あえませんでした | We couldn’t meet because of the train.
+1=仕事/しごと-の | We couldn’t meet because of work.
+3=眠れませんでした/ねむれませんでした | I couldn’t sleep because of work.
+1=風邪/かぜ-の | I couldn’t sleep because of my cold.
+@nichigainai,ta
+あの 人/ひと-は 先生に/せんせいに 違いありません/ちがいありません | That person must be a teacher.
+3=日本人に/にほんじんに | That person must be Japanese.
+3=知っているに/しっているに | That person must know.
+2=犬/いぬ-は 3=お腹がすいているに/おなかがすいているに | That dog must be hungry.
+2=子ども/こども-は | That child must be hungry.
+3=道に迷ったに/みちにまよったに | That child must have got lost.
+@wakeniwaikanai,nai
+今日/きょう-は 休む/やすむ わけにはいきません | I can’t very well take today off.
+2=遅れる/おくれる | I can’t very well be late today.
+2=お酒を飲む/おさけをのむ | I can’t very well drink today.
+1=運転する時/うんてんするとき-は | I can’t very well drink when I’m driving.
+1=明日/あした-は 2=行かない/いかない | I can’t very well not go tomorrow.
+2=働かない/はたらかない | I can’t very well not work tomorrow.
+@tetamaranai,na
+国/くに-の 家族/かぞく-に 会いたくて/あいたくて たまりません | I’m dying to see my family back home.
+2=友達/ともだち-に | I’m dying to see my friends back home.
+2=料理/りょうり-が 3=食べたくて/たべたくて | I’m dying to eat the food from back home.
+1=母/はは-の | I’m dying to eat my mother’s cooking.
+2=ケーキ-が | I’m dying to eat my mother’s cake.
+2=こと-が 3=心配で/しんぱいで | I’m worried sick about my mother.
+@nikurabete,na
+去年/きょねん-に比べて/にくらべて 今年/ことし-は 暑いです/あついです | This year is hot compared with last year.
+3=涼しいです/すずしいです | This year is cool compared with last year.
+2=雨/あめ-が 3=多いです/おおいです | There’s a lot of rain compared with last year.
+2=仕事/しごと-が | There’s a lot of work compared with last year.
+1=先月/せんげつ-に比べて/にくらべて | There’s a lot of work compared with last month.
+3=少ないです/すくないです | There’s little work compared with last month.
+@ppanashi
+水/みず-を 出しっぱなし/だしっぱなし に しないでください | Please don’t leave the water running.
+1=テレビ-を 2=つけっぱなし | Please don’t leave the TV on.
+1=電気/でんき-を | Please don’t leave the light on.
+1=窓/まど-を 2=開けっぱなし/あけっぱなし | Please don’t leave the window open.
+1=冷蔵庫/れいぞうこ-を | Please don’t leave the fridge open.
+4=してはいけません | You mustn’t leave the fridge open.
+@karatoitte,masen
+高い/たかい-からといって おいしい とは限りません/とはかぎりません | Just because it’s expensive doesn’t mean it’s tasty.
+2=いい | Just because it’s expensive doesn’t mean it’s good.
+1=新しい/あたらしい-からといって | Just because it’s new doesn’t mean it’s good.
+2=便利だ/べんりだ | Just because it’s new doesn’t mean it’s convenient.
+1=有名だ/ゆうめいだ-からといって 2=面白い/おもしろい | Just because it’s famous doesn’t mean it’s interesting.
+1=お金がある/おかねがある-からといって 2=幸せだ/しあわせだ | Just because you have money doesn’t mean you’re happy.
+@beki,na
+約束/やくそく-は 守る/まもる べきです | You should keep your promises.
+1=規則/きそく-は | You should follow the rules.
+3=べきだ-と思います/とおもいます | I think you should follow the rules.
+1=自分の意見/じぶんのいけん-は 2=言う/いう | I think you should say what you think.
+2=持つ/もつ | I think you should have your own opinion.
+3=べきです | You should have your own opinion.
+@toiuyori,adj
+暑い/あつい-というより 痛い/いたい-です | It’s not so much hot as painful.
+1=辛い/からい-というより | It’s not so much spicy as painful.
+1=怖い/こわい-というより 2=面白い/おもしろい-です | It’s not so much scary as funny.
+1=難しい/むずかしい-というより | It’s not so much difficult as interesting.
+2=長い/ながい-です | It’s not so much difficult as long.
+1=つまらない-というより | It’s not so much boring as long.
+@nihanshite,mashita
+予想/よそう-に反して/にはんして 試験/しけん-は 簡単でした/かんたんでした | Contrary to expectations, the exam was easy.
+3=難しかったです/むずかしかったです | Contrary to expectations, the exam was difficult.
+2=映画/えいが-は 3=面白かったです/おもしろかったです | Contrary to expectations, the film was interesting.
+1=期待/きたい-に反して/にはんして 3=つまらなかったです | Contrary to what I’d hoped, the film was boring.
+2=旅行/りょこう-は | Contrary to what I’d hoped, the trip was boring.
+2=結果/けっか-は 3=よくなかったです | Contrary to what I’d hoped, the result wasn’t good.
+@zaruoenai,masu
+雨/あめ-が 降れば/ふれば 中止せざるをえません/ちゅうしせざるをえません | If it rains, we have no choice but to cancel.
+3=やめざるをえません | If it rains, we have no choice but to stop.
+1=お金/おかね-が 2=なければ | If there’s no money, we have no choice but to stop.
+3=働かざるをえません/はたらかざるをえません | If there’s no money, we have no choice but to work.
+3=あきらめざるをえません | If there’s no money, we have no choice but to give up.
+1=時間/じかん-が | If there’s no time, we have no choice but to give up.
