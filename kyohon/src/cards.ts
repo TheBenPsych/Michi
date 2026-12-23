@@ -215,7 +215,7 @@ export const pickPic = (id: string, pool: string[], by: 'hear' | 'read', graded 
 
 /** Spell a word by tapping kana tiles, from its picture or from its sound. */
 export const spell = (id: string, cue: 'pic' | 'audio'): Card => ({
-  item: `w:${id}`,
+  item: `w:${id}`, spells: { id, cue },
   tag: 'read',
   build(run, body) {
     const target = L[id].ja, letters = [...target];
@@ -581,7 +581,7 @@ export const chunkEl = (c: string[]) => h('span', { style: { display: 'inline-fl
 /** Fill the gap(s). `item` is graded on the whole card (all blanks right). */
 export const fillGap = (id: string, pool: string[], item: string | undefined, tier: GapTier): Card => ({
   item,
-  fill: tier,
+  fill: tier, line: id,
   tag: 'read',
   build(run, body) {
     const practice = (this as Card).practice;

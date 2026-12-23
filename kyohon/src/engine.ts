@@ -19,6 +19,12 @@ export interface Card {
   fill?: number;
   /** Set on the seven extra exercise types (drills.ts): which one it is. */
   drill?: string;
+  /** A fill-the-gap card's (first) line, so the course can ask for the whole of it by ear instead (typing.ts). */
+  line?: string;
+  /** A card that asks for one word by tapping: which word, and from what (its sound, its picture or its meaning). */
+  spells?: { id: string; cue: 'audio' | 'pic' | 'mean' };
+  /** Set on cards answered with whole Japanese (typing.ts): which kind. */
+  typed?: 'dictate' | 'word' | 'swap';
   /** A listening card's dialogue lines, so the course can add a listen-and-answer card after it. */
   dlg?: [string, 'f' | 'm', string][];
   /** Marks where a chapter conversation is to be listened to (drills.ts, HEAR). */

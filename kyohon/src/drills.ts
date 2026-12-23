@@ -13,6 +13,7 @@ import { canListen, listenJa, heardWord } from './speech';
 import { answerBar, covered, liveKana, mark } from './answer';
 import { load } from './dict';
 import { knows } from './store';
+import { swapCard } from './typing';
 import { CONVO, SLOT, fit, lineId, kanaOf as spoken } from './convo';
 import { VERBS, conj } from './conj';
 import { hira, isKanji } from './data/kana';
@@ -408,10 +409,10 @@ export const pictureTalk = (ids: string[], n: number, tier: Tier): Card => ({
 /* ---------- putting them into the course ---------- */
 export const BUILD_DRILLS: Drill[] = ['shadow', 'mistake', 'rewrite', 'translate', 'picture'];
 /** Adds the extra exercises to a step's cards. Steps that build sentences get two of the five sentence drills, in rotation, so
- * every chapter sees them all; graded kinds come as practice first (after the first build) and graded at the end of the step.
+ * every chapter sees them all (one of the two when the step has a quick swap run); graded kinds come as practice first (after the first build) and graded at the end of the step.
  * A step with a dialogue gets listen-and-answer; a chapter's last step gets the previous chapter's conversation to put in order. */
 export function withDrills(cards: Card[], n: number): Card[] {
-  const w = where(n), ch = w.ch, tier = drillTier(ch), out = [...cards], pre: Card[] = [], end: Card[] = [];
+  const w = where(n), ch = w.ch, tier = drillTier(ch), out = [...cards], pre: Card[] = [], end: Card[] = [], swap = swapCard(n);
   const builds = cards.filter((c) => c.gap && !c.fill && L[c.gap.id] && usable(c.gap.id));
   const graded = builds.find((c) => !c.practice && c.item)?.item;
   if (builds.length) {
@@ -441,13 +442,14 @@ export function withDrills(cards: Card[], n: number): Card[] {
       },
     };
     const start = (ch * 3 + w.i * 2) % BUILD_DRILLS.length;
-    for (let k = 0, got = 0; k < BUILD_DRILLS.length && got < 2; k++) {
+    for (let k = 0, got = swap ? 1 : 0; k < BUILD_DRILLS.length && got < 2; k++) {
       const made = make[BUILD_DRILLS[(start + k) % BUILD_DRILLS.length]]();
       if (made) { pre.push(made[0]); if (made[1]) end.push(made[1]); got++; }
     }
     const at = out.indexOf(builds[0]) + 1;
     out.splice(at, 0, ...pre);
   }
+  if (swap) end.push(swap);
   const hear = out.findIndex((c) => c.hear), own = w.i === w.count - 1;
   if (hear >= 0) { const hc = hearCh(ch, own); out.splice(hear, 1, ...hearTalk(hc, tier, hc === ch)); }
   const dlg = cards.find((c) => c.dlg && c.dlg.length >= 2);

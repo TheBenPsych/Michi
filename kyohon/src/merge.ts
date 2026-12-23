@@ -52,7 +52,7 @@ export function merge(base: State | null, mine: State, theirs: State): State {
     hooks: rec(b.hooks, mine.hooks, theirs.hooks, (m) => m), saved: rec(b.saved, mine.saved, theirs.saved, (m) => m), me: rec(b.me, mine.me, theirs.me, (m) => m),
     journal: rec(b.journal, mine.journal, theirs.journal, (m, t) => (m.length >= t.length ? m : t)),
     log: rec(b.log as Rec<number>, mine.log as Rec<number>, theirs.log as Rec<number>, count), out: rec(b.out as Rec<number>, mine.out as Rec<number>, theirs.out as Rec<number>, count) as State['out'],
-    slips: rec(b.slips, mine.slips, theirs.slips, longer), reads: rec(b.reads, mine.reads, theirs.reads, longer), cando: rec(b.cando as Rec<number>, mine.cando as Rec<number>, theirs.cando as Rec<number>, (m, t) => Math.min(m, t)),
+    slips: rec(b.slips, mine.slips, theirs.slips, longer), reads: rec(b.reads, mine.reads, theirs.reads, longer), swaps: rec(b.swaps ?? {}, mine.swaps ?? {}, theirs.swaps ?? {}, (m, t) => Math.min(m, t)), cando: rec(b.cando as Rec<number>, mine.cando as Rec<number>, theirs.cando as Rec<number>, (m, t) => Math.min(m, t)),
     texts: list(b.texts, mine.texts, theirs.texts, (x) => String(x.id), (x) => x.id), fixes: list(b.fixes, mine.fixes, theirs.fixes, (x) => String(x.id), (x) => x.id),
     gaps: list(b.gaps, mine.gaps, theirs.gaps, (x) => x.en, (x) => x.day),
     stepDays: (first ? longer(mine.stepDays, theirs.stepDays) : days(b.stepDays, mine.stepDays, theirs.stepDays)).slice(-200),

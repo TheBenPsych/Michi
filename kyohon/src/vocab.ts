@@ -16,11 +16,11 @@ const BANK = (V as { id: string; at: number }[]).map((v) => v.id);
 export const VOCAB_STEPS = [...BY.keys()];
 
 /** Graded: read the meaning, pick the word. */
-const whichWord = (id: string, pool: string[]): Card => choose({
+const whichWord = (id: string, pool: string[]): Card => ({ spells: { id, cue: 'mean' }, ...choose({
   item: `w:${id}`, tag: 'read', prompt: `Which word means “${L[id].en}”?`, cols: 1,
   opts: [{ jp: L[id].ja, ok: true, play: () => sayLine(id) }, ...pick(pool.filter((x) => x !== id && L[x].en !== L[id].en && L[x].ja !== L[id].ja), 2).map((x) => ({ jp: L[x].ja }))],
   ok: `Correct. ${L[id].ja} · ${L[id].en}`, no: `${L[id].ja} means ${L[id].en}.`,
-});
+}) });
 
 /** The word-bank cards for step n (0-based), or none. */
 export function vocabCards(n: number): Card[] {
