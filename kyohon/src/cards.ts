@@ -34,6 +34,7 @@ export function rl(id: string): HTMLElement {
     return h('span', null, h('span', { style: { flexDirection: 'row' } }, ...[...ja].map((c) => (knows(c) || punct(c) ? c : h('i', null, c)))), h('small', { lang: 'en' }, all ? '' : ro));
   }));
   draw();
+  (box as HTMLElement & { chunks?: string[][] }).chunks = L[id].chunks as string[][];
   // Tapping a word opens it in the dictionary (lookup.ts); the word card offers this switch to all-kana.
   if (L[id].chunks.some((c) => c[2])) (box as HTMLElement & { kana?: () => void }).kana = () => { kana = !kana; draw(); };
   return box;
@@ -422,7 +423,7 @@ const GLUE = new Set(['です', 'ですか', 'は', 'さん', 'みか', 'かと�
 export const lineKnown = (id: string) => L[id].chunks.every(([ja]) => GLUE.has(ja.replace('。', '')) || WORDS.some((w) => L[w.id].ja === ja && S.items[`w:${w.id}`]));
 /** Review cards for item kinds defined elsewhere (x: corrections, in extras.ts). */
 export const quizHooks: Record<string, (item: string) => Card | null> = {};
-const SMALL = /^[ゃゅょっ]$/;
+const SMALL = /^[ゃゅょっャュョッァィゥェォー]$/;
 /** The examples of a grammar point that make a question: a real sentence, not a single word. */
 const grammarLines = (id: string) => (grammar(id)?.examples ?? []).filter((x) => L[x]?.chunks.length >= 2);
 /** Whether quizFor can make a question for an item. Cheap, because it runs over everything the learner has met. */
@@ -476,6 +477,27 @@ export const grammarNote = (gid: string, examples?: string[]): Card => ({
     run.footer('Got it', run.next);
   },
 });
+const TIME = /^(きのう|きょう|あした|あさって|おととい|まいにち|まいあさ|まいばん|けさ|こんばん|せんしゅう|こんしゅう|らいしゅう|せんげつ|こんげつ|らいげつ|きょねん|ことし|らいねん|いつも|よく|ときどき|たいてい)$/;
+/** Whether another tile order says the same thing. Japanese keeps the verb last, but "noun + particle" pieces before it can
+ * change places (としょかんで ほんを よみます, ほんを としょかんで よみます). Only sure cases count: simple pieces, the topic (は) kept
+ * first, no clause in the middle, and never two pieces with the same particle. */
+export function sameMeaning(want: string[], got: string[]): boolean {
+  const split = (cs: string[]) => {
+    const out: string[][] = []; let cur: string[] = [];
+    cs.forEach((c, i) => { cur.push(c); if (i < cs.length - 1 && (/[はがをにでへも]$/.test(c) || (cur.length === 1 && TIME.test(c)))) { out.push(cur); cur = []; } });
+    return { parts: out, end: cur.join(' ') };
+  };
+  const a = split(want), b = split(got);
+  if (a.end !== b.end || a.parts.length < 2 || a.parts.length !== b.parts.length) return false;
+  if (a.end.split(' ').slice(0, -1).some((c) => /(て|で|たら|ば|と|から|けど|ので|のに|、)$/.test(c))) return false;
+  const simple = (p: string[]) => !p.some((c) => c.includes('、')) && (p.length === 1 || (p.length === 2 && /^[はがをにでへも]$/.test(p[1])) || p.slice(0, -1).every((c) => /の$/.test(c)));
+  const kind = (p: string[]) => (TIME.test(p.join('')) ? 'time' : p[p.length - 1].slice(-1)), kinds = a.parts.map(kind);
+  if (!a.parts.every(simple) || new Set(kinds).size !== kinds.length) return false;
+  const key = (x: string[][]) => x.map((p) => p.join(' ')).sort().join('|');
+  if (key(a.parts) !== key(b.parts)) return false;
+  const topic = b.parts.findIndex((p) => kind(p) === 'は');
+  return topic <= 0 || b.parts.slice(0, topic).every((p) => kind(p) === 'time');
+}
 /** Build a sentence from tiles, from its English meaning. Distractor tiles come from the other examples. */
 export const buildLine = (id: string, pool: string[], item?: string): Card => ({
   item,
@@ -495,9 +517,9 @@ export const buildLine = (id: string, pool: string[], item?: string): Card => ({
         if (locked || b.disabled) return; sfx('tap'); b.disabled = true; built.push(c); draw();
         if (built.length === want.length) {
           locked = true;
-          const ok = built.map((x) => x[0]).join('') === L[id].ja;
+          const exact = built.map((x) => x[0]).join('') === L[id].ja, ok = exact || sameMeaning(want.map((x) => x[0]), built.map((x) => x[0]));
           sayLine(id, voiceOf(id));
-          run.answer(ok, ok ? `Correct. ${L[id].ja}: ${L[id].en}` : `It is ${want.map((x) => x[0]).join(' ')} (${want.map((x) => x[1]).join(' ')}).`, { undo: true });
+          run.answer(ok, exact ? `Correct. ${L[id].ja}: ${L[id].en}` : ok ? `That order is fine too. The usual one is ${want.map((x) => x[0]).join(' ')}.` : `It is ${want.map((x) => x[0]).join(' ')} (${want.map((x) => x[1]).join(' ')}).`, { undo: true });
         }
       } }, tileEl(c));
       grid.append(b);

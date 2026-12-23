@@ -178,4 +178,5 @@ async def main():
     subprocess.run([sys.executable, "scripts/kana_check.py"], check=True)
     if any("TOO CLOSE" in r for r in report): sys.exit(1)
 
-asyncio.run(main())
+if __name__ == "__main__":
+    asyncio.run(main())

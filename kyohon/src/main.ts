@@ -1,7 +1,7 @@
 import './styles.css';
 import { App } from '@capacitor/app';
 import { mount, nav } from './engine';
-import { home, applySettings, onResize } from './screens';
+import { home, goBack, applySettings, onResize } from './screens';
 import { startKeys } from './desk';
 import { autoCheck } from './update';
 import { startVoices } from './voices';
@@ -23,7 +23,7 @@ installLookup();
 applySettings();
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applySettings);
 // The Android back button returns to the home screen; from home it leaves the app.
-App.addListener('backButton', () => { if (nav.home) App.exitApp(); else home(); }).catch(() => {});
+App.addListener('backButton', () => { if (!goBack()) App.exitApp(); }).catch(() => {});
 startKeys();
 matchMedia('(min-width: 960px)').addEventListener('change', onResize);
 home();

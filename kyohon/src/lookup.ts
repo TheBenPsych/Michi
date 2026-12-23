@@ -2,12 +2,13 @@
  * a play button and a save button. Saved words become flashcards (flash.ts). Works on any element with lang="ja" that is
  * not a button or a field. During a graded question it stays shut, so it never gives an answer away. */
 import { h, clear } from './ui';
-import { load, ready, word, reading, Token, romaji, wordAt } from './dict';
+import { load, ready, prefer, word, reading, Token, romaji, wordAt, wordInChunk } from './dict';
 import { isKanji } from './data/kana';
 import { sayText } from './audio';
 import { isSaved, toggleSave } from './shelf';
 import { S } from './store';
 import { lookupLock } from './engine';
+import { L, WORDS } from './data/content';
 
 /** Kana on top, romaji small under: how the app shows any reading. */
 export const kanaRo = (kana: string, big = false) => h('span', { class: `lkr${big ? ' big' : ''}` }, h('span', { class: 'jp', lang: 'ja' }, kana), h('small', { lang: 'en' }, romaji(kana)));
@@ -59,6 +60,12 @@ export function wordCard(t: Token, rl?: HTMLElement & { kana?: () => void }) {
     rl?.kana ? h('button', { class: 'link c', onclick: () => { rl.kana!(); closeCard(); } }, 'Show the whole sentence in kana') : null);
 }
 
+/** The words the course teaches come first among words that sound the same. Filled in on the first look-up. */
+let learned = false;
+function learnWords() {
+  if (learned) return; learned = true;
+  for (const w of WORDS) { const l = L[w.id], k = l.tts.replace(/[。、]/g, ''), r = l.ja.replace(/[。、]/g, ''); if (/[一-鿿]/.test(k) && r.length > 1 && !prefer.has(r)) prefer.set(r, k); }
+}
 /** One listener for the whole app. */
 export function installLookup() {
   document.addEventListener('click', (ev) => {
@@ -68,10 +75,12 @@ export function installLookup() {
     if (window.getSelection()?.toString()) return;
     const root = tgt.closest('[lang]');
     if (!root || root.getAttribute('lang') !== 'ja') return;
-    const top = (root.closest('.rl') ?? root.parentElement?.closest('[lang="ja"]') ?? root) as HTMLElement & { kana?: () => void };
+    const top = (root.closest('.rl') ?? root.parentElement?.closest('[lang="ja"]') ?? root) as HTMLElement & { kana?: () => void; chunks?: string[][] };
     const c = caret((ev as MouseEvent).clientX, (ev as MouseEvent).clientY);
     if (!c || !top.contains(c.node)) return;
-    const { text, at } = textAt(top, c.node, c.off);
+    // A course sentence is drawn as one element per word: look only inside the one that was tapped.
+    const part = top.chunks ? [...top.children].findIndex((x) => x.contains(c.node)) : -1;
+    const { text, at } = textAt(part < 0 ? top : top.children[part], c.node, c.off);
     // The caret lands between letters: on the right half of a letter it points past it, so step back when that is not Japanese.
     const pos = at > 0 && (at >= text.length || !/[぀-ヿ一-鿿々]/.test(text[at])) ? at - 1 : at;
     if (lookupLock.on) {
@@ -80,7 +89,7 @@ export function installLookup() {
     }
     if (!/[぀-ヿ一-鿿々]/.test(text[pos] ?? '')) return;
     ev.stopPropagation();
-    const go = () => { const t = wordAt(text, pos); if (t) { top.classList.add('lkon'); wordCard(t, top.kana ? top : undefined); } else if (top.kana) top.kana(); };
+    const go = () => { learnWords(); const t = part < 0 ? wordAt(text, pos) : wordInChunk(top.chunks!, part, pos, top.children[part].classList.contains('kj')); if (t?.name) sheet(h('div', { class: 'jp lkw', lang: 'ja' }, t.t), kanaRo(t.t), h('p', { class: 'p' }, 'A person’s name.')); else if (t) { top.classList.add('lkon'); wordCard(t, top.kana ? top : undefined); } else if (top.kana) top.kana(); };
     if (ready()) return go();
     const wait = sheet(h('p', { class: 'hint c' }, 'Opening the dictionary…'));
     load().then(() => { if (card?.contains(wait)) go(); }).catch(() => { clear(wait).append(h('p', { class: 'hint c' }, 'The dictionary could not be opened.')); });

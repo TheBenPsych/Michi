@@ -38,7 +38,7 @@ function pitchTrack(buf: AudioBuffer): number[] {
   const med = [...t.filter((v) => !isNaN(v))].sort((p, q) => p - q), m = med[Math.floor(med.length / 2)] ?? 0;
   return t.map((v) => v - m);
 }
-const decode = async (data: ArrayBuffer) => new AudioContext().decodeAudioData(data);
+const decode = async (data: ArrayBuffer) => new OfflineAudioContext(1, 1, 44100).decodeAudioData(data);
 /** Lines short enough to mirror: words and phrases the learner has met. */
 function mirrorLines(): string[] {
   const ids = GRAMMAR.filter((g) => S.items[`g:${g.id}`]).flatMap((g) => g.examples).filter((id) => L[id] && L[id].ja.length <= 14);

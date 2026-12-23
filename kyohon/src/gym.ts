@@ -175,7 +175,7 @@ const timeAsk = (): Ask => {
 };
 const dateAsk = (): Ask => {
   const mo = 1 + Math.floor(Math.random() * 12), d = pick([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 14, 20, 24, 11, 17, 19, 29], 1)[0], r = MONTHS[mo] + DAYS[d];
-  return { prompt: [h('p', { class: 'p' }, 'Say the date.'), big(`${mo}月${d}日`)], want: [r], show: r, why: 'Days 1 to 10, 14, 20 and 24 have their own words: ついたち, ふつか… とおか, じゅうよっか, はつか, にじゅうよっか. April, July and September are しがつ, しちがつ, くがつ.', say: r, kind: 'num:date' };
+  return { prompt: [h('p', { class: 'p' }, 'Say the date.'), big(`${mo}月${d}日`)], want: [r, r.replace('しちにち', 'ななにち'), r.replace('くにち', 'きゅうにち')], show: r, why: 'Days 1 to 10, 14, 20 and 24 have their own words: ついたち, ふつか… とおか, じゅうよっか, はつか, にじゅうよっか. April, July and September are しがつ, しちがつ, くがつ.', say: r, kind: 'num:date' };
 };
 const table = (rows: [string, string][]) => h('div', { class: 'list2 plist' }, ...rows.map(([a, b]) => h('div', { class: 'li' }, ja(a), ja(b, 'hint'))));
 function sets(): GymSet[] {

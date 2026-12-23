@@ -1,7 +1,7 @@
 /** Listening and reading tools on the Practice tab: the graded library, real-speed listening (textbook, natural, noisy),
  * dictation of lines already met, and the sound lab (long vowels, small っ, ゅ/ゆ). All practice: nothing changes memory strength. */
 import { h, ic, clear } from './ui';
-import { show, runSession, Card } from './engine';
+import { show, runSession, leaving, Card } from './engine';
 import { S, slip, save, today } from './store';
 import { L, STEP_ITEMS, where, GRAMMAR } from './data/content';
 import { hira } from './data/kana';
@@ -118,7 +118,7 @@ function noiseOn(level: number) {
     let b = 0; for (let i = 0; i < len; i++) { b = 0.985 * b + 0.15 * (Math.random() * 2 - 1); d[i] = b * (0.75 + 0.25 * Math.sin(i / ctx.sampleRate * 1.3)); }
     const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
     src.buffer = buf; src.loop = true; f.type = 'bandpass'; f.frequency.value = 650; f.Q.value = 0.6; g.gain.value = level;
-    src.connect(f).connect(g).connect(ctx.destination); src.start(); noise = { ctx, src };
+    src.connect(f).connect(g).connect(ctx.destination); src.start(); noise = { ctx, src }; leaving.fn = noiseOff;
   } catch { /* no audio */ }
 }
 function noiseOff() { setPhone(false); if (noise) { try { noise.src.stop(); noise.ctx.close(); } catch { /* closed */ } noise = null; } }
@@ -154,7 +154,7 @@ export function talk(t: Talk, mode: Mode, shown = false) {
   noiseOff();
   const clip = (i: number) => (mode === 't' ? [`rs_${t.id}_${i}_t`, t.l[i][0]] : [`rs_${t.id}_${i}_n`, `${t.l[i][0]}q`]);
   let stop = false;
-  const all = async () => { stop = false; if (mode === 'noise') noiseOn(0.35); if (mode === 'phone') { setPhone(true); noiseOn(0.06); } for (let i = 0; i < t.l.length && !stop; i++) { const [id, v] = clip(i); await playClip(id, v); } noiseOff(); };
+  const all = async () => { stop = false; if (mode === 'noise') noiseOn(0.35); if (mode === 'phone') { noiseOn(0.06); setPhone(true); leaving.fn = noiseOff; } for (let i = 0; i < t.l.length && !stop; i++) { const [id, v] = clip(i); await playClip(id, v); } noiseOff(); };
   const m = (k: Mode, name: string) => h('button', { 'aria-pressed': String(mode === k), onclick: () => talk(t, k, k === 'phone' ? false : shown) }, name);
   show(top(t.title, () => { noiseOff(); realSpeed(); }), h('div', { class: 'pg' },
     h('div', { class: 'seg', role: 'group' }, m('t', 'Textbook'), m('n', 'Natural'), m('noise', 'Noisy'), m('phone', 'Phone')),
@@ -188,12 +188,15 @@ function metLines(): string[] {
 /** The line as kana, read with the dictionary (駅の近く → えきのちかく). */
 const kanaOf = (ja: string) => tokenize(ja).map((t) => (t.hit ? ruby(t.t, t.hit).map(([s, r]) => r || s).join('') : t.t)).join('');
 const strip = (s: string) => hira(s).replace(/[\s。、！？!?.,「」]/g, '');
+/** Typed in romaji, the particles は, を and へ come out as they sound: わ, お, え. */
+const SOUND: Record<string, string> = { は: 'わ', を: 'お', へ: 'え' };
 /** Marks each letter of the right answer that the learner's answer misses (a simple alignment). */
-function diff(want: string, got: string): Node[] {
+function diff(want: string, got: string, ro = false): Node[] {
+  const same = (a: string, b: string) => a === b || (ro && SOUND[a] === b);
   const n = want.length, m = got.length, dp = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
-  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) dp[i][j] = want[i] === got[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) dp[i][j] = same(want[i], got[j]) ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
   const out: Node[] = []; let i = 0, j = 0;
-  while (i < n) { if (j < m && want[i] === got[j]) { out.push(document.createTextNode(want[i])); i++; j++; } else if (j < m && dp[i][j + 1] >= dp[i + 1][j]) j++; else { out.push(h('mark', null, want[i])); i++; } }
+  while (i < n) { if (j < m && same(want[i], got[j])) { out.push(document.createTextNode(want[i])); i++; j++; } else if (j < m && dp[i][j + 1] >= dp[i + 1][j]) j++; else { out.push(h('mark', null, want[i])); i++; } }
   return out;
 }
 const KINDS: [RegExp, string][] = [[/[っッ]/, 'small っ'], [/[ゃゅょャュョ]/, 'small ゃゅょ'], [/[ー]|([あいうえお])(?=\1)|おう|えい/, 'long vowels'], [/[はがをにでともへ]/, 'particles']];
@@ -211,10 +214,10 @@ export function dictation() {
         const go = () => playClip(id, voice), slow = () => playClip(id, voice, true);
         const check = () => {
           if (!input.value.trim()) return;
-          const got = strip(/[a-z]/i.test(input.value) ? toKana(input.value) : input.value), ok = got === want || strip(input.value) === strip(L[id].ja);
+          const ro = /[a-z]/i.test(input.value), got = strip(ro ? toKana(input.value) : input.value), ok = got === want || (ro && got.length === want.length && [...want].every((c, i) => c === got[i] || SOUND[c] === got[i])) || strip(input.value) === strip(L[id].ja);
           input.disabled = true;
           if (!ok) for (const [rx, k] of KINDS) if (rx.test(want) && !rx.test(got)) slip(`hear:${k}`);
-          run.answer(ok, ok ? `Correct. ${L[id].ja}` : h('span', null, h('span', { class: 'jp dict' }, ...diff(want, got)), h('br'), h('span', { class: 'hint' }, `Highlighted: what you missed. ${L[id].ja} · ${L[id].en}`)), { undo: true });
+          run.answer(ok, ok ? `Correct. ${L[id].ja}` : h('span', null, h('span', { class: 'jp dict' }, ...diff(want, got, ro)), h('br'), h('span', { class: 'hint' }, `Highlighted: what you missed. ${L[id].ja} · ${L[id].en}`)), { undo: true });
         };
         input.addEventListener('input', () => run.enable(!!input.value.trim()));
         input.addEventListener('keydown', (e) => { if ((e as KeyboardEvent).key === 'Enter' && !input.disabled) check(); });
@@ -249,7 +252,7 @@ export function dictogloss() {
     check.remove(); ta.disabled = true;
     const want = strip(kanaOf(t.s.slice(from, to).map((x) => x[0]).join(''))), got = strip(/[a-z]/i.test(ta.value) ? toKana(ta.value) : kanaOf(ta.value));
     after.append(h('p', { class: 'ey' }, 'The original'), h('div', { class: 'note' }, ...t.s.slice(from, to).map(([j, en]) => h('p', null, ja(j), h('br'), h('span', { class: 'hint' }, en)))),
-      h('p', { class: 'ey' }, 'Sounds you missed are highlighted'), h('p', { class: 'jp dict' }, ...diff(want, got)),
+      h('p', { class: 'ey' }, 'Sounds you missed are highlighted'), h('p', { class: 'jp dict' }, ...diff(want, got, /[a-z]/i.test(ta.value))),
       h('p', { class: 'hint' }, 'Your own words are fine: the goal is the meaning and the grammar, not a perfect copy. Look at what you left out; that is your next thing to notice.'),
       h('button', { class: 'btn', onclick: dictogloss }, 'Another passage'));
   } }, 'Compare with the original');

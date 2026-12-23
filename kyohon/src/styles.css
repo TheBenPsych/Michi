@@ -448,7 +448,7 @@ kbd{font-family:var(--en);font-size:.72rem;font-weight:600;padding:1px 7px;borde
 :root[data-theme="dark"][data-palette="n-matcha"]{--bg:#161D18;--raise:#1F2921;--sunk:#121813;--fg:#F1EAD7;--muted:#A9B09C;--hair:#2D3A30;--accent:#EE9A5E;--accent-dk:#B86E39;--on-accent:#161D18;--tint:#3B2E20;--accent-ink:#F4AE7A;--listenbg:#232E38;--readbg:#36331F;--speakbg:#33293A;--goodbg:#25392B;--badbg:#3C2A22;--key:0 3px 0 #0B100C,0 6px 14px rgba(0,0,0,.4);}
 :root[data-theme="dark"][data-palette="n-persimmon"]{--bg:#211A20;--raise:#2C232B;--sunk:#1A1419;--fg:#F5E9DC;--muted:#B9A8A6;--hair:#3D323B;--accent:#F0915E;--accent-dk:#BC6838;--on-accent:#211A20;--tint:#432C27;--accent-ink:#F5A97E;--listenbg:#2A2C3C;--readbg:#3D3123;--speakbg:#3D2840;--goodbg:#253429;--badbg:#45282A;--key:0 3px 0 #110D10,0 6px 14px rgba(0,0,0,.4);}
 .pals{display:flex;flex-wrap:wrap;gap:10px}
-.pals button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.78rem;font-weight:700;color:var(--muted);width:64px}
+.pals button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.78rem;font-weight:700;color:var(--muted);width:6em}
 .pals .sw{width:44px;height:44px;border-radius:50%;box-shadow:var(--sh);border:3px solid transparent;display:grid;place-items:center}
 .pals .sw i{width:16px;height:16px;border-radius:50%}
 .pals button[aria-pressed="true"]{color:var(--fg)}
@@ -557,7 +557,7 @@ small.who{color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-sp
 .tplan .steps li{padding:9px 10px}
 .tplan .steps .done{opacity:.62}
 .lastl{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--hair);padding-top:10px;font-size:.86rem}
-.lastl .link{display:inline-flex;align-items:center;gap:4px;color:var(--listen)}
+.lastl .link{flex:none;display:inline-flex;align-items:center;gap:4px;color:var(--listen)}
 /* Course contents */
 .csearch{all:unset;box-sizing:border-box;width:100%;height:44px;padding:0 14px;border-radius:14px;background:var(--sunk);font-size:.92rem;color:var(--fg)}
 .csearch::placeholder{color:var(--muted)}

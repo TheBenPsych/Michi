@@ -96,6 +96,12 @@ const knownPhrases = () => PHRASES.filter((p) => S.items[`p:${p.id}`]).map((p) =
 let parts: (() => void)[] = [];
 function nextPart() { const f = parts.shift(); if (f) f(); else home(); }
 const quit = () => { parts = []; home(); };
+/** Android's Back button: close an open sheet first; otherwise go home, and drop what was left of today's session. */
+export function goBack(): boolean {
+  const sheet = document.querySelector<HTMLElement>('.msheet');
+  if (sheet) sheet.click(); else if (nav.home) return false; else quit();
+  return true;
+}
 type PlanRow = { icon: string; t: string; sub: string; mins: number; go: () => void; done?: boolean };
 function planOf(size: Size): PlanRow[] {
   const done = allDone(), due = S.warmDay === today() ? [] : dueItems(reviewCap(size));
@@ -537,7 +543,7 @@ function hookBox(id: string, def: string) {
 // The built-in hook is already part of a missed letter's feedback; the learner's own hook is added under it.
 help.hint = (item) => (S.hooks[item] ? h('p', { class: 'hint' }, h('b', null, 'My hook: '), S.hooks[item]) : null);
 function practice() {
-  const known = S.kana, weakFirst = [...known].sort((a, b) => Number(weak(`k:${b}`)) - Number(weak(`k:${a}`)));
+  const known = S.kana.filter((k) => canQuiz(`k:${k}`)), weakFirst = [...known].sort((a, b) => Number(weak(`k:${b}`)) - Number(weak(`k:${a}`)));
   const ks = [...weakFirst.slice(0, 6), ...pick(known, 10)].slice(0, 14);
   const cards: Card[] = shuffle(ks.map((k, i) => (i % 4 === 0 ? recallSound(k) : i % 4 === 1 ? recallLetter(k) : i % 4 === 2 ? typeSound(k, { item: `k:${k}` }) : writeKana(k, 'free'))));
   const ws = WORDS.filter((w) => S.items[`w:${w.id}`] && [...L[w.id].ja].every(knows));
