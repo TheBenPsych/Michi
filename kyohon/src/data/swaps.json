@@ -1,0 +1,522 @@
+[
+{
+"id": "masu",
+"step": 83
+},
+{
+"id": "masu2",
+"step": 83
+},
+{
+"id": "de",
+"step": 83
+},
+{
+"id": "yoku",
+"step": 84
+},
+{
+"id": "masu3",
+"step": 86
+},
+{
+"id": "iru",
+"step": 95
+},
+{
+"id": "aru",
+"step": 97
+},
+{
+"id": "mashita",
+"step": 105
+},
+{
+"id": "mashita2",
+"step": 105
+},
+{
+"id": "deshita",
+"step": 108
+},
+{
+"id": "adj",
+"step": 120
+},
+{
+"id": "katta",
+"step": 125
+},
+{
+"id": "na",
+"step": 130
+},
+{
+"id": "te",
+"step": 141
+},
+{
+"id": "teu",
+"step": 142
+},
+{
+"id": "masenka",
+"step": 145
+},
+{
+"id": "temo",
+"step": 147
+},
+{
+"id": "tesq",
+"step": 151
+},
+{
+"id": "suki",
+"step": 159
+},
+{
+"id": "to",
+"step": 160
+},
+{
+"id": "teiru2",
+"step": 163
+},
+{
+"id": "gaga",
+"step": 165
+},
+{
+"id": "nini",
+"step": 168
+},
+{
+"id": "omou",
+"step": 180
+},
+{
+"id": "itte",
+"step": 182
+},
+{
+"id": "naide",
+"step": 183
+},
+{
+"id": "teiru",
+"step": 184
+},
+{
+"id": "jouzu",
+"step": 185
+},
+{
+"id": "ga",
+"step": 185
+},
+{
+"id": "plain",
+"step": 194
+},
+{
+"id": "rel",
+"step": 203
+},
+{
+"id": "ichiban",
+"step": 211
+},
+{
+"id": "tsumori",
+"step": 215
+},
+{
+"id": "naru",
+"step": 216
+},
+{
+"id": "yori",
+"step": 217
+},
+{
+"id": "kute",
+"step": 219
+},
+{
+"id": "tai",
+"step": 227
+},
+{
+"id": "tari",
+"step": 228
+},
+{
+"id": "naritai",
+"step": 235
+},
+{
+"id": "koto",
+"step": 237
+},
+{
+"id": "ndesu",
+"step": 244
+},
+{
+"id": "sugiru",
+"step": 245
+},
+{
+"id": "mada",
+"step": 246
+},
+{
+"id": "hougaii",
+"step": 247
+},
+{
+"id": "node",
+"step": 249
+},
+{
+"id": "deshou",
+"step": 252
+},
+{
+"id": "kanou",
+"step": 271
+},
+{
+"id": "shi",
+"step": 274
+},
+{
+"id": "sou",
+"step": 275
+},
+{
+"id": "temiru",
+"step": 278
+},
+{
+"id": "nara",
+"step": 279
+},
+{
+"id": "kamo",
+"step": 291
+},
+{
+"id": "kureru",
+"step": 294
+},
+{
+"id": "shika",
+"step": 295
+},
+{
+"id": "nakereba",
+"step": 301
+},
+{
+"id": "ageru",
+"step": 302
+},
+{
+"id": "tara",
+"step": 302
+},
+{
+"id": "ikouto",
+"step": 303
+},
+{
+"id": "teoku",
+"step": 306
+},
+{
+"id": "hoshii",
+"step": 317
+},
+{
+"id": "tekureru",
+"step": 319
+},
+{
+"id": "toii",
+"step": 323
+},
+{
+"id": "tokini",
+"step": 326
+},
+{
+"id": "itadake",
+"step": 327
+},
+{
+"id": "tesumimasen",
+"step": 327
+},
+{
+"id": "souda",
+"step": 334
+},
+{
+"id": "tarajou",
+"step": 338
+},
+{
+"id": "nakutemoii",
+"step": 339
+},
+{
+"id": "mitai",
+"step": 342
+},
+{
+"id": "maekara",
+"step": 343
+},
+{
+"id": "jitadou",
+"step": 351
+},
+{
+"id": "teshimau",
+"step": 354
+},
+{
+"id": "toto",
+"step": 355
+},
+{
+"id": "nagara",
+"step": 358
+},
+{
+"id": "bayokatta",
+"step": 359
+},
+{
+"id": "tekurete",
+"step": 370
+},
+{
+"id": "hazu",
+"step": 374
+},
+{
+"id": "kadouka",
+"step": 387
+},
+{
+"id": "toiu",
+"step": 390
+},
+{
+"id": "yasuinikui",
+"step": 391
+},
+{
+"id": "tehoshii",
+"step": 406
+},
+{
+"id": "ukemi",
+"step": 414
+},
+{
+"id": "shieki",
+"step": 414
+},
+{
+"id": "nasai",
+"step": 418
+},
+{
+"id": "ba",
+"step": 419
+},
+{
+"id": "noni",
+"step": 430
+},
+{
+"id": "shiekiukemi",
+"step": 430
+},
+{
+"id": "temo2",
+"step": 431
+},
+{
+"id": "kotonisuru",
+"step": 434
+},
+{
+"id": "kotonishiteiru",
+"step": 435
+},
+{
+"id": "made",
+"step": 438
+},
+{
+"id": "younisuru",
+"step": 446
+},
+{
+"id": "youninaru",
+"step": 447
+},
+{
+"id": "bakari",
+"step": 450
+},
+{
+"id": "tokoro",
+"step": 451
+},
+{
+"id": "rashii",
+"step": 454
+},
+{
+"id": "niyoruto",
+"step": 455
+},
+{
+"id": "tameni",
+"step": 463
+},
+{
+"id": "okagede",
+"step": 463
+},
+{
+"id": "kotoninaru",
+"step": 466
+},
+{
+"id": "youtosuru",
+"step": 467
+},
+{
+"id": "kawarini",
+"step": 471
+},
+{
+"id": "uchini",
+"step": 478
+},
+{
+"id": "nitotte",
+"step": 486
+},
+{
+"id": "zuni",
+"step": 487
+},
+{
+"id": "hazuganai",
+"step": 495
+},
+{
+"id": "tabini",
+"step": 497
+},
+{
+"id": "mama",
+"step": 502
+},
+{
+"id": "youni2",
+"step": 510
+},
+{
+"id": "youniiu",
+"step": 511
+},
+{
+"id": "toori",
+"step": 518
+},
+{
+"id": "sae",
+"step": 519
+},
+{
+"id": "tsuideni",
+"step": 519
+},
+{
+"id": "saichuu",
+"step": 526
+},
+{
+"id": "toshite",
+"step": 527
+},
+{
+"id": "niyotte",
+"step": 531
+},
+{
+"id": "nitsurete",
+"step": 542
+},
+{
+"id": "totanni",
+"step": 543
+},
+{
+"id": "seide",
+"step": 546
+},
+{
+"id": "wakeniwaikanai",
+"step": 550
+},
+{
+"id": "tetamaranai",
+"step": 551
+},
+{
+"id": "nitsuite",
+"step": 558
+},
+{
+"id": "nikurabete",
+"step": 559
+},
+{
+"id": "ppanashi",
+"step": 566
+},
+{
+"id": "nichigainai",
+"step": 591
+},
+{
+"id": "karatoitte",
+"step": 599
+},
+{
+"id": "beki",
+"step": 622
+},
+{
+"id": "toiuyori",
+"step": 626
+},
+{
+"id": "nihanshite",
+"step": 702
+},
+{
+"id": "zaruoenai",
+"step": 723
+}
+]

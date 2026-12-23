@@ -24,7 +24,8 @@ describe('fill the gap ladder', () => {
       const cards = stepCards(n, [...(STEP_KANA[n - 1] ?? '')]);
       const b = cards.findIndex((c) => c.gap && L[c.gap.id].chunks.length >= 2);
       if (b < 0) continue;
-      const p = cards.findIndex((c) => c.fill && c.practice), g = cards.findIndex((c) => c.fill && !c.practice);
+      const p = cards.findIndex((c) => c.fill && c.practice), // On some steps the graded gap is the whole sentence by ear instead (typing.ts).
+        g = cards.findIndex((c) => (c.fill || (c.typed === 'dictate' && L[c.line!].chunks.length > 1)) && !c.practice);
       expect(p, `step ${n + 1}: practice gap before the first build`).toBeGreaterThanOrEqual(0);
       expect(p).toBeLessThan(b);
       if (cards.some((c) => c.gap && L[c.gap.id].chunks.length >= 2 && !c.practice && c.item)) expect(g, `step ${n + 1}: graded gap after the practice one`).toBeGreaterThan(p);
