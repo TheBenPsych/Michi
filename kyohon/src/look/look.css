@@ -341,3 +341,4 @@
 /* Short screens: the train leaves the station names free, and the tiles all fit. */
 @media (max-height:680px){.lk-train{height:min(17cqh,90px)}.lk-wagon .tiles{gap:9px;padding-bottom:12px}.lk-wagon .tile{min-height:48px}}
 @media (min-width:960px){[data-look] .notes{position:relative;z-index:3}.stage>.opts.bands,.stage>.view1{margin-inline:auto!important}}
+.shop .in>.lk-h{height:auto}

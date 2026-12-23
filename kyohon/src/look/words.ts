@@ -16,8 +16,12 @@ import { later } from './letters';
 export const readable = (s: string) => [...s].every((c) => knows(c) || punct(c));
 /** The picture of a word: drawn by us when there is one, otherwise the scene the course already has. */
 export const picOf = (id: string, go = false) => wordArt(id, go) ?? (word(id)?.scene ? ill(word(id).scene, 'lk-ill') : null);
-/** The word a sentence is about, if it has a picture. The longest match wins. */
-export const topicOf = (id: string) => L[id].chunks.map((c) => c[0].replace(/[。、]/g, '')).flatMap((ja) => WORDS.filter((w) => w.scene && L[w.id].ja === ja).map((w) => w.id)).filter((w) => w !== 'watashi' && w !== 'hai' && w !== 'iie')[0];
+/** The word a sentence is about, if it has a picture. */
+export const topicOf = (id: string): string | undefined => {
+  // Only words we have drawn: さん after a name is not the number three.
+  const ws = L[id].chunks.map((c) => c[0].replace(/[。、]/g, '')).flatMap((ja) => WORDS.filter((w) => ART[w.id] && [ja, ja.replace(/^お/, '')].includes(L[w.id].ja)).map((w) => w.id));
+  return ws.find((w) => !['watashi', 'hai', 'iie'].includes(w)) ?? ws.find((w) => w === 'watashi');
+};
 /** Japanese in one piece: plain when it can be read, with help under it when it can't. */
 export const ja = (id: string, cls = '') => { const r = rl(id); r.classList.add('lk-ja', ...cls.split(' ').filter(Boolean)); r.style.setProperty('--n', `${Math.max(...L[id].chunks.map((c) => [...c[0]].length), readable(L[id].ja) ? [...L[id].ja].length : 0)}`); return r; };
 
@@ -48,7 +52,7 @@ function machine(c: PickCtx, id: string) {
     const b = h('button', { class: 'opt', 'aria-label': L[o.id!].en, onclick: () => {
       if (wins.classList.contains('done')) return;
       wins.classList.add('done'); b.classList.add(o.ok ? 'ok' : 'no'); [...wins.children][c.opts.findIndex((x) => x.ok)]?.classList.add('ok');
-      const w = L[id].ja, say = readable(w) ? w : L[id].chunks.map((x) => x[1]).join(' ');
+      const w = L[id].ja, say = readable(w) ? w : L[id].chunks.map((x) => x[1]).join('');
       tray.append(h('div', { class: 'drop', 'data-tone': ART[id]?.tone ?? 'sand' }, picOf(id)!)); later(() => tray.querySelector('.wa')?.classList.add('go'), 700);
       c.answer(o, { title: o.ok ? `${say}, ${L[id].en}.` : `That was ${say}, ${L[id].en}.`, msg: o.ok ? 'That is the one you heard.' : `You pressed ${L[o.id!].en}.` });
     } }, h('span', { class: 'win', 'data-tone': ART[o.id!]?.tone ?? 'sand' }, pics[i]!), h('span', { class: 'key' }, L[o.id!].en));

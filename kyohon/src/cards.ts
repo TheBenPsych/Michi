@@ -199,7 +199,7 @@ export const writeKana = (k: string, mode: 'trace' | 'free'): Card => ({
 });
 
 /** A finished row of letters: nothing to do but look at it. Only drawn by the custom looks. */
-export const rowDone = (letters: string[]): Card => ({ tag: 'read', build(run, body) { if (look.on && skins.rowDone) skins.rowDone(run, body, letters); else run.footer('Next', run.next); } });
+export const rowDone = (letters: string[]): Card => ({ tag: 'read', build(run, body) { if (look.on && skins.rowDone) skins.rowDone(run, body, letters); else { body.append(h('p', { class: 'p c' }, 'You have met every letter of this row.'), h('div', { class: 'kg5', lang: 'ja' }, ...letters.map((k) => h('span', null, k)))); run.footer('Next', run.next); } } });
 
 /** Study one new word on its own screen: picture, word, meaning and voice. Listen, then say it aloud. Nothing is graded. */
 export const meetWord = (id: string, n?: [number, number]): Card => ({
