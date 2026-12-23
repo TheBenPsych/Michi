@@ -10,6 +10,7 @@ import { toKana } from './dict';
 import { sayText, sayLine } from './audio';
 import { shuffle, pick } from './cards';
 import { tabs, kanaChart } from './screens';
+import { shiru } from './shiru';
 import { VERBS, VFORMS, VForm, conj, vclassNote, ADJS, AFORMS, AForm, aconj, COUNTERS, Counter, numKana, DAYS, MONTHS, minKana, hourKana } from './conj';
 import CLINIC from './data/clinic.json';
 import { library, realSpeed, dictation, soundLab, readStory, talk, dictogloss } from './listen';
@@ -208,7 +209,7 @@ function drill(ss: GymSet[], back: () => void) {
   runSession({ cards: shuffle(cards), onExit: back, onDone: (st) => doneScreen(`${cards.length} questions`, st.missed.length, back) });
 }
 function doneScreen(what: string, _missed: number, back: () => void) {
-  show(h('div', { class: 'pg' }, h('div', { class: 'mid' }, h('p', { class: 'ey' }, 'Practice finished'), h('h2', { class: 'lt' }, what),
+  show(h('div', { class: 'pg' }, h('div', { class: 'mid' }, shiru('hold', 150), h('p', { class: 'ey' }, 'Practice finished'), h('h2', { class: 'lt' }, what),
     h('p', { class: 'p muted' }, 'Anything you missed came back in the drill. Mistakes are noted for Mistake patterns on the Me page.'))),
   h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: back }, 'Done')));
 }

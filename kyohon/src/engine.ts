@@ -35,7 +35,7 @@ export interface Run {
   footer(label: string, fn: () => void, enabled?: boolean): void;
   enable(on: boolean): void;
   /** Show the result of an answer, record it, and bring a missed card back a little later. */
-  answer(ok: boolean, msg: string | Node, o?: { undo?: boolean; extra?: Node }): void;
+  answer(ok: boolean, msg: string | Node, o?: { undo?: boolean; extra?: Node; /** The answer was looked at first: go on, but record nothing. */ free?: boolean }): void;
   /** Record a self-marked answer and go straight on (a miss comes back a little later). */
   mark(ok: boolean): void;
   redraw(): void;
@@ -120,7 +120,7 @@ export function runSession(o: { cards: Card[]; start?: number; /** A test: a mis
         lookupLock.on = false;
         sfx(ok ? 'good' : 'bad');
         let clone: Card | null = null, before: Graded | null = null;
-        if (card.item && !card.retry) { before = snapshot(card.item); grade(card.item, ok); stats.asked++; if (ok) stats.right++; else if (!stats.missed.includes(card.item)) stats.missed.push(card.item); }
+        if (card.item && !card.retry && !opt.free) { before = snapshot(card.item); grade(card.item, ok); stats.asked++; if (ok) stats.right++; else if (!stats.missed.includes(card.item)) stats.missed.push(card.item); }
         if (!ok && !o.noRetry) { clone = { ...card, retry: true }; queue.splice(Math.min(i + 3, queue.length), 0, clone); }
         const first = body.firstElementChild, y0 = first ? first.getBoundingClientRect().top - body.getBoundingClientRect().top : 0;
         // The answer rises from the bottom with the Next button inside it, so the thumb never moves.

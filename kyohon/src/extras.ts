@@ -9,6 +9,7 @@ import { CONVO, lineId, SLOT } from './convo';
 import { SERIALS, Episode } from './serial';
 import { ABOUTME, answerOf } from './aboutme';
 import { practiceHub } from './gym';
+import { shiru } from './shiru';
 import { library } from './listen';
 import { tabs } from './screens';
 
@@ -78,7 +79,7 @@ export function radio() {
   go.onclick = () => act(go.textContent === '▶ Play' ? 'play' : 'pause');
   show(top('Shirube radio', library), h('div', { class: 'pg' },
     h('p', { class: 'hint' }, 'Hours of listening add up. The radio plays every diary entry and conversation you have finished, the newest first, then the older ones in a mixed order. It keeps playing with the screen off.'),
-    h('div', { class: 'mid' }, h('span', { class: 'bigico listen' }, ic('sound', '')), now),
+    h('div', { class: 'mid' }, shiru('listen', 190), now),
     h('div', { class: 'row' }, go, h('button', { class: 'btn ghost', disabled: !list.length, onclick: skip }, 'Skip'))));
 }
 

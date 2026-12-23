@@ -17,4 +17,12 @@ describe('pictures', () => {
       expect(new Set(names).size, `${k}: ${tag.slice(0, 80)}`).toBe(names.length);
     }
   });
+  it('every Shiru pose has its drawing, at the width the app expects', async () => {
+    const { POSES } = await import('../src/shiru');
+    const files = import.meta.glob('../public/shiru/*.svg', { query: '?raw', eager: true } as object) as Record<string, { default: string }>;
+    for (const [k, [, ratio]] of Object.entries(POSES)) {
+      const [w, h] = files[`../public/shiru/${k}.svg`].default.match(/viewBox="\S+ \S+ (\S+) (\S+)"/)!.slice(1).map(Number);
+      expect(w / h, k).toBeCloseTo(ratio, 1);
+    }
+  });
 });

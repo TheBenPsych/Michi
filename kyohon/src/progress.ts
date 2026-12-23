@@ -12,6 +12,7 @@ import { soundLab } from './listen';
 import { situations, typing } from './speak';
 import { saveText } from './transfer';
 import { beyond, beyondSub } from './beyond';
+import { shiruRow } from './shiru';
 
 const top = (title: string, back: () => void) => h('div', { class: 'top' }, h('button', { class: 'x', 'aria-label': 'Back', onclick: back }, ic('back', '')), h('h2', null, title), h('span', { class: 'sp' }));
 const chStart = (ch: number) => where(STEPS.indexOf(CHAPTERS[ch].steps[0])).first;
@@ -154,7 +155,7 @@ export function mistakes(back: () => void) {
     h('p', { class: 'p' }, 'The kinds of mistake you have made most in the last 30 days, from the Practice tools, and the items that keep tripping you up in the course. Mistakes are how memory is built: this just shows where to aim.'),
     kinds.length ? h('div', { class: 'list2 plist' }, ...kinds.map(({ k, n }) => { const go = slipGo(k);
       return h('button', { class: 'li', disabled: !go, onclick: () => go?.() }, h('span', { class: 'tx' }, h('b', null, slipName(k)), h('span', { class: 'hint' }, `${n} time${n === 1 ? '' : 's'} this month`)), go ? h('span', { class: 'hint' }, 'Practise') : null); }))
-      : h('div', { class: 'card' }, h('span', { class: 'hint' }, 'Nothing yet. Mistakes in the Practice tools (form gym, clinic, sound lab, typing, situations) show up here.')),
+      : h('div', { class: 'card' }, shiruRow('hold', h('span', { class: 'hint' }, 'Nothing yet. Mistakes in the Practice tools (form gym, clinic, sound lab, typing, situations) show up here.'))),
     weakItems.length ? h('p', { class: 'ey' }, 'Tricky items in the course') : null,
     weakItems.length ? h('div', { class: 'card' }, h('p', { class: 'jp', lang: 'ja', style: { lineHeight: '2' } }, weakItems.map(([id]) => name(id)).join('　/　')),
       h('span', { class: 'hint' }, 'These come back more often in your warm-up until they stick.')) : null));

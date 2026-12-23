@@ -9,6 +9,7 @@ import { tokenize, ruby, toKana } from './dict';
 import { playClip, stopAudio, setPhone } from './audio';
 import { shuffle, pick } from './cards';
 import { practiceHub } from './gym';
+import { shiruRow } from './shiru';
 import { withDict, textView } from './shelf';
 import LIB from './data/library.json';
 import { radio, diaryDone, diaryRows } from './extras';
@@ -30,7 +31,8 @@ function diaryList() {
 }
 export function library() {
   show(top('Library', practiceHub), h('div', { class: 'pg' },
-    h('p', { class: 'p' }, 'Stories written for each stage of the course, from a few lines to a few pages, read aloud by Nanami and Keita. Read for the gist and tap any word you need. Tap “I’ve finished reading” to see your speed, then reread it in a few days to watch it climb.'),
+    shiruRow('read', h('p', { class: 'p' }, 'Stories written for each stage of the course, read aloud by Nanami and Keita.')),
+    h('p', { class: 'p' }, 'Read for the gist and tap any word you need. Tap “I’ve finished reading” to see your speed, then reread it in a few days to watch it climb.'),
     speedCard(),
     h('button', { class: 'rowcard', onclick: radio }, h('span', { class: 'ib listen' }, ic('sound')), h('span', { class: 'tx' }, h('b', null, 'Shirube radio'), h('span', { class: 'hint' }, 'Everything you have finished, played back to back, hands-free'))),
     diaryDone().length ? h('p', { class: 'ey' }, 'Mika’s diary') : null, diaryDone().length ? diaryList() : null,
