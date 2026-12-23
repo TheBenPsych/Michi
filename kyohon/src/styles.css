@@ -804,3 +804,9 @@ button.li.swrow{all:unset;box-sizing:border-box;cursor:pointer;display:flex;alig
 .gconv.live .goals li{padding:0} .gconv.live .goals li:not(.on) .gl{display:none}
 .gconv.live .goals li.on{order:9;flex:1 1 100%;padding:7px 10px}
 .gconv.done .gchat{max-height:min(34vh,340px)}
+
+/* Say it, fix it, say it again (speakup.ts) */
+.fixbox{display:flex;gap:10px;align-items:flex-end} .fixbox[hidden]{display:none} .fixbox textarea{flex:1;min-width:0;min-height:130px;resize:none;font-size:1.15rem;line-height:1.6;text-align:left;padding:12px 14px}
+.fixbox textarea.fit{min-height:76px}
+.slips{display:flex;flex-direction:column;gap:8px} .slip b{font-weight:600} .slip p{margin:4px 0 0}
+.fixfoot{display:flex;flex-direction:column;gap:12px}

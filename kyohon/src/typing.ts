@@ -113,7 +113,7 @@ const LONG = [10, 18, 26, 30];
  * every second step the graded gap becomes a whole sentence by ear. From chapter 8; before that most letters are still new. */
 export function fromMemory(cards: Card[], n: number, tier: number): Card[] {
   const ch = where(n).ch; if (ch < 7) return cards;
-  let meant = 0, pics = 0;
+  let meant = 0, pics = 0, builds = 0;
   return cards.map((c) => {
     const s = c.spells, item = c.item;
     if (s && item) {
@@ -122,6 +122,8 @@ export function fromMemory(cards: Card[], n: number, tier: number): Card[] {
       return c;
     }
     if (c.fill && c.line && item && !c.practice && n % 2 && L[c.line].chunks.length > 1 && [...L[c.line].ja].length <= LONG[tier - 1]) return dictate(c.line, item);
+    // The first sentence of a step is still built from tiles; the ones after it are said or typed from the English.
+    if (c.gap && ch >= 20 && L[c.gap.id].chunks.length > 1 && builds++ && [...L[c.gap.id].ja].length <= LONG[tier - 1]) return { ...sayIt({ id: c.gap.id, item, cue: `Say “${L[c.gap.id].en}”` }), item, learn: c.learn, practice: c.practice, typed: 'word' };
     return c;
   });
 }
