@@ -62,7 +62,9 @@ jobs:
 
       - name: Tools
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          # The package mirror sometimes hangs for half an hour: give up after four minutes and try again.
+          get() { sudo timeout 240 sh -c 'apt-get update -qq && apt-get install -y -qq ffmpeg' > /dev/null; }
+          get || get || get
           pip install -q numpy edge-tts uv
 
       - name: Start AivisSpeech with the voices this part needs
