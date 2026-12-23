@@ -1,0 +1,123 @@
+name: Record the characters' voices
+
+# Every story character has their own voice (kyohon/src/data/castvoices.json). When a branch brings lines that are not
+# recorded yet, this records them here, on many machines at once, and commits the clips to the same branch.
+# Nothing missing: it stops after a few seconds. How it works: kyohon/scripts/cast_voice.py.
+on:
+  push:
+    branches: ['claude/**']
+    paths:
+      - kyohon/src/data/lines.json
+      - kyohon/src/data/castvoices.json
+      - kyohon/scripts/cast-text.json
+      - kyohon/scripts/cast_voice.py
+      - .github/workflows/cast-voices.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cast-voices-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: kyohon
+
+jobs:
+  plan:
+    if: github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      jobs: ${{ steps.plan.outputs.jobs }}
+    steps:
+      # Without public/voice: over a gigabyte of clips nobody needs here.
+      - uses: actions/checkout@v4
+        with: { filter: 'blob:none', sparse-checkout: "kyohon/scripts\nkyohon/src/data" }
+      - id: plan
+        run: |
+          pip install -q numpy
+          echo "jobs=$(python3 scripts/cast_voice.py plan)" | tee -a "$GITHUB_OUTPUT"
+
+  record:
+    needs: plan
+    if: needs.plan.outputs.jobs != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        job: ${{ fromJSON(needs.plan.outputs.jobs) }}
+    name: ${{ matrix.job.engine }} ${{ matrix.job.part }}
+    env:
+      ENGINE: ${{ matrix.job.engine }}
+      PART: ${{ matrix.job.part }}
+      OF: ${{ matrix.job.of }}
+    steps:
+      # The exact commit that was planned, so every machine cuts the list the same way.
+      - uses: actions/checkout@v4
+        with: { ref: '${{ github.sha }}', filter: 'blob:none', sparse-checkout: "kyohon/scripts\nkyohon/src/data" }
+
+      - name: Tools
+        run: |
+          # The package mirror sometimes hangs for half an hour: give up after four minutes and try again.
+          get() { sudo timeout 240 sh -c 'apt-get update -qq && apt-get install -y -qq ffmpeg' > /dev/null; }
+          get || get || get
+          pip install -q numpy edge-tts uv
+
+      - name: Start AivisSpeech with the voices this part needs
+        if: matrix.job.engine == 'aivis'
+        run: |
+          models=~/.local/share/AivisSpeech-Engine-Dev/Models; mkdir -p "$models" ~/engine
+          for id in $(python3 scripts/cast_voice.py models "$ENGINE" "$PART" "$OF"); do
+            curl -fsSL --retry 5 --retry-all-errors "https://api.aivis-project.com/v1/aivm-models/$id/download?model_type=AIVMX" -o "$models/$id.aivmx"
+          done
+          curl -fsSL --retry 5 https://codeload.github.com/Aivis-Project/AivisSpeech-Engine/tar.gz/refs/tags/1.3.1 | tar xz -C ~/engine --strip-components=1
+          cd ~/engine && uv sync --frozen --no-dev -q
+          nohup .venv/bin/python run.py --host 127.0.0.1 --port 10101 --disable_sentry > ~/engine.log 2>&1 &
+
+      - name: Start VOICEVOX
+        if: matrix.job.engine == 'voicevox'
+        run: docker run -d -p 127.0.0.1:50021:50021 voicevox/voicevox_engine:cpu-latest
+
+      - name: Wait for the engine
+        if: matrix.job.engine != 'microsoft'
+        run: |
+          port=$([ "$ENGINE" = aivis ] && echo 10101 || echo 50021)
+          for _ in $(seq 120); do curl -fs "http://127.0.0.1:$port/version" && exit 0; sleep 5; done
+          tail -50 ~/engine.log; exit 1
+
+      - name: Record
+        run: python3 scripts/cast_voice.py record "$ENGINE" "$PART" "$OF" out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cast-${{ matrix.job.engine }}-${{ matrix.job.part }}
+          path: kyohon/out
+          retention-days: 3
+          compression-level: 0
+
+  # Also when a part failed: what is recorded is kept, and the next push or a re-run does the rest.
+  commit:
+    needs: [plan, record]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.jobs != '[]' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ github.ref_name }}', filter: 'blob:none', sparse-checkout: "kyohon/scripts\nkyohon/src/data" }
+      - uses: actions/download-artifact@v4
+        with: { path: kyohon/out, pattern: 'cast-*' }
+      - name: Put the clips in place
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          pip install -q numpy
+          python3 scripts/cast_voice.py merge out && rm -rf out
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add --sparse public/voice scripts/voice-manifest.json
+          git diff --cached --quiet && exit 0
+          git commit -qm "Record the characters in their own voices"
+          git pull -q --no-rebase --no-edit origin "$BRANCH" && git push -q origin "HEAD:$BRANCH"

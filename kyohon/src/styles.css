@@ -728,6 +728,7 @@ button.li.swrow{all:unset;box-sizing:border-box;cursor:pointer;display:flex;alig
 .mfold{border-top:1px solid var(--hair);padding-top:12px}
 .mfold summary{cursor:pointer;font-size:.92rem;font-weight:600;color:var(--accent-ink)}
 .mfold[open] summary{margin-bottom:10px}
+.credits{padding:0 16px 12px}.credits summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:.92rem;font-weight:600;color:var(--accent-ink)}.credits dl{margin:10px 0 0;display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:.88rem}.credits dt{font-weight:600}.credits dd{margin:0;color:var(--muted);overflow-wrap:anywhere}
 .pg>.csearch{flex:none}
 .wc:not(:has(b,.rl)) small{padding-top:6px;padding-bottom:10px}
 .opt .tx{padding:0 8px}

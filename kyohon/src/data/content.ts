@@ -1,7 +1,7 @@
 import LINES from './lines.json';
 import VOCAB from './vocab.json';
 import type { Tag } from '../engine';
-export interface Line { ja: string; tts: string; en: string; chunks: string[][]; heard: string[]; voices: string[] }
+export interface Line { ja: string; tts: string; en: string; chunks: string[][]; heard: string[]; voices: string[]; /** Which character says it, a key of castvoices.json. */ by?: string }
 export const L = LINES as Record<string, Line>;
 export type Scene = 'morning' | 'day' | 'evening' | 'gift' | 'excuse' | 'house' | 'blue' | 'station' | 'face' | 'red' | 'pond' | 'sign'
   | 'sushi' | 'umbrella' | 'chair' | 'meet' | 'octopus' | 'mouth' | 'hand' | 'desk' | 'me' | 'student' | 'teacher' | 'noren'
