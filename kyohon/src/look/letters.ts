@@ -2,7 +2,7 @@
 import { h } from '../ui';
 import { sayKana, sayLine } from '../audio';
 import { L, WORDS } from '../data/content';
-import { ALL, kanaOf } from '../data/kana';
+import { ALL, MARKED, COMBOS, kanaOf } from '../data/kana';
 import { knows } from '../store';
 import { shiru } from '../shiru';
 import { leaving } from '../engine';
@@ -19,7 +19,7 @@ export const later = (fn: () => void, ms: number) => { const id = window.setTime
 /** Meet a letter: big on the paper, then its memory picture. */
 export const meetKana: Skins['meetKana'] = (run, body, k, then) => {
   const d = kanaOf(k), pic = trick(k);
-  const name = (big = true) => h('div', { class: 'lk-name' }, h('div', { class: 'g' }, t(big ? 'lk-ro' : 'lk-h', d.r), d.sound && big ? t('lk-sub', d.sound) : null), slow(() => sayKana(k, true)), sound(() => sayKana(k), 'l red', 'play'));
+  const name = (big = true) => h('div', { class: 'lk-name' }, h('div', { class: 'g' }, t(big && !d.r.startsWith('(') ? 'lk-ro' : 'lk-h', d.r.startsWith('(') ? 'a short pause' : d.r), d.sound && big ? t('lk-sub', d.sound) : null), slow(() => sayKana(k, true)), sound(() => sayKana(k), 'l red', 'play'));
   const look = () => {
     stage(body, 'paper');
     const c = cell('big', glyphEl(k, 6.8, 'write')); c.setAttribute('lang', 'ja'); c.setAttribute('aria-label', k);
@@ -30,7 +30,7 @@ export const meetKana: Skins['meetKana'] = (run, body, k, then) => {
   const show = () => {
     stage(body, 'trick', pic!.tone);
     const p = raw(pic!.svg, 'lk-trick'); p.onclick = look; p.setAttribute('aria-label', `${k}: ${d.hook}`);
-    body.append(p, h('div', { class: 'lk-fill low' }, t('lk-h', d.hook), h('div', { class: 'lk-name' }, h('p', { class: 'lk-sub g' }, h('b', { class: 'jp', lang: 'ja' }, k), ` is ${d.r}`), slow(() => sayKana(k, true)), sound(() => sayKana(k), 'm', 'play'))));
+    body.append(p, h('div', { class: 'lk-fill low' }, t('lk-h', d.hook), h('div', { class: 'lk-name' }, h('p', { class: 'lk-sub g' }, h('b', { class: 'jp', lang: 'ja' }, k), ` is ${d.r.startsWith('(') ? 'a short pause' : d.r}`), slow(() => sayKana(k, true)), sound(() => sayKana(k), 'm', 'play'))));
     sayKana(k); run.footer(then, run.next);
   };
   look();
@@ -41,18 +41,19 @@ export const flower = () => raw(svg(HANA(), 109, 109), 'lk-hana');
 
 /* ---------- a station sign ---------- */
 const TRAIN = `<path d="M64 6H620V206H18C8 206 6 196 9 184L36 34C39 16 48 6 64 6Z" fill="#F4F1E8"/><path d="M14 158H620V182H9Z" fill="#2C7A58"/><path d="M62 34H128V104H46Z" fill="#33454E"/><g fill="#33454E"><rect x="226" y="34" width="92" height="70" rx="8"/><rect x="430" y="34" width="92" height="70" rx="8"/></g><g fill="#DAD6C8"><rect x="150" y="26" width="56" height="156" rx="5"/><rect x="342" y="26" width="64" height="156" rx="5"/></g><g fill="#33454E"><rect x="160" y="38" width="36" height="62" rx="5"/><rect x="352" y="38" width="44" height="62" rx="5"/></g><circle cx="30" cy="136" r="9" fill="#FFD66B"/><rect y="206" x="24" width="596" height="14" fill="#46535A"/>`;
-const ORDER = ALL.map((x) => x.k);
+/** The line each letter's station is on: the letter table, the marked letters, the ones said as one. */
+const LINES = [ALL, MARKED.flat(), COMBOS].map((l) => l.map((x) => x.k));
 function sign(c: PickCtx, k: string) {
-  const { body } = c, r = kanaOf(k).r, i = ORDER.indexOf(k);
+  const { body } = c, r = kanaOf(k).r, ORDER = LINES.find((l) => l.includes(k)) ?? [], i = ORDER.indexOf(k);
   stage(body, 'sign').classList.add('quiz');
   // The stops on each side are the letters before and after, shown only once they have been taught.
   const near = (x?: string) => h('div', null, x && knows(x) ? [h('b', { class: 'jp', lang: 'ja' }, x), h('small', null, kanaOf(x).r)] : null);
   const gap = h('div', { class: 'gap' }, '?');
-  const board = h('div', { class: 'lk-board' }, h('div', { class: 'face' }, glyphEl(k, 8), gap), h('div', { class: 'band' }, raw('', 'here')), h('div', { class: 'stops' }, near(ORDER[i - 1]), near(ORDER[i + 1])));
+  const board = h('div', { class: 'lk-board' }, h('div', { class: 'face' }, glyphEl(k, 8), gap), h('div', { class: 'band' }, raw('', 'here')), h('div', { class: 'stops' }, near(i > 0 ? ORDER[i - 1] : undefined), near(i >= 0 ? ORDER[i + 1] : undefined)));
   const grid = h('div', { class: 'opts wait' }, ...c.opts.map((o) => h('button', { class: 'opt', onclick: () => {
     if (grid.classList.contains('done')) return;
     grid.classList.add('done'); gap.textContent = r; gap.classList.add(o.ok ? 'ok' : 'no');
-    const next = ORDER[i + 1];
+    const next = i >= 0 ? ORDER[i + 1] : undefined;
     if (c.answer(o, o.ok ? { title: `Right. This stop is ${r}.`, msg: next && knows(next) ? `Next stop: ${kanaOf(next).r}` : 'The train is here.' } : { title: `This stop is ${r}.`, msg: kanaOf(k).hook })) board.after(raw(svg(TRAIN, 620, 236), 'lk-train'));
   } }, o.label ?? '')));
   body.append(raw('<i></i><b></b><b></b>', 'lk-roof'), board, h('div', { class: 'lk-ask' }, t('lk-q', 'Say it to yourself. Then fill in the sign.'), grid));
@@ -87,6 +88,7 @@ const MOUTHS: Record<string, string> = {
   m: '<path d="M14 66C44 40 74 34 95 44C116 34 146 40 176 66C150 92 122 98 95 98C68 98 40 92 14 66Z" fill="#C4574A"/><path d="M16 66C52 62 76 70 95 68C114 70 138 62 174 66" fill="none" stroke="#7A2B25" stroke-width="5" stroke-linecap="round"/>',
 };
 const AIR: Record<string, string> = {
+  buzz: P('M204 50L214 40L224 60L234 40L244 60L254 40L264 50M204 82L214 72L224 92L234 72L244 92L254 72L264 82', 'none', 'var(--rk)', 5.5, 'class="air"'),
   hiss: P('M204 44C216 36 226 52 238 44S260 36 268 44M204 66C216 58 226 74 238 66S260 58 268 66M204 88C216 80 226 96 238 88S260 80 268 88', 'none', 'currentColor', 5, 'class="air"'),
   puff: P('M206 52C222 46 234 46 246 52M206 78C222 84 234 84 246 78M206 65H258', 'none', 'currentColor', 5, 'class="air"'),
   stop: P('M212 65H216M228 40L222 48M246 65H232M228 90L222 82M214 34V42M214 96V88', 'none', 'currentColor', 6, 'class="air"'), none: '',
@@ -97,11 +99,14 @@ const SAID: Record<string, [string, string, string]> = {
   あ: ['a', 'none', 'No breath, just the vowel.'], い: ['i', 'none', 'No breath, just the vowel.'], う: ['u', 'none', 'No air before it.'], え: ['e', 'none', 'Starts straight on the vowel.'], お: ['o', 'none', 'No breath, just the vowel.'],
   ぬ: ['n', 'none', 'Mouth open, tongue up behind your teeth.'], む: ['m', 'none', 'Lips shut first, then open.'],
 };
+/** For letters without their own line: the vowel shapes the mouth, the consonant says what the air does. */
+const HOW: [RegExp, string, string][] = [[/^[gzdbj]/, 'buzz', 'Hand on your throat: it buzzes.'], [/^[ktpc]/, 'stop', 'Crisp and quiet. No buzz.'], [/^[sh]/, 'hiss', 'Only air. No buzz.'], [/^r/, 'none', 'One light flick of the tongue.']];
+const howSaid = (k: string): [string, string, string] | null => { const r = kanaOf(k)?.r, how = r && HOW.find(([re]) => re.test(r)); return how ? [r[r.length - 1], how[1], how[2]] : null; };
 function mouths(c: PickCtx, key: string): boolean {
-  const [a, b, target] = [...key]; if (!SAID[a] || !SAID[b]) return false;
+  const [a, b, target] = [...key], voiced = [a, b].some((k) => /^[gzdbj]/.test(kanaOf(k).r)), said = (k: string) => (voiced ? howSaid(k) : null) ?? SAID[k] ?? howSaid(k); if (!said(a) || !said(b)) return false;
   const { run, body, spec } = c, pair = [a, b];
   stage(body, 'mouths');
-  const half = (k: string) => { const [m, air, tip] = SAID[k]; return h('div', { class: 'half', onclick: () => sayKana(k) },
+  const half = (k: string) => { const [m, air, tip] = said(k)!; return h('div', { class: 'half', onclick: () => sayKana(k) },
     h('div', { class: 'r' }, glyphEl(k, 7.4), t('lk-ro sm', kanaOf(k).r), raw(svg(MOUTHS[m] + AIR[air], 274, 126), 'mouth')), h('div', { class: 'r' }, t('lk-b g', tip), sound(() => sayKana(k), 'm', 'play'))); };
   body.append(...pair.map(half));
   run.footer('Test my ears', () => {
@@ -109,7 +114,7 @@ function mouths(c: PickCtx, key: string): boolean {
     const grid = h('div', { class: 'opts one' }, ...pair.map((k) => { const o = spec.opts.find((x) => x.jp === k)!; const el = h('button', { class: 'opt', lang: 'ja', 'aria-label': k, onclick: () => {
       if (grid.classList.contains('done')) return;
       grid.classList.add('done'); [...grid.children].forEach((x, i) => x.classList.toggle('ok', pair[i] === target)); if (!o.ok) el.classList.add('no');
-      c.answer(o, { title: o.ok ? `Yes, that was ${kanaOf(target).r}.` : `That was ${kanaOf(target).r}.`, msg: o.ok ? SAID[target][2] : spec.note?.text });
+      c.answer(o, { title: o.ok ? `Yes, that was ${kanaOf(target).r}.` : `That was ${kanaOf(target).r}.`, msg: o.ok ? said(target)![2] : spec.note?.text });
     } }, glyphEl(k, 7.4)); return el; }));
     body.append(grid, sound(() => spec.audio?.(), 'xl mid'), t('lk-q over', 'Which one do you hear?'));
     spec.audio?.();

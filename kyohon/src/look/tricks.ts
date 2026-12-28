@@ -1,6 +1,7 @@
-/** The memory picture for each letter of あ to も, drawn around the letter's own strokes (same 109 × 109 grid as strokes.json).
+/** The memory picture for each letter, drawn around the letter's own strokes (same 109 × 109 grid as strokes.json).
  * "b" goes behind the letter and "f" in front. "c" colours each stroke, so the letter itself becomes part of the picture. */
-import { P, C, E, R, svg } from './kit';
+import { P, C, E, R, svg, glyph } from './kit';
+import { kanaOf } from '../data/kana';
 import { strokesOf } from '../strokes';
 
 export type Tone = 'sky' | 'peach' | 'mint' | 'lilac' | 'sand' | 'rose' | 'sea' | 'night';
@@ -48,10 +49,42 @@ export const TRICKS: Record<string, Trick> = {
   む: { tone: 'mint', b: R(-16, 106, 141, 22, 'var(--ground)') + R(28, 76, 10, 32, '#F4EFE4') + R(62, 76, 10, 32, '#E4DCCB') + P('M20 46C20 38 26 36 34 36H74C84 38 84 82 74 84H30C22 84 20 78 20 70Z', W) + P('M48 36H70C72 50 58 58 50 50Z', BR) + P('M24 66C32 62 38 72 32 82H26C22 80 21 72 24 66Z', BR) + P('M74 40C82 30 100 32 104 44C108 60 104 74 94 74C84 74 76 62 74 52Z', W) + E(97, 66, 11, 8, '#F0A9A0') + C(87, 57, 2.6, INK) + C(93, 66, 1.6, BR) + C(101, 66, 1.6, BR) + L('M82 36C78 30 80 25 84 23M99 37C103 31 101 26 97 24', '#C9A06A', 4), c: [INK, INK, INK], w: 5.5 },
   め: { tone: 'sand', b: P('M2 66C20 36 88 34 108 64C90 98 22 98 2 66Z', W) + C(58, 64, 20, '#8A5A2A') + C(58, 64, 10, INK) + C(64, 57, 4, W), c: [INK, INK], w: 5.5, f: L('M8 46L0 36M100 44L110 34', INK, 4.5, 'class="pop"') },
   も: { tone: 'sea', b: L('M48 14V-14', W, 2) + C(48, 11, 5, ST) + fish(-10, 78, 0, '#F2B04B', .9), c: [ST, '#E98A9A', '#E98A9A'], w: 7.5, f: P('M85 56L74 64L88 68Z', ST) + C(68, 31.5, 1.6, INK) + C(63, 57, 1.6, INK) },
+  や: { tone: 'sand', b: P('M36 52C36 40 74 40 78 52C86 84 78 114 60 116C42 114 30 84 36 52Z', '#8A5A2A') + P('M34 60C26 54 18 58 16 66C24 70 32 70 38 66ZM78 60C86 54 94 58 96 66C88 70 80 70 74 66Z', '#8A5A2A') + E(58, 102, 15, 12, '#D9A85E') + C(53, 101, 2.4, INK) + C(64, 101, 2.4, INK) + C(41, 82, 4, INK) + C(74, 82, 4, INK), c: ['#F4EFE4', '#5E2E1B', '#5E2E1B'], o: ['#8D8273', '', ''], w: 7.5 },
+  ゆ: { tone: 'sea', b: P('M24 58C34 28 88 22 98 54C88 88 38 92 24 58Z', '#F2B04B') + P('M28 58L-8 34C-2 50 -2 66 -8 84Z', '#E98A2F') + C(90, 48, 3.6, INK) + L('M-8 108H22M92 112H118', '#9ED3DE', 4), c: [INK, INK], w: 6 },
+  よ: { tone: 'peach', b: P('M125 18H72C56 18 52 28 52 34C52 42 58 46 68 46H125Z', '#F0B98D') + L('M57 40C58 34 56 28 58 24', '#D99A70', 2.5) + C(36, 82, 27, RED) + C(36, 82, 18, '#F58A72') + C(36, 82, 5, W), c: [INK, INK], w: 6 },
+  ら: { tone: 'mint', b: E(62, 84, 40, 31, W) + C(98, 98, 10, W) + C(38, 44, 20, W) + P('M30 32C22 14 28 -4 36 -4C44 -2 42 16 42 28Z', W) + P('M44 30C48 14 62 6 70 12C70 22 58 32 50 36Z', W) + C(33, 44, 3.2, INK) + C(23, 50, 2.6, '#EC7F9A') + R(-16, 113, 141, 18, 'var(--ground)'), c: [INK, INK], w: 6 },
+  り: { tone: 'sky', b: sea(94) + L('M39 28V-2M71 22V-8', BR, 3) + E(39, 4, 6, 15, BR) + E(71, -2, 6, 15, BR) + P('M39 90C22 76 14 54 12 36C28 48 40 66 39 90ZM66 92C84 80 98 62 100 42C84 52 68 70 66 92Z', '#7FC08C'), c: ['#2F7D4F', '#2F7D4F'], w: 8 },
+  る: { tone: 'lilac', c: ['#E0A32E'], w: 8, f: `<g class="pop">${P('M30 78L38 68H58L66 78L48 98Z', '#D2355A') + L('M38 68L42 78L48 98M58 68L54 78L48 98M30 78H66', '#F58AA5', 2.4)}</g>` },
+  れ: { tone: 'mint', b: R(-16, 102, 141, 26, 'var(--ground)'), c: [BR, INK], f: P('M84 76L99 74C101 83 107 86 114 88C121 90 121 99 116 101H82C78 94 80 84 84 76Z', RED) + `<g class="pop">${C(112, 58, 12, W)}${P('M112 51L118 56L116 63H108L106 56Z', INK)}${L('M92 62L86 66M94 52L88 50', RED, 3.2)}</g>` },
+  ろ: { tone: 'mint', c: ['#7F8F99'], w: 14, f: `<path d="${strokesOf('ろ')[0] ?? ''}" fill="none" stroke="${W}" stroke-width="2" stroke-dasharray="6 6"/>` + `<g class="pop">${R(14, 92, 30, 13, RED, 4)}${P('M20 93L24 84H36L40 93Z', RED)}${R(25, 86, 10, 6, '#A9DCEF', 1)}${C(21, 106, 4, INK)}${C(37, 106, 4, INK)}</g>` },
+  わ: { tone: 'lilac', b: P('M60 6H86L90 40H56ZM56 84H90L86 118H60Z', '#A65A35') + C(73, 63, 34, '#D99A1C') + C(73, 63, 27, W) + L('M73 63V45M73 63L85 69', RED, 4) + C(73, 63, 3, RED), c: [BR, INK], w: 6 },
+  を: { tone: 'sky', b: C(54, 2, 11, '#F0B98D') + P('M44 -2C44 -12 64 -12 65 0C58 -4 50 -4 44 -2Z', BR) + sea(84, '#8FD0F0', '#5DB6E3') + `<g class="pop">${P('M76 -6H112C117 -6 120 -3 120 2V8C120 13 117 16 112 16H92L84 23L83 16H76C71 16 68 13 68 8V2C68 -3 71 -6 76 -6Z', W)}${T('oh!', 94, 11, 15, INK)}</g>`, c: [INK, INK, '#2F5D8A'], w: 6 },
+  ん: { tone: 'peach', c: [BL], b: T('n', 62, 98, 128, BL, 'opacity=".22"') },
+  っ: { tone: 'rose', b: `<g class="pop">${C(54, 22, 20, RED)}${R(45.500, 12, 6, 20, W, 2)}${R(56.500, 12, 6, 20, W, 2)}</g>`, c: [INK], w: 7 },
 };
+/* The marks that change a sound. With two marks the throat buzzes, like the bee. The circle is a bubble that pops: p. */
+const PLAIN = 'かきくけこさしすせそたちつてとはひふへほはひふへほ', MARK = 'がぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽ', ROWS: Tone[] = ['sand', 'mint', 'peach', 'lilac', 'sky'];
+const bee = (x: number, y: number, r: number) => `<g transform="translate(${x} ${y}) rotate(${r})">${E(-1, -8, 5, 7, W, 'opacity=".9" transform="rotate(-24)"') + E(6, -8, 5, 7, W, 'opacity=".9" transform="rotate(18)"') + E(2, 0, 11, 7, YE) + L('M-2 -6V6M4 -6.400V6.400', INK, 2.6) + C(10.5, -1, 1.3, INK)}</g>`;
+/** Where a stroke starts. */
+const startOf = (d: string) => (d.match(/^M\s*(-?[\d.]+)[ ,](-?[\d.]+)/) ?? ['', '80', '16']).slice(1).map(Number);
+function marked(k: string): Trick | null {
+  const i = MARK.indexOf(k); if (i < 0) return null;
+  const all = strokesOf(k), pop = i >= 20, own = all.length - (pop ? 1 : 2), [x, y] = startOf(all[own] ?? '');
+  const sum = `<g class="pop">${R(40, 104, 82, 22, 'var(--raise)', 11)}<text x="81" y="120" text-anchor="middle" font-family="Lexend,sans-serif" font-size="14" font-weight="700" fill="var(--fg)">${kanaOf(PLAIN[i]).r} → <tspan fill="var(--rk)">${kanaOf(k).r}</tspan></text></g>`;
+  return { tone: ROWS[Math.floor(i / 5)], c: all.map((_, j) => (j < own ? INK : RED)), w: 7,
+    b: pop ? C(x, y - 7, 16, W, 'opacity=".6"') + L(`M${x + 15} ${y - 20}L${x + 20} ${y - 26}M${x - 15} ${y - 20}L${x - 20} ${y - 26}M${x + 20} ${y + 2}L${x + 27} ${y + 5}`, RED, 3, 'class="pop"') : '',
+    f: (pop ? '' : `<g class="buzz">${bee(26, 112, -10)}</g>`) + sum };
+}
+/** A small ゃ ゅ ょ tucks in beside the letter before it. */
+function tucked(k: string): Trick | null {
+  const i = 'ゃゅょ'.indexOf(k); if (i < 0) return null;
+  return { tone: ROWS[i], c: [], b: `<g opacity=".3">${glyph(`き${k}`, 7)}</g><g color="${RED}" transform="translate(43 15) scale(.72)">${glyph(k, 10, 'pop')}</g>` + P('M6 100Q54 122 104 100', 'none', RED, 4, 'class="draw1"') };
+}
+/** Two letters said as one: a single line under both. */
+const joined = (k: string): Trick | null => ([...k].length === 2 ? { tone: ROWS['ゃゅょ'.indexOf(k[1]) + 1] ?? 'mint', c: [], b: glyph(k, 7) + P('M6 100Q54 122 104 100', 'none', RED, 4.5, 'class="draw1"') } : null);
 /** The picture for a letter, or null when it has none yet (the lesson then shows the words of the hook on their own). */
 export function trick(k: string): { tone: Tone; svg: string } | null {
-  const x = TRICKS[k]; if (!x) return null;
+  const x = TRICKS[k] ?? tucked(k) ?? marked(k) ?? joined(k); if (!x) return null;
   const line = (cs: (string | undefined)[], w: number) => strokesOf(k).map((d, i) => (cs[i] ? `<path d="${d}" stroke="${cs[i] === INK ? 'var(--fg)' : cs[i]}" stroke-width="${w}"/>` : '')).join('');
   const w = x.w ?? 7;
   return { tone: x.tone, svg: svg(`${x.b ?? ''}<g fill="none" stroke-linecap="round" stroke-linejoin="round">${x.o ? line(x.o, w + 3.4) : ''}${line(x.c ?? [], w)}</g>${x.f ?? ''}`, 141, 141).replace('viewBox="0 0 141 141"', 'viewBox="-16 -13 141 141" preserveAspectRatio="xMidYMid slice"') };

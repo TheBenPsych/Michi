@@ -12,6 +12,7 @@ import { micButton } from './mic';
 import { fit, SLOT } from './convo';
 import ABOUT from './data/aboutme.json';
 import { speakupCards } from './speakup';
+import { look, skins } from './look/on';
 
 export interface About { key: string; ch: number; q: [string, string]; a?: string; hint?: string; e?: string; o?: [string, string][] }
 export const ABOUTME = ABOUT as unknown as About[];
@@ -37,7 +38,8 @@ function micCheck(body: HTMLElement, target: () => string, onOk: (heard: string)
 const pickCard = (t: About): Card => ({
   tag: 'speak', practice: true,
   build(run, body) {
-    body.append(h('div', { class: 'note' }, h('b', null, 'About you'), h('p', null, 'People will ask you this in real conversations. Give your own answer now, and you’ll practise it from here on.')),
+    if (look.on && skins.ask) skins.ask(body, t.q, () => askedBy(t));
+    else body.append(h('div', { class: 'note' }, h('b', null, 'About you'), h('p', null, 'People will ask you this in real conversations. Give your own answer now, and you’ll practise it from here on.')),
       h('div', { class: 'chat' }, h('div', { class: 'bub l' }, ja(t.q[0]), h('small', null, t.q[1]))),
       h('button', { class: 'link', onclick: () => askedBy(t) }, '▶ Hear the question'));
     askedBy(t);
@@ -46,13 +48,13 @@ const pickCard = (t: About): Card => ({
       t.o.forEach(([j, e], i) => box.append(h('button', { class: `opt gopt${S.me[t.key] === j ? ' ok' : ''}`, onclick: () => {
         S.me[t.key] = j; save(); [...box.children].forEach((b, k) => b.classList.toggle('ok', k === i)); playClip(`me_${t.key}_${i}`, 'f'); run.footer('Next', run.next);
       } }, ja(j), h('small', null, e))));
-      body.append(h('p', { class: 'p' }, 'Pick the answer closest to the truth.'), box);
+      body.append(h('p', { class: 'p' }, 'Which answer is closest to the truth?'), box);
       run.footer('Next', run.next, !!S.me[t.key]);
     } else {
       const [pre, post] = t.a!.split(SLOT);
       const inp = h('input', { class: 'in jp', type: 'text', lang: 'ja', value: S.me[t.key] ?? '', placeholder: t.hint, 'aria-label': t.hint, autocomplete: 'off' }) as HTMLInputElement;
       inp.oninput = () => run.enable(!!inp.value.trim());
-      body.append(h('p', { class: 'p' }, 'Fill in your own answer. Kana or romaji both work.'), h('div', { class: 'row c', style: { alignItems: 'center', gap: '6px', flexWrap: 'wrap' } }, ja(pre), inp, ja(post)));
+      body.append(h('p', { class: 'p' }, 'Fill in your own answer. Kana or romaji both work.'), h('div', { class: 'row c ncard', style: { alignItems: 'center', gap: '6px', flexWrap: 'wrap' } }, ja(pre), inp, ja(post)));
       run.footer('Save', () => { if (!inp.value.trim()) return; S.me[t.key] = inp.value.trim(); save(); run.next(); }, !!inp.value.trim());
     }
   },
@@ -64,7 +66,10 @@ const sayMine = (t: About, cue = 'Answer out loud.'): Card => ({
   build(run, body) {
     const mine = answerOf(t) ?? '', clip = clipOf(t);
     const ansEl = h('div', { class: 'bub r' }, ja(mine), h('small', null, enOf(t)));
-    body.append(h('div', { class: 'chat' }, h('div', { class: 'bub l' }, ja(t.q[0]), h('small', null, t.q[1])), ansEl),
+    if (look.on && skins.ask) {
+      skins.ask(body, t.q, () => askedBy(t));
+      body.append(h('div', { class: 'mine' }, h('small', null, 'Your answer'), ja(mine), h('small', null, enOf(t))), h('div', { class: 'row c' }, h('p', { class: 'p c' }, cue), clip ? h('button', { class: 'link', onclick: () => playClip(clip, 'f') }, 'Hear a model') : null));
+    } else body.append(h('div', { class: 'chat' }, h('div', { class: 'bub l' }, ja(t.q[0]), h('small', null, t.q[1])), ansEl),
       h('div', { class: 'row c' }, h('button', { class: 'btn ghost', onclick: () => askedBy(t) }, 'Hear the question'), clip ? h('button', { class: 'btn ghost', onclick: () => playClip(clip, 'f') }, 'Hear a model') : null),
       h('p', { class: 'p' }, cue));
     askedBy(t);

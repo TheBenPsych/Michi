@@ -9,6 +9,7 @@ import { sayKana, stopAudio } from './audio';
 import { Card } from './engine';
 import { choose, grammarNote, meaningOf, buildLine, practise, pick, shuffle, sayIt } from './cards';
 import { missedWords } from './vocab';
+import { look, skins } from './look/on';
 
 /** Steps (0-based) that finish the small ゃ ゅ ょ sounds, in hiragana and in katakana. */
 export const COMBO_STEP = { hira: 26, kata: 58 } as const;
@@ -21,14 +22,15 @@ type Script = keyof typeof REST;
 
 /** Two near neighbours: the same letter with another small one, and another letter with the same small one. */
 const near = (k: string, s: Script) => [k[0] + pick(YOON[s].filter((y) => y !== k[1]), 1)[0], pick(REST[s].filter((c) => c !== k[0]), 1)[0] + k[1]];
-const read = (k: string, s: Script): Card => choose({ item: `k:${k}`, tag: 'read', prompt: 'One quick sound. How is it read?', big: k, delay: true,
+const read = (k: string, s: Script): Card => choose({ item: `k:${k}`, tag: 'read', prompt: 'One quick sound. How is it read?', look: ['sign', k], big: k, delay: true,
   opts: [{ label: kanaOf(k).r, ok: true }, ...near(k, s).map((x) => ({ label: kanaOf(x).r }))], ok: `Correct. ${k} is ${kanaOf(k).r}.`, no: `${k} is ${kanaOf(k).r}: ${k[0]} (${kanaOf(k[0]).r}) and a small ${k[1]}.` });
-const listen = (k: string, s: Script): Card => choose({ item: `k:${k}`, tag: 'listen', prompt: 'Listen. Which one is it?', audio: () => sayKana(k),
+const listen = (k: string, s: Script): Card => choose({ item: `k:${k}`, tag: 'listen', prompt: 'Listen. Which one is it?', look: ['karuta', k], audio: () => sayKana(k),
   opts: [{ jp: k, ok: true }, ...near(k, s).map((jp) => ({ jp }))], ok: `Correct. ${k} is ${kanaOf(k).r}.`, no: `That was ${k}, ${kanaOf(k).r}.` });
 export function comboCards(s: Script): Card[] {
   const rule: Card = {
     tag: 'read',
     build(run, body) {
+      if (look.on && skins.small && s === 'hira') { COMBO_TEST[s].forEach((k) => meet(`k:${k}`)); return skins.small(run, body, REST[s], YOON[s]); }
       const grid = h('div', { class: 'opts', style: { gridTemplateColumns: 'repeat(3, 1fr)' } }, ...REST[s].flatMap((c) => YOON[s].map((y) => {
         const k = c + y; return h('button', { class: 'opt jp', lang: 'ja', 'aria-label': `Hear ${kanaOf(k).r}`, onclick: () => { stopAudio(); sayKana(k); } }, k, h('small', { lang: 'en' }, kanaOf(k).r));
       })));

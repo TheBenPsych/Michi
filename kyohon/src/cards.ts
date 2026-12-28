@@ -601,6 +601,10 @@ export const hearNumber = (id: string, item?: string): Card => ({
   tag: 'listen',
   build(run, body) {
     const want = L[id].en.replace(/\D/g, '');
+    if (look.on && skins.number) {
+      sayLine(id);
+      return skins.number({ run, body, id, want, finish(got) { const ok = got === want, ro = L[id].chunks.map((c) => c[1]).join(' '); run.answer(ok, ok ? `${ro} is ${want}.` : `You typed ${got}. ${ro} is ${want}.`, { undo: true, title: ok ? `Right, ${want}.` : `That was ${want}.` }); return ok; } });
+    }
     const input = h('input', { class: 'in', type: 'text', inputmode: 'numeric', autocomplete: 'off', placeholder: 'for example: 42', 'aria-label': 'The number in digits' }) as HTMLInputElement;
     const check = () => {
       if (!input.value.trim()) return;

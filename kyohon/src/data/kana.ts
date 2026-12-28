@@ -44,8 +44,8 @@ export const ROWS: Kana[][] = [
    { k: 'る', r: 'ru', hook: 'A loop at the end, like a ruby on a ring.', like: 'ろ' },
    { k: 'れ', r: 're', hook: 'Like ね, but the tail kicks out.', like: 'ね' },
    { k: 'ろ', r: 'ro', hook: 'Like る with no loop: a plain road.', like: 'る' }],
-  [{ k: 'わ', r: 'wa', hook: 'Like ね and れ, but it ends in one wide curve.', like: 'れ' },
-   { k: 'を', r: 'o', hook: 'Used only as a grammar marker. It is said "o".', say: 'o (the grammar marker)' },
+  [{ k: 'わ', r: 'wa', hook: 'Like ね and れ, but it ends in one wide curve, round like a watch.', like: 'れ' },
+   { k: 'を', r: 'o', hook: 'A toe in cold water: “oh!” Used only as a grammar marker, said "o".', say: 'o (the grammar marker)' },
    { k: 'ん', r: 'n', hook: 'It looks like a handwritten n.' }],
 ];
 
