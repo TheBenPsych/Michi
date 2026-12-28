@@ -1,6 +1,7 @@
 /** Chapter conversations: a short spoken back-and-forth at the end of each chapter (from chapter 7 on), built only from what the
  * course has taught. The other person speaks, you answer out loud (or tap), the app matches what it heard against the answers
  * that fit, and the conversation follows the answer you gave. Ungraded: a slip never fails you. */
+import { look, skins } from './look/on';
 import { h, ic, enTap } from './ui';
 import { Card } from './engine';
 import { slip } from './store';
@@ -101,6 +102,7 @@ function goalCards(ch: number, c: Convo): Card[] {
   const recap: Card = {
     tag: 'speak', practice: true,
     build(run, body) {
+      if (look.on) skins.scene?.(body, 'echo');
       body.append(h('p', { class: 'ey' }, 'Your side, said by a native speaker'),
         ...said.map(({ text, opt: [j, e], id, own }) => {
           const line = [ja(j.replace(SLOT, '＿＿')), h('span', { class: 'hint' }, e), text && kanaOf(text) !== kanaOf(j) ? h('span', { class: 'hint' }, own ? 'You said it your own way: ' : 'You said: ', ja(text)) : null];
@@ -187,6 +189,7 @@ function swapCards(ch: number, c: Convo, me: string): Card[] {
   const intro: Card = {
     tag: 'speak', practice: true,
     build(run, body) {
+      if (look.on) skins.scene?.(body, 'swap', { who: c.who });
       body.append(h('div', { class: 'note' }, h('b', null, `Swap roles: now you are ${c.who}`), h('p', null, `Say ${c.who}’s lines from the English. Tap Show me if you get stuck. Being on the other side is how you learn to ask questions, not just answer them.`)));
       run.footer('Start', run.next);
     },
@@ -210,6 +213,7 @@ function swapCards(ch: number, c: Convo, me: string): Card[] {
         if (score >= (spoken ? 0.5 : 0.7)) { status.textContent = 'Understood.'; finish(heard[0]); return; }
         slip('speak:swap'); status.textContent = `${spoken ? 'Heard' : 'You wrote'}: ${heard[0]}. ${score > 0.3 ? 'Close, try' : 'Not yet. Try'} again or tap Show me.`;
       } });
+      if (look.on) skins.scene?.(body, 'mask', { who: c.who });
       body.append(h('p', { class: 'ey' }, `As ${c.who}, say:`), h('p', { class: 'p' }, h('b', null, t.p[1])), chat, ans, bar.el, status, h('div', { class: 'row c' }, show));
       run.footer('Next', run.next, false);
     },

@@ -1,5 +1,6 @@
 /** Exercises answered with whole Japanese, not tiles: listen and type, a word from memory, and quick swaps. They take the place of
  * tapping cards that test the same thing (fromMemory), so a step stays as long as it was. All of them use the answer bar. */
+import { look, skins } from './look/on';
 import { h } from './ui';
 import { Card } from './engine';
 import { S, knows, save } from './store';
@@ -33,6 +34,7 @@ export const dictate = (id: string, item?: string): Card => ({
         m.extra ? 'Every part is there, but there is something extra.' : one ? 'Listen again, slowly. One more try.' : `${got} of ${m.hits.length} parts. Listen again, slowly, and fill in the rest.`));
       sayLine(id, v, true);
     } });
+    if (look.on) skins.scene?.(body, 'typer');
     body.append(h('p', { class: 'ey' }, 'Listen and type'), h('p', { class: 'p' }, one ? 'Type the word you hear.' : 'Type the sentence you hear. Kana is fine.'),
       h('div', { class: 'row c' }, playBtn(() => sayLine(id, v)), playBtn(() => sayLine(id, v, true), '½')), slot, bar.el);
     sayLine(id, v); run.footer('Check', bar.submit, false);

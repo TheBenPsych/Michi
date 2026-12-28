@@ -100,6 +100,7 @@ function introCards(ch: number): Card[] {
   const read: Card = {
     tag: 'speak', practice: true,
     build(run, body) {
+      if (look.on) skins.scene?.(body, 'talk1');
       body.append(h('div', { class: 'note' }, h('b', null, 'Your self-introduction'), h('p', null, 'Everything you’ve said about yourself so far, as one short talk. It grows as you learn more. Read it aloud once.')),
         h('div', { class: 'chat' }, h('div', { class: 'bub r' }, ja('はじめまして。')), ...rows().map((r) => h('div', { class: 'bub r' }, ja(r.ja), h('small', null, r.fresh ? `New · ${r.en}` : r.en))), h('div', { class: 'bub r' }, ja('よろしく おねがいします。'))));
       run.footer('I read it', run.next);
@@ -108,6 +109,7 @@ function introCards(ch: number): Card[] {
   const blind: Card = {
     tag: 'speak', practice: true,
     build(run, body) {
+      if (look.on) skins.scene?.(body, 'talk1');
       body.append(h('p', { class: 'p' }, 'Now say it without the Japanese. The English is your prompt. Tap a line to check it.'),
         h('div', { class: 'chat' }, ...rows().map((r) => { const b = h('button', { class: 'bub r', style: { border: 0, textAlign: 'left', cursor: 'pointer' }, onclick: () => b.replaceChildren(ja(r.ja), h('small', null, r.en)) }, h('small', null, r.en)); return b; })));
       run.footer('Done', run.next);

@@ -1,6 +1,7 @@
 /** Mika's diary: a short episode at the end of each chapter, written only with what has been taught, read aloud by Nanami.
  * Then circling questions about it (TPRS style: simple questions that bring the same words back; answer out loud, then tap),
  * and a writing task with model answers and a checklist of the chapter's grammar. Practice only, nothing graded. */
+import { look, skins } from './look/on';
 import { h } from './ui';
 import { Card } from './engine';
 import { choose, practise, playBtn } from './cards';
@@ -17,9 +18,10 @@ function storyCard(n: number, e: Episode): Card {
   return {
     tag: 'listen', practice: true,
     build(run, body) {
+      if (look.on) skins.scene?.(body, 'diary');
       let playing = false;
       const all = async () => { if (playing) return; playing = true; for (let i = 0; i < e.l.length; i++) { if (!body.isConnected) break; await playClip(`sr${n}_${i}`, 'f'); } playing = false; };
-      body.append(h('div', { class: 'note' }, h('b', null, `Mika’s diary · ${e.t}`), h('p', null, 'Listen and read. Tap a line for the English.')),
+      body.append(h('div', { class: 'note' }, h('b', null, e.t.startsWith('Mika’s diary') || e.t.startsWith("Mika's diary") ? e.t : `Mika’s diary · ${e.t}`), h('p', null, 'Listen and read. Tap a line for the English.')),
         h('div', { class: 'row c' }, h('button', { class: 'btn ghost', onclick: all }, '▶ Play it all')),
         h('div', { class: 'chat' }, ...e.l.map(([j, en], i) => {
           const en_ = h('small', { hidden: true }, en);
@@ -41,6 +43,7 @@ function writeCard(ch: number, e: Episode): Card {
   return {
     tag: 'read', practice: true,
     build(run, body) {
+      if (look.on) skins.scene?.(body, 'pen');
       const ta = h('textarea', { class: 'in jp', lang: 'ja', rows: 4, style: { width: '100%', minHeight: '110px', resize: 'vertical' }, placeholder: 'Write in kana (or romaji if you have no Japanese keyboard yet)', 'aria-label': 'Your writing' }) as HTMLTextAreaElement;
       ta.value = S.journal[n] ?? '';
       const models = h('div', { hidden: true }, h('p', { class: 'ey' }, 'Model answers at your level'), h('div', { class: 'chat' }, ...e.w.m.map(([j, en]) => h('div', { class: 'bub r' }, ja(j), h('small', null, en)))),
@@ -61,7 +64,7 @@ function writeCard(ch: number, e: Episode): Card {
 export function serialCards(ch: number): Card[] {
   const n = ch + 1, e = SERIALS[String(n)];
   if (!e) return [];
-  const qs = e.q.map(([q, en, opts], i) => practise(choose({ tag: 'listen', prompt: `Answer out loud, then tap. ${en}`, audio: () => playClip(`sq${n}_${i}`, 'm'), cols: 1, lines: true,
+  const qs = e.q.map(([q, en, opts], i) => practise(choose({ tag: 'listen', look: ['aloud', `${n}`], prompt: `Answer out loud, then tap. ${en}`, audio: () => playClip(`sq${n}_${i}`, 'm'), cols: 1, lines: true,
     opts: opts.map((o, k) => ({ jp: o, ok: k === 0 })), ok: `Right: ${opts[0]}`, no: `In the diary: ${opts[0]}` })));
   return [storyCard(n, e), ...qs, writeCard(ch, e)];
 }

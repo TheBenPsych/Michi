@@ -2,10 +2,11 @@
  * "b" goes behind the letter and "f" in front. "c" colours each stroke, so the letter itself becomes part of the picture. */
 import { P, C, E, R, svg, glyph } from './kit';
 import { kanaOf } from '../data/kana';
+import { KATA } from './tricks-kata';
 import { strokesOf } from '../strokes';
 
 export type Tone = 'sky' | 'peach' | 'mint' | 'lilac' | 'sand' | 'rose' | 'sea' | 'night';
-interface Trick { tone: Tone; b?: string; f?: string; c?: string[]; w?: number; /** A second, wider line under each stroke. */ o?: string[] }
+export interface Trick { tone: Tone; b?: string; f?: string; c?: string[]; w?: number; /** A second, wider line under each stroke. */ o?: string[] }
 const INK = '#2B2520', W = '#FFFCF6', RED = '#D2462B', BR = '#7B3F26', GR = '#3F9268', BL = '#3E7FD0', YE = '#F2B632', ST = '#5F7482';
 const L = (d: string, c: string, w = 4, ex = '') => P(d, 'none', c, w, ex);
 const T = (s: string, x: number, y: number, z: number, c: string, ex = '') => `<text x="${x}" y="${y}" font-family="Lexend,sans-serif" font-size="${z}" font-weight="700" fill="${c}" text-anchor="middle" ${ex}>${s}</text>`;
@@ -84,7 +85,7 @@ function tucked(k: string): Trick | null {
 const joined = (k: string): Trick | null => ([...k].length === 2 ? { tone: ROWS['ゃゅょ'.indexOf(k[1]) + 1] ?? 'mint', c: [], b: glyph(k, 7) + P('M6 100Q54 122 104 100', 'none', RED, 4.5, 'class="draw1"') } : null);
 /** The picture for a letter, or null when it has none yet (the lesson then shows the words of the hook on their own). */
 export function trick(k: string): { tone: Tone; svg: string } | null {
-  const x = TRICKS[k] ?? tucked(k) ?? marked(k) ?? joined(k); if (!x) return null;
+  const x = TRICKS[k] ?? KATA[k] ?? tucked(k) ?? marked(k) ?? joined(k); if (!x) return null;
   const line = (cs: (string | undefined)[], w: number) => strokesOf(k).map((d, i) => (cs[i] ? `<path d="${d}" stroke="${cs[i] === INK ? 'var(--fg)' : cs[i]}" stroke-width="${w}"/>` : '')).join('');
   const w = x.w ?? 7;
   return { tone: x.tone, svg: svg(`${x.b ?? ''}<g fill="none" stroke-linecap="round" stroke-linejoin="round">${x.o ? line(x.o, w + 3.4) : ''}${line(x.c ?? [], w)}</g>${x.f ?? ''}`, 141, 141).replace('viewBox="0 0 141 141"', 'viewBox="-16 -13 141 141" preserveAspectRatio="xMidYMid slice"') };

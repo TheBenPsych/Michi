@@ -1,6 +1,7 @@
 /** Talk phrases: rescue phrases (ask again, slower, I don't understand, um…) and aizuchi (the small reactions that keep a
  * conversation going), taught two at a time at the end of chapters 8 to 12, just before the chapter conversation.
  * Study, then practice, then a graded check, then say it, like every other new item. */
+import { look, skins } from './look/on';
 import { Card } from './engine';
 import { hear, whenPhrase, whichPhrase, sayIt, practise } from './cards';
 import { h } from './ui';
@@ -14,6 +15,7 @@ const INTRO: Record<string, [string, string]> = {
 const note = (k: 'rescue' | 'aizuchi'): Card => ({
   tag: 'speak',
   build(run, body) {
+    if (look.on && k === 'rescue') skins.scene?.(body, 'buoy');
     body.append(h('div', { class: 'note' }, h('b', null, INTRO[k][0]), h('p', null, INTRO[k][1])));
     run.footer('Next', run.next);
   },

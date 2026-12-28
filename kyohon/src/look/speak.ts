@@ -19,12 +19,14 @@ const cast = (el: Element, sel = '') => el.querySelector<CastEl>(`${sel} .cast`)
 const CLASS = R(-400, -700, 1190, 900, '#F7DCA6') + R(-400, 148, 1190, 900, '#C98B57') + R(-400, 142, 1190, 8, '#A65A35') + R(20, -4, 134, 92, DB, 5) + R(28, 4, 118, 76, '#2F6B4F', 3) + R(40, 86, 40, 6, W, 2)
   + C(66, 40, 14, 'none', `stroke="${W}" stroke-width="4"`) + P('M66 18V12M66 68V62M44 40H38M94 40H88M50 24L46 20M82 24L86 20M50 56L46 60M82 56L86 60', 'none', W, 4) + P('M108 60C108 40 128 40 128 60M118 60V44', 'none', W, 4)
   + R(290, -4, 96, 96, W, 4) + R(297, 3, 82, 82, '#A9DCEF', 2) + cloud(302, 18, .5) + P('M338 3V85M297 44H379', 'none', W, 5);
+/** The classroom with someone of the cast in it. */
+export const classroom = (key: string) => CLASS + El(206, 200, 52, 7, '#2B2520', 'opacity=".16"') + who(key, 206, 202, key === 'kato' ? 196 : 182);
 /** Who listens when a sentence has no partner of its own. */
 const LISTENS: Record<string, string> = { s_onamae: 'student', s_gaku_ka: 'student' };
 export const say: Skins['say'] = (body, s) => {
   stage(body, 'say');
-  const name = s.partner?.who ?? '', key = castOf(name) || LISTENS[s.id] || 'kato', tall = key === 'kato';
-  const pic = moment(s.id, true) ?? people(raw(svg(CLASS + El(206, 200, 52, 7, '#2B2520', 'opacity=".16"') + who(key, 206, 202, tall ? 196 : 182), 390, 186, '', ''), 'lk-art moment'));
+  const name = s.partner?.who ?? '', key = castOf(name) || LISTENS[s.id] || 'kato';
+  const pic = moment(s.id, true) ?? people(raw(svg(classroom(key), 390, 186, '', ''), 'lk-art moment'));
   if (s.partner) body.append(bubble(h('div', { class: 'they' }, h('div', { class: 'g' }, h('small', null, name), ja(s.partner.id, 'line'), t('lk-sub', L[s.partner.id].en)), sound(() => { cast(pic)?.play('talk'); sayLine(s.partner!.id, key === 'tanaka' || key === 'mika' ? 'f' : name === 'Neighbour' ? 'f' : 'm'); }, 's', 'play'))));
   body.append(h('div', { class: 'view1' }, pic), t('lk-h c cue', s.cue));
   if (s.partner) setTimeout(() => cast(pic)?.play('talk'), 200);
