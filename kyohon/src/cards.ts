@@ -13,6 +13,7 @@ import { answerBar, covered, Hint, liveKana, mark } from './answer';
 import { savedQuiz } from './shelf';
 import { wordPitch } from './pitch';
 import { look, skins } from './look/on';
+import { askKanji, inKanji, kanjiQuiz, named, seenKanji } from './kanjiwords';
 
 export const shuffle = <T>(a: T[]): T[] => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 export const pick = <T>(a: T[], n: number) => shuffle(a).slice(0, n);
@@ -206,14 +207,13 @@ export const meetWord = (id: string, n?: [number, number]): Card => ({
   tag: 'listen',
   learn: `w:${id}`,
   build(run, body) {
-    if (look.on && skins.meetWord?.(run, body, id, n)) { sayLine(id); return meet(`w:${id}`); }
+    if (look.on && skins.meetWord?.(run, body, id, n)) { sayLine(id); meet(`w:${id}`); return seenKanji(id); }
     if (n) body.append(h('p', { class: 'hint c' }, `New word ${n[0]} of ${n[1]}${[...L[id].ja].every(knows) ? ', made from letters you know' : ''}`));
-    const all = [...L[id].ja].every(knows), sc = word(id).scene, kj = L[id].tts.replace(/[。、]/g, '');
-    // A word-bank word has no picture: show its kanji spelling once every kanji in it is taught.
-    const kanji = !sc && kj !== L[id].ja && [...kj].some(isKanji) && [...kj].every((c) => !isKanji(c) || knows(c)) ? h('p', { class: 'p c jp', lang: 'ja' }, kj) : null;
-    body.append(sc ? ill(sc) : h('p', { class: 'ey c' }, 'Word bank'), all ? bigWord(L[id].ja) : rl(id), ...(all && wordPitch(id) ? [wordPitch(id)!] : []), ...(kanji ? [kanji] : []), h('p', { class: 'p c' }, h('b', null, L[id].en)), audioRow(id),
+    const all = [...L[id].ja].every(knows), sc = word(id).scene, kanji = inKanji(id), pitch = all ? wordPitch(id) : null;
+    // Once every kanji in it is taught, the word is met in kanji, with its kana above.
+    body.append(sc ? ill(sc) : h('p', { class: 'ey c' }, 'Word bank'), ...(kanji ? [h('div', { class: 'kjmeet' }, pitch ?? h('p', { class: 'jp rd', lang: 'ja' }, L[id].ja), bigWord(kanji))] : [all ? bigWord(L[id].ja) : rl(id), ...(pitch ? [pitch] : [])]), h('p', { class: 'p c' }, h('b', null, L[id].en)), audioRow(id),
       h('p', { class: 'hint c' }, 'Listen, then say it aloud.'));
-    sayLine(id); meet(`w:${id}`);
+    sayLine(id); meet(`w:${id}`); seenKanji(id);
     run.footer('I said it', run.next);
   },
 });
@@ -223,9 +223,10 @@ export const pickPic = (id: string, pool: string[], by: 'hear' | 'read', graded 
   // Picture choices when every word has a picture; otherwise the meanings, as text.
   const opts: Opt[] = pics ? [{ id, scene: word(id).scene, small: L[id].en, ok: true }, ...others.map((x) => ({ id: x, scene: word(x).scene, small: L[x].en }))]
     : [{ id, label: L[id].en, ok: true }, ...others.map((x) => ({ id: x, label: L[x].en }))];
+  const kanji = by === 'read' ? askKanji(id) : null;
   return { ...choose({ tag: by === 'hear' ? 'listen' : 'read', prompt: `${graded ? '' : 'Practice. '}${by === 'hear' ? 'Listen, then pick the ' : 'Read the word, then pick the '}${pics ? 'picture.' : 'meaning.'}`, audio: by === 'hear' ? () => sayLine(id) : undefined,
-    look: [by === 'hear' ? 'machine' : 'curtain', id], big: by === 'read' && [...L[id].ja].every(knows) ? L[id].ja : undefined, pre: by === 'read' && ![...L[id].ja].every(knows) ? () => rl(id) : undefined, cols: pics ? (opts.length === 2 ? 2 : 3) : 1, opts,
-    ok: `Correct. ${L[id].ja} · ${L[id].en}`, no: `${L[id].ja} means ${L[id].en}.` }), learn: `w:${id}`, practice: true };
+    look: [by === 'hear' ? 'machine' : 'curtain', id], big: kanji ?? (by === 'read' && [...L[id].ja].every(knows) ? L[id].ja : undefined), pre: by === 'read' && !kanji && ![...L[id].ja].every(knows) ? () => rl(id) : undefined, cols: pics ? (opts.length === 2 ? 2 : 3) : 1, opts,
+    ok: `Correct. ${named(id)} · ${L[id].en}`, no: `${named(id)} means ${L[id].en}.` }), learn: `w:${id}`, practice: true };
 };
 
 export interface SpellModel { run: Run; body: HTMLElement; id: string; cue: 'pic' | 'audio'; letters: string[]; tiles: string[]; say(): void; slow(): void; /** Judge and record the finished word. */ finish(built: string): boolean }
@@ -257,7 +258,8 @@ export const spell = (id: string, cue: 'pic' | 'audio'): Card => ({
         locked = true;
         const ok = built === target;
         if (ok && cue === 'pic') sayLine(id);
-        run.answer(ok, ok ? `Correct. ${target} · ${L[id].en}` : `The word is ${target} (${L[id].en}).`, { undo: true });
+        seenKanji(id);
+        run.answer(ok, ok ? `Correct. ${named(id)} · ${L[id].en}` : `The word is ${named(id)}, “${L[id].en}”.`, { undo: true });
       }
     };
     if (cue === 'pic') body.append(h('p', { class: 'p' }, 'Spell ', h('b', null, L[id].en), '.'), ill(word(id).scene, 'sm'));
@@ -475,9 +477,15 @@ export function quizFor(item: string): Card | null {
   const [kind, id] = item.split(':');
   if (kind === 'k') return SMALL.test(id) ? null : Math.random() < 0.5 ? recallSound(id) : recallLetter(id);
   if (kind === 'w') {
-    if ([...L[id].ja].every(knows)) return spell(id, word(id)?.scene && Math.random() < 0.5 ? 'pic' : 'audio');
+    // In kanji once it has been seen that way (the answer to a kana question shows it the first time).
+    if (S.items[item]?.kj && inKanji(id)) return kanjiQuiz(id);
+    const spelled = [...L[id].ja].every(knows);
+    if (spelled && Math.random() < 0.6) return spell(id, word(id)?.scene && Math.random() < 0.5 ? 'pic' : 'audio');
     const pool = WORDS.map((w) => w.id).filter((x) => S.items[`w:${x}`]);
-    return pool.length >= 3 ? pickPic(id, pool, 'hear', true) : null;
+    // What it means, so a word is never only spelled.
+    if (pool.length < 3) return spelled ? spell(id, 'audio') : null;
+    const q = pickPic(id, pool, 'hear', true);
+    return { ...q, item, learn: undefined, practice: undefined, build(run, body) { q.build.call(this, { ...run, answer(ok, msg, o) { seenKanji(id); run.answer(ok, msg, o); } }, body); } };
   }
   if (kind === 'g') {
     // Every example was read with its meaning when the point was taught, so all of them are fair; lines whose words are all met come first.
@@ -550,14 +558,13 @@ export const buildLine = (id: string, pool: string[], item?: string): Card => ({
     if (look.on && skins.build) return skins.build({ run, body, id, want, tiles, practice: !!(this as Card).practice, finish: judge });
     let built: string[][] = [], locked = false;
     const line = h('div', { class: 'built jp', lang: 'ja', 'aria-live': 'polite' });
-    const tileEl = (c: string[]) => h('span', { style: { display: 'inline-flex', flexDirection: 'column', alignItems: 'center' } }, c[0], [...c[0]].every((k) => knows(k) || punct(k)) ? null : h('small', { lang: 'en', style: { fontSize: '.6em', color: 'var(--muted)' } }, c[1]));
-    const draw = () => line.replaceChildren(...built.map(tileEl));
+    const draw = () => line.replaceChildren(...built.map(chunkEl));
     const grid = h('div', { class: 'tiles' });
     tiles.forEach((c) => {
       const b = h('button', { class: 'tile', lang: 'ja', style: { width: 'auto', padding: '6px 12px' }, onclick: () => {
         if (locked || b.disabled) return; sfx('tap'); b.disabled = true; built.push(c); draw();
         if (built.length === want.length) { locked = true; judge(built); }
-      } }, tileEl(c));
+      } }, chunkEl(c));
       grid.append(b);
     });
     const undo = h('button', { class: 'tile undo', 'aria-label': 'Take back the last tile', onclick: () => { if (locked || !built.length) return; const c = built.pop()!; [...grid.children].find((b, i) => tiles[i] === c)?.removeAttribute('disabled'); draw(); } }, '⌫');
@@ -636,7 +643,9 @@ export const gapOk = (chunk: string[], typed: string) => {
   const longs = (s: string) => s.replace(/ou/g, 'o').replace(/uu/g, 'u').replace(/aa/g, 'a').replace(/ii/g, 'i').replace(/ee/g, 'e').replace(/oo/g, 'o');
   return tn === ro || longs(tn) === longs(ro) || (kanaOnly(clean(chunk[0])) && romajiOk(clean(chunk[0]), t));
 };
-export const chunkEl = (c: string[]) => h('span', { style: { display: 'inline-flex', flexDirection: 'column', alignItems: 'center' } }, c[0], [...c[0]].every((k) => knows(k) || punct(k)) ? null : h('small', { lang: 'en', style: { fontSize: '.6em', color: 'var(--muted)' } }, c[1]));
+/** One part of a sentence, for tiles and gaps: in kanji with its kana underneath once those kanji are taught, with romaji under letters that are not. */
+export const chunkEl = (c: string[]) => { const kj = c[2] && [...c[2]].every((k) => !isKanji(k) || knows(k)) ? c[2] : null, small = { fontSize: '.6em', color: 'var(--muted)' };
+  return h('span', { style: { display: 'inline-flex', flexDirection: 'column', alignItems: 'center' } }, kj ?? c[0], kj ? h('small', { lang: 'ja', style: small }, c[0]) : [...c[0]].every((k) => knows(k) || punct(k)) ? null : h('small', { lang: 'en', style: small }, c[1])); };
 export interface Tier1 { run: Run; body: HTMLElement; id: string; /** Which chunk is missing. */ at: number; tiles: string[][]; practice: boolean; say(): void; right(c: string[]): boolean; finish(c: string[]): boolean }
 /** Fill the gap(s). `item` is graded on the whole card (all blanks right). */
 export const fillGap = (id: string, pool: string[], item: string | undefined, tier: GapTier): Card => ({
@@ -716,8 +725,10 @@ export function recallCard(item: string): Card | null {
     play = () => sayKana(id);
   } else if (kind === 'w' || kind === 'p') {
     if (!L[id]) return null;
-    front = [[...L[id].ja].every(knows) ? bigWord(L[id].ja) : rl(id)]; q = 'What does it mean?';
-    back = [h('p', { class: 'p c' }, h('b', null, L[id].en))];
+    // Words are recalled from their kanji once they have been seen that way; the first time, the back shows it.
+    const now = kind === 'w' ? inKanji(id) : null, kj = now && S.items[item]?.kj ? now : null;
+    front = [kj ? bigWord(kj) : [...L[id].ja].every(knows) ? bigWord(L[id].ja) : rl(id)]; q = kj ? 'How is it read, and what does it mean?' : 'What does it mean?';
+    back = [...(kj ? [h('p', { class: 'jp c rd', lang: 'ja' }, L[id].ja)] : []), h('p', { class: 'p c' }, h('b', null, L[id].en)), ...(now && !kj ? [h('p', { class: 'p c inkj' }, 'In kanji: ', h('b', { class: 'jp', lang: 'ja' }, now))] : [])];
     play = () => sayLine(id);
   } else return null;
   return {
@@ -727,7 +738,7 @@ export function recallCard(item: string): Card | null {
       const ans = h('div', { class: 'recback', hidden: true }, ...back, h('div', { class: 'row c' }, playBtn(play)));
       const again = h('button', { class: 'opt again', hidden: true, onclick: () => run.mark(false) }, 'Again soon');
       body.append(h('p', { class: 'p' }, `${q} Say it to yourself first.`), ...front, ans, again);
-      run.footer('Show', () => { ans.hidden = false; again.hidden = false; play(); run.footer('I knew it', () => run.mark(true)); });
+      run.footer('Show', () => { if (kind === 'w') seenKanji(id); ans.hidden = false; again.hidden = false; play(); run.footer('I knew it', () => run.mark(true)); });
     },
   };
 }

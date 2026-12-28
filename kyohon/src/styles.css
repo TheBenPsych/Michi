@@ -802,3 +802,11 @@ button.li.swrow{all:unset;box-sizing:border-box;cursor:pointer;display:flex;alig
 .fixbox textarea.fit{min-height:76px}
 .slips{display:flex;flex-direction:column;gap:8px} .slip b{font-weight:600} .slip p{margin:4px 0 0}
 .fixfoot{display:flex;flex-direction:column;gap:12px}
+/* Words in kanji (kanjiwords.ts) */
+.kjmeet{display:flex;flex-direction:column;align-items:center;gap:2px}
+.rd{font-size:1.4rem;color:var(--muted);margin:0}
+.kjs{display:grid;grid-template-columns:auto 1fr;gap:10px 0}
+button.card.kjw{display:grid;grid-column:1/-1;grid-template-columns:subgrid;gap:2px 0;align-items:center}
+.kjw .kj{grid-row:span 2;padding-right:18px;font-size:2.1rem;line-height:1.2}
+.kjw .hint{grid-column:2}
+.inkj .jp{font-size:2.1rem;font-weight:500;vertical-align:middle}

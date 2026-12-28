@@ -9,6 +9,7 @@ import { Card } from './engine';
 import { meetWord, pickPic, spell, choose, pick, shuffle } from './cards';
 import { sayLine } from './audio';
 import { S } from './store';
+import { askKanji, named } from './kanjiwords';
 
 const BY = new Map<number, string[]>();
 for (const v of V as { id: string; at: number }[]) BY.set(v.at, [...(BY.get(v.at) ?? []), v.id]);
@@ -16,11 +17,14 @@ const BANK = (V as { id: string; at: number }[]).map((v) => v.id);
 export const VOCAB_STEPS = [...BY.keys()];
 
 /** Graded: read the meaning, pick the word. */
-const whichWord = (id: string, pool: string[]): Card => ({ spells: { id, cue: 'mean' }, ...choose({
-  item: `w:${id}`, tag: 'read', prompt: `Which word means “${L[id].en}”?`, cols: 1,
-  opts: [{ jp: L[id].ja, ok: true, play: () => sayLine(id) }, ...pick(pool.filter((x) => x !== id && L[x].en !== L[id].en && L[x].ja !== L[id].ja), 2).map((x) => ({ jp: L[x].ja }))],
-  ok: `Correct. ${L[id].ja} · ${L[id].en}`, no: `${L[id].ja} means ${L[id].en}.`,
-}) });
+const whichWord = (id: string, pool: string[]): Card => {
+  const ids = [id, ...pick(pool.filter((x) => x !== id && L[x].en !== L[id].en && L[x].ja !== L[id].ja), 2)], kanji = ids.every(askKanji);
+  return { spells: { id, cue: 'mean' }, ...choose({
+    item: `w:${id}`, tag: 'read', prompt: `Which word means “${L[id].en}”?`, cols: 1,
+    opts: ids.map((x) => ({ jp: kanji ? askKanji(x)! : L[x].ja, ok: x === id })),
+    ok: `Correct. ${named(id)} · ${L[id].en}`, no: `${named(id)} means ${L[id].en}.`,
+  }) };
+};
 
 /** The word-bank cards for step n (0-based), or none. */
 export function vocabCards(n: number): Card[] {

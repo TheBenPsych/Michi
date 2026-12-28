@@ -7,6 +7,7 @@ import { L, STEPS, where, word } from './data/content';
 import { sayLine, sfx } from './audio';
 import { answerBar, covered, mark } from './answer';
 import { playBtn, punct, rl, sayIt, voiceOf } from './cards';
+import { named } from './kanjiwords';
 import RUNS from './data/swaps.json';
 
 const spelled = (id: string) => [...L[id].ja].every((c) => knows(c) || punct(c));
@@ -21,7 +22,8 @@ export const dictate = (id: string, item?: string): Card => ({
     const done = (ok: boolean) => {
       bar.off(); slot.replaceChildren(h('div', { class: 'full' }, rl(id), h('p', { class: 'hint c' }, L[id].en)));
       if (ok) sayLine(id, v);
-      run.answer(ok, ok ? (tries > 1 ? `Got it on the second listen. ${L[id].ja}` : `Correct. ${L[id].ja}`) : `It is ${L[id].ja} (${L[id].chunks.map((c) => c[1]).join(' ')}).`, { undo: !ok, free: ok && tries > 1 });
+      const it = one ? named(id) : L[id].ja;
+      run.answer(ok, ok ? (tries > 1 ? `Got it on the second listen. ${it}` : `Correct. ${it}`) : `It is ${L[id].ja} (${L[id].chunks.map((c) => c[1]).join(' ')}).`, { undo: !ok, free: ok && tries > 1 });
     };
     const bar = answerBar({ keys: true, expect: L[id].heard, live: known, onInput: (on) => run.enable(on), onAnswer(texts) {
       const m = mark(id, texts, false, !known), got = m.hits.filter(Boolean).length; tries++;

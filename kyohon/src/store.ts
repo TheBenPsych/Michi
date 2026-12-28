@@ -11,6 +11,8 @@ export interface Item {
   box: number;
   /** The letter it was last mixed up with, and the wrong count when it was last rescued. */
   conf?: string; rescued?: number;
+  /** Set on a word once it has been shown in kanji (kanjiwords.ts). */
+  kj?: 1;
 }
 export type Rhythm = 'daily' | 'often' | 'sometimes';
 export type Size = 2 | 6 | 15;
