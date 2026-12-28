@@ -76,3 +76,5 @@ export function moreSheet(title: string, kids: Child[]) {
 }
 /** The "More" button that opens it. */
 export const moreBtn = (title: string, kids: () => Child[]) => h('button', { class: 'morebtn', onclick: () => moreSheet(title, kids()) }, 'More', h('span', { 'aria-hidden': 'true' }, ' ›'));
+/** An English translation kept back until it is tapped, so the Japanese is read first. */
+export const enTap = (en: string): HTMLElement => { const b = h('button', { class: 'entap', onclick: (e: Event) => { e.stopPropagation(); b.replaceWith(h('small', null, en)); } }, 'Show English'); return b; };

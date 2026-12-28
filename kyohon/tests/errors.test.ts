@@ -1,4 +1,5 @@
 /** Guards for the mistakes found in the December 2026 error sweep, so they cannot come back. */
+import { REACH, stepOf } from '../src/closest';
 import { describe, it, expect } from 'vitest';
 import { S, grade, snapshot, ungrade } from '../src/store';
 import { L } from '../src/data/content';
@@ -25,8 +26,8 @@ describe('content', () => {
     for (const p of CLINIC.pairs) if (p.opts.every((o) => JA.test(o))) for (const d of p.drill) expect(d[0], p.title).toContain('＿');
   });
   it('the wrong answers of a “seen again” question come from the same part of the course', () => {
-    const at = new Map(SENTS.map((e) => [e.id, e.at]));
-    for (const e of SENTS.filter((_, i) => i % 200 === 0)) for (const x of nearby(SENTS, e)) expect(Math.abs(at.get(x)! - e.at), e.id).toBeLessThan(80);
+    // About the same things as the right one, so they may come from a little further away than its neighbours do.
+    for (const e of SENTS.filter((_, i) => i % 200 === 0)) for (const x of nearby(SENTS, e)) expect(Math.abs(stepOf(x) - e.at), `${e.id}: ${x}`).toBeLessThanOrEqual(REACH);
   });
   it('small kana are never asked on their own', () => { for (const k of 'ゃゅょっャュョッァィゥェォー') expect(canQuiz(`k:${k}`), k).toBe(false); });
 });

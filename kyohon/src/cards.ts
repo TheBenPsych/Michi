@@ -1,9 +1,9 @@
 /** Every kind of lesson card. Each one asks the learner to do something: hear, say, write, spell or choose. */
-import { h, jp, ic, moreBtn, bigWord } from './ui';
+import { h, jp, ic, moreBtn, bigWord, enTap } from './ui';
 import { Card, Run, fb, Tag } from './engine';
 import { ill, av } from './art';
 import { sayLine, sayKana, sfx } from './audio';
-import { L, Scene, phrase, word, PHRASES, WORDS, STEPS, STEP_ITEMS, GRAMMAR, where, grammar } from './data/content';
+import { L, Scene, phrase, word, PHRASES, WORDS, STEPS, STEP_ITEMS, GRAMMAR, LEVEL_END, where, grammar } from './data/content';
 import { ALL, MARKED, COMBOS, KALL, KANJI, kanaOf, isKata, isKanji, soundAlike } from './data/kana';
 import { S, knows, meet, learnKana, confuse, reviewable } from './store';
 import { strokeAnim, strokesOf } from './strokes';
@@ -11,6 +11,7 @@ import { writePad } from './pad';
 import { DEVICE } from './desk';
 import { answerBar, covered, Hint, liveKana, mark } from './answer';
 import { savedQuiz } from './shelf';
+import { closest } from './closest';
 import { wordPitch } from './pitch';
 import { look, skins } from './look/on';
 import { askKanji, inKanji, kanjiQuiz, named, seenKanji } from './kanjiwords';
@@ -29,7 +30,7 @@ export const punct = (c: string) => !/[ぁ-ゖァ-ヺー\u3400-\u9fff々〆ヶ]/
  * keeps coming back in later sentences, as in Genki. Tap a word to look it up; its card can switch the sentence to kana. */
 export function rl(id: string): HTMLElement {
   let kana = false;
-  const box = h('div', { class: `rl${[...L[id].ja].length > 34 ? ' long' : ''}`, lang: 'ja' });
+  const box = h('div', { class: `rl${[...L[id].ja].length > 34 ? ' long' : ''}`, lang: 'ja', 'data-line': id });
   const draw = () => box.replaceChildren(...L[id].chunks.map(([ja, ro, kj]) => {
     if (kj && !kana && [...kj].every((c) => !isKanji(c) || knows(c))) return h('span', { class: 'kj' }, h('span', { style: { flexDirection: 'row' } }, kj), h('small', { lang: 'en' }, ''));
     const all = [...ja].every((c) => knows(c) || punct(c));
@@ -574,10 +575,13 @@ export const buildLine = (id: string, pool: string[], item?: string): Card => ({
 });
 /** Hear and read a sentence, then choose what it means. */
 export const meaningOf = (id: string, pool: string[], item?: string): Card => {
-  const others = pick(pool.filter((x) => x !== id && L[x].en !== L[id].en), 2);
+  // One wrong answer about the same thing, one with the same grammar. The first chapters keep to their own sentences.
+  const near = S.step >= 15 ? closest(L[id].en, 2, S.step, pool.map((x) => L[x].en)) : [], own = pick([...new Set(pool.map((x) => L[x].en))].filter((en) => en !== L[id].en), 2), others = [...near.slice(0, 1), ...own, ...near.slice(1)].slice(0, 2);
   return choose({ item, tag: 'listen', prompt: 'Listen and read. What does it mean?', audio: () => sayLine(id, voiceOf(id)), pre: () => rl(id), cols: 1, look: ['curtain', id],
-    opts: [{ id, label: L[id].en, ok: true }, ...others.map((x) => ({ label: L[x].en }))], ok: `Correct. ${L[id].en}`, no: `It means: ${L[id].en}` });
+    opts: [{ id, label: L[id].en, ok: true }, ...others.map((label) => ({ label }))], ok: `Correct. ${L[id].en}`, no: `It means: ${L[id].en}` });
 };
+/** From N3 on, a dialogue in a lesson keeps its English back until it is asked for. */
+const hideEnglish = () => where(Math.min(S.step, STEPS.length - 1)).ch > LEVEL_END.N4;
 /** Listen to a short exchange, line by line, with romaji under any letter not yet taught. */
 export const dialogue = (title: string, lines: [string, 'f' | 'm', string][]): Card => ({
   tag: 'listen',
@@ -585,7 +589,7 @@ export const dialogue = (title: string, lines: [string, 'f' | 'm', string][]): C
   build(run, body) {
     if (look.on && skins.dialogue) return skins.dialogue(run, body, title, lines);
     body.append(h('p', { class: 'ey' }, 'Listen'), h('p', { class: 'p' }, title));
-    lines.forEach(([who, v, id]) => body.append(h('div', { class: 'dl' }, av(v), h('div', null, h('div', { class: 'who' }, who), h('div', { class: 'ja' }, rl(id)), h('div', { class: 'hint' }, L[id].en)), playBtn(() => sayLine(id, v), '▶', 'sm'))));
+    lines.forEach(([who, v, id]) => body.append(h('div', { class: 'dl' }, av(v), h('div', null, h('div', { class: 'who' }, who), h('div', { class: 'ja' }, rl(id)), hideEnglish() ? enTap(L[id].en) : h('div', { class: 'hint' }, L[id].en)), playBtn(() => sayLine(id, v), '▶', 'sm'))));
     (async () => { for (const [, v, id] of lines) await sayLine(id, v); })();
     run.footer('Next', run.next);
   },

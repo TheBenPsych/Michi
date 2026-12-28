@@ -1,6 +1,7 @@
 /** Seen again: words that the course would otherwise never use after teaching them come back later, in a new
  * sentence a few chapters on and in a short reading passage at a chapter review (src/data/reuse.json). */
 import R from './data/reuse.json';
+import { closest } from './closest';
 import KA from './data/kanjiagain.json';
 import GA from './data/grammaragain.json';
 import { L, STEP_KANA, STEPS, GRAMMAR, CHAPTERS } from './data/content';
@@ -21,16 +22,19 @@ for (const e of R as Entry[]) { const a = BY.get(e.at) ?? []; a.push(e); BY.set(
 export const SENTS = (R as Entry[]).filter((e) => e.w);
 const voice = (id: string) => (L[id].voices[0] === 'm' ? 'm' : 'f');
 const words = (ws: string[]) => ws.filter((w) => L[w]).map((w) => `${L[w].ja} (${L[w].en})`).join(', ');
-/** Two wrong answers from sentences the course shows at about the same point, so no choice stands out as too hard or too easy. */
-export const nearby = (list: { id: string; at: number }[], e: { id: string; at: number }): string[] =>
-  pick(list.filter((x) => x.id !== e.id && L[x.id].en !== L[e.id].en).sort((a, b) => Math.abs(a.at - e.at) - Math.abs(b.at - e.at)).slice(0, 24), 2).map((x) => x.id);
+/** Two wrong answers in English: sentences about the same things first, then ones the course shows at about the same point, so no
+ * choice stands out as too hard or too easy. */
+export const nearby = (list: { id: string; at: number }[], e: { id: string; at: number }): string[] => {
+  const near = closest(L[e.id].en, 2, e.at);
+  return [...near, ...pick(list.filter((x) => x.id !== e.id && L[x.id].en !== L[e.id].en && !near.includes(L[x.id].en)).sort((a, b) => Math.abs(a.at - e.at) - Math.abs(b.at - e.at)).slice(0, 24), 2).map((x) => L[x.id].en)].slice(0, 2);
+};
 
 const sentence = (e: Entry): Card => {
   const others = nearby(SENTS, e), w = L[e.w!];
   return choose({ item: `w:${e.w}`, tag: 'listen', cols: 1, prompt: 'Listen and read. What does it mean?',
     note: { title: 'Seen again', text: `You have met ${w.ja} before. Do you remember it?` },
     audio: () => sayLine(e.id, voice(e.id)), pre: () => rl(e.id),
-    opts: [{ label: L[e.id].en, ok: true }, ...others.map((x) => ({ label: L[x].en }))], ok: `Correct. ${w.ja}: ${w.en}.`, no: `It means: ${L[e.id].en} ${w.ja}: ${w.en}.` });
+    opts: [{ label: L[e.id].en, ok: true }, ...others.map((label) => ({ label }))], ok: `Correct. ${w.ja}: ${w.en}.`, no: `It means: ${L[e.id].en} ${w.ja}: ${w.en}.` });
 };
 /** Vertical reading (tategaki), taught at ch150: the passage in columns, top to bottom and right to left, in a book font.
  * Same text as rl() (kanji once known). Tap to switch to the usual left-to-right view and back. */
@@ -64,7 +68,7 @@ const kanjiCard = (e: KEntry & { at: number }): Card => {
   const others = nearby(KANJI_AGAIN, e), mean = meanOf.get(e.k) ?? '';
   return choose({ item: `k:${e.k}`, tag: 'read', cols: 1, prompt: 'Read it. What does it mean?',
     note: { title: 'Kanji seen again', text: `You have learned ${e.k}. Do you remember it?` }, pre: () => rl(e.id),
-    opts: [{ label: L[e.id].en, ok: true }, ...others.map((x) => ({ label: L[x].en }))],
+    opts: [{ label: L[e.id].en, ok: true }, ...others.map((label) => ({ label }))],
     ok: `Correct. ${e.k}: ${mean}.`, no: `It means: ${L[e.id].en} (${L[e.id].ja}) ${e.k}: ${mean}.` });
 };
 
@@ -82,7 +86,7 @@ const grammarCard = (e: GEntry & { at: number }): Card => {
   return choose({ item: `g:${e.g}`, tag: 'listen', cols: 1, prompt: 'Listen and read. What does it mean?',
     note: { title: 'Grammar seen again', text: title.split(' · ').slice(1).join(' · ') || title },
     audio: () => sayLine(e.id, voice(e.id)), pre: () => rl(e.id),
-    opts: [{ label: L[e.id].en, ok: true }, ...others.map((x) => ({ label: L[x].en }))], ok: `Correct. ${mean}.`, no: `It means: ${L[e.id].en} (${mean})` });
+    opts: [{ label: L[e.id].en, ok: true }, ...others.map((label) => ({ label }))], ok: `Correct. ${mean}.`, no: `It means: ${L[e.id].en} (${mean})` });
 };
 
 /** The seen-again cards for step n (0-based), shown at the start of the step. */

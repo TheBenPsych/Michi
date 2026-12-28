@@ -822,3 +822,12 @@ button.card.kjw{display:grid;grid-column:1/-1;grid-template-columns:subgrid;gap:
 .kjw .kj{grid-row:span 2;padding-right:18px;font-size:2.1rem;line-height:1.2}
 .kjw .hint{grid-column:2}
 .inkj .jp{font-size:2.1rem;font-weight:500;vertical-align:middle}
+/* English kept back until tapped (ui.ts enTap) */
+.entap{all:unset;cursor:pointer;font-size:.78rem;font-weight:600;color:var(--muted);padding:4px 0;align-self:flex-start;text-decoration:underline;text-decoration-color:var(--hair);text-underline-offset:3px}
+.entap:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.fsent{display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center}
+.fsent .jp{font-size:1.15rem;line-height:1.7}
+.fsent mark{background:none;color:var(--accent);font-weight:600}
+.li.miss{flex-direction:column;align-items:flex-start;gap:2px}
+.li.miss .jp{font-size:1.2rem;line-height:1.6}
+.li.miss .p{margin:0;font-size:.95rem}

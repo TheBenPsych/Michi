@@ -7,6 +7,7 @@ import { S, save, today, rate, nextIn, strength, recall } from './store';
 import { sayText, sfx } from './audio';
 import { kanaRo } from './lookup';
 import { shiruRow } from './shiru';
+import { savedFrom } from './shelf';
 
 type Front = 'ja' | 'en';
 const id = (k: string) => `d:${k}`;
@@ -37,7 +38,7 @@ export function flashDeck(back: () => void) {
       return h('div', { class: 'li fli' },
         h('button', { class: 'link', style: { flex: '1', textAlign: 'left', display: 'flex', flexDirection: 'column', gap: '2px' }, onclick: () => sayText(v.r) },
           h('span', null, h('span', { class: 'jp', lang: 'ja', style: { fontSize: '1.15rem' } }, v.w), v.w !== v.r ? h('span', { class: 'jp hint', lang: 'ja' }, `  ${v.r}`) : null),
-          h('span', { class: 'hint' }, v.en)),
+          h('span', { class: 'hint' }, v.en), v.from ? h('span', { class: 'jp hint', lang: 'ja' }, v.from.ja) : null),
         h('span', { class: `chip${st === 'solid' ? ' ok' : ''}` }, st === 'new' ? 'New' : st === 'solid' ? 'Solid' : 'Learning'),
         h('button', { class: 'link', 'aria-label': `Remove ${v.w}`, onclick: () => { delete S.saved[k]; delete S.items[id(k)]; save(); again(); } }, '✕'));
     })) : null));
@@ -66,7 +67,7 @@ export function study(keys: string[], done: () => void) {
     const reveal = () => {
       face.querySelector('.fq')?.remove();
       face.append(h('hr', { class: 'fsep' }), ...(front === 'ja' ? [] : [jaSide()]), kanaRo(v.r, true),
-        ...(front === 'ja' ? [enSide()] : []), h('button', { class: 'play', 'aria-label': 'Play', onclick: () => sayText(v.r) }, '▶'));
+        ...(front === 'ja' ? [enSide()] : []), h('button', { class: 'play', 'aria-label': 'Play', onclick: () => sayText(v.r) }, '▶'), ...(v.from ? [savedFrom(v)!] : []));
       sayText(v.r);
       const it = S.items[id(q.k)];
       const btn = (r: 1 | 2 | 3 | 4, name: string, cls: string) => h('button', { class: `btn frate ${cls}`, 'data-r': String(r), onclick: () => {
