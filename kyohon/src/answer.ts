@@ -1,13 +1,13 @@
 /** Answering in Japanese, by voice or by keyboard. One bar does both: speak into it, or type in English letters and they turn
  * into kana, with the kanji the learner has been taught offered above, as on a real Japanese keyboard. The same check marks
  * either one part by part, so a miss says which piece is missing instead of only "wrong". No AI: plain matching. */
-import { h, ic } from './ui';
+import { h } from './ui';
 import { S, knows, save } from './store';
 import { L, WORDS } from './data/content';
 import { hira, isKanji } from './data/kana';
 import { load, ready, tokenize, ruby } from './dict';
-import { canListen, listenJa, heardWord, MicDenied } from './speech';
-import { desktop } from './desk';
+import { canListen, heardWord } from './speech';
+import { micButton } from './mic';
 
 /* ---------- letters to kana ---------- */
 const KANA: Record<string, string> = { '-': 'ー', ya: 'や', yu: 'ゆ', yo: 'よ', wa: 'わ', wo: 'を', shi: 'し', chi: 'ち', tsu: 'つ', fu: 'ふ', ji: 'じ',
@@ -167,8 +167,11 @@ export function answerBar(o: BarSpec): AnswerBar {
   const live = o.live !== false;
   const input = h('input', { class: 'in jp', type: 'text', lang: live ? 'ja' : 'en', autocomplete: 'off', autocorrect: 'off', autocapitalize: 'none', spellcheck: 'false', enterkeyhint: o.again ? 'send' : 'done',
     placeholder: live ? 'Type it: ka becomes か' : 'Type it in English letters', 'aria-label': 'Your answer in Japanese' }) as HTMLInputElement;
-  const sug = h('div', { class: 'sug' }), status = h('p', { class: 'hint c', 'aria-live': 'polite' }), quiet = h('button', { class: 'link c quiet', hidden: true });
-  const mic = h('button', { class: 'mic', 'aria-label': 'Tap and speak', hidden: true }, ic('mic', ''));
+  const sug = h('div', { class: 'sug' }), quiet = h('button', { class: 'link c quiet', hidden: true });
+  const { mic, status } = micButton({ hidden: true, expect: () => o.expect, orElse: ', or type it',
+    // The dictionary reads the kanji in what was heard. The marking needs it.
+    onHeard: (heard) => { load().catch(() => {}).then(() => { if (!off && el.isConnected) o.onAnswer(heard, true); }); },
+    onDenied: () => { can = false; mode(); } });
   const el = h('div', { class: 'abar' }, sug, h('div', { class: 'abrow' }, input, mic), status, quiet);
   let off = false, can = false;
   const draw = () => {
@@ -184,19 +187,6 @@ export function answerBar(o: BarSpec): AnswerBar {
     status.textContent = 'Checking…'; load().catch(() => {}).then(() => { if (off || !el.isConnected) return; status.textContent = ''; o.onAnswer([t], false); }); };
   input.addEventListener('keydown', (e) => { const k = e as KeyboardEvent; if (k.key === 'Enter' && !k.isComposing) { k.preventDefault(); submit(); } });
   quiet.addEventListener('click', () => { S.settings.quiet = !S.settings.quiet; save(); mode(); if (S.settings.quiet) input.focus(); });
-  mic.addEventListener('click', async () => {
-    if (off || mic.classList.contains('on')) return;
-    mic.classList.add('on'); status.textContent = 'Listening…';
-    try {
-      const [heard] = await Promise.all([listenJa(o.expect), load().catch(() => {})]);
-      if (off || !el.isConnected) return;
-      status.textContent = heard.length ? '' : `Nothing clear came through. ${desktop ? 'Speak a little closer to the microphone' : 'Hold the phone closer'} and try again, or type it.`;
-      if (heard.length) o.onAnswer(heard, true);
-    } catch (e) {
-      can = false; mode();
-      status.textContent = e instanceof MicDenied ? `Shirube is not allowed to use the microphone, so type it here. ${desktop ? 'Allow it in Windows Settings > Privacy > Microphone.' : 'To speak, allow it in your phone’s Settings > Apps > Shirube > Permissions.'}` : 'The microphone is not available. Type it here instead.';
-    } finally { mic.classList.remove('on'); }
-  });
   canListen().then((ok) => { can = ok; if (!off) mode(); o.onMic?.(usable()); });
   if (S.settings.quiet || o.keys) setTimeout(() => { if (el.isConnected && !off) input.focus({ preventScroll: true }); }, 60);
   return { el, submit, clear() { input.value = ''; draw(); }, focus: () => input.focus(), text: () => input.value.trim(),
