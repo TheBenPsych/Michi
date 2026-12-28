@@ -5,7 +5,7 @@ import type { Run } from './../engine';
 import type { Opt, PickSpec, Tier1, SpellModel, BuildModel, SaySpec } from '../cards';
 
 /** How many chapters, from the first, have the new looks. */
-export const LOOK_CHAPTERS = 3;
+export const LOOK_CHAPTERS = 6;
 export const look = { on: false };
 export const lookFor = (ch: number) => ch < LOOK_CHAPTERS;
 
@@ -32,6 +32,16 @@ export interface Skins {
   /** Speaking along. Gives back what to do each time the voice starts. */
   shadow(body: HTMLElement, voice: 'f' | 'm', parts: { text: HTMLElement; reveal: HTMLElement | null; listen: HTMLElement; along: HTMLElement[]; count: HTMLElement; alone: HTMLElement; result: HTMLElement }): () => void;
   theatre(body: HTMLElement, words: string[], ask: string, chips: HTMLElement[], after: HTMLElement[]): () => void;
+  /** Type the number you hear. finish() records the answer. */
+  number(m: { run: Run; body: HTMLElement; id: string; want: string; finish: (typed: string) => boolean }): void;
+  /** Find the mistake: the text on paper, a place for the next question, and how a word is put right. */
+  redpen(body: HTMLElement, box: HTMLElement, ask: string): { host: HTMLElement; next(...kids: Node[]): void; fix(slot: HTMLElement, wrong: Node, right: Node): void };
+  /** A note about life in Japan. */
+  note(run: Run, body: HTMLElement, title: string, text: string): void;
+  /** Every letter that can take a small ゃ ゅ ょ. */
+  small(run: Run, body: HTMLElement, letters: string[], tails: string[]): void;
+  /** Someone asks about you. The card adds the answer below. */
+  ask(body: HTMLElement, q: [string, string], play: () => void): void;
 }
 /** Filled in by look/index.ts. Empty in tests that have no page to draw on. */
 export const skins: Partial<Skins> = {};

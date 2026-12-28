@@ -1,22 +1,14 @@
 /** Word pictures. Each has two states: at rest, and what happens when you say the word (the class "go").
  * M() moves a part from one state to the other; "fi" fades in, "fo" fades out. 300 × 300. People are the animated cast (who.ts). */
 import { P, C, E, R, G, M, cloud, art } from './kit';
+import { INK, W, RED, RD, BR, DB, BL, BD, YE, GR, GL, ST, SK, L, fi, fo, shade, ray, star, side, steam, FLOOR, raindrops } from './pieces';
+import { ART46 } from './art-ch4';
 import type { Tone } from './tricks';
 import { who, people } from './who';
 
-interface WordArt { tone: Tone; /** The colours before the word is said, when they differ. */ rest?: Tone; /** The ground under a picture that fills the width. */ g?: string; /** What saying the word does, after "Say it to". */ does: string; /** Said once it has happened. */ s: string }
-const INK = '#2B2520', W = '#FFFCF6', RED = '#E5533C', RD = '#C8412D', BR = '#A65A35', DB = '#7B3F26', BL = '#3E7FD0', BD = '#2A5C9E', YE = '#F2B632', GR = '#3F9268', GL = '#7FC08C', ST = '#5F7482', SK = '#A9DCEF';
-const L = (d: string, c: string, w = 6, ex = '') => P(d, 'none', c, w, ex);
-const fi = (s: string, d = 0) => `<g class="fi" style="--t:${d}s">${s}</g>`, fo = (s: string) => `<g class="fo">${s}</g>`;
-const shade = (y = 274, rx = 110) => E(150, y, rx, 11, '#2B2520', 'opacity=".12"');
-const ray = (x: number, y: number, r0: number, r1: number, n: number, c: string, w = 7, from = 0, span = 360) => Array.from({ length: n }, (_, i) => { const a = ((from + (span / n) * i) * Math.PI) / 180; return L(`M${(x + r0 * Math.cos(a)).toFixed(1)} ${(y + r0 * Math.sin(a)).toFixed(1)}L${(x + r1 * Math.cos(a)).toFixed(1)} ${(y + r1 * Math.sin(a)).toFixed(1)}`, c, w); }).join('');
-const star = (x: number, y: number, r: number, c = '#FFD66B') => P('M' + Array.from({ length: 10 }, (_, i) => { const a = (Math.PI / 5) * i - Math.PI / 2, q = i % 2 ? r * .45 : r; return `${(x + q * Math.cos(a)).toFixed(1)} ${(y + q * Math.sin(a)).toFixed(1)}`; }).join('L') + 'Z', c, c, r * .22);
-/** Carries the ground out to the sides of a wide window. */
-const side = (y: number, c: string) => R(-1200, y, 1145, 400, c) + R(355, y, 1145, 400, c);
-const steam = (xs: number[], y: number, c = W) => fi(xs.map((x, i) => L(`M${x} ${y}C${x - 12} ${y - 16} ${x + 12} ${y - 28} ${x} ${y - 46}`, c, 7, `class="steam" style="--i:${i}"`)).join(''), .2);
-const FLOOR = R(-1200, 236, 2700, 500, 'var(--ground)');
-
+export interface WordArt { tone: Tone; /** The colours before the word is said, when they differ. */ rest?: Tone; /** The ground under a picture that fills the width. */ g?: string; /** What saying the word does, after "Say it to". */ does: string; /** Said once it has happened. */ s: string }
 export const ART: Record<string, WordArt> = {
+  ...ART46,
   ie: { tone: 'sky', does: 'open the door', s: shade() + R(206, 60, 26, 60, DB) + fi(C(222, 40, 12, W) + C(238, 22, 15, W) + C(262, 8, 11, W), .3) + R(62, 126, 176, 146, '#FFF1D6') + P('M40 138L150 44L260 138Z', RED) + P('M150 44L260 138H232L150 68L68 138H40Z', RD) + R(82, 158, 46, 42, '#4C5E70', 3) + fi(R(82, 158, 46, 42, '#FFD66B', 3)) + L('M105 158V200M82 179H128', W, 5) + R(158, 172, 52, 100, '#4A2A1A') + fi(R(158, 172, 52, 100, '#FFD66B')) + M(R(158, 172, 52, 100, GR, 2) + C(200, 224, 4.5, YE), 'none', 'scaleX(.28)', '158px 220px') },
   ao: { tone: 'sand', does: 'paint it blue', s: shade() + L('M96 250L70 276M204 250L230 276', DB, 10) + R(52, 40, 196, 214, DB, 6) + R(64, 52, 172, 190, W, 2) + M(R(64, 52, 172, 190, BL, 2), 'scaleX(0)', 'none', '64px 150px') + M(G(P('M0 0L14 -10L96 72C102 80 92 90 84 84Z', '#D9A85E') + P('M-26 6C-20 -14 -4 -20 10 -14L18 -4C22 12 8 26 -14 24C-32 24 -40 34 -46 36C-40 28 -34 20 -26 6Z', BD)), 'translate(92px,176px)', 'translate(222px,150px)', '0 0') },
   eki: { tone: 'sky', g: '#8D8273', does: 'bring in the train', s: R(58, 72, 184, 118, '#FFF1D6') + P('M38 80L70 30H230L262 80Z', '#2F5D8A') + C(150, 56, 19, W) + L('M150 45V56L159 61', INK, 4) + R(78, 100, 34, 44, SK, 3) + R(188, 100, 34, 44, SK, 3) + R(128, 100, 44, 90, DB, 3) + R(-1200, 190, 2700, 26, '#C7B892') + R(-1200, 210, 2700, 8, '#F2B632') + R(-1200, 218, 2700, 440, '#8D8273') + R(-1200, 262, 2700, 14, '#6E6457') + M(P('M22 176H330V262H8C2 262 0 256 2 250L12 188C14 180 16 176 22 176Z', '#F4F1E8') + R(4, 236, 330, 12, '#2C7A58') + P('M24 188H62V216H18Z', '#33454E') + R(100, 188, 46, 28, '#33454E', 4) + R(210, 188, 46, 28, '#33454E', 4) + R(158, 184, 40, 78, '#DAD6C8', 3) + R(166, 192, 24, 28, '#33454E', 3), 'translate(310px,0)', 'none', '0 0') },
@@ -49,7 +41,6 @@ export const ART: Record<string, WordArt> = {
   mushi: { tone: 'mint', does: 'make it fly', s: P('M40 300C60 220 160 190 270 214C250 280 140 320 40 300Z', GR) + L('M50 292C110 250 180 226 262 218', '#2F7D4F', 6) + `<g class="fi">${G(E(0, 0, 74, 26, W, 'opacity=".8" transform="rotate(28 0 0)"'), 'translate(74 132)', 'wing')}${G(E(0, 0, 74, 26, W, 'opacity=".8" transform="rotate(-28 0 0)"'), 'translate(226 132)', 'wing')}</g>` + M(L('M96 150L62 138M94 176L58 178M102 200L72 216M204 150L238 138M206 176L242 178M198 200L228 216', INK, 8) + L('M134 82C126 60 112 52 100 52M166 82C174 60 188 52 200 52', INK, 6) + P('M112 108C110 70 190 70 188 108Z', INK) + C(132, 92, 6, W) + C(168, 92, 6, W) + M(P('M150 104C96 100 82 148 92 184C100 216 128 232 150 234Z', RED) + C(120, 146, 11, INK) + C(126, 190, 11, INK), 'none', 'rotate(24deg) translate(-8px,0)', '150px 106px') + M(P('M150 104C204 100 218 148 208 184C200 216 172 232 150 234Z', RD) + C(180, 146, 11, INK) + C(174, 190, 11, INK), 'none', 'rotate(-24deg) translate(8px,0)', '150px 106px'), 'translate(0,36px)', 'translate(0,-6px)', '150px 150px') },
   namae: { tone: 'sand', does: 'fill in the name tag', s: L('M96 0L128 74M204 0L172 74', BL, 13) + R(124, 66, 52, 18, ST, 5) + R(34, 82, 232, 170, W, 14) + P('M34 96C34 86 42 82 48 82H252C258 82 266 86 266 96V130H34Z', RD) + `<text x="150" y="117" text-anchor="middle" font-family="var(--jp)" font-size="27" font-weight="700" fill="${W}">なまえ</text>` + L('M66 224H234', '#D8CDB6', 5) + `<g class="fi"><text x="150" y="208" text-anchor="middle" font-family="var(--jp)" font-size="70" font-weight="700" fill="${INK}">みか</text></g>` + M(G(P('M0 0L10 -18L70 -78L84 -64L24 -4Z', YE) + P('M0 0L10 -18L24 -4Z', '#F6D9B0') + P('M0 0L4 -7L8 -4Z', INK)), 'translate(94px,214px)', 'translate(214px,216px)', '0 0') },
 };
-function raindrops() { return [[20, 20], [64, 70], [250, 30], [286, 96], [22, 150], [276, 190], [30, 236], [262, 262]].map(([x, y], i) => `<g transform="translate(${x} ${y})"><path class="fall" style="--i:${i}" d="M0 0L-5 26" stroke="#F2FBFF" stroke-width="5" stroke-linecap="round"/></g>`).join(''); }
 
 /** The picture for a word, at rest; add the class "go" to bring it to life. Null when there is none.
  * With floor, things that stand get ground under them across the whole width. */

@@ -11,8 +11,11 @@ export function raw(html: string, cls = '', style = ''): HTMLElement { const d =
 export const svg = (inner: string, w: number, hh: number, cls = '', ex = '') => `<svg class="${cls}" viewBox="0 0 ${w} ${hh}" aria-hidden="true" ${ex}>${inner}</svg>`;
 /** A picture that always fits the room it is given. */
 export const art = (inner: string, w: number, hh: number, cls = '') => raw(svg(inner, w, hh, '', 'preserveAspectRatio="xMidYMid meet"'), `lk-art ${cls}`);
-/** A letter drawn from its real pen strokes. */
-export const glyph = (k: string, sw = 7, cls = '') => `<g class="${cls}" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="${sw}">${strokesOf(k).map((d, i) => `<path d="${d}" pathLength="100" style="--i:${i}"/>`).join('')}</g>`;
+/** A letter drawn from its real pen strokes. Two letters said as one (きゃ) stand side by side, the small one a little lower. */
+export const glyph = (k: string, sw = 7, cls = '') => {
+  const ks = [...k], one = (x: string, w: number, n = 0) => strokesOf(x).map((d, i) => `<path d="${d}" pathLength="100" style="--i:${i + n}" stroke-width="${w.toFixed(1)}"/>`).join('');
+  return `<g class="${cls}" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">${ks.length === 2 ? `<g transform="translate(-6 17) scale(.68)">${one(ks[0], sw / .68)}</g><g transform="translate(43 15) scale(.72)">${one(ks[1], sw / .72, strokesOf(ks[0]).length)}</g>` : one(k, sw)}</g>`;
+};
 export const glyphEl = (k: string, sw = 7, cls = '') => raw(svg(glyph(k, sw), 109, 109), `lk-gl ${cls}`);
 /** One square of writing paper. */
 export const cell = (cls: string, ...kids: (Node | null)[]) => h('div', { class: `lk-cell ${cls}` }, ...kids);

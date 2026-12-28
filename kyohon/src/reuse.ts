@@ -4,6 +4,7 @@ import R from './data/reuse.json';
 import KA from './data/kanjiagain.json';
 import GA from './data/grammaragain.json';
 import { L, STEP_KANA, STEPS, GRAMMAR, CHAPTERS } from './data/content';
+import { look, skins } from './look/on';
 import CU from './data/culture.json';
 import { h } from './ui';
 import { KANJI, isKanji } from './data/kana';
@@ -93,6 +94,7 @@ const chFirst: number[] = []; { let f = 0; for (const c of CHAPTERS) { chFirst.p
 export const CULTURE = (CU as CEntry[]).map((e) => ({ ...e, at: chFirst[e.ch] }));
 const CBY = new Map(CULTURE.map((e) => [e.at, e]));
 const cultureCard = (e: CEntry): Card => ({ tag: 'read', build(run, body) {
+  if (look.on && skins.note) return skins.note(run, body, e.title, e.text);
   body.append(h('p', { class: 'ey' }, 'Culture note'), h('h3', { class: 'lt' }, e.title), h('div', { class: 'note' }, h('p', null, e.text)));
   run.footer('Got it', run.next);
 } });

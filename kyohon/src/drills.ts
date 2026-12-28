@@ -112,7 +112,7 @@ export const findMistake = (ids: string[], tier: Tier, item?: string): Card => (
     const lines = shuffle(ids), bad = lines.indexOf(ids[0]), spot = mistakeAt(ids[0], tier)!;
     const orig = L[ids[0]].chunks[spot.i], dot = orig[0].endsWith('。') ? '。' : '', wrong = WRONG[spot.p];
     const wrongChunk = asChunk(spot, wrong, dot);
-    let tapped = false;
+    let tapped = false, pen: ReturnType<NonNullable<typeof skins.redpen>> | null = null, hitBtn: HTMLElement | null = null;
     const box = h('div', { class: `gbox t${tier}` });
     const full = lines.map((x) => L[x].ja).join(' ');
     const finish = (ok: boolean, why: string) => {
@@ -121,7 +121,7 @@ export const findMistake = (ids: string[], tier: Tier, item?: string): Card => (
     };
     const fixStep = (slot: HTMLElement) => {
       slot.classList.add('gap');
-      const put = (p: string) => { slot.replaceChildren(chunkEl(asChunk(spot, p, dot))); slot.classList.add('on'); finish(p === spot.p, `It should be ${spot.p} (${PRO[spot.p]}).`); };
+      const put = (p: string) => { if (pen) pen.fix(slot, chunkEl(wrongChunk), chunkEl(asChunk(spot, spot.p, dot))); else slot.replaceChildren(chunkEl(asChunk(spot, p, dot))); slot.classList.add('on'); finish(p === spot.p, `It should be ${spot.p} (${PRO[spot.p]}).`); };
       if (tier >= 3) {
         const input = h('input', { class: 'in', type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', placeholder: 'kana or romaji', 'aria-label': 'The right particle' }) as HTMLInputElement;
         const check = () => { if (!input.value.trim() || input.disabled) return; input.disabled = true; const t = input.value.trim(); const ok = gapOk([spot.p, PRO[spot.p]], t) || (spot.p === 'は' && /^ha$/i.test(t)) || (spot.p === 'へ' && /^he$/i.test(t)); put(ok ? spot.p : '＿'); };
@@ -134,7 +134,7 @@ export const findMistake = (ids: string[], tier: Tier, item?: string): Card => (
       const opts = spot.p === 'です' ? ['です', 'だ', 'ある'] : [spot.p, ...shuffle(FIXES.filter((x) => x !== spot.p && x !== wrong && !CLASH[spot.p]?.includes(x))).slice(0, 2)];
       const grid = h('div', { class: 'tiles' });
       for (const p of shuffle(opts)) grid.append(h('button', { class: 'tile', lang: 'ja', style: { width: 'auto', padding: '6px 12px' }, onclick: () => { if (grid.classList.contains('done')) return; grid.classList.add('done'); sfx('tap'); put(p); } }, chunkEl([p, PRO[p] ?? (p === 'だ' ? 'da' : 'aru')])));
-      body.append(h('p', { class: 'p' }, 'What should it be?'), grid);
+      if (pen) pen.next(h('p', { class: 'lk-q' }, 'What should it be?'), grid); else body.append(h('p', { class: 'p' }, 'What should it be?'), grid);
     };
     lines.forEach((x, li) => {
       const row = h('div', { class: 'jp', lang: 'ja' });
@@ -142,12 +142,16 @@ export const findMistake = (ids: string[], tier: Tier, item?: string): Card => (
         const hit = li === bad && i === spot.i;
         const b = h('button', { class: 'chip dchip', onclick: () => {
           if (tapped) return; tapped = true; sfx('tap'); b.classList.add('no');
-          if (hit) fixStep(b); else finish(false, `The mistake was ${wrongChunk[0]}.`);
+          if (hit) return fixStep(b);
+          if (pen && hitBtn) { b.classList.remove('no'); pen.fix(hitBtn, chunkEl(wrongChunk), chunkEl(asChunk(spot, spot.p, dot))); }
+          finish(false, `The mistake was ${wrongChunk[0]}.`);
         } }, chunkEl(hit ? wrongChunk : c));
+        if (hit) hitBtn = b;
         row.append(b);
       });
       box.append(h('div', { class: 'gline' }, row, ...(tier < 4 ? [h('div', { class: 'hint' }, L[x].en)] : [])));
     });
+    if (look.on && skins.redpen && tier < 3) { pen = skins.redpen(body, box, 'One word is wrong. Tap it.'); return run.footer('Next', run.next, false); }
     body.append(h('p', { class: 'ey' }, 'Find the mistake'),
       h('p', { class: 'p' }, lead(this as Card, tier === 1 ? 'One particle is wrong. Tap it.' : tier === 4 ? 'One word in this passage is wrong. Tap it.' : 'One part of this sentence is wrong. Tap it.')), box);
     run.footer('Next', run.next, false);

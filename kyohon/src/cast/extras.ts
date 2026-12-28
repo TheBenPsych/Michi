@@ -38,4 +38,9 @@ export const EXTRAS: Record<string, Person> = {
   bride: { ...O, name: 'Ms Ono', top: '#FFFDF8', bot: '#FFFDF8', shoe: '#F2EADB', sock: undefined, leg: 8, lw: 12, bh: 94, tw: 24, bw: 40, kim: 1, armC: undefined, sleeve: '#F2EADB', rest: { ms: 1, Lx: -0.28, Rx: -0.28, Ly: 0.6, Ry: 0.6 },
     hairBack: P('M-52 26C-66 -40 -34 -68 0 -68S66 -40 52 26Q0 44 -52 26Z', '#F2EADB'), hairFront: P('M-40 2C-46 -30 -24 -40 0 -40S46 -30 40 2C36 -10 22 -20 0 -20S-36 -10 -40 2Z', '#D9582F') + P('M-46 18C-60 -38 -32 -62 0 -62S60 -38 46 18C48 -22 30 -36 0 -36S-48 -22 -46 18Z', '#FFFDF8') + C(-35, -12, 5, V) + C(-35, -12, 2, YEL),
     wear: collar(94, '#F6D7D2') + R(-44, -52, 88, 20, 0, '#F3E3C2') + R(-44, -44, 88, 4, 0, V) + mir(C(-22, -14, 5, '#F3E3C2') + C(-10, -22, 3.4, '#F3E3C2')), on: '' },
+  // Aya's family, in the photo (chapter 6)
+  mother: plain('haruka', { skin: '#F9CFA9', hair: '#4A2D26', top: '#B25A78', bot: '#4A4A58', shoe: '#6B3B2A' }, { name: 'A mother', on: S('M-13 -80Q0 -62 13 -80', '#8E4560', 4) + C(0, -58, 4, '#FBF3E2') }),
+  father: plain('iwata', { skin: '#EBB98C', hair: '#2A2226', top: '#4F6F9E', bot: '#3C3F4C', shoe: '#33262A' }, { name: 'A father', faceOver: `<g fill="#FFF" fill-opacity=".18" stroke="#33262A" stroke-width="3"><circle cx="-18" cy="0" r="12"/><circle cx="18" cy="0" r="12"/><path d="M-6 0H6"/></g>` }),
+  brother: plain('hiroto', { skin: '#F3C9A0', hair: '#4A2D26', top: '#4C8A6A', bot: '#34405A', shoe: '#F4F1EA' }, { name: 'An older brother', wear: S('M-8 -66V-46M8 -66V-46', '#F4F1EA', 3) }),
+  sister: plain('aya', { skin: '#F9CFA9', hair: '#3B2430', top: '#E0A33C', bot: '#6E5240', shoe: '#6B3B2A' }, { name: 'An older sister' }),
 };
