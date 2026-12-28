@@ -194,6 +194,7 @@ export const reorder = (win: CvLine[], tier: Tier, title: string): Card => ({
       grid.append(b); return b;
     });
     const undo = h('button', { class: 'link', onclick: () => { if (!placed.length || placed.length === win.length) return; btns[order.indexOf(placed.pop()!)].disabled = false; draw(); } }, 'Take back the last one');
+    if (look.on) skins.scene?.(body, 'strips');
     body.append(h('p', { class: 'ey' }, 'Put it in order'),
       h('p', { class: 'p' }, `Practice. ${title} Tap the lines in the order they were said.`), list, grid,
       h('div', { class: 'row c' }, tier <= 2 ? playBtn(playAll) : null, undo));

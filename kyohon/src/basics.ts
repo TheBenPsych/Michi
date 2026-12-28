@@ -95,6 +95,7 @@ export function missedCards(n: number): Card[] {
   const cards = [...missedWords(n), ...(combo ? comboCards(combo) : unit ? unitCards(unit[1]) : [])];
   if (!cards.length) return [];
   return [{ tag: 'read', build(run, body) {
+    if (look.on) skins.scene?.(body, 'catchup');
     body.append(h('p', { class: 'ey' }, 'New since you passed here'), h('h3', { class: 'lt' }, 'A short catch-up first'),
       h('p', { class: 'p' }, 'The course has been put in a better order, so a few things now belong to lessons you have already finished. Here are some of them, a few at a time.'));
     run.footer('Next', run.next);

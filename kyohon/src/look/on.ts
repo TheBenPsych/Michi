@@ -5,13 +5,15 @@ import type { Run } from './../engine';
 import type { Opt, PickSpec, Tier1, SpellModel, BuildModel, SaySpec } from '../cards';
 
 /** How many chapters, from the first, have the new looks. */
-export const LOOK_CHAPTERS = 6;
+export const LOOK_CHAPTERS = 8;
 export const look = { on: false };
 export const lookFor = (ch: number) => ch < LOOK_CHAPTERS;
 
 export interface PickCtx { run: Run; body: HTMLElement; spec: PickSpec; opts: Opt[]; practice: boolean;
   /** Record the answer. The skin then shows it in its own picture. */
   answer(o: Opt, say?: { title?: string; msg?: string | Node }): boolean }
+/** What a scene needs to know: the chapter (0-based) and who is in it. */
+export interface SceneInfo { ch?: number; who?: string }
 export interface Skins {
   meetKana(run: Run, body: HTMLElement, k: string, then: string): void;
   writeKana(run: Run, body: HTMLElement, k: string, mode: 'trace' | 'free', name: string): void;
@@ -40,6 +42,8 @@ export interface Skins {
   note(run: Run, body: HTMLElement, title: string, text: string): void;
   /** Every letter that can take a small ゃ ゅ ょ. */
   small(run: Run, body: HTMLElement, letters: string[], tails: string[]): void;
+  /** The picture and colours for a card that adds its own parts below. */
+  scene(body: HTMLElement, kind: string, info?: SceneInfo): boolean;
   /** Someone asks about you. The card adds the answer below. */
   ask(body: HTMLElement, q: [string, string], play: () => void): void;
 }

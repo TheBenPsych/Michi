@@ -2,6 +2,7 @@
  * The other person asks for whatever is still missing, sometimes says a line at real speed, and sometimes changes the plan.
  * No AI: an answer is matched against the answers written for that goal (data/convos.json) and its extra words
  * (scripts/goals.txt). Where the match says nothing, the learner decides whether the question was answered. */
+import { look, skins } from './look/on';
 import { h, enTap } from './ui';
 import { Card } from './engine';
 import { slip } from './store';
@@ -74,6 +75,7 @@ export function goalCard(ch: number, c: Convo, said: Said[]): Card {
   return {
     tag: 'speak', practice: true,
     build(run, body) {
+      if (look.on) skins.scene?.(body, 'meet', { ch, who: c.who });
       const box = h('div', { class: 'gconv' });
       body.append(box);
       // Even chapters from 22 on are by ear; the odd ones have a line at real speed instead.
