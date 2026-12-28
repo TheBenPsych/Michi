@@ -631,7 +631,7 @@ export function wordList() {
     if (typeof IntersectionObserver !== 'undefined') new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting) && !more.hidden) add(); }, { rootMargin: '600px' }).observe(more);
   };
   const quizable = ws.filter((w) => wordF !== 'fading' || fade(`w:${w.id}`));
-  const quiz = () => runSession({ cards: shuffle(quizable).slice(0, 20).map((w, i) => ([...L[w.id].ja].every(knows) && w.scene ? spell(w.id, i % 2 ? 'audio' : 'pic') : quizFor(`w:${w.id}`))).filter((c): c is Card => !!c), onExit: wordList, onDone: wordList });
+  const quiz = () => runSession({ cards: shuffle(quizable).slice(0, 20).map((w, i) => (!S.items[`w:${w.id}`]?.kj && [...L[w.id].ja].every(knows) && w.scene ? spell(w.id, i % 2 ? 'audio' : 'pic') : quizFor(`w:${w.id}`))).filter((c): c is Card => !!c), onExit: wordList, onDone: wordList });
   const chip = (f: typeof wordF, name: string) => h('button', { 'aria-pressed': String(wordF === f), onclick: () => { wordF = f; wordList(); } }, name);
   const tool = (tone: string, icon: string, name: string, sub: string, go: () => void) => h('button', { class: 'rowcard', onclick: go }, h('span', { class: `ib ${tone}` }, ic(icon)), h('span', { class: 'tx' }, h('b', null, name), h('span', { class: 'hint' }, sub)));
   const any = ws.length + ps.length > 0;
