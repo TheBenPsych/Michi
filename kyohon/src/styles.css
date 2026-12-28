@@ -485,10 +485,22 @@ kbd{font-family:var(--en);font-size:.72rem;font-weight:600;padding:1px 7px;borde
 .pmfig{width:100%;height:170px}
 .pmkey::before{content:'';display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle;background:var(--listen)}
 .pmkey.me::before{background:var(--accent)}
-.mic{all:unset;cursor:pointer;width:72px;height:72px;margin:10px 0;border-radius:50%;background:var(--speak);color:var(--raise);display:grid;place-items:center;box-shadow:0 0 0 10px var(--speakbg)}
+.mic{all:unset;--ring:10px;--halo:var(--speakbg);cursor:pointer;width:72px;height:72px;margin:10px 0;border-radius:50%;background:var(--speak);color:var(--raise);display:grid;place-items:center;box-shadow:0 0 0 var(--ring) var(--halo);transition:box-shadow .09s linear}
+.mic[hidden]{display:none}
 .mic svg{width:26px;height:26px}
-.mic.on{animation:pulse 1s infinite}
-@keyframes pulse{50%{box-shadow:0 0 0 16px var(--speakbg)}}
+.mic:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
+/* Listening (mic.ts): five bars that rise with the voice (--lv, 0 to 1) and lie flat in silence. */
+.lvs{display:none;align-items:center;gap:4px;height:30px}
+.lvs i{width:4px;height:30px;border-radius:2px;background:currentColor;transform:scaleY(calc(.14 + var(--lv,0)*var(--k)));transition:transform .09s linear}
+.lvs i:nth-child(1),.lvs i:nth-child(5){--k:.4}.lvs i:nth-child(2),.lvs i:nth-child(4){--k:.66}.lvs i:nth-child(3){--k:.86}
+.mic.on>:first-child{display:none}.mic.on .lvs{display:flex}
+.mic.on:not(.ready){opacity:.6}
+.mic.voice{box-shadow:0 0 0 calc(var(--ring) + var(--lv,0)*6px) var(--halo)}
+/* A device that hears a voice but cannot say how loud it is. */
+.mic.voice:not(.lv) .lvs i{animation:lvs .5s ease-in-out infinite alternate}.mic.voice:not(.lv) .lvs i:nth-child(even){animation-delay:-.25s}
+@keyframes lvs{from{transform:scaleY(.25)}to{transform:scaleY(calc(.2 + var(--k)))}}
+.micsay{min-height:1.5em;font-weight:600;color:var(--fg)}
+.mictest{padding:14px 0}
 .chat{display:flex;flex-direction:column;gap:8px}
 .bub{max-width:86%;border-radius:16px;padding:9px 12px;display:flex;flex-direction:column;gap:2px;font-size:1.05rem}
 .bub small{font-size:.75rem;color:var(--muted)}
@@ -757,7 +769,7 @@ button.li.swrow{all:unset;box-sizing:border-box;cursor:pointer;display:flex;alig
 .abar{display:flex;flex-direction:column;gap:6px}
 .abrow{display:flex;gap:10px;align-items:center}
 .abrow .in{min-height:56px;font-family:var(--jp);font-size:1.2rem}
-.abrow .mic{flex:none;width:56px;height:56px;margin:0;box-shadow:0 0 0 5px var(--speakbg)}
+.abrow .mic{--ring:5px;flex:none;width:56px;height:56px;margin:0}
 .sug{display:flex;gap:8px;flex-wrap:wrap}
 .sug:empty,.abar .hint:empty{display:none}
 .sug .chip{font-family:var(--jp);font-size:1.15rem;font-weight:500;color:var(--fg);background:var(--raise);box-shadow:var(--sh);min-height:44px;padding:0 14px}
@@ -802,3 +814,11 @@ button.li.swrow{all:unset;box-sizing:border-box;cursor:pointer;display:flex;alig
 .fixbox textarea.fit{min-height:76px}
 .slips{display:flex;flex-direction:column;gap:8px} .slip b{font-weight:600} .slip p{margin:4px 0 0}
 .fixfoot{display:flex;flex-direction:column;gap:12px}
+/* Words in kanji (kanjiwords.ts) */
+.kjmeet{display:flex;flex-direction:column;align-items:center;gap:2px}
+.rd{font-size:1.4rem;color:var(--muted);margin:0}
+.kjs{display:grid;grid-template-columns:auto 1fr;gap:10px 0}
+button.card.kjw{display:grid;grid-column:1/-1;grid-template-columns:subgrid;gap:2px 0;align-items:center}
+.kjw .kj{grid-row:span 2;padding-right:18px;font-size:2.1rem;line-height:1.2}
+.kjw .hint{grid-column:2}
+.inkj .jp{font-size:2.1rem;font-weight:500;vertical-align:middle}

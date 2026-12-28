@@ -48,6 +48,13 @@
         </provider>
     </application>
 
+    <!-- Lets MicPlugin.java find the phone's speech recognizer (Android 11 and later hide other apps otherwise). -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+    </queries>
+
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />

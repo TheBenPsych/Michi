@@ -351,7 +351,7 @@
 .lk-say .cue{padding:18px 0 10px;font-size:1.25rem}.lk-say .full{margin-bottom:6px}.lk-say .abar{padding:4px 0 10px}.lk-say .link{min-height:40px}
 .they{display:flex;gap:12px;align-items:center;text-align:left}.they small{font-weight:700;color:var(--muted)}.they .rl{justify-content:flex-start}
 [data-look] .stage .cov>span{background:var(--raise)}
-.stage .mic{background:#F2B632;color:#2B2520;box-shadow:0 0 0 6px rgba(242,182,50,.28)}:root[data-theme=dark] .stage .mic{background:#8A6B2C;color:#FFF3D6;box-shadow:0 0 0 6px rgba(138,107,44,.3)}
+.stage .mic{--ring:6px;--halo:rgba(242,182,50,.35);background:#F2B632;color:#2B2520}:root[data-theme=dark] .stage .mic{--halo:rgba(138,107,44,.4);background:#8A6B2C;color:#FFF3D6}
 .stage .abrow{padding-right:6px}.stage .abrow .in{font-size:1.1rem;line-height:1.6;min-width:0;padding-block:0;background:var(--raise);color:var(--fg);border-color:transparent;border-radius:16px}
 .stage .slot .fb{border-radius:16px}
 @container (max-height:430px){.lk-say .view1,.lk-theatre .view1,.lk-shadow .view1{display:none}}

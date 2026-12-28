@@ -2,10 +2,12 @@
 import { Capacitor } from '@capacitor/core';
 
 type Invoke = <T>(cmd: string, args?: Record<string, unknown>) => Promise<T>;
-const T = typeof window === 'undefined' ? undefined : (window as unknown as { __TAURI__?: { core: { invoke: Invoke } } }).__TAURI__;
+const TAURI = typeof window === 'undefined' ? undefined : (window as unknown as { __TAURI__?: { core: { invoke: Invoke }; event: { listen: <T>(name: string, cb: (e: { payload: T }) => void) => Promise<() => void> } } }).__TAURI__;
 /** True inside the Windows app. */
-export const desktop = !!T;
-export const invoke: Invoke = (cmd, args) => (T ? T.core.invoke(cmd, args) : Promise.reject(new Error('not desktop')));
+export const desktop = !!TAURI;
+export const invoke: Invoke = (cmd, args) => (TAURI ? TAURI.core.invoke(cmd, args) : Promise.reject(new Error('not desktop')));
+/** Hears a message from the Windows side. Resolves with a function that stops it. */
+export const onDesk = <T>(name: string, cb: (v: T) => void): Promise<() => void> => (TAURI ? TAURI.event.listen<T>(name, (e) => cb(e.payload)).catch(() => () => {}) : Promise.resolve(() => {}));
 /** What to call the device in messages. */
 export const DEVICE = desktop ? 'computer' : Capacitor.isNativePlatform() ? 'phone' : 'device';
 

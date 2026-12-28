@@ -1,7 +1,7 @@
 /** The screens around the lessons: welcome, today, chapter cover, step results, warm-up, kana trainer, words, level check and Me. */
 import { flashDeck, dueCards } from './flash';
 import { shiru, shiruRow } from './shiru';
-import { h, jp, ic, pct } from './ui';
+import { h, jp, ic, pct, moreSheet } from './ui';
 import { show, runSession, Stats, Card, nav, tagEl, Tag, help } from './engine';
 import { S, save, reset, learnKana, knows, dueItems, today, weak, grade, away, fadeSample, applyFadeCheck, fadingFirst, reviewIds, strength, recall, needsRescue, markRescued, Size, Strength } from './store';
 import { planReminders, allowReminders, REMIND_TIMES } from './remind';
@@ -18,6 +18,8 @@ import { sayLine, sayKana, sfx } from './audio';
 import { strokeAnim } from './strokes';
 import { writePad } from './pad';
 import { fb } from './engine';
+import { micButton } from './mic';
+import { canListen } from './speech';
 import { DEVICE, desktop, wide, keys } from './desk';
 import { saveProgress, openProgress } from './transfer';
 import { updateRows } from './update';
@@ -631,7 +633,7 @@ export function wordList() {
     if (typeof IntersectionObserver !== 'undefined') new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting) && !more.hidden) add(); }, { rootMargin: '600px' }).observe(more);
   };
   const quizable = ws.filter((w) => wordF !== 'fading' || fade(`w:${w.id}`));
-  const quiz = () => runSession({ cards: shuffle(quizable).slice(0, 20).map((w, i) => ([...L[w.id].ja].every(knows) && w.scene ? spell(w.id, i % 2 ? 'audio' : 'pic') : quizFor(`w:${w.id}`))).filter((c): c is Card => !!c), onExit: wordList, onDone: wordList });
+  const quiz = () => runSession({ cards: shuffle(quizable).slice(0, 20).map((w, i) => (!S.items[`w:${w.id}`]?.kj && [...L[w.id].ja].every(knows) && w.scene ? spell(w.id, i % 2 ? 'audio' : 'pic') : quizFor(`w:${w.id}`))).filter((c): c is Card => !!c), onExit: wordList, onDone: wordList });
   const chip = (f: typeof wordF, name: string) => h('button', { 'aria-pressed': String(wordF === f), onclick: () => { wordF = f; wordList(); } }, name);
   const tool = (tone: string, icon: string, name: string, sub: string, go: () => void) => h('button', { class: 'rowcard', onclick: go }, h('span', { class: `ib ${tone}` }, ic(icon)), h('span', { class: 'tx' }, h('b', null, name), h('span', { class: 'hint' }, sub)));
   const any = ws.length + ps.length > 0;
@@ -713,6 +715,14 @@ function transferRow() {
     msg);
 }
 
+/** Say anything and see what the device heard: tells a microphone problem from a pronunciation problem. */
+function micTest() {
+  const out = h('p', { class: 'big jp c', lang: 'ja' });
+  const { mic, status } = micButton({ expect: () => ['おはようございます', 'こんにちは', 'ありがとうございます'], onHeard: (heard) => { out.textContent = heard[0]; return `The microphone works. This is what the ${DEVICE} heard.`; } });
+  moreSheet('Test the microphone', [h('p', { class: 'hint' }, 'Tap the button and say something in Japanese, for example “ohayō gozaimasu”. The bars move when your voice comes in.'), h('div', { class: 'row c mictest' }, mic), status, out]);
+  canListen().then((ok) => { if (!ok) { mic.hidden = true; status.textContent = desktop ? 'Windows has no Japanese speech recognition yet. Add it in Settings > Time and language > Speech.' : 'This phone has no speech recognition. Install “Speech Recognition & Synthesis” by Google from the Play Store.'; } });
+}
+
 /* ---------- me (progress and settings) ---------- */
 function me() {
   meAgain = me;
@@ -743,7 +753,7 @@ function me() {
         seg(s.remind, REMIND_TIMES, (v) => { s.remind = v; if (v >= 0) allowReminders().then(() => planReminders()); else planReminders(); }),
         h('span', { class: 'hint' }, 'One plain note. Never on a day you have already studied.')),
       toggle('Check my speaking', s.speech, (v) => { s.speech = v; }),
-      ...(s.speech ? [toggle('Quiet mode: answer by keyboard only', !!s.quiet, (v) => { s.quiet = v; })] : []),
+      ...(s.speech ? [toggle('Quiet mode: answer by keyboard only', !!s.quiet, (v) => { s.quiet = v; }), h('button', { class: 'li', onclick: micTest }, 'Test the microphone', ic('chev'))] : []),
       h('div', { class: 'li', style: { flexDirection: 'column', alignItems: 'stretch', gap: '8px' } }, h('span', null, 'Where do you write?'),
         seg(s.paper, [[false, 'On screen'], [true, 'On paper']], (v) => { s.paper = v; }),
         h('span', { class: 'hint' }, 'On paper: write in your notebook, then compare with the model and mark it yourself.')),

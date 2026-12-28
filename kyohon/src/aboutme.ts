@@ -2,12 +2,13 @@
  * has the learner build their own answers as the grammar arrives, say them until they come out without thinking, and then,
  * in every review chapter, use them: an interview with spoken questions, their self-introduction (which grows chapter by
  * chapter) and a talk timer (the 4/3/2 fluency technique: the same talk three times, shorter each time). Nothing is graded. */
-import { h, ic } from './ui';
+import { h } from './ui';
 import { Card } from './engine';
 import { S, save, slip } from './store';
 import { CHAPTERS } from './data/content';
 import { playClip } from './audio';
-import { canListen, listenJa } from './speech';
+import { canListen } from './speech';
+import { micButton } from './mic';
 import { fit, SLOT } from './convo';
 import ABOUT from './data/aboutme.json';
 import { speakupCards } from './speakup';
@@ -25,17 +26,11 @@ const isReview = (ch: number) => CHAPTERS[ch].title.startsWith('Review');
 
 /** Say something aloud and compare it with the learner's own answer. Never blocks. */
 function micCheck(body: HTMLElement, target: () => string, onOk: (heard: string) => void) {
-  const status = h('p', { class: 'hint c', 'aria-live': 'polite' }), mic = h('button', { class: 'mic', 'aria-label': 'Say it' }, ic('mic', ''));
-  mic.onclick = async () => {
-    mic.classList.add('on'); status.textContent = 'Listening…';
-    try {
-      const heard = await listenJa([target()]); mic.classList.remove('on');
-      const score = heard.length ? Math.max(...heard.map((x) => fit(x, target()))) : 0;
-      if (score >= 0.5) { status.textContent = `Heard: ${heard[0]}. That works.`; mic.hidden = true; onOk(heard[0]); return; }
-      slip('speak:me');
-      status.textContent = heard.length ? `Heard: ${heard[0]}. Try once more, or carry on.` : 'Nothing heard. Try again, or carry on.';
-    } catch { mic.classList.remove('on'); status.textContent = 'The microphone is not available. Say it aloud anyway.'; }
-  };
+  const { mic, status } = micButton({ label: 'Say it', expect: () => [target()], orElse: ', or carry on', onHeard: (heard) => {
+    if (Math.max(...heard.map((x) => fit(x, target()))) >= 0.5) { mic.hidden = true; onOk(heard[0]); return `Heard: ${heard[0]}. That works.`; }
+    slip('speak:me');
+    return `Heard: ${heard[0]}. Try once more, or carry on.`;
+  } });
   canListen().then((ok) => { if (ok && S.settings.speech) body.append(h('div', { class: 'row c' }, mic), status); });
 }
 
