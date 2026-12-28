@@ -24,10 +24,15 @@ const card = (id: string) => { const p = picOf(id, true); return p ? h('div', { 
 const both = (say: () => void, slowly: () => void) => h('div', { class: 'row c two1' }, sound(say, 'xl'), slow(slowly, 'm'));
 /** What stays once you have answered: the Japanese, its meaning, and the picture you learned it with. */
 const answer = (mid: HTMLElement, id: string, line: HTMLElement) => { const about = ART[id] ? id : topicOf(id); mid.replaceChildren(...[about ? card(about) : null, line, h('div', { class: 'row c' }, t('lk-h', L[id].en), sound(() => sayLine(id, voiceOf(id)), 's', 'play'))].filter((x): x is HTMLElement => !!x)); };
+/** After a miss: what you tapped and what it was, one under the other, so you can see the difference. */
+function mixed(c: PickCtx, o: PickCtx['opts'][number]) {
+  const right = c.opts.find((x) => x.ok)!, line = (k: string, x: PickCtx['opts'][number]) => h('span', { class: 'mix' }, h('small', null, k), x.id ? h('span', { class: 'jp', lang: 'ja' }, L[x.id].ja) : null, h('b', { class: 'w' }, x.id ? L[x.id].en : x.label ?? ''));
+  return h('span', { class: 'mixes' }, line('You tapped', o), line('It was', right));
+}
 function options(c: PickCtx, face: (o: PickCtx['opts'][number]) => Kid[], cls: string, done: () => void) {
   const grid = h('div', { class: `opts ${cls}` }, ...c.opts.map((o) => { const b = h('button', { class: 'opt', 'aria-label': o.id ? L[o.id].en : o.label ?? '', onclick: () => {
     if (grid.classList.contains('done')) return;
-    grid.classList.add('done'); b.classList.add(o.ok ? 'ok' : 'no'); done(); c.answer(o);
+    grid.classList.add('done'); b.classList.add(o.ok ? 'ok' : 'no'); done(); c.answer(o, o.ok ? {} : { msg: mixed(c, o) });
   } }, ...face(o)); return b; }));
   return grid;
 }

@@ -21,3 +21,16 @@
 .lk-calm .opts.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.lk-calm .keys .opt{min-height:72px;font-size:1.8rem;font-weight:700}
 [data-look=calm] .lk-mask>.ey,[data-look=calm] .lk-typer>.ey{font-size:1.45rem;font-weight:700;padding-top:14px}
 .let1{width:min(56cqw,38cqh);height:min(56cqw,38cqh)}.stage.answered .let1{width:min(40cqw,26cqh);height:min(40cqw,26cqh)}
+/* one colour means "press this": the sound and the main button */
+[data-look=calm]{--pbg:#B5432B;--ptx:#FFFCF6;--btnbg:#B5432B;--btntx:#FFFCF6}
+/* dark: every part has to stand out from the page by itself, not only by its words */
+:root[data-theme=dark] [data-look=calm]{--bg:#191613;--fg:#F4ECDE;--muted:#CFC3AF;--raise:#3D362E;--pp:#3D362E;--sunk:#3D362E;--slot:#85786A;--rule1:#A39583;--track:#4A4239;--fill:#F2A488;--rk:#F2A488;--pbg:#B4553B;--ptx:#FFF6EA;--btnbg:#B4553B;--btntx:#FFF6EA;--okbg:#27523A;--oktx:#F0F7EC;--okln:#7CC79A;--nobg:#5E3D17;--notx:#FFF0D8;--noln:#EBA94F;--shbtn:#F4ECDE;--shtx:#2B2520}
+:root[data-theme=dark] [data-look=calm] .ft.sheet.no{--shbtn:#F4ECDE}
+:root[data-theme=dark] [data-look=calm] .lk-art>svg{filter:brightness(.94) saturate(.95)}
+:root[data-theme=dark] [data-look=calm] [data-tone=sky]{--bg:#6F9FB0;--ground:#4E7D6A}:root[data-theme=dark] [data-look=calm] [data-tone=sand]{--bg:#BFA468;--ground:#92783F}:root[data-theme=dark] [data-look=calm] [data-tone=rose]{--bg:#C08E88;--ground:#99645D}:root[data-theme=dark] [data-look=calm] [data-tone=mint]{--bg:#7FA892;--ground:#54826A}:root[data-theme=dark] [data-look=calm] [data-tone=peach]{--bg:#C09B80;--ground:#96704F}:root[data-theme=dark] [data-look=calm] [data-tone=lilac]{--bg:#9A8FB8;--ground:#746796}:root[data-theme=dark] [data-look=calm] [data-tone=sea]{--bg:#649DA4;--ground:#437A81}
+[data-look=calm] .btn[disabled]{opacity:1;background:transparent;color:var(--muted);box-shadow:inset 0 0 0 2px var(--slot)}
+[data-look=calm] .in{background:var(--pp);color:var(--fg)}[data-look=calm] .in::placeholder{color:var(--muted);opacity:1}[data-look=calm] .abrow .in{box-shadow:0 0 0 2px var(--slot)}[data-look=calm] .lk-typer .abrow .in{box-shadow:none}
+[data-look=calm] .chip{box-shadow:0 0 0 1.5px var(--slot)}
+/* on a wide window the question and its answers stay close together */
+@media (min-width:960px){.lk-calm{padding-top:5cqh!important}.lk-calm .mid1{flex:0 1 auto!important;min-height:min(46cqh,420px)}}
+.mixes{display:grid;gap:4px;margin-top:4px}.mix{display:flex;gap:12px;align-items:baseline;font-size:1.1rem}.mix small{width:6.2em;font-size:1rem;flex:none}[data-look] .ft.sheet .fb .mix b.w{display:inline;font-size:1.1rem;margin:0}
