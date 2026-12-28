@@ -1,7 +1,7 @@
 /** Chapter conversations: a short spoken back-and-forth at the end of each chapter (from chapter 7 on), built only from what the
  * course has taught. The other person speaks, you answer out loud (or tap), the app matches what it heard against the answers
  * that fit, and the conversation follows the answer you gave. Ungraded: a slip never fails you. */
-import { h, ic } from './ui';
+import { h, ic, enTap } from './ui';
 import { Card } from './engine';
 import { slip } from './store';
 import { playClip } from './audio';
@@ -41,7 +41,7 @@ export function convoCards(ch: number): Card[] {
   const c = convoFor(ch); if (!c) return [];
   if (GOAL[String(ch + 1)]) return goalCards(ch, c);
   const me = c.voice === 'f' ? 'm' : 'f', said: [string, string, string | null][] = [];
-  const bubble = (j: string, en: string, mine: boolean) => h('div', { class: `bub ${mine ? 'r' : 'l'}` }, ja(j.replace(SLOT, '…')), h('small', null, en));
+  const bubble = (j: string, en: string, mine: boolean) => h('div', { class: `bub ${mine ? 'r' : 'l'}` }, ja(j.replace(SLOT, '…')), mine ? h('small', null, en) : enTap(en));
   const turns: Card[] = c.turns.map((t, i) => ({
     tag: 'speak', practice: true,
     build(run, body) {

@@ -2,7 +2,7 @@
  * The other person asks for whatever is still missing, sometimes says a line at real speed, and sometimes changes the plan.
  * No AI: an answer is matched against the answers written for that goal (data/convos.json) and its extra words
  * (scripts/goals.txt). Where the match says nothing, the learner decides whether the question was answered. */
-import { h } from './ui';
+import { h, enTap } from './ui';
 import { Card } from './engine';
 import { slip } from './store';
 import { playClip } from './audio';
@@ -88,7 +88,7 @@ export function goalCard(ch: number, c: Convo, said: Said[]): Card {
         const down = () => { chat.scrollTop = chat.scrollHeight; };
         /** Something the other person says. By ear, or at real speed, the words stay hidden until asked for. */
         const them = (text: [string, string], play: () => void, hide = ear, note = '') => {
-          const tx = h('span', { class: 'btx' }, ja(text[0]), h('small', null, text[1])), bub = h('div', { class: 'bub l' });
+          const tx = h('span', { class: 'btx' }, ja(text[0]), enTap(text[1])), bub = h('div', { class: 'bub l' });
           const show = () => { hidden.remove(); bub.append(tx); down(); };
           const hidden = h('span', { class: 'bhid' }, h('span', { class: 'hint' }, note || `${name} spoke`), h('button', { class: 'link', onclick: show }, 'Show the words'));
           bub.append(h('button', { class: 'bplay', 'aria-label': `Hear what ${c.who} said again`, onclick: play }, '▶'), hide ? hidden : tx);

@@ -18,7 +18,9 @@ export type Rhythm = 'daily' | 'often' | 'sometimes';
 export type Size = 2 | 6 | 15;
 export interface Settings { theme: 'auto' | 'light' | 'dark'; lightPal: string; darkPal: string; sfx: boolean; motion: boolean; speech: boolean; strict: boolean; paper: boolean; warm: 3 | 5 | 10; text: 0 | 1 | 2; rhythm: Rhythm; size: Size; remind: number; /** Reader furigana: only over kanji not yet learned, over all, or none. */ furi: 'new' | 'all' | 'none'; /** Flat pictures without the paper-cut shadows and grain. */ simple: boolean; /** Pitch-accent line over the kana on word cards. */ pitch?: boolean; /** Quiet mode: answer by keyboard only, no microphone. */ quiet?: boolean; /** Flashcard front: the Japanese, the English, or either. */ flash?: 'ja' | 'en' | 'mix' }
 /** A word saved from the dictionary (reviewed as item d:word|reading). */
-export interface Saved { w: string; r: string; en: string; day: number }
+export interface Saved { w: string; r: string; en: string; day: number; /** The sentence it was saved from. */ from?: From }
+/** Where a word was met: the word as it stood there, the sentence, its English and its course line when it is a whole line. */
+export interface From { t: string; ja: string; en?: string; line?: string }
 /** A text pasted or shared into the reader. */
 export interface Text { id: number; title: string; text: string; day: number }
 export interface State {
@@ -211,6 +213,18 @@ export function dueItems(cap: number, now = today()): string[] {
 /** The items most likely to fade next, due or not: used by the 2-minute session. */
 export function fadingFirst(n: number, now = today()): string[] {
   return reviewIds().sort((a, b) => recall(S.items[a], now) - recall(S.items[b], now)).slice(0, n);
+}
+/** New steps a day over the last week (over the days since the first step, for someone who has just started). */
+export function realPace(now = today()): number {
+  const week = S.stepDays.filter((d) => now - d < 7); if (!week.length) return 0;
+  return week.length / Math.min(7, Math.max(2, now - Math.min(...S.stepDays) + 1));
+}
+/** How many review items fit a session. Less regular learners get a little more review; more than one step a day teaches more, so
+ * the review grows with it, up to three times. The two-minute session stays two minutes. */
+export function reviewCap(size: Size, now = today()): number {
+  if (size === 2) return 8;
+  const base = ({ daily: 20, often: 24, sometimes: 28 } as const)[S.settings.rhythm];
+  return Math.round(base * Math.min(3, Math.max(1, realPace(now)))) + (size === 15 ? 20 : 0);
 }
 export const weak = (id: string) => { const it = S.items[id]; return !!it && it.wrong > 0 && it.s < 3; };
 

@@ -3,7 +3,7 @@ import { flashDeck, dueCards } from './flash';
 import { shiru, shiruRow } from './shiru';
 import { h, jp, ic, pct } from './ui';
 import { show, runSession, Stats, Card, nav, tagEl, Tag, help } from './engine';
-import { S, save, reset, learnKana, knows, dueItems, today, weak, grade, away, fadeSample, applyFadeCheck, fadingFirst, reviewIds, strength, recall, needsRescue, markRescued, Size, Strength } from './store';
+import { S, save, reset, reviewCap, realPace, learnKana, knows, dueItems, today, weak, grade, away, fadeSample, applyFadeCheck, fadingFirst, reviewIds, strength, recall, needsRescue, markRescued, Size, Strength } from './store';
 import { planReminders, allowReminders, REMIND_TIMES } from './remind';
 import { STEPS, STEP_KANA, WORDS, L, PHRASES, storySoFar, STEP_ITEMS, phrase, CHAPTERS, where, grammar, LEVEL_END } from './data/content';
 import CASTVOICES from './data/castvoices.json';
@@ -88,8 +88,6 @@ function moveIn() {
 
 /* ---------- today ---------- */
 const part = () => { const hr = new Date().getHours(); return hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening'; };
-/** How many review items fit a session, by study rhythm: less regular learners get a little more review and less new material. */
-const reviewCap = (size: Size) => (size === 2 ? 8 : ({ daily: 20, often: 24, sometimes: 28 } as const)[S.settings.rhythm] + (size === 15 ? 20 : 0));
 /** When reviews have piled up, one extra review comes before the next new step. Only one: after it the plan always offers the step,
  * so a pile can slow the course down but never stop it. */
 const holdNew = (size: Size) => !S.caught && dueItems(Infinity).length > 3 * reviewCap(size);
@@ -111,7 +109,7 @@ function planOf(size: Size): PlanRow[] {
   const out: PlanRow[] = [], warmMins = (n: number) => Math.max(1, Math.round(n / 6));
   if (size === 2) { const ids = due.length ? due : S.warmDay === today() ? dueItems(8).concat(fadingFirst(8)).filter((id, i, a) => a.indexOf(id) === i).slice(0, 8) : fadingFirst(8); if (ids.length) out.push({ icon: 'redo', t: 'Two-minute review', sub: `${ids.length} items most likely to fade`, mins: 2, go: () => review(ids, 'Two-minute review') }); return out; }
   if (S.warmDay === today() && Object.keys(S.items).length) out.push({ icon: 'redo', t: 'Warm-up', sub: 'Done for today', mins: 0, go: () => undefined, done: true });
-  else if (due.length) out.push({ icon: 'redo', t: 'Warm-up', sub: `${due.length} items, the most faded first`, mins: warmMins(due.length), go: () => review(due, 'Warm-up') });
+  else if (due.length) out.push({ icon: 'redo', t: 'Warm-up', sub: realPace() >= 1.5 && due.length > 28 ? `${due.length} items, more because you are moving fast` : `${due.length} items, the most faded first`, mins: warmMins(due.length), go: () => review(due, 'Warm-up') });
   const extra = !done && holdNew(size) ? dueItems(2 * reviewCap(size)).filter((id) => !due.includes(id)).slice(0, reviewCap(size)) : [];
   if (extra.length) out.push({ icon: 'redo', t: 'Extra review', sub: `${extra.length} more that are fading; your new step comes next`, mins: warmMins(extra.length), go: () => review(extra, 'Extra review') });
   else if (!done) out.push({ icon: 'book', t: `Chapter ${here().ch + 1} · step ${here().i + 1}`, sub: STEPS[S.step].title, mins: STEPS[S.step].mins, go: startStep });

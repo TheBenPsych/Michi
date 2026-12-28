@@ -5,12 +5,13 @@
  * memory and a missed question does not come back. */
 import { h, ic, bigWord } from './ui';
 import { show, runSession, Card } from './engine';
-import { S, save, dev } from './store';
+import { S, save, dev, today } from './store';
 import { L, WORDS, GRAMMAR, STEPS, STEP_KANA, CHAPTERS, where, LEVEL_END, JLevel } from './data/content';
 import { isKanji, hira } from './data/kana';
 import { sayLine } from './audio';
 import { shiru } from './shiru';
-import { shuffle, pick, rl, playBtn } from './cards';
+import { shuffle, pick, rl, playBtn, quizFor } from './cards';
+import { wrongReadings, wrongSpellings } from './kanjiwords';
 import VOCAB from './data/vocab.json';
 import LIGHT from './data/light.json';
 import CONVOS from './data/convos.json';
@@ -46,13 +47,15 @@ function kanjiWords([a, b]: Range): W[] {
   });
 }
 
-export interface Q { sec: Sec; card: Card; right?: string; wrong?: string[] }
+export interface Q { sec: Sec; card: Card; right?: string; wrong?: string[]; /** Set when it was answered wrong. */ missed?: boolean; /** For the list after the test: the question, the answer, what it means. */ show?: [string, string]; item?: string }
 type Sec = 'Words' | 'Kanji reading' | 'Writing in kanji' | 'Grammar' | 'Reading' | 'Listening';
 export const SECTIONS: Sec[] = ['Words', 'Kanji reading', 'Writing in kanji', 'Grammar', 'Reading', 'Listening'];
 
+/** Three wrong answers: the close ones, then others from the stretch. */
+const fill = (close: string[], rest: string[], right: string) => [...new Set([...close, ...shuffle(rest)])].filter((x) => x !== right).slice(0, 3);
 /** A four-choice question that records its own section's score. */
-function four(sec: Sec, tally: Tally, o: { prompt: string; big?: () => Node; audio?: () => void; right: string; wrong: string[]; why: string; jp?: boolean }): Q {
-  return { sec, right: o.right, wrong: o.wrong, card: { tag: sec === 'Listening' ? 'listen' : 'read', practice: true, build(run, body) {
+function four(sec: Sec, tally: Tally, o: { prompt: string; big?: () => Node; audio?: () => void; right: string; wrong: string[]; why: string; jp?: boolean; show?: [string, string]; item?: string }): Q {
+  const q: Q = { sec, right: o.right, wrong: o.wrong, show: o.show, item: o.item, card: { tag: sec === 'Listening' ? 'listen' : 'read', practice: true, build(run, body) {
     const opts = shuffle([o.right, ...o.wrong]), grid = h('div', { class: 'opts one' });
     body.append(h('p', { class: 'ey' }, `${sec}`), h('p', { class: 'p' }, o.prompt));
     if (o.big) body.append(o.big());
@@ -62,7 +65,7 @@ function four(sec: Sec, tally: Tally, o: { prompt: string; big?: () => Node; aud
         if (grid.classList.contains('done')) return;
         grid.classList.add('done'); const ok = t === o.right; b.classList.add(ok ? 'ok' : 'no');
         if (!ok) [...grid.children].find((x) => x.textContent === o.right)?.classList.add('ok');
-        tally[sec][1]++; if (ok) tally[sec][0]++;
+        tally[sec][1]++; if (ok) tally[sec][0]++; else q.missed = true;
         run.answer(ok, `${ok ? 'Correct. ' : `It’s ${o.right}. `}${o.why}`);
       } }, t);
       grid.append(b);
@@ -70,6 +73,7 @@ function four(sec: Sec, tally: Tally, o: { prompt: string; big?: () => Node; aud
     body.append(grid);
     run.footer('Next', run.next, false);
   } } };
+  return q;
 }
 
 /** Kanji reading: a word in kanji, four readings. */
@@ -79,7 +83,7 @@ export function readingQs(at: Range, n: number, tally: Tally): Q[] {
     const k = strip(L[w.id].ja), len = k.length;
     const near = pool.filter((x) => x.id !== w.id && Math.abs(strip(L[x.id].ja).length - len) <= 1 && strip(L[x.id].ja) !== k);
     return four('Kanji reading', tally, { prompt: 'How is the word in kanji read?', big: () => bigWord(strip(L[w.id].tts)),
-      right: k, wrong: pick([...new Set(near.map((x) => strip(L[x.id].ja)))], 3), why: `${strip(L[w.id].tts)} (${k}): ${L[w.id].en}.` });
+      right: k, wrong: fill(wrongReadings(w.id, 3, pool.map((x) => x.id)), near.map((x) => strip(L[x.id].ja)), k), why: `${strip(L[w.id].tts)} (${k}): ${L[w.id].en}.`, item: `w:${w.id}`, show: [strip(L[w.id].tts), `${k}, ${L[w.id].en}`] });
   }).filter((q) => q.card);
 }
 /** Words: a word as the course writes it by then, four English meanings (used by the level check). */
@@ -96,10 +100,9 @@ function writingQs(at: Range, n: number, tally: Tally): Q[] {
   const pool = kanjiWords(at);
   return pick(pool, n).map((w) => {
     const t = strip(L[w.id].tts), others = pool.filter((x) => x.id !== w.id && strip(L[x.id].tts) !== t);
-    const share = others.filter((x) => [...strip(L[x.id].tts)].some((c) => isKanji(c) && t.includes(c)));
-    const wrong = [...new Set([...shuffle(share), ...shuffle(others)].map((x) => strip(L[x.id].tts)))].slice(0, 3);
+    const wrong = fill(wrongSpellings(w.id, 3, pool.map((x) => x.id)), others.map((x) => strip(L[x.id].tts)), t);
     return four('Writing in kanji', tally, { prompt: 'Which is the right way to write this word?', big: () => bigWord(strip(L[w.id].ja)),
-      right: t, wrong, why: `${strip(L[w.id].ja)} is written ${t}: ${L[w.id].en}.` });
+      right: t, wrong, why: `${strip(L[w.id].ja)} is written ${t}: ${L[w.id].en}.`, item: `w:${w.id}`, show: [t, `${strip(L[w.id].ja)}, ${L[w.id].en}`] });
   });
 }
 /** The chunk of an example that holds the grammar point: found from the kana in the point's title. */
@@ -122,13 +125,13 @@ export function grammarQs([a, b]: Range, n: number, tally: Tally, wider?: number
   return shuffle(cands).filter((x) => !used.has(x.g.id) && used.add(x.g.id)).slice(0, n).map(({ g, ex, at }) => {
     const ch = L[ex].chunks, right = ch[at][0].replace(/[。、]/g, '');
     const sen = () => h('div', null, h('div', { class: 'gsen jp', lang: 'ja' }, ...ch.map((c, i) => (i === at ? h('b', null, `＿＿＿${c[0].match(/[。、]$/)?.[0] ?? ''}`) : `${c[0]} `))), h('p', { class: 'hint c' }, L[ex].en));
-    return four('Grammar', tally, { prompt: 'Which fits in the gap?', big: sen, right, wrong: pick(fillers.filter((f) => f !== right && !right.includes(f) && !f.includes(right)), 3), why: `${g.title}. ${L[ex].en}` });
+    return four('Grammar', tally, { prompt: 'Which fits in the gap?', big: sen, right, wrong: pick(fillers.filter((f) => f !== right && !right.includes(f) && !f.includes(right)), 3), why: `${g.title}. ${L[ex].en}`, item: `g:${g.id}`, show: [ch.map((c) => c[2] ?? c[0]).join(' '), `${g.title}. ${L[ex].en}`] });
   });
 }
 /** Reading: a short passage of the level and a question on it. */
 function readingTextQs([a, b]: Range, n: number, tally: Tally): Q[] {
   return pick(REUSE.filter((e) => !e.w && e.q && e.at >= a && e.at < b), n).map((e) => four('Reading', tally, {
-    prompt: `Read the passage. ${e.q}`, big: () => rl(e.id), right: e.a!, wrong: [...(e.no ?? [])], why: L[e.id].en, jp: false }));
+    prompt: `Read the passage. ${e.q}`, big: () => rl(e.id), right: e.a!, wrong: [...(e.no ?? [])], why: L[e.id].en, jp: false, show: [L[e.id].ja, `${e.q} ${e.a}`] }));
 }
 /** Listening: hear one thing someone says in a chapter conversation (no text) and pick what it means. */
 export function listeningQs([a, b]: Range, n: number, tally: Tally): Q[] {
@@ -137,7 +140,7 @@ export function listeningQs([a, b]: Range, n: number, tally: Tally): Q[] {
   const said = inLv.flatMap((k) => C[k].turns.map((_, ti) => ({ id: `cv${k}_${ti}_p`, v: C[k].voice }))).filter((x) => L[x.id] && L[x.id].ja.length >= 6);
   const ens = [...new Set(said.map((x) => L[x.id].en))];
   return pick(said, n).map((x) => four('Listening', tally, { prompt: 'Listen. What did they say?', audio: () => sayLine(x.id, x.v), right: L[x.id].en,
-    wrong: pick(ens.filter((e) => e !== L[x.id].en), 3), why: `${L[x.id].ja}`, jp: false }));
+    wrong: pick(ens.filter((e) => e !== L[x.id].en), 3), why: `${L[x.id].ja}`, jp: false, show: [L[x.id].ja, L[x.id].en] }));
 }
 
 const COUNTS: Record<Sec, number> = { Words: 0, 'Kanji reading': 6, 'Writing in kanji': 5, Grammar: 8, Reading: 3, Listening: 6 };
@@ -172,15 +175,25 @@ export function jlptHub(back: () => void) {
 }
 function startTest(lv: JLevel, back: () => void) {
   const { qs, tally } = buildTest(lv), t0 = Date.now();
-  runSession({ cards: qs.map((q) => q.card), noRetry: true, onExit: () => jlptHub(back), onDone: () => results(lv, tally, Math.round((Date.now() - t0) / 60000), back) });
+  runSession({ cards: qs.map((q) => q.card), noRetry: true, onExit: () => jlptHub(back), onDone: () => { const missed = qs.filter((q) => q.missed); soon(missed); results(lv, tally, Math.round((Date.now() - t0) / 60000), missed, back); } });
 }
-function results(lv: JLevel, t: Record<string, [number, number]>, mins: number, back: () => void) {
+function results(lv: JLevel, t: Record<string, [number, number]>, mins: number, missed: Q[], back: () => void) {
   const got = SECTIONS.reduce((x, s) => x + t[s][0], 0), all = SECTIONS.reduce((x, s) => x + t[s][1], 0), pc = all ? Math.round((100 * got) / all) : 0, ok = passed(t);
   const best = bests();
   if (!(best[lv] >= pc)) { best[lv] = pc; S.me.jlpt = JSON.stringify(best); save(); }
   show(h('div', { class: 'pg' }, h('div', { class: 'mid' }, shiru(ok ? 'seal' : 'read', 150), h('p', { class: 'ey' }, `${lv} practice test`), h('h2', { class: 'lt' }, ok ? `Passed: ${pc}%` : `Not yet: ${pc}%`),
     h('p', { class: 'p muted' }, `${got} of ${all} right in ${mins} min (suggested ${MINS[lv]}).`),
     h('div', { class: 'card' }, ...SECTIONS.filter((s) => t[s][1]).map((s) => h('div', { class: 'row', style: { justifyContent: 'space-between', gap: '12px' } }, h('span', null, s), h('b', { style: { color: t[s][0] / t[s][1] < 1 / 3 ? 'var(--no, #b5482f)' : '' } }, `${t[s][0]} / ${t[s][1]}`)))),
-    h('p', { class: 'hint' }, ok ? 'You would likely pass this level. Try again any time for a new set.' : 'A section under a third fails the real test even with a good total. The weakest section is the one to review.'))),
-  h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: () => jlptHub(back) }, 'Done')));
+    h('p', { class: 'hint' }, ok ? 'You would likely pass this level. Try again any time for a new set.' : 'A section under a third fails the real test even with a good total. The weakest section is the one to review.')),
+    missed.length ? h('p', { class: 'ey' }, `What you missed · ${missed.length}`) : null,
+    missed.length ? h('div', { class: 'list2' }, ...missed.map((q) => h('div', { class: 'li miss' }, h('span', { class: 'hint' }, q.sec), h('span', { class: 'jp', lang: 'ja' }, q.show![0]), h('span', { class: 'p' }, q.show![1])))) : null,
+    missed.some((q) => q.item) ? h('p', { class: 'hint' }, 'The words and grammar here also come back in your next warm-up.') : null),
+  h('div', { class: 'ft' }, missed.length ? h('button', { class: 'btn', onclick: () => practiseMissed(missed, () => results(lv, t, mins, missed, back)) }, 'Practise what I missed') : null, h('button', { class: missed.length ? 'btn ghost' : 'btn', onclick: () => jlptHub(back) }, 'Done')));
+}
+/** What was missed is most in need of a review, so it is due today. */
+function soon(missed: Q[]) { for (const q of missed) { const it = q.item && S.items[q.item]; if (it) { it.due = today(); it.s = Math.max(1, Math.min(it.s / 2, (today() - it.last) / 3)); } } save(); }
+/** The missed questions once more, each word or grammar point also asked another way. A miss comes back until it is right. */
+function practiseMissed(missed: Q[], back: () => void) {
+  const other = missed.flatMap((q) => { const c = q.item && S.items[q.item] ? quizFor(q.item) : null; return c ? [{ ...c, item: undefined, practice: true }] : []; });
+  runSession({ cards: [...missed.map((q) => q.card), ...shuffle(other)], onExit: back, onDone: back });
 }

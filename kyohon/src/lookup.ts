@@ -5,8 +5,8 @@ import { h, clear } from './ui';
 import { load, ready, prefer, word, reading, Token, romaji, wordAt, wordInChunk } from './dict';
 import { isKanji } from './data/kana';
 import { sayText } from './audio';
-import { isSaved, toggleSave } from './shelf';
-import { S } from './store';
+import { isSaved, toggleSave, sentenceAt } from './shelf';
+import { S, From } from './store';
 import { lookupLock } from './engine';
 import { L, WORDS } from './data/content';
 
@@ -45,10 +45,15 @@ function sheet(...kids: (Node | null)[]) {
   document.body.append(card);
   return inner;
 }
-export function wordCard(t: Token, rl?: HTMLElement & { kana?: () => void }) {
+/** The sentence a tapped word stands in. A course line that is one sentence brings its English and its recording. */
+export function sentenceOf(t: string, text: string, pos: number, line?: string): From {
+  const ja = sentenceAt(text, pos), whole = !!line && !!L[line] && ja.replace(/\s/g, '') === text.replace(/\s/g, '');
+  return { t, ja: ja || t, ...(whole ? { en: L[line!].en, line } : {}) };
+}
+export function wordCard(t: Token, rl?: HTMLElement & { kana?: () => void }, from?: From) {
   const e = t.hit!.e, w = word(e), rd = reading(e), why = t.hit!.why;
   const sv = h('button', { class: 'btn ghost' }, isSaved(e) ? 'Saved ✓' : 'Save to flashcards');
-  sv.onclick = () => { toggleSave(e); sv.textContent = isSaved(e) ? 'Saved ✓' : 'Save to flashcards'; };
+  sv.onclick = () => { toggleSave(e, from); sv.textContent = isSaved(e) ? 'Saved ✓' : 'Save to flashcards'; };
   const hasKanji = [...w].some(isKanji) || [...t.t].some(isKanji);
   sheet(
     h('div', { class: 'row', style: { justifyContent: 'space-between', alignItems: 'flex-start' } },
@@ -89,7 +94,7 @@ export function installLookup() {
     }
     if (!/[぀-ヿ一-鿿々]/.test(text[pos] ?? '')) return;
     ev.stopPropagation();
-    const go = () => { learnWords(); const t = part < 0 ? wordAt(text, pos) : wordInChunk(top.chunks!, part, pos, top.children[part].classList.contains('kj')); if (t?.name) sheet(h('div', { class: 'jp lkw', lang: 'ja' }, t.t), kanaRo(t.t), h('p', { class: 'p' }, 'A person’s name.')); else if (t) { top.classList.add('lkon'); wordCard(t, top.kana ? top : undefined); } else if (top.kana) top.kana(); };
+    const go = () => { learnWords(); const t = part < 0 ? wordAt(text, pos) : wordInChunk(top.chunks!, part, pos, top.children[part].classList.contains('kj')); if (t?.name) sheet(h('div', { class: 'jp lkw', lang: 'ja' }, t.t), kanaRo(t.t), h('p', { class: 'p' }, 'A person’s name.')); else if (t) { top.classList.add('lkon'); const all = part < 0 ? { text, at: pos } : textAt(top, c.node, c.off); wordCard(t, top.kana ? top : undefined, sentenceOf(t.t, all.text, Math.max(0, Math.min(all.at, all.text.length - 1)), top.dataset.line)); } else if (top.kana) top.kana(); };
     if (ready()) return go();
     const wait = sheet(h('p', { class: 'hint c' }, 'Opening the dictionary…'));
     load().then(() => { if (card?.contains(wait)) go(); }).catch(() => { clear(wait).append(h('p', { class: 'hint c' }, 'The dictionary could not be opened.')); });

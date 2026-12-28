@@ -48,21 +48,21 @@ const sense = (id: string) => new Set(L[id].en.toLowerCase().match(/[a-z]+/g)?.f
 export const alikeSense = (a: string, b: string) => { const x = sense(a); return L[a].en === L[b].en || [...sense(b)].some((w) => x.has(w)); };
 /** The kana a kanji spelling ends in: 食べます ends in べます. */
 const tail = (k: string) => k.match(/[ぁ-ゖ]*$/)![0];
-/** Words in kanji the learner can read, nearest first: the same sound, then a shared kanji, then the same ending and length. */
-function near(id: string, by: 'sound' | 'reading'): string[] {
+/** Words in kanji the learner can read (or the ones in `from`), nearest first: the same sound, then a shared kanji, then the same ending and length. */
+function near(id: string, by: 'sound' | 'reading', from?: string[]): string[] {
   const k = kanjiOf(id)!, ja = L[id].ja, score = (x: string) => {
     const o = kanjiOf(x)!, shared = [...o].filter((c) => isKanji(c) && k.includes(c)).length;
     return (by === 'sound' && L[x].ja === ja ? 9 : 0) + shared * 3 + (tail(o) === tail(k) ? 2 : 0) - Math.abs([...o].length - [...k].length) - (by === 'reading' ? 1.5 * Math.abs([...L[x].ja].length - [...ja].length) : 0) + Math.random();
   };
-  return WORDS.filter((w) => w.id !== id && inKanji(w.id) && kanjiOf(w.id) !== k).map((w) => [w.id, score(w.id)] as const).sort((a, b) => b[1] - a[1]).slice(0, 40).map(([x]) => x);
+  return (from ?? WORDS.map((w) => w.id)).filter((x) => x !== id && (from ? kanjiOf(x) : inKanji(x)) && kanjiOf(x) !== k).map((x) => [x, score(x)] as const).sort((a, b) => b[1] - a[1]).slice(0, 40).map(([x]) => x);
 }
-/** Two wrong readings, never one the dictionary has for this word. The kana that show in the word stay the same in every choice, so they never give the answer away. */
-export function wrongReadings(id: string): string[] {
-  const k = kanjiOf(id)!, end = tail(k), head = k.match(/^[ぁ-ゖ]*/)![0], good = new Set(readings(id)), out: string[] = [], pool = near(id, 'reading');
+/** Wrong readings, never one the dictionary has for this word. The kana that show in the word stay the same in every choice, so they never give the answer away. */
+export function wrongReadings(id: string, n = 2, from?: string[]): string[] {
+  const k = kanjiOf(id)!, end = tail(k), head = k.match(/^[ぁ-ゖ]*/)![0], good = new Set(readings(id)), out: string[] = [], pool = near(id, 'reading', from);
   const count = (s: string) => [...s].filter(isKanji).length, long = [...L[id].ja].length;
   // First only words built the same way; then, for the first kanji, any reading that can stand before the same ending.
   for (const strict of [true, false]) for (const x of pool) {
-    if (out.length === 2) return out;
+    if (out.length === n) return out;
     const o = kanjiOf(x)!, oe = tail(o), r = bare(L[x].ja), same = oe === end;
     let w = same ? r : (oe && r.endsWith(oe) ? r.slice(0, -oe.length) : r) + end;
     if (head && !w.startsWith(head)) w = head + w;
@@ -72,9 +72,9 @@ export function wrongReadings(id: string): string[] {
   }
   return out;
 }
-export const wrongSpellings = (id: string): string[] => {
+export const wrongSpellings = (id: string, n = 2, from?: string[]): string[] => {
   const out: string[] = [];
-  for (const x of near(id, 'sound')) { const k = kanjiOf(x)!; if (!alikeSense(id, x) && !out.includes(k)) out.push(k); if (out.length === 2) break; }
+  for (const x of near(id, 'sound', from)) { const k = kanjiOf(x)!; if (!alikeSense(id, x) && !out.includes(k)) out.push(k); if (out.length === n) break; }
   return out;
 };
 const wrongMeanings = (id: string) => near(id, 'sound').filter((x, i, a) => !alikeSense(id, x) && a.findIndex((y) => L[y].en === L[x].en) === i).slice(0, 2);

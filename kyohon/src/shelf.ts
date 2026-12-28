@@ -1,13 +1,13 @@
 /** The Shelf tab: the full offline dictionary, every grammar note and kanji met so far, and the reader for any Japanese text. */
 import { h, ic, clear } from './ui';
 import { show, runSession, Card } from './engine';
-import { S, save, knows, meet, today } from './store';
+import { S, save, knows, meet, today, Saved, From } from './store';
 import { GRAMMAR, STEP_ITEMS, where, L, WORDS, PHRASES, grammar } from './data/content';
 import { KANJI } from './data/kana';
 import { load, ready, search, Entry, Hit, kanjiInfo, wordsWith, tokenize, ruby, Token, word, reading, gloss, common, count } from './dict';
 import { sayLine, sayText } from './audio';
 import { strokeAnim } from './strokes';
-import { quizFor, rl, choose, shuffle, pick } from './cards';
+import { quizFor, rl, choose, shuffle, pick, voiceOf } from './cards';
 import { tabs, wordList } from './screens';
 import { cameraButtons, canCamera } from './realia';
 import { flashDeck, dueCards } from './flash';
@@ -43,11 +43,22 @@ const knownEntry = (e: Entry, ks = knownWords()) => e.k.some((k) => ks.has(k)) |
 /** A word in running text is known if its entry is, or the surface form (minus a trailing particle) is a word the course taught. */
 const knownTok = (x: Token, ks: Set<string>) => knownEntry(x.hit!.e, ks) || ks.has(x.t) || ks.has(x.t.replace(/[にでをはがもへとのや]$/, ''));
 const savedKey = (e: Entry) => `${word(e)}|${reading(e)}`;
+/** The sentence around a place in a text: from the last full stop to the next one. Nothing when it would be a whole page. */
+export function sentenceAt(text: string, at: number): string {
+  let a = at, b = at; while (a > 0 && !/[。！？!?\n]/.test(text[a - 1])) a--; while (b < text.length && !/[。！？!?\n]/.test(text[b])) b++;
+  const s = text.slice(a, b + 1).replace(/^[」』）\s]+/, '').trim(); return [...s].length <= 90 ? s : '';
+}
+/** The sentence a word was saved from, with the word marked, its English, and the voice when the course recorded it. */
+export function savedFrom(v: Saved): HTMLElement | null {
+  const f = v.from; if (!f) return null; const i = f.ja.indexOf(f.t);
+  return h('div', { class: 'fsent' }, h('span', { class: 'jp', lang: 'ja' }, ...(i < 0 ? [f.ja] : [f.ja.slice(0, i), h('mark', null, f.t), f.ja.slice(i + f.t.length)])), f.en ? h('span', { class: 'hint' }, f.en) : null,
+    h('button', { class: 'link', onclick: () => (f.line && L[f.line] ? sayLine(f.line, voiceOf(f.line)) : sayText(f.ja)) }, '▶ Hear the sentence'));
+}
 export const isSaved = (e: Entry) => !!S.saved[savedKey(e)];
-export function toggleSave(e: Entry) {
+export function toggleSave(e: Entry, from?: From) {
   const k = savedKey(e);
   if (S.saved[k]) { delete S.saved[k]; delete S.items[`d:${k}`]; }
-  else { S.saved[k] = { w: word(e), r: reading(e), en: gloss(e).split('; ').slice(0, 2).join('; '), day: today() }; meet(`d:${k}`); }
+  else { S.saved[k] = { w: word(e), r: reading(e), en: gloss(e).split('; ').slice(0, 2).join('; '), day: today(), ...(from && from.ja !== from.t ? { from } : {}) }; meet(`d:${k}`); }
   save();
 }
 /** Where a grammar point is taught. */
@@ -234,17 +245,17 @@ export function reader(id: number) {
 export function tapper(v: HTMLElement, redraw: () => void, ks = knownWords()) {
   const furi = (c: string) => S.settings.furi === 'all' || (S.settings.furi === 'new' && !knows(c));
   const sheet = h('div', { class: 'rdsheet', hidden: true });
-  const tokEl = (x: Token) => {
+  const tokEl = (x: Token, from: () => string) => {
     if (!x.hit) return document.createTextNode(x.t);
     const isNew = !knownTok(x, ks);
-    const el = h('span', { class: `tk${isNew ? ' new' : ''}`, onclick: () => { v.querySelectorAll('.tk.on').forEach((e) => e.classList.remove('on')); el.classList.add('on'); openSheet(x); } },
+    const el = h('span', { class: `tk${isNew ? ' new' : ''}`, onclick: () => { v.querySelectorAll('.tk.on').forEach((e) => e.classList.remove('on')); el.classList.add('on'); openSheet(x, from()); } },
       ...ruby(x.t, x.hit).map(([s, r]) => (r && [...s].some(furi) ? h('ruby', null, s, h('rt', null, r)) : s)));
     return el;
   };
-  function openSheet(x: Token) {
+  function openSheet(x: Token, from?: string) {
     const e = x.hit!.e, w = word(e);
     const sv = h('button', { class: 'btn ghost' }, isSaved(e) ? 'Saved' : 'Save word');
-    sv.onclick = () => { toggleSave(e); sv.textContent = isSaved(e) ? 'Saved' : 'Save word'; };
+    sv.onclick = () => { toggleSave(e, from ? { t: x.t, ja: from } : undefined); sv.textContent = isSaved(e) ? 'Saved' : 'Save word'; };
     clear(sheet).append(
       h('div', { class: 'row', style: { justifyContent: 'space-between' } }, h('span', null, ja(x.t, 'big'), x.t !== w ? h('span', { class: 'hint' }, ` ← ${w}`) : null), h('button', { class: 'x', 'aria-label': 'Close', onclick: () => { sheet.hidden = true; } }, ic('close', ''))),
       h('span', { class: 'hint' }, [reading(e), x.hit!.why.join(' · ')].filter(Boolean).join(' · ')),
@@ -252,7 +263,7 @@ export function tapper(v: HTMLElement, redraw: () => void, ks = knownWords()) {
       h('div', { class: 'row' }, h('button', { class: 'btn ghost', onclick: () => sayText(x.t) }, '▶ Hear'), sv, h('button', { class: 'btn ghost', onclick: () => entryPage(e, redraw, x.hit) }, 'More')));
     sheet.hidden = false;
   }
-  const line = (text: string) => tokenize(text).map(tokEl);
+  const line = (text: string) => { let at = 0; return tokenize(text).map((x) => { const here = at; at += x.t.length; return tokEl(x, () => sentenceAt(text, here)); }); };
   return { sheet, line };
 }
 /** Japanese text with the dictionary under the finger: known-word share, furigana switch, tap any word for a bottom sheet.
