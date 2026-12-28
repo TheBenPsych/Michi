@@ -3,13 +3,14 @@
  * Each one starts at the first chapter where it makes sense and grows harder in four tiers (the same chapter bands as
  * fill-the-gap: chapters 1-20, the rest of N5, N4, N3 on). Only the step's own lines (and the last chapter's conversation)
  * are used, so nothing untaught appears. Graded kinds always come as practice first, then once more for real. */
-import { h, ic } from './ui';
+import { h } from './ui';
 import { Card } from './engine';
 import { L, WORDS, STEP_ITEMS, where, word as wordOf } from './data/content';
 import { ill, av } from './art';
 import { sayLine, playClip, sfx } from './audio';
 import { shuffle, pick, practise, punct, rl, chunkEl, playBtn, voiceOf, gapOk, usable, CLASH, romaOf, toHira, normRo, choose, buildLine } from './cards';
-import { canListen, listenJa, heardWord } from './speech';
+import { canListen, heardWord } from './speech';
+import { micButton } from './mic';
 import { answerBar, covered, liveKana, mark } from './answer';
 import { load } from './dict';
 import { knows } from './store';
@@ -28,16 +29,8 @@ const uniq = <T>(a: T[]) => [...new Set(a)];
 
 /** A microphone button that listens once and hands what it heard to `then`. Without a microphone it says so. */
 function micRow(expect: string[], then: (heard: string[]) => void, label = 'Tap and speak') {
-  const wrap = h('div', { class: 'row c' }), status = h('p', { class: 'hint c', 'aria-live': 'polite' });
-  const mic = h('button', { class: 'mic', 'aria-label': label }, ic('mic', ''));
-  mic.onclick = async () => {
-    mic.classList.add('on'); status.textContent = 'Listening…';
-    try {
-      const [heard] = await Promise.all([listenJa(expect), load()]);
-      mic.classList.remove('on'); status.textContent = heard.length ? '' : 'Nothing clear came through. Try once more.';
-      if (heard.length) then(heard);
-    } catch { mic.classList.remove('on'); status.textContent = 'The microphone is not available. Say it aloud and compare with the model.'; then([]); }
-  };
+  const wrap = h('div', { class: 'row c' });
+  const { mic, status } = micButton({ label, expect: () => expect, onHeard: (heard) => { load().catch(() => {}).then(() => { if (box.isConnected) then(heard); }); }, onDenied: () => then([]) });
   const box = h('div', null, wrap, status);
   canListen().then((ok) => { if (ok) wrap.append(mic); else status.textContent = 'No microphone here: say it aloud, then compare with the model.'; });
   return box;

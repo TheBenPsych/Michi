@@ -176,16 +176,20 @@ async fn can_listen() -> bool {
 
 /// Listen once in Japanese. `expect` holds the answers the lesson is looking for: used when
 /// Windows' online dictation is switched off, so recognition still works offline.
+/// Sends "mic" events while it listens: "ready", "voice" (a voice is coming in) and "end".
 #[tauri::command]
-async fn listen_ja(expect: Vec<String>) -> Result<Vec<String>, String> {
-    tauri::async_runtime::spawn_blocking(move || speech::listen(expect)).await.map_err(|e| e.to_string())?
+async fn listen_ja(app: tauri::AppHandle, expect: Vec<String>) -> Result<Vec<String>, String> {
+    let tell = move |state: &'static str| {
+        let _ = app.emit("mic", state);
+    };
+    tauri::async_runtime::spawn_blocking(move || speech::listen(expect, tell)).await.map_err(|e| e.to_string())?
 }
 
 #[cfg(windows)]
 mod speech {
     use windows::core::{Result, HSTRING};
     use windows_collections::IIterable;
-    use windows::Foundation::TimeSpan;
+    use windows::Foundation::{TimeSpan, TypedEventHandler};
     use windows::Globalization::Language;
     use windows::Media::SpeechRecognition::*;
 
@@ -198,19 +202,30 @@ mod speech {
         langs.into_iter().any(|l| l.LanguageTag().map(|t| t.to_string().starts_with("ja")).unwrap_or(false))
     }
 
-    pub fn listen(expect: Vec<String>) -> std::result::Result<Vec<String>, String> {
+    pub fn listen(expect: Vec<String>, tell: impl Fn(&'static str) + Clone + Send + Sync + 'static) -> std::result::Result<Vec<String>, String> {
         // Free dictation first, so the learner sees what was really heard. It needs
         // "Online speech recognition" on in Windows privacy settings; without it, fall back
         // to listening for the expected answers, which works offline.
-        match recognise(None) {
+        match recognise(None, tell.clone()) {
             Ok(v) => Ok(v),
-            Err(_) if !expect.is_empty() => recognise(Some(expect)).map_err(|e| e.message().to_string()),
+            Err(_) if !expect.is_empty() => recognise(Some(expect), tell).map_err(|e| e.message().to_string()),
             Err(e) => Err(e.message().to_string()),
         }
     }
 
-    fn recognise(list: Option<Vec<String>>) -> Result<Vec<String>> {
+    fn recognise(list: Option<Vec<String>>, tell: impl Fn(&'static str) + Send + Sync + 'static) -> Result<Vec<String>> {
         let r = SpeechRecognizer::Create(&japanese()?)?;
+        r.StateChanged(&TypedEventHandler::<SpeechRecognizer, SpeechRecognizerStateChangedEventArgs>::new(move |_, e| {
+            if let Some(e) = e.as_ref() {
+                match e.State()? {
+                    SpeechRecognizerState::Capturing => tell("ready"),
+                    SpeechRecognizerState::SpeechDetected => tell("voice"),
+                    SpeechRecognizerState::Processing => tell("end"),
+                    _ => {}
+                }
+            }
+            Ok(())
+        }))?;
         if let Some(words) = list {
             let words: Vec<HSTRING> = words.iter().map(HSTRING::from).collect();
             let words: IIterable<HSTRING> = words.into();
@@ -245,7 +260,7 @@ mod speech {
     pub fn available() -> bool {
         false
     }
-    pub fn listen(_: Vec<String>) -> Result<Vec<String>, String> {
+    pub fn listen(_: Vec<String>, _: impl Fn(&'static str)) -> Result<Vec<String>, String> {
         Err("Speech recognition is only built for Windows".into())
     }
 }

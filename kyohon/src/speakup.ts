@@ -14,7 +14,8 @@ import { practiceHub } from './gym';
 import { S } from './store';
 import { load } from './dict';
 import { liveKana } from './answer';
-import { canListen, listenJa, MicDenied } from './speech';
+import { canListen } from './speech';
+import { micButton } from './mic';
 import { findSlips } from './slips';
 import SU from './data/speakup.json';
 
@@ -51,9 +52,13 @@ export function talkItOut(t: Topic): Card {
   return {
     tag: 'speak', practice: true, typed: 'fix',
     build(run, body) {
-      const secs = Math.round(talkSecs(t.ch) * 0.66), step = h('p', { class: 'ey' }), lead = h('p', { class: 'p' }), notes = h('div', { class: 'slips', 'aria-live': 'polite' }), status = h('p', { class: 'hint c', 'aria-live': 'polite' }), foot = h('div', { class: 'fixfoot' });
+      const secs = Math.round(talkSecs(t.ch) * 0.66), step = h('p', { class: 'ey' }), lead = h('p', { class: 'p' }), notes = h('div', { class: 'slips', 'aria-live': 'polite' }), foot = h('div', { class: 'fixfoot' });
       const ta = h('textarea', { class: 'in jp', lang: 'ja', rows: '2', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', placeholder: 'What you say appears here. Or type it: ka becomes か', 'aria-label': 'Your answer in Japanese' }) as HTMLTextAreaElement;
-      const mic = h('button', { class: 'mic', 'aria-label': 'Tap and say a sentence', hidden: true }, ic('mic', ''));
+      const { mic, status } = micButton({ label: 'Tap and say a sentence', hidden: true, expect: () => [], orElse: ', or type it', onDenied: () => { mic.hidden = true; }, onHeard: (heard) => {
+        if (!ta.isConnected || phase !== 'say') return;
+        ta.value = `${ta.value.trim()}${ta.value.trim() && !/[。！？]$/.test(ta.value.trim()) ? '。' : ''}${heard[0].replace(/[。.]$/, '')}。`; grow(); ready();
+        return 'Good. Tap again for the next sentence.';
+      } });
       const ask = () => playClip(`su_t_${t.id}_q`, 'm');
       let phase: 'say' | 'fix' | 'again' = 'say', timer = 0;
       const grow = () => { ta.style.height = 'auto'; ta.style.height = `${Math.min(ta.scrollHeight + 4, 260)}px`; };
@@ -66,16 +71,6 @@ export function talkItOut(t: Topic): Card {
           : [h('p', { class: 'hint c' }, 'No common slips found. The app only knows some of them, so compare with the model too.')]));
       };
       ta.addEventListener('input', () => { grow(); if (phase === 'say') ready(); else { clearTimeout(timer); timer = window.setTimeout(() => { if (ta.isConnected) check(); }, 500); } });
-      mic.onclick = async () => {
-        if (mic.classList.contains('on')) return;
-        mic.classList.add('on'); status.textContent = 'Listening… one sentence at a time.';
-        try {
-          const heard = await listenJa(); if (!ta.isConnected || phase !== 'say') return;
-          if (heard.length) { ta.value = `${ta.value.trim()}${ta.value.trim() && !/[。！？]$/.test(ta.value.trim()) ? '。' : ''}${heard[0].replace(/[。.]$/, '')}。`; grow(); ready(); }
-          status.textContent = heard.length ? 'Good. Tap again for the next sentence.' : 'Nothing clear came through. Try again, or type it.';
-        } catch (e) { mic.hidden = true; status.textContent = e instanceof MicDenied ? 'Shirube is not allowed to use the microphone, so type your answer.' : 'The microphone did not start, so type your answer.'; }
-        finally { mic.classList.remove('on'); }
-      };
       function fix() {
         phase = 'fix'; stopAudio(); idea.remove(); hear.remove(); ta.classList.add('fit'); grow(); step.textContent = '2 of 3 · Fix it'; mic.hidden = true; status.textContent = '';
         lead.textContent = 'Read it slowly and fix it by typing: any slips, and words the phone misheard.';
