@@ -7,7 +7,7 @@ import { knows } from '../store';
 import { shiru } from '../shiru';
 import { leaving } from '../engine';
 import type { PickCtx, Skins } from './on';
-import { stage, glyphEl, cell, sound, slow, t, art, waves, HANA, raw, svg, P, E as El, moves } from './kit';
+import { ask, stage, glyphEl, cell, sound, slow, t, art, waves, HANA, raw, svg, P, E as El, moves } from './kit';
 import { trick } from './tricks';
 import { strokesOf } from '../strokes';
 import { writePad } from '../pad';
@@ -147,7 +147,7 @@ export const typeSound: Skins['typeSound'] = (run, body, kana, want, done) => {
   };
   input.addEventListener('input', () => { spread(input.value); run.enable(!!input.value.trim()); });
   input.addEventListener('keydown', (e) => { if ((e as KeyboardEvent).key === 'Enter') check(); });
-  body.append(t('lk-h px', 'Type what you read.'), h('div', { class: 'cols', lang: 'ja', role: 'img', 'aria-label': kana, style: `--n:${cs.length}` }, ...cells), slot, h('div', { class: 'lk-inrow' }, input));
+  body.append(ask('Type what you read.'), h('div', { class: 'cols', lang: 'ja', role: 'img', 'aria-label': kana, style: `--n:${cs.length}` }, ...cells), slot, h('div', { class: 'lk-inrow' }, input));
   spread(''); run.footer('Check', check, false);
 };
 
@@ -168,7 +168,6 @@ export const writeKana: Skins['writeKana'] = (run, body, k, mode, name) => {
   let tried = false;
   const strip = () => h('div', { class: 'strip' }, ...d.map((_, i) => cell('', raw(svg(`<g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="8">${d.slice(0, i + 1).map((q, j) => `<path d="${q}" stroke="${j === i ? 'var(--rk)' : 'currentColor'}"/>`).join('')}</g>`, 109, 109), 'lk-gl'))));
   const big = () => { const c = cell('big', glyphEl(k, 6.8, 'write')); c.setAttribute('aria-label', `Watch ${k} again`); c.setAttribute('role', 'button'); c.onclick = () => c.replaceChildren(glyphEl(k, 6.8, 'write')); return c; };
-  const ask = (...x: (Node | string)[]) => h('p', { class: 'lk-h px' }, ...x);
   const watch = () => {
     stage(body, 'paper'); body.append(ask('Watch how ', h('b', { class: 'red' }, name), ' is written.'), strip(), big(), t('lk-hint', `${many}. Tap the letter to watch again.`));
     run.footer('My turn', () => practise(mode === 'trace'));

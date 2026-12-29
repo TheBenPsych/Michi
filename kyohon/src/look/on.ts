@@ -6,7 +6,9 @@ import type { Opt, PickSpec, Tier1, SpellModel, BuildModel, SaySpec } from '../c
 
 /** How many chapters, from the first, have the new looks. */
 export const LOOK_CHAPTERS = 8;
-export const look = { on: false };
+export const look: { on: boolean; /** The person who is with you in this lesson (src/cozy), or nobody. */ host: string; /** What that person does when an answer is in. */ react?: (ok: boolean) => void } = { on: false, host: '' };
+/** The chapters in the cozy style: one person asks, listens and reacts (src/cozy). */
+export const cozyFor = (ch: number) => ch === 0;
 export const lookFor = (ch: number) => ch < LOOK_CHAPTERS;
 
 export interface PickCtx { run: Run; body: HTMLElement; spec: PickSpec; opts: Opt[]; practice: boolean;

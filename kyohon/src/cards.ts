@@ -244,7 +244,7 @@ export const spell = (id: string, cue: 'pic' | 'audio'): Card => ({
       if (cue === 'audio') sayLine(id);
       return skins.spell({ run, body, id, cue, letters, tiles, say: () => sayLine(id), slow: () => sayLine(id, 'f', true), finish(got) {
         const ok = got === target; if (ok && cue === 'pic') sayLine(id);
-        run.answer(ok, ok ? `${target} · ${L[id].en}` : `The word is ${target} (${L[id].en}).`, { undo: true, title: ok ? `You lit all ${letters.length === 2 ? 'two' : letters.length === 3 ? 'three' : letters.length === 4 ? 'four' : 'of them'}.`.replace('all two', 'both') : undefined });
+        run.answer(ok, ok ? `${target} · ${L[id].en}` : `The word is ${target} (${L[id].en}).`, { undo: true, title: ok && !look.host ? `You lit all ${letters.length === 2 ? 'two' : letters.length === 3 ? 'three' : letters.length === 4 ? 'four' : 'of them'}.`.replace('all two', 'both') : undefined });
         return ok;
       } });
     }

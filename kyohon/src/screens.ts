@@ -31,7 +31,8 @@ import { practiceHub, newTools, chapterPractice } from './gym';
 import { progressRows, testOut, paceLine } from './progress';
 import { levelCheck } from './placement';
 import { corrections } from './extras';
-import { look, lookFor } from './look/on';
+import { look, lookFor, cozyFor } from './look/on';
+import { PLANS, cutsOf, partAt, pathView, openPart, donePart, doneChapter, everyone, someone, type Stone } from './cozy/path';
 import { openChapter, stampPage, scrollPage, signPage, hasSign, coverArt } from './look/ends';
 
 const top = (title: string, back: () => void = home) => h('div', { class: 'top' }, h('button', { class: 'x', 'aria-label': 'Back', onclick: back }, ic('back', '')), h('h2', null, title), h('span', { class: 'sp' }));
@@ -134,7 +135,7 @@ export function home() {
   const hero = done
     ? h('div', { class: 'hero' }, ill('sign'), h('div', { class: 'in2' }, h('p', { class: 'ey' }, `Chapter ${CHAPTERS.length} · complete`), h('h2', null, `Chapter ${CHAPTERS.length + 1} is being written`),
         h('p', { class: 'hint' }, 'Until then, your daily session and the kana trainer keep everything fresh, and you can learn more rows of letters ahead.')))
-    : h('div', { class: 'hero' }, ill(st.scene), h('div', { class: 'in2' },
+    : h('div', { class: 'hero' }, cozyFor(w.ch) ? h('div', { class: 'cz-hero', role: 'button', 'aria-label': 'Open chapter', onclick: () => chapterCover(w.ch) }, someone(cozyPart(n, S.pos).who)) : ill(st.scene), h('div', { class: 'in2' },
         h('div', { class: 'hh' }, h('p', { class: 'ey' }, `${plan.some((p) => p.go === startStep) ? 'Up next' : 'After review'} · Chapter ${w.ch + 1}`), h('span', { class: 'hint' }, `Step ${w.i + 1} of ${w.count}`)),
         h('h2', null, st.title),
         h('div', { class: 'chips' }, h('span', { class: 'chip' }, `${st.mins} min`), ...st.tags.map(tagEl)),
@@ -328,6 +329,7 @@ function chapterCover(ch = here().ch) {
     : inThis ? h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: startStep }, S.step === 0 && S.pos === 0 ? 'Start step 1' : `Continue step ${cur + 1}`),
     ch > 0 ? h('button', { class: 'link c', onclick: () => testOut(ch, () => chapterCover(ch), home) }, 'Already know this chapter? Test out') : null)
     : dev.on ? h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: () => { devJump(first, STEP_KANA[first - 1] ?? ''); startStep(); } }, 'Dev: jump here')) : null;
+  if (cozyFor(ch)) return cozyChapter(ch, first, items.length || (dev.on && !inThis) ? cta : null);
   show(h('div', { class: 'pg course' },
     h('div', { class: 'dcol c2 dsk' }, contents(ch, (i) => chapterCover(i < 0 ? ch : i))),
     h('div', { class: 'dcol c1' },
@@ -349,12 +351,38 @@ function chapterCover(ch = here().ch) {
   document.querySelector('.pg.course .c2 [aria-current]')?.scrollIntoView({ block: 'center' });
 }
 
+/** How many cards a step has now: the parts of a long step are cut by their number. */
+const cardsIn = (n: number) => stepCards(n, n === S.step ? (S.pos ? S.base : S.kana) : [...(STEP_KANA[n - 1] ?? '')]).length;
+const cozyPart = (n: number, pos: number) => PLANS[n].parts[pos ? partAt(n, pos, cardsIn(n)) : 0];
+/** A cozy chapter: its steps as stones on a winding path. A long step is two or three stones; every card is in one of them. */
+function cozyChapter(ch: number, first: number, low: Node | null) {
+  const c = CHAPTERS[ch], after = CHAPTERS[ch + 1], stones: Stone[] = c.steps.flatMap((_, i) => {
+    const n = first + i, plan = PLANS[n], cuts = plan.cuts.length ? cutsOf(n, cardsIn(n)) : [], here1 = n === S.step ? cuts.filter((x) => S.pos >= x).length : -1;
+    return plan.parts.map((p, k): Stone => {
+      const state = n < S.step || k < here1 ? 'done' : k === here1 ? 'now' : 'next', begun = state === 'now' && S.pos > (cuts[k - 1] ?? 0);
+      return { ...p, state, begun, go: state === 'done' ? () => replayPart(n, k) : begun ? runStep : () => openPart(p, runStep, () => chapterCover(ch)) };
+    });
+  });
+  show(h('div', { class: 'pg course' }, h('div', { class: 'dcol c2 dsk' }, contents(ch, (i) => chapterCover(i < 0 ? ch : i))),
+    h('div', { class: 'dcol c1' }, pathView({ ch, title: c.title, story: c.story, can: c.can, stones, back: wide() ? null : courseList, low: [low], next: after ? { title: after.title, go: () => chapterCover(ch + 1) } : undefined, people: () => everyone(() => chapterCover(ch)) }))), tabs('course'));
+  document.querySelector('.pg.course .c2 [aria-current]')?.scrollIntoView({ block: 'center' });
+  if (stones.findIndex((s) => s.state === 'now') > 1) document.querySelector('.cz-stone.now')?.scrollIntoView({ block: 'center' });
+}
+const statsOf = (s: Stats, letters: number, t0: number): [string, string][] => [...(s.asked ? [[`${s.right} of ${s.asked}`, 'right first time']] : []), ...(letters ? [[String(letters), letters === 1 ? 'new letter' : 'new letters']] : []), [`${Math.max(1, Math.round((Date.now() - t0) / 60000))} min`, 'today']] as [string, string][];
+/** One finished stone again. The course position does not move. */
+function replayPart(n: number, k: number) {
+  const w = where(n), plan = PLANS[n], part = plan.parts[k], back = () => chapterCover(w.ch), all = stepCards(n, [...(STEP_KANA[n - 1] ?? '')]), cuts = [0, ...cutsOf(n, all.length), all.length], t0 = Date.now();
+  openPart(part, () => runSession({ cards: all.slice(cuts[k], cuts[k + 1]), look: true, host: () => part.who, notes: () => notesFor(STEP_ITEMS[n], `Step ${w.i + 1} · ${STEPS[n].title}`), onExit: back,
+    onDone: (stats) => donePart({ part, head: 'Still got it!', stats: statsOf(stats, 0, t0), main: w.i === w.count - 1 && k === plan.parts.length - 1 ? ['Next', () => chapterResult({ asked: 0, right: 0, missed: [] }, w.ch, back)] : ['Back to the path', back] }) }), back);
+}
+
 /* ---------- chapter steps ---------- */
 /** A chapter with its own look opens with its painted doors. */
 function doors(ch: number, go: () => void, back: () => void) { const c = CHAPTERS[ch]; openChapter({ ch, title: c.title, story: c.story, can: c.can, count: c.steps.length, go, back }); }
 function startStep() {
   const w = where(S.step);
-  if (S.step < STEPS.length && S.pos === 0 && w.i === 0 && lookFor(w.ch)) doors(w.ch, runStep, quit); else runStep();
+  if (S.step < STEPS.length && S.pos === 0 && cozyFor(w.ch)) openPart(cozyPart(S.step, 0), runStep, parts.length ? quit : () => chapterCover(w.ch));
+  else if (S.step < STEPS.length && S.pos === 0 && w.i === 0 && lookFor(w.ch)) doors(w.ch, runStep, quit); else runStep();
 }
 function runStep() {
   const n = S.step;
@@ -362,12 +390,17 @@ function runStep() {
   const fresh0 = S.pos === 0;
   if (fresh0) { S.base = [...S.kana]; save(); }
   const t0 = Date.now(), recap = fresh0 ? [...lastTime(n), ...missedCards(n)] : [];
-  runSession({ cards: [...recap, ...stepCards(n, S.base)], start: S.pos, look: lookFor(where(n).ch), notes: () => notesFor(STEP_ITEMS[n], `Step ${where(n).i + 1} · ${STEPS[n].title}`), onPos: (i) => { S.pos = Math.max(0, i - recap.length); save(); }, onExit: quit, onDone: (stats) => {
+  const own = stepCards(n, S.base), ch = where(n).ch, cozy = cozyFor(ch), at = (i: number) => partAt(n, Math.max(0, i - recap.length), own.length);
+  // A long step rests between its parts: the place is saved, so the next stone can wait for another day.
+  const pause = (i: number, s: Stats, go: () => void) => { const k = cutsOf(n, own.length).indexOf(i - recap.length); if (k < 0) return false; const p = PLANS[n].parts;
+    donePart({ part: p[k], head: 'Lesson done!', stats: statsOf(s, 0, t0), next: `Next: ${p[k + 1].title}.`, main: ['Keep going', () => openPart(p[k + 1], go, parts.length ? quit : () => chapterCover(ch))], link: ['Stop here for today', parts.length ? quit : () => chapterCover(ch)] }); return true; };
+  runSession({ cards: [...recap, ...own], start: S.pos, look: lookFor(ch), host: cozy ? (i) => PLANS[n].parts[at(i)].who : undefined, pause: cozy ? pause : undefined, notes: () => notesFor(STEP_ITEMS[n], `Step ${where(n).i + 1} · ${STEPS[n].title}`), onPos: (i) => { S.pos = Math.max(0, i - recap.length); save(); }, onExit: cozy && !parts.length ? () => chapterCover(ch) : quit, onDone: (stats) => {
     const fresh = [...STEP_KANA[n]].filter((k) => !S.base.includes(k)).length;
     learnKana([...STEP_KANA[n]]);
     S.step = n + 1; S.pos = 0; S.caught = false; S.stepDays = [...S.stepDays, today()].slice(-200); save(); sfx('done');
     const w = where(n);
     const mins = Math.max(1, Math.round((Date.now() - t0) / 60000));
+    if (cozy) { const last = w.i === w.count - 1, path = () => chapterCover(w.ch); return donePart({ part: PLANS[n].parts.at(-1)!, head: 'Lesson done!', stats: statsOf(stats, fresh, t0), next: last ? undefined : STEPS[n].next, main: last ? ['Next', () => chapterResult(stats, w.ch)] : ['Continue', parts.length ? nextPart : path], link: last || !parts.length ? undefined : ['Stop here for today', quit] }); }
     if (lookFor(w.ch)) stamp(n, stats, fresh, mins, w.i === w.count - 1 ? ['Next', () => chapterResult(stats, w.ch)] : parts.length ? ['Continue', nextPart] : [`Go to step ${w.i + 2}`, startStep], w.i === w.count - 1 ? undefined : ['Stop here for today', parts.length ? quit : home]);
     else if (w.i === w.count - 1) chapterResult(stats, w.ch); else stepDone(n, stats, fresh, mins);
   } });
@@ -436,6 +469,7 @@ function chapterResult(stats: Stats, ch: number, again?: () => void) {
     stats.asked ? h('p', { class: 'hint c' }, `Chapter check: ${stats.right} of ${stats.asked} right on the first try.`) : null,
     missed.length ? h('div', { class: 'res' }, h('span', { class: 'ey' }, 'Worth another look'), h('span', { class: 'p' }, missed.map(label).join(' · ')), h('span', { class: 'hint' }, 'These open tomorrow’s warm-up.')) : null,
     nowInPractice(ch)];
+  if (cozyFor(ch)) return doneChapter({ ch, title: c.title, can: c.can, letters: newKana, extra, go });
   if (lookFor(ch)) return scrollPage({ ch, title: c.title, can: c.can, letters: newKana, date, extra, go });
   show(h('div', { class: 'pg' },
     shiru('seal', 150),

@@ -2,7 +2,7 @@
 import { h, ic } from '../ui';
 import { S } from '../store';
 import { strokesOf } from '../strokes';
-import { dress } from './on';
+import { dress, look } from './on';
 
 /** True when things may move: the app's own switch and the system's reduced-motion setting both allow it. */
 export const moves = () => S.settings.motion && !(typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -20,7 +20,13 @@ export const glyphEl = (k: string, sw = 7, cls = '') => raw(svg(glyph(k, sw), 10
 /** One square of writing paper. */
 export const cell = (cls: string, ...kids: (Node | null)[]) => h('div', { class: `lk-cell ${cls}` }, ...kids);
 /** Dress the page and turn the card's body into a stage that fills it. */
-export function stage(body: HTMLElement, name: string, tone = '') { dress(name, tone); body.className = `pg stage lk-${name}`; body.replaceChildren(); return body; }
+export function stage(body: HTMLElement, name: string, tone = '') {
+  const cozy = !!look.host && (name === 'cozy' || name === 'paper');
+  dress(cozy ? 'cozy' : name, tone); body.className = `pg stage lk-${name}${cozy ? ' cz' : ''}`; body.replaceChildren(); return body;
+}
+/** What the learner is asked, at the top of the page. In a cozy lesson the person with you says it (set by cozy/skins.ts). */
+export const heading: { host?: (...kids: (Node | string)[]) => HTMLElement } = {};
+export const ask = (...kids: (Node | string)[]) => (look.host && heading.host ? heading.host(...kids) : h('p', { class: 'lk-h px' }, ...kids));
 /** Round buttons: play, and play slowly. They keep the class "play", so the space bar works. */
 export const sound = (fn: () => void, size = 'l', icon = 'sound') => h('button', { class: `play lk-p ${size}`, 'aria-label': 'Play', onclick: fn }, ic(icon, ''));
 export const slow = (fn: () => void, size = 'm') => h('button', { class: `play lk-p slow ${size}`, 'aria-label': 'Play slowly', onclick: fn }, h('b', null, '½'));

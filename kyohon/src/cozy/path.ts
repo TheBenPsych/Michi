@@ -1,0 +1,86 @@
+/** A cozy chapter's own pages: the winding path of stepping stones with everyone busy beside it, and the pages before and after each stone. */
+import { h, ic } from '../ui';
+import { show } from '../engine';
+import { sfx, sayKana } from '../audio';
+import { dress } from '../look/on';
+import { t, raw, glyphEl } from '../look/kit';
+import { CAST, NAMES, fig } from './figs';
+import { bubble } from './host';
+
+/** One stone: a step of the course, or a part of a long one. Every card of the step is in one of its parts. */
+export interface Part { title: string; goal: string; icon: string; who: string; hi: string }
+interface Plan { /** How many cards the step has, and where its parts are cut. */ len: number; cuts: number[]; parts: Part[] }
+const p = (title: string, goal: string, icon: string, who: string, hi: string): Part => ({ title, goal, icon, who, hi });
+/** By step of the course (0-based). */
+export const PLANS: Record<number, Plan> = {
+  0: { len: 9, cuts: [], parts: [p('Say hello', 'greet someone at any time of day', 'talk', 'sato', 'You must be new here! I live next door. Let me teach you to say hello.')] },
+  1: { len: 33, cuts: [17], parts: [p('First letters', 'read and write the five vowels', 'あ', 'aya', 'Five letters are on my list today. Ready?'), p('Make words', 'read and spell your first two words', 'お', 'lin', 'I’m learning too! Letters become words faster than you think.')] },
+  2: { len: 11, cuts: [], parts: [p('Thank you', 'thank someone and get their attention', 'gift', 'kato', 'Good manners open every door. Two small phrases, and you have them.')] },
+  3: { len: 44, cuts: [11, 26], parts: [p('か and き', 'read two new letters and two words', 'か', 'haruka', 'New letters! We can be done before my coffee is cold.'), p('く, け and こ', 'read and write the whole k row', 'け', 'tanaka', 'Three letters, two words. Take your time, I’ll keep the kettle on.'), p('Read and spell', 'read and spell six real words', 'こ', 'fumi', 'Sit down, sit down. Show me what you can read.')] },
+  4: { len: 13, cuts: [], parts: [p('Put it together', 'use everything from this chapter', 'seal', 'mika', 'We know so much already. Let’s use all of it!')] },
+};
+/** Where the parts of a step are cut, for the number of cards it really has (a step opened again can be shorter). */
+export const cutsOf = (n: number, total: number) => { const x = PLANS[n]; return x ? x.cuts.map((c) => Math.round((c / x.len) * total)) : []; };
+export const partAt = (n: number, pos: number, total: number) => cutsOf(n, total).filter((c) => pos >= c).length;
+
+/* ---------- the path ---------- */
+export interface Stone extends Part { state: 'done' | 'now' | 'next'; /** Started, but not finished. */ begun?: boolean; go: () => void }
+const ICON: Record<string, string> = {
+  talk: '<path d="M12 16Q12 10 18 10H32Q38 10 38 16V26Q38 32 32 32H24L15 40V32Q12 31 12 26Z" fill="currentColor"/>', gift: '<path d="M11 24H39V36Q39 40 35 40H15Q11 40 11 36ZM10 16H40Q42 16 42 18V21H8V18Q8 16 10 16Z" fill="currentColor"/><path d="M25 16Q14 16 15 10Q19 6 25 16Q31 6 35 10Q36 16 25 16Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+  done: '<path d="M13 26L21.500 34.500L38 16" fill="none" stroke="currentColor" stroke-width="6.500" stroke-linecap="round" stroke-linejoin="round"/>',
+};
+const face = (icon: string) => (ICON[icon] ? raw(`<svg viewBox="0 0 50 50" aria-hidden="true">${ICON[icon]}</svg>`) : icon === 'seal' ? h('span', { class: 'cz-seal jp' }, '標') : h('span', { class: 'jp', lang: 'ja' }, icon));
+const X = [22, 62, 44, -28, -60, -22, 46, 30], GAP = 148;
+/** Who is busy beside the path: next to which stone, which side, and whether they look left. */
+const BESIDE: [string, number, number][] = [['sato', 0.2, -1], ['kenji', 1.75, -1], ['aya', 3.1, 1], ['kato', 4.4, 1], ['yuta', 5.92, -1], ['mika', 7, -1]];
+export interface Chapter { ch: number; title: string; story: string; can: string; stones: Stone[]; back: (() => void) | null; low: (Node | null)[]; next?: { title: string; go: () => void }; people: () => void }
+export function pathView(o: Chapter): HTMLElement {
+  const way = h('div', { class: 'cz-way', style: `height:${o.stones.length * GAP + 16}px` }); let open: HTMLElement | null = null;
+  const at = (el: HTMLElement, x: number, y: number) => { el.style.setProperty('--x', `${x}px`); el.style.top = `${y}px`; return el; };
+  const stones = o.stones.flatMap((s, i) => {
+    const x = X[i % X.length], y = i * GAP + 34, tap = () => {
+      const was = open; open?.remove(); open = null; if (was?.dataset.i === String(i)) return;
+      open = at(h('div', { class: `cz-pop${s.state === 'next' ? ' off' : ''}`, 'data-i': String(i) }, h('b', null, s.title), h('p', null, `${s.state === 'next' ? 'Here you will' : s.state === 'done' ? 'You can' : 'Learn to'} ${s.goal}.`),
+        s.state === 'next' ? h('small', null, 'Finish the stones before this one first.') : h('button', { class: 'btn', onclick: s.go }, s.state === 'done' ? 'Practise again' : s.begun ? 'Carry on' : 'Start')), x, y + 100);
+      way.append(open); open.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    };
+    return [at(h('button', { class: `cz-stone s${i % 3} ${s.state}`, 'aria-label': `${s.title}. ${s.state === 'done' ? 'Finished' : s.state === 'now' ? 'Your next lesson' : 'Not open yet'}`, onclick: tap }, face(s.state === 'done' ? 'done' : s.icon)), x, y), at(h('span', { class: 'nm' }, s.title), x, y + 84),
+      s.state === 'now' ? at(h('button', { class: 'cz-tag', onclick: s.go }, s.begun ? 'Carry on' : 'Start'), x, y - 34) : null];
+  });
+  const people = BESIDE.map(([k, i, side]) => { const f = fig(k, 'do'), b = at(h('button', { class: `cz-by${side > 0 ? ' flip' : ''}`, 'aria-label': NAMES[k], onclick: () => f.play('yes') }, f), side * 112, i * GAP); return b; });
+  way.append(...people, ...stones.filter((s): s is HTMLElement => !!s));
+  return h('div', { class: 'cz-home' },
+    h('header', { class: 'cz-chap' }, o.back ? h('button', { class: 'cz-back', 'aria-label': 'Contents', onclick: o.back }, ic('back', '')) : null, h('div', null, h('p', null, `Chapter ${o.ch + 1}`), h('h1', null, o.title))),
+    h('p', { class: 'cz-story' }, o.story), way, ...o.low,
+    h('button', { class: 'btn ghost', onclick: o.people }, 'Meet everyone'),
+    o.next ? h('button', { class: 'cz-cut', onclick: o.next.go }, h('span', null, `Chapter ${o.ch + 2}: ${o.next.title}`)) : null);
+}
+
+/* ---------- before, between and after ---------- */
+const btn = (label: string, fn: () => void, cls = 'btn') => h('button', { class: cls, onclick: fn }, label);
+function page(kids: (Node | null)[], foot: HTMLElement[], back?: () => void) {
+  show(back ? h('div', { class: 'top' }, h('button', { class: 'x', 'aria-label': 'Close', onclick: back }, ic('close', ''))) : null, h('div', { class: 'pg stage lk-cozy cz-full' }, ...kids), h('div', { class: 'ft' }, ...foot)); dress('cozy');
+}
+/** Someone busy, who then turns to you: what this lesson is for. */
+export function openPart(s: Part, go: () => void, back: () => void) {
+  page([bubble(h('p', null, s.hi)), h('div', { class: 'cz-do' }, fig(s.who, 'do')), h('div', { class: 'cz-txt' }, h('h1', null, s.title), t('lk-sub c', `Your goal: ${s.goal}.`))], [btn('Let’s go', go)], back);
+}
+export interface Done { part: Part; head: string; stats: [string, string][]; next?: string; main: [string, () => void]; link?: [string, () => void] }
+export function donePart(o: Done) {
+  const f = fig(o.part.who, 'bust'); sfx('done'); setTimeout(() => f.play('yes'), 450);
+  page([h('div', { class: 'cz-stage sky-plain' }, f), h('div', { class: 'cz-txt' }, h('h1', null, o.head), t('lk-sub c', `You can ${o.part.goal}.`)), o.stats.length ? h('div', { class: 'cz-three' }, ...o.stats.map(([a, b]) => h('div', null, h('b', null, a), h('span', null, b)))) : null, o.next ? t('lk-hint', o.next) : null],
+    [btn(...o.main), ...(o.link ? [btn(o.link[0], o.link[1], 'link c')] : [])]);
+}
+/** The whole chapter is finished: everyone comes. */
+export function doneChapter(o: { ch: number; title: string; can: string; letters: string[]; extra: (Node | null)[]; go: () => void }) {
+  const all = ['lin', 'aya', 'sato', 'mika', 'kato'].map((k, i) => { const f = fig(k, 'bust'); setTimeout(() => f.play('yes'), 500 + i * 130); return f; });
+  page([h('div', { class: 'cz-crowd' }, ...all), h('div', { class: 'cz-txt' }, h('h1', null, `Chapter ${o.ch + 1} is done!`), t('lk-sub c', `You can now ${o.can}.`)),
+    o.letters.length ? h('div', { class: 'cz-got' }, ...o.letters.map((k) => h('button', { 'aria-label': k, onclick: () => sayKana(k) }, glyphEl(k, 8)))) : null, ...o.extra], [btn('One more thing', o.go)]);
+}
+const ABOUT: Record<string, string> = { mika: 'Just moved in. Has not unpacked. Is having lunch.', kenji: 'Always running late, always with breakfast.', aya: 'Has a list. Redoes the stroke until it is right.', sato: 'Lives next door. Pours tea for whoever turns up.', kato: 'Your teacher. Thinks best on one leg.', yuta: 'Mika’s little brother, ten. Asks why. Asks again.', fumi: 'Mika’s grandma. Unhurried, and wins every argument.', lin: 'Learning Japanese too. Shares lunch with Mochi the cat.', ryo: 'Mika’s cousin. Wants to act. Rehearses at everyone.', haruka: 'Finished yesterday. Never sits on a normal chair.', tanaka: 'Runs the café. Already knows your order.', ishida: 'The manager. Exactly on time. You are not.' };
+/** Everyone in the story, all busy. Tap one and they notice you. */
+export function everyone(back: () => void) {
+  show(h('div', { class: 'top' }, h('button', { class: 'link', 'aria-label': 'Back', onclick: back }, 'Back'), h('h2', null, 'Everyone'), h('span', { class: 'sp' })), h('div', { class: 'pg' }, h('div', { class: 'cz-all' }, ...CAST.map((k) => { const f = fig(k, 'do'); return h('button', { onclick: () => f.play('yes') }, f, h('b', null, NAMES[k]), h('span', null, ABOUT[k])); }))));
+}
+/** Someone who waits for you, for a small picture on another page. */
+export const someone = (who: string) => fig(who, 'do');

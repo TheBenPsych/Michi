@@ -17,7 +17,7 @@ const W = '#FFFCF6', INK = '#2B2520', DB = '#7B3F26', RED = '#E5533C', YE = '#F2
 const txt = (x: number, y: number, s: string, z: number, c = INK) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="var(--jp)" font-size="${z}" font-weight="700" fill="${c}">${s}</text>`;
 /** A piece of a sentence, with romaji under letters not taught yet. */
 export const bit = (c: string[], hi = false) => { const all = [...c[0]].every((k) => knows(k) || punct(k)); return h('span', { class: hi ? 'hi' : '' }, h('span', { style: { flexDirection: 'row' } }, ...[...c[0]].map((k) => (knows(k) || punct(k) ? k : h('i', null, k)))), h('small', { lang: 'en' }, all ? '' : c[1])); };
-export const sent = (chunks: string[][], hi: number[] = []) => { const r = h('div', { class: 'rl lk-ja line big', lang: 'ja' }, ...chunks.map((c, i) => bit(c, hi.includes(i)))); r.style.setProperty('--n', `${chunks.reduce((n, c) => n + [...c[0]].length, 0) + chunks.length * .3}`); return r; };
+const sent = (chunks: string[][], hi: number[] = []) => { const r = h('div', { class: 'rl lk-ja line big', lang: 'ja' }, ...chunks.map((c, i) => bit(c, hi.includes(i)))); r.style.setProperty('--n', `${chunks.reduce((n, c) => n + [...c[0]].length, 0) + chunks.length * .3}`); return r; };
 
 /* ---------- a new pattern ---------- */
 export interface Show { tone?: string; act: string; from: [string[][], string, string?]; to: [string, number[], string]; pic: string }
