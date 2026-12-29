@@ -111,6 +111,8 @@ function stopAll() {
 /** Play one recorded clip from the start. Resolves true when it ends, false if the file is missing, so screens can
  * chain audio. A clip that is stopped or replaced never resolves, so a chain of lines stops with it. */
 let phone = false;
+/** The person on the page who speaks along (src/cozy/host.ts): told when a clip starts, and which voice they have. */
+export const speaker: { male?: boolean; start?: (src: string, seconds: number) => void } = {};
 /** Phone line: voices through a narrow telephone band (300 to 3,200 Hz), for the listening tools' phone-call mode. */
 export const setPhone = (on: boolean) => { phone = on; };
 async function play(src: string): Promise<boolean> {
@@ -129,12 +131,13 @@ async function play(src: string): Promise<boolean> {
   return new Promise((resolve) => {
     cur = { src: s, gain: g };
     s.onended = () => { if (cur?.src === s) { cur = null; resolve(true); } }; // a stopped clip clears cur first
-    s.start();
+    s.start(); speaker.start?.(src, buf.duration);
   });
 }
 /** Play a recorded line (Nanami "f" or Keita "m"). Slow plays a real slow recording by the same voice (never sped-down audio,
  * which changes how the voice sounds). Every line has both; scripts/voice.py records them and a test checks they exist. */
 export async function sayLine(id: string, kind: 'f' | 'm' = 'f', slow = false): Promise<void> {
+  if (speaker.male && L[id].voices.includes('m')) kind = 'm';
   const voice = L[id].voices.includes(kind) ? kind : L[id].voices[0];
   await clip(id, voice, slow);
 }

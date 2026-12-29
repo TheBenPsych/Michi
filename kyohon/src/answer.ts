@@ -166,7 +166,7 @@ const TALK_OFF = 'Can’t talk now? Keyboard only', TALK_ON = 'Turn the micropho
 export function answerBar(o: BarSpec): AnswerBar {
   const live = o.live !== false;
   const input = h('input', { class: 'in jp', type: 'text', lang: live ? 'ja' : 'en', autocomplete: 'off', autocorrect: 'off', autocapitalize: 'none', spellcheck: 'false', enterkeyhint: o.again ? 'send' : 'done',
-    placeholder: live ? 'Type it: ka becomes か' : 'Type it in English letters', 'aria-label': 'Your answer in Japanese' }) as HTMLInputElement;
+    placeholder: live ? 'Type it: ka becomes か' : 'In English letters', 'aria-label': 'Your answer in Japanese' }) as HTMLInputElement;
   const sug = h('div', { class: 'sug' }), quiet = h('button', { class: 'link c quiet', hidden: true });
   const { mic, status } = micButton({ hidden: true, expect: () => o.expect, orElse: ', or type it',
     // The dictionary reads the kanji in what was heard. The marking needs it.

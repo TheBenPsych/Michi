@@ -63,7 +63,7 @@ export const lookupLock = { on: false };
 export const leaving: { fn?: () => void } = {};
 /** Swap the whole screen. */
 export function show(...kids: (Node | null | false)[]) {
-  undress(); look.on = false;
+  undress(); look.on = false; look.host = ''; look.react = undefined;
   const off = leaving.fn; leaving.fn = undefined; off?.();
   endPlaying(); stopAudio(); // a new screen never hears the last screen's voice
   lookupLock.on = false; document.querySelector('.msheet.lk')?.remove();
@@ -104,12 +104,12 @@ function hold(body: HTMLElement, y0: number) {
   body.querySelector('.opt.ok')?.scrollIntoView({ block: 'nearest' });
 }
 
-export function runSession(o: { cards: Card[]; start?: number; /** A test: a missed card does not come back. */ noRetry?: boolean; onPos?: (i: number) => void; onDone: (s: Stats) => void; onExit: () => void; notes?: () => Node[]; /** Draw the cards with the custom looks (look/on.ts). */ look?: boolean }) {
+export function runSession(o: { cards: Card[]; start?: number; /** A test: a missed card does not come back. */ noRetry?: boolean; onPos?: (i: number) => void; onDone: (s: Stats) => void; onExit: () => void; notes?: () => Node[]; /** Draw the cards with the custom looks (look/on.ts). */ look?: boolean; /** Who is with the learner at this card (cozy chapters). */ host?: (past: number) => string; /** Called between two cards. True = it shows a page of its own and calls go() to carry on. */ pause?: (past: number, s: Stats, go: () => void) => boolean }) {
   const queue = [...o.cards], total = queue.length, stats: Stats = { asked: 0, right: 0, missed: [] };
   let i = Math.min(o.start ?? 0, Math.max(0, total - 1));
   // Cards of the lesson itself that are behind the learner. Missed cards that come back are extra, so they must not count:
   // the place saved for next time would run ahead and skip cards never seen.
-  let past = i;
+  let past = i, rested = i;
   const draw = () => {
     if (i >= queue.length) return o.onDone(stats);
     const card = queue[i], body = h('div', { class: 'pg' }), btn = h('button', { class: 'btn', disabled: true }, 'Next'), ft = h('div', { class: 'ft' }, btn);
@@ -117,7 +117,9 @@ export function runSession(o: { cards: Card[]; start?: number; /** A test: a mis
     const clearSheet = () => { ft.classList.remove('sheet', 'ok', 'no'); while (ft.firstChild !== btn) ft.firstChild!.remove(); };
     btn.addEventListener('click', () => action());
     const run: Run = {
-      next() { if (!card.retry) past++; i++; if (!queue[i]?.retry) o.onPos?.(past); draw(); },
+      next() { if (!card.retry) past++; i++; if (!queue[i]?.retry) o.onPos?.(past);
+        if (o.pause && queue[i] && !queue[i].retry && past !== rested) { rested = past; if (o.pause(past, stats, draw)) return; }
+        draw(); },
       footer(label, fn, enabled = true) { if (!sheet) clearSheet(); sheet = false; btn.textContent = label; action = fn; btn.disabled = !enabled; },
       enable(on) { btn.disabled = !on; },
       redraw: draw,
@@ -130,7 +132,7 @@ export function runSession(o: { cards: Card[]; start?: number; /** A test: a mis
       },
       answer(ok, msg, opt = {}) {
         lookupLock.on = false;
-        sfx(ok ? 'good' : 'bad');
+        sfx(ok ? 'good' : 'bad'); look.react?.(ok);
         let clone: Card | null = null, before: Graded | null = null;
         if (card.item && !card.retry && !opt.free) { before = snapshot(card.item); grade(card.item, ok); stats.asked++; if (ok) stats.right++; else if (!stats.missed.includes(card.item)) stats.missed.push(card.item); }
         if (!ok && !o.noRetry) { clone = { ...card, retry: true }; queue.splice(Math.min(i + 3, queue.length), 0, clone); }
@@ -156,7 +158,7 @@ export function runSession(o: { cards: Card[]; start?: number; /** A test: a mis
         hold(body, y0);
       },
       tell(ok, msg, title, then) {
-        sfx(ok ? 'good' : 'bad');
+        sfx(ok ? 'good' : 'bad'); look.react?.(ok);
         clearSheet();
         ft.classList.add('sheet', ok ? 'ok' : 'no');
         ft.prepend(fb(ok, msg, title));
@@ -172,7 +174,7 @@ export function runSession(o: { cards: Card[]; start?: number; /** A test: a mis
     v.classList.add('lesson');
     if (o.notes) { v.classList.add('has-notes'); v.append(notesPanel(o.notes, !!card.item && !card.practice)); }
     lookupLock.on = !!card.item && !card.practice;
-    look.on = !!o.look;
+    look.on = !!o.look; look.host = (look.on && o.host?.(past)) || '';
     card.build(run, body);
   };
   draw();
