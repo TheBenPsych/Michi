@@ -100,7 +100,7 @@
 .motion .cz-stone.now>:first-child{animation:czhop 2.6s ease-in-out .8s infinite}@keyframes czhop{0%,70%,100%{translate:0 0;rotate:0deg}78%{translate:0 -6px;rotate:-8deg}86%{translate:0 0;rotate:6deg}92%{rotate:-3deg}}.motion .cz-stone.now::after{animation:czring 2.6s ease-in-out .8s infinite}@keyframes czring{0%,70%,100%{scale:1}82%{scale:1.06}}
 .motion .cz-stone.nope{animation:cznope .38s ease-in-out}@keyframes cznope{20%{translate:-6px 0}45%{translate:5px 0}70%{translate:-3px 0}}
 .motion .cz-full>.cz-bub{animation:czpop .3s cubic-bezier(.3,1.5,.5,1) .25s backwards}.motion .cz-do{animation:czup .4s cubic-bezier(.3,1.3,.5,1) backwards}@keyframes czup{from{translate:0 40px;opacity:0}}
-.motion .cz-three>div{animation:czin .36s cubic-bezier(.3,1.5,.5,1) .7s backwards}.motion .cz-three>div:nth-child(2){animation-delay:.85s}.motion .cz-three>div:nth-child(3){animation-delay:1s}.motion .cz-got button{animation:czin .3s cubic-bezier(.3,1.5,.5,1) .6s backwards}.motion .cz-got button:nth-child(even){animation-delay:.75s}
+.motion .cz-three>div{animation:czin .36s cubic-bezier(.3,1.5,.5,1) calc(.85s + var(--i,0)*.45s) backwards}.motion .cz-full+.ft .btn{animation:czup .3s cubic-bezier(.3,1.3,.5,1) .25s backwards}.motion .cz-got button{animation:czin .3s cubic-bezier(.3,1.5,.5,1) .6s backwards}.motion .cz-got button:nth-child(even){animation-delay:.75s}
 .motion[data-look=cozy] .cz-opts .opt.ok{animation:czyes .42s cubic-bezier(.3,1.3,.5,1)}@keyframes czyes{35%{scale:1.05;translate:0 -5px}}.motion[data-look=cozy] .cz-opts .opt.no{animation:cznope .38s ease-in-out}
 .motion .cz-guide:hover svg,.motion .cz-guide:active svg{animation:cznope .4s ease-in-out}
 @media (prefers-reduced-motion:reduce){.cz-bits{display:none}:is(.cz-stone,.cz-stone *,.cz-stone.now::after,.cz-do,.cz-full>.cz-bub,.cz-three>div,.cz-got button,.cz-opts .opt){animation:none!important}}
@@ -135,3 +135,12 @@
 @media (max-height:680px){.cz-echo .count{display:none}.cz-echo .gline .rl span{font-size:1.25rem}.cz-echo>.cz-bub{padding:8px 12px}}
 @media (min-width:960px){[data-look=cozy] :is(.cz-bank,.cz-build) .tile{padding-inline:22px}}
 .cz-mid .rl.big{gap:4px .38em}.cz-mid>.cz-mean{max-width:100%}.cz-mid>.cz-mean .lk-h{text-align:center;flex:0 1 auto}
+/* ---------- the warming bar ---------- */
+[data-look=cozy] .prog i{background:color-mix(in srgb,#F6A821 var(--heat,0%),var(--fill));position:relative}[data-look=cozy] .prog i::before{content:'';position:absolute;left:8px;right:8px;top:3px;height:3px;border-radius:2px;background:#FFF;opacity:.28}
+.motion[data-look=cozy] .prog i{transition:width .3s cubic-bezier(.3,1.5,.5,1),background .3s}.motion[data-look=cozy] .prog.up i::after{content:'';position:absolute;right:-9px;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;box-shadow:0 0 0 0 color-mix(in srgb,#F6A821 70%,transparent);animation:czglow .5s ease-out both}@keyframes czglow{to{box-shadow:0 0 0 12px transparent}}
+/* ---------- the air of the season ---------- */
+.cz-way>.cz-air{--x:0px;top:0;width:calc(100% + 40px);height:100%;overflow:hidden;pointer-events:none;z-index:-1}.cz-way{isolation:isolate}.cz-air i{position:absolute;left:var(--l);top:-20px;width:12px;height:12px;scale:var(--s);opacity:0}
+.cz-air.petal i{background:#F5A9BC;border-radius:80% 10% 80% 30%}.cz-air.leaf i{background:#E08A3C;border-radius:80% 10% 80% 10%}.cz-air.leaf i:nth-child(odd){background:#C9543A}.cz-air.snow i{background:#A9CBE3;border-radius:50%;width:9px;height:9px}.cz-air.glow i{background:#F6C445;border-radius:50%;width:8px;height:8px}:root[data-theme=dark] .cz-air.snow i{background:#7C93A8}
+.motion .cz-air i{animation:czair 20s linear var(--d) infinite}@keyframes czair{0%{top:-20px;translate:0;rotate:0deg;opacity:0}6%{opacity:.75}25%{translate:18px}50%{translate:-12px;rotate:180deg}75%{translate:16px}94%{opacity:.75}100%{top:100%;translate:0;rotate:360deg;opacity:0}}
+@media (prefers-reduced-motion:reduce){.cz-air{display:none!important}.cz-full+.ft .btn,.prog i::after{animation:none!important}}
+[data-look=cozy] .prog{overflow:visible}
