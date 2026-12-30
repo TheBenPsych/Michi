@@ -14,6 +14,8 @@ const PRAISE: Record<string, string[]> = {
   lin: ['We’re both learning!', 'Yes! Mochi agrees.', 'You remembered!'], haruka: ['Done. Next!', 'Fast. I like it.', 'Yes!'], tanaka: ['Coming right up. Correct!', 'Smooth.', 'That’s the one.'], fumi: ['Well now, look at you.', 'Of course you knew it.', 'Good, good.'],
 };
 const NEARLY = ['Nearly!', 'So close.', 'That one is tricky.'];
+/** Several right answers one after another. */
+const ROWS: Record<number, string> = { 3: 'Three in a row!', 5: 'Five in a row! You’re warm now.', 8: 'Eight in a row. Wow.', 12: 'Twelve in a row! I’m impressed.' };
 let n = 0;
 
 /** The vowels a voice makes, spread over the length of the clip. */
@@ -37,7 +39,7 @@ export function lend(el: Fig, who: string) {
 export const bubble = (...kids: (Node | string | null)[]) => h('div', { class: 'cz-bub' }, ...kids);
 /** React to an answer: a jump and a word of praise, or a tilt of the head. */
 export function reacts(el: Fig, bub: HTMLElement | null, who = look.host) {
-  look.react = (ok) => { el.play(ok ? 'yes' : 'no'); if (bub) bub.replaceChildren(h('p', null, ok ? (PRAISE[who] ?? PRAISE.mika)[n++ % 3] : NEARLY[n++ % 3])); };
+  look.react = (ok, row = 0) => { el.play(ok ? 'yes' : 'no'); if (bub) bub.replaceChildren(h('p', null, ok && ROWS[row] ? ROWS[row] : ok ? (PRAISE[who] ?? PRAISE.mika)[n++ % 3] : NEARLY[n++ % 3])); };
 }
 /** Who is with you, and what they say. */
 export function hostRow(...kids: (Node | string)[]) {

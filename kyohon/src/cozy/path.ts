@@ -3,7 +3,7 @@ import { h, ic } from '../ui';
 import { show } from '../engine';
 import { sfx, sayKana } from '../audio';
 import { dress } from '../look/on';
-import { t, raw, glyphEl } from '../look/kit';
+import { t, raw, glyphEl, moves } from '../look/kit';
 import { CAST, NAMES, fig } from './figs';
 import { bubble } from './host';
 
@@ -51,6 +51,8 @@ export interface Chapter { ch: number; title: string; story: string; can: string
 const stood: Record<number, number> = {};
 /** A few small paper bits that fly out once from behind something. */
 const bits = (n: number, cls = '') => h('span', { class: `cz-bits ${cls}`, 'aria-hidden': 'true' }, ...Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2 + .3; return h('i', { style: `--a:${Math.cos(a).toFixed(2)};--b:${Math.sin(a).toFixed(2)};--k:${i % 4}` }); }));
+/** What drifts past the path at this time of year: petals, bubbles of light, leaves or snow. Only a few, slowly, behind everything. */
+const season = () => { const m = new Date().getMonth(), k = m < 2 || m === 11 ? 'snow' : m < 5 ? 'petal' : m < 8 ? 'glow' : 'leaf'; return h('div', { class: `cz-air ${k}`, 'aria-hidden': 'true' }, ...Array.from({ length: 9 }, (_, i) => h('i', { style: `--l:${(i * 37 + 6) % 96}%;--d:${-(i * 2.3).toFixed(1)}s;--s:${(.7 + (i % 4) * .15).toFixed(2)}` }))); };
 export function pathView(o: Chapter): HTMLElement {
   const now = o.stones.findIndex((s) => s.state === 'now'), room = (i: number) => (now > 0 && i >= now ? 30 : 0) + (now >= 0 && i > now ? 10 : 0), top = (i: number) => TOP + i * GAP + room(i);
   const way = h('div', { class: 'cz-way', style: `height:${top(o.stones.length)}px` }); let open: HTMLElement | null = null;
@@ -70,7 +72,7 @@ export function pathView(o: Chapter): HTMLElement {
   });
   // Someone in the middle of each bend, on the open side.
   const people = (BENDS[o.ch] ?? BENDS[0]).flatMap((k, j) => { const i = 2 + j * 4; if (i >= o.stones.length) return []; const side = -Math.sign(X[i % X.length]), f = fig(k, 'do'); return [at(h('button', { class: 'cz-by', 'aria-label': NAMES[k], onclick: () => f.play('yes') }, f), side * 84, top(i) - 34)]; });
-  way.append(...people, ...stones.filter((s): s is HTMLElement => !!s));
+  way.append(season(), ...people, ...stones.filter((s): s is HTMLElement => !!s));
   return h('div', { class: 'cz-home' },
     h('header', { class: 'cz-chap' }, o.back ? h('button', { class: 'cz-back', 'aria-label': 'Contents', onclick: o.back }, ic('back', '')) : null, h('div', null, h('p', null, `Chapter ${o.ch + 1}`), h('h1', null, o.title)),
       h('button', { class: 'cz-guide', 'aria-label': 'Chapter guide', onclick: o.guide }, raw(GUIDE))),
@@ -94,10 +96,16 @@ function page(kids: (Node | null)[], foot: HTMLElement[], back?: () => void) {
 export function openPart(s: Part, go: () => void, back: () => void) {
   page([bubble(h('p', null, s.hi)), h('div', { class: 'cz-do' }, fig(s.who, 'do')), h('div', { class: 'cz-txt' }, h('h1', null, s.title), t('lk-sub c', `Your goal: ${s.goal}.`))], [btn('Let’s go', go)], back);
 }
+/** A result counts up from nothing once its box has appeared. The way on never waits for it. */
+function countUp(el: HTMLElement, wait: number) {
+  const text = el.textContent ?? '', end = parseInt(text, 10); if (!moves() || !(end > 1)) return;
+  const at = (k: number) => { el.textContent = text.replace(/^\d+/, String(k)); }, long = Math.min(500, 120 + end * 25); at(0);
+  setTimeout(() => { const t0 = performance.now(), step = (now: number) => { const q = Math.min(1, Math.max(0, now - t0) / long); at(Math.round(end * q)); if (q < 1 && el.isConnected) requestAnimationFrame(step); }; requestAnimationFrame(step); }, wait);
+}
 export interface Done { part: Part; head: string; stats: [string, string][]; next?: string; main: [string, () => void]; link?: [string, () => void] }
 export function donePart(o: Done) {
-  const f = fig(o.part.who, 'bust'); sfx('done'); setTimeout(() => f.play('yes'), 450);
-  page([h('div', { class: 'cz-stage sky-plain' }, bits(12, 'big'), f), h('div', { class: 'cz-txt' }, h('h1', null, o.head), t('lk-sub c', `You can ${o.part.goal}.`)), o.stats.length ? h('div', { class: 'cz-three' }, ...o.stats.map(([a, b]) => h('div', null, h('b', null, a), h('span', null, b)))) : null, o.next ? t('lk-hint', o.next) : null],
+  const f = fig(o.part.who, 'bust'); sfx('done'); setTimeout(() => f.play('yes'), 250);
+  page([h('div', { class: 'cz-stage sky-plain' }, bits(12, 'big'), f), h('div', { class: 'cz-txt' }, h('h1', null, o.head), t('lk-sub c', `You can ${o.part.goal}.`)), o.stats.length ? h('div', { class: 'cz-three' }, ...o.stats.map(([a, b], i) => { const n = h('b', null, a); countUp(n, 950 + i * 450); return h('div', { style: `--i:${i}` }, n, h('span', null, b)); })) : null, o.next ? t('lk-hint', o.next) : null],
     [btn(...o.main), ...(o.link ? [btn(o.link[0], o.link[1], 'link c')] : [])]);
 }
 /** The whole chapter is finished: everyone comes. */

@@ -109,13 +109,15 @@ export function runSession(o: { cards: Card[]; start?: number; /** A test: a mis
   let i = Math.min(o.start ?? 0, Math.max(0, total - 1));
   // Cards of the lesson itself that are behind the learner. Missed cards that come back are extra, so they must not count:
   // the place saved for next time would run ahead and skip cards never seen.
-  let past = i, rested = i;
+  let past = i, rested = i, row = 0; // row: right answers one after another
   const draw = () => {
     if (i >= queue.length) return o.onDone(stats);
     const card = queue[i], body = h('div', { class: 'pg' }), btn = h('button', { class: 'btn', disabled: true }, 'Next'), ft = h('div', { class: 'ft' }, btn);
     let action = () => {}, sheet = false;
     const clearSheet = () => { ft.classList.remove('sheet', 'ok', 'no'); while (ft.firstChild !== btn) ft.firstChild!.remove(); };
     btn.addEventListener('click', () => action());
+    /** The bar moves on as soon as the answer is in, and gets warmer with every right one in a row. A miss lets it cool down. */
+    const warm = (ok: boolean) => { row = ok ? row + 1 : 0; look.react?.(ok, row); const p = v.querySelector<HTMLElement>('.prog'); if (!p || !look.host) return; p.style.setProperty('--heat', `${Math.min(row, 6) * 15}%`); if (ok) { if (!card.retry) (p.firstElementChild as HTMLElement).style.width = `${((past + 1) / total) * 100}%`; p.classList.add('up'); } };
     const run: Run = {
       next() { if (!card.retry) past++; i++; if (!queue[i]?.retry) o.onPos?.(past);
         if (o.pause && queue[i] && !queue[i].retry && past !== rested) { rested = past; if (o.pause(past, stats, draw)) return; }
@@ -132,7 +134,7 @@ export function runSession(o: { cards: Card[]; start?: number; /** A test: a mis
       },
       answer(ok, msg, opt = {}) {
         lookupLock.on = false;
-        sfx(ok ? 'good' : 'bad'); look.react?.(ok);
+        sfx(ok ? 'good' : 'bad'); warm(ok);
         let clone: Card | null = null, before: Graded | null = null;
         if (card.item && !card.retry && !opt.free) { before = snapshot(card.item); grade(card.item, ok); stats.asked++; if (ok) stats.right++; else if (!stats.missed.includes(card.item)) stats.missed.push(card.item); }
         if (!ok && !o.noRetry) { clone = { ...card, retry: true }; queue.splice(Math.min(i + 3, queue.length), 0, clone); }
@@ -158,7 +160,7 @@ export function runSession(o: { cards: Card[]; start?: number; /** A test: a mis
         hold(body, y0);
       },
       tell(ok, msg, title, then) {
-        sfx(ok ? 'good' : 'bad'); look.react?.(ok);
+        sfx(ok ? 'good' : 'bad'); warm(ok);
         clearSheet();
         ft.classList.add('sheet', ok ? 'ok' : 'no');
         ft.prepend(fb(ok, msg, title));
@@ -168,7 +170,7 @@ export function runSession(o: { cards: Card[]; start?: number; /** A test: a mis
     };
     const v = show(
       h('div', { class: 'top' }, h('button', { class: 'x', 'aria-label': 'Close', onclick: o.onExit }, ic('close', '')),
-        h('div', { class: 'prog' }, h('i', { style: { width: `${(past / total) * 100}%` } }))),
+        h('div', { class: 'prog', style: `--heat:${Math.min(row, 6) * 15}%` }, h('i', { style: { width: `${(past / total) * 100}%` } }))),
       h('div', { class: 'tagrow' }, card.tag ? tagEl(card.tag) : h('span'), h('span', { class: 'count' }, `${Math.min(past + 1, total)} of ${total}`)),
       body, ft);
     v.classList.add('lesson');
