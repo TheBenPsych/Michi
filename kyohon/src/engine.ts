@@ -9,6 +9,8 @@ export interface Card {
   /** The item this card tests (k:あ, w:ie, p:ohayo). Graded on the first try only. */
   item?: string;
   retry?: boolean;
+  /** In the mistakes round at the end: which one this is, of how many. */
+  round?: [number, number];
   /** The item this card teaches (study) or lets the learner try without grading (practice). Used by the pacing test. */
   learn?: string;
   practice?: boolean;
@@ -104,14 +106,24 @@ function hold(body: HTMLElement, y0: number) {
   body.querySelector('.opt.ok')?.scrollIntoView({ block: 'nearest' });
 }
 
-export function runSession(o: { cards: Card[]; start?: number; /** A test: a missed card does not come back. */ noRetry?: boolean; onPos?: (i: number) => void; onDone: (s: Stats) => void; onExit: () => void; notes?: () => Node[]; /** Draw the cards with the custom looks (look/on.ts). */ look?: boolean; /** Who is with the learner at this card (cozy chapters). */ host?: (past: number) => string; /** Called between two cards. True = it shows a page of its own and calls go() to carry on. */ pause?: (past: number, s: Stats, go: () => void) => boolean }) {
+/** The mistakes round is never longer than this. */
+const MOST_AGAIN = 6;
+export function runSession(o: { cards: Card[]; start?: number; /** A test: a missed card does not come back. */ noRetry?: boolean; onPos?: (i: number) => void; onDone: (s: Stats) => void; onExit: () => void; notes?: () => Node[]; /** Draw the cards with the custom looks (look/on.ts). */ look?: boolean; /** Who is with the learner at this card (cozy chapters). */ host?: (past: number) => string; /** Called between two cards. True = it shows a page of its own and calls go() to carry on. */ pause?: (past: number, s: Stats, go: () => void) => boolean; /** Shown before the mistakes round (what was missed, once more, all together). Without it there is no round. */ round?: (n: number, go: () => void, skip: () => void) => void }) {
   const queue = [...o.cards], total = queue.length, stats: Stats = { asked: 0, right: 0, missed: [] };
   let i = Math.min(o.start ?? 0, Math.max(0, total - 1));
   // Cards of the lesson itself that are behind the learner. Missed cards that come back are extra, so they must not count:
   // the place saved for next time would run ahead and skip cards never seen.
   let past = i, rested = i, row = 0; // row: right answers one after another
+  /** Graded cards missed the first time, for one round together at the end. A test has none. */
+  const tricky: Card[] = []; let rounded = false;
   const draw = () => {
-    if (i >= queue.length) return o.onDone(stats);
+    if (i >= queue.length) {
+      if (o.round && !rounded && tricky.length) {
+        rounded = true; const again = tricky.slice(-MOST_AGAIN);
+        return o.round(again.length, () => { queue.push(...again.map((c, n): Card => ({ ...c, retry: true, round: [n + 1, again.length] }))); draw(); }, () => o.onDone(stats));
+      }
+      return o.onDone(stats);
+    }
     const card = queue[i], body = h('div', { class: 'pg' }), btn = h('button', { class: 'btn', disabled: true }, 'Next'), ft = h('div', { class: 'ft' }, btn);
     let action = () => {}, sheet = false;
     const clearSheet = () => { ft.classList.remove('sheet', 'ok', 'no'); while (ft.firstChild !== btn) ft.firstChild!.remove(); };
@@ -128,7 +140,7 @@ export function runSession(o: { cards: Card[]; start?: number; /** A test: a mis
       mark(ok) {
         lookupLock.on = false;
         sfx(ok ? 'good' : 'bad');
-        if (card.item && !card.retry) { grade(card.item, ok); stats.asked++; if (ok) stats.right++; else if (!stats.missed.includes(card.item)) stats.missed.push(card.item); }
+        if (card.item && !card.retry) { grade(card.item, ok); stats.asked++; if (ok) stats.right++; else if (!stats.missed.includes(card.item)) stats.missed.push(card.item); if (!ok) tricky.push(card); }
         if (!ok && !o.noRetry) queue.splice(Math.min(i + 3, queue.length), 0, { ...card, retry: true });
         run.next();
       },
@@ -136,7 +148,7 @@ export function runSession(o: { cards: Card[]; start?: number; /** A test: a mis
         lookupLock.on = false;
         sfx(ok ? 'good' : 'bad'); warm(ok);
         let clone: Card | null = null, before: Graded | null = null;
-        if (card.item && !card.retry && !opt.free) { before = snapshot(card.item); grade(card.item, ok); stats.asked++; if (ok) stats.right++; else if (!stats.missed.includes(card.item)) stats.missed.push(card.item); }
+        if (card.item && !card.retry && !opt.free) { before = snapshot(card.item); grade(card.item, ok); stats.asked++; if (ok) stats.right++; else if (!stats.missed.includes(card.item)) stats.missed.push(card.item); if (!ok) tricky.push(card); }
         if (!ok && !o.noRetry) { clone = { ...card, retry: true }; queue.splice(Math.min(i + 3, queue.length), 0, clone); }
         const first = body.firstElementChild, y0 = first ? first.getBoundingClientRect().top - body.getBoundingClientRect().top : 0;
         // The answer rises from the bottom with the Next button inside it, so the thumb never moves.
@@ -148,6 +160,7 @@ export function runSession(o: { cards: Card[]; start?: number; /** A test: a mis
         if (!ok && opt.undo) {
           extra.push(h('button', { class: 'link', onclick: () => {
             if (clone) queue.splice(queue.indexOf(clone), 1);
+            if (tricky.includes(card)) tricky.splice(tricky.indexOf(card), 1);
             if (card.item && before) { ungrade(card.item, before); stats.asked--; stats.missed = stats.missed.filter((m) => m !== card.item); }
             draw();
           } }, 'I tapped by mistake · undo'));
@@ -171,7 +184,7 @@ export function runSession(o: { cards: Card[]; start?: number; /** A test: a mis
     const v = show(
       h('div', { class: 'top' }, h('button', { class: 'x', 'aria-label': 'Close', onclick: o.onExit }, ic('close', '')),
         h('div', { class: 'prog', style: `--heat:${Math.min(row, 6) * 15}%` }, h('i', { style: { width: `${(past / total) * 100}%` } }))),
-      h('div', { class: 'tagrow' }, card.tag ? tagEl(card.tag) : h('span'), h('span', { class: 'count' }, `${Math.min(past + 1, total)} of ${total}`)),
+      h('div', { class: 'tagrow' }, card.tag ? tagEl(card.tag) : h('span'), h('span', { class: 'count' }, card.round ? `Once more · ${card.round[0]} of ${card.round[1]}` : `${Math.min(past + 1, total)} of ${total}`)),
       body, ft);
     v.classList.add('lesson');
     if (o.notes) { v.classList.add('has-notes'); v.append(notesPanel(o.notes, !!card.item && !card.practice)); }

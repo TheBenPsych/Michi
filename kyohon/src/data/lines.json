@@ -60,6 +60,7 @@
   "s_hai_neko": {"ja": "はい、ねこです", "tts": "はい、猫です。", "en": "Yes, it’s a cat.", "chunks": [["はい、", "hai,"], ["ねこ", "neko", "猫"], ["です", "desu"]], "heard": ["はいねこです", "はい猫です"], "voices": ["f"]},
   "s_iie_inu": {"ja": "いいえ、いぬです", "tts": "いいえ、犬です。", "en": "No, it’s a dog.", "chunks": [["いいえ、", "iie,"], ["いぬ", "inu", "犬"], ["です", "desu"]], "heard": ["いいえいぬです", "いいえ犬です"], "voices": ["f"]},
   "s_nan": {"ja": "なんですか", "tts": "何ですか？", "en": "What is it?", "chunks": [["なん", "nan", "何"], ["ですか", "desu ka"]], "heard": ["なんですか", "何ですか"], "voices": ["f", "m"]},
+  "s_mochi": {"ja": "もちです", "tts": "もちです。", "en": "I’m Mochi.", "chunks": [["もち", "mochi"], ["です", "desu"]], "heard": ["もちです", "餅です"], "voices": ["f"]},
   "s_onamae": {"ja": "おなまえはなんですか", "tts": "お名前は何ですか？", "en": "What is your name?", "chunks": [["おなまえ", "onamae", "お名前"], ["は", "wa"], ["なん", "nan", "何"], ["ですか", "desu ka"]], "heard": ["おなまえはなんですか", "お名前は何ですか", "名前は何ですか"], "voices": ["m", "f"]},
   "s_momo_desu": {"ja": "ももです", "tts": "桃です。", "en": "It’s a peach.", "chunks": [["もも", "momo", "桃"], ["です", "desu"]], "heard": ["ももです", "桃です"], "voices": ["f"]},
   "s_mushi_desu": {"ja": "むしです", "tts": "虫です。", "en": "It’s an insect.", "chunks": [["むし", "mushi", "虫"], ["です", "desu"]], "heard": ["むしです", "虫です"], "voices": ["f"]},

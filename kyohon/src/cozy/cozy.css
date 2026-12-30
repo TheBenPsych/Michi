@@ -144,3 +144,7 @@
 .motion .cz-air i{animation:czair 20s linear var(--d) infinite}@keyframes czair{0%{top:-20px;translate:0;rotate:0deg;opacity:0}6%{opacity:.75}25%{translate:18px}50%{translate:-12px;rotate:180deg}75%{translate:16px}94%{opacity:.75}100%{top:100%;translate:0;rotate:360deg;opacity:0}}
 @media (prefers-reduced-motion:reduce){.cz-air{display:none!important}.cz-full+.ft .btn,.prog i::after{animation:none!important}}
 [data-look=cozy] .prog{overflow:visible}
+/* a story on the path: extra, so it looks like a book and not like the next lesson */
+.cz-stone.story{border-radius:20px}.cz-stone.story:is(.open,.done){background:#2F7F86;color:#FFFCF6;box-shadow:0 7px 0 #22626A}.cz-stone.story:is(.open,.done):active{box-shadow:0 2px 0 #22626A}.cz-stone.story.done{opacity:.8}.motion .cz-stone.story.open>:first-child{animation:czhop 3.4s ease-in-out 1.4s infinite}
+.cz-way>.cz-pop.by{background:var(--raise);color:var(--fg);box-shadow:0 0 0 2px var(--offd)}.cz-pop.by::before{box-shadow:-2px -2px 0 0 var(--offd)}.cz-pop.by .btn{background:var(--way);color:#FFFCF6;box-shadow:0 5px 0 var(--wayd)}
+@media (max-height:680px){.cz-talk:not(.read) .cz-duo.n2 .cz-one2::before{width:74%}.cz-talk:not(.read):not(.quiz)>.lk-h{padding:8px 0 0;font-size:1.2rem;line-height:1.3}.cz-talk:not(.read):not(.quiz) .cz-duo{min-height:150px}}

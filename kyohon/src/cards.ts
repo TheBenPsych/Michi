@@ -10,6 +10,7 @@ import { strokeAnim, strokesOf } from './strokes';
 import { writePad } from './pad';
 import { DEVICE } from './desk';
 import { answerBar, covered, Hint, liveKana, mark } from './answer';
+import { sayInstead } from './sayit';
 import { savedQuiz } from './shelf';
 import { closest } from './closest';
 import { wordPitch } from './pitch';
@@ -566,10 +567,11 @@ export const buildLine = (id: string, pool: string[], item?: string): Card => ({
     tiles.forEach((c) => {
       const b = h('button', { class: 'tile', lang: 'ja', style: { width: 'auto', padding: '6px 12px' }, onclick: () => {
         if (locked || b.disabled) return; sfx('tap'); b.disabled = true; built.push(c); draw();
-        if (built.length === want.length) { locked = true; judge(built); }
+        if (built.length === want.length) { locked = true; away(); judge(built); }
       } }, chunkEl(c));
       grid.append(b);
     });
+    const away = sayInstead(id, grid, () => { if (locked) return; locked = true; away(); built = want; draw(); grid.querySelectorAll('button').forEach((b) => { b.disabled = true; }); judge(want); });
     const undo = h('button', { class: 'tile undo', 'aria-label': 'Take back the last tile', onclick: () => { if (locked || !built.length) return; const c = built.pop()!; [...grid.children].find((b, i) => tiles[i] === c)?.removeAttribute('disabled'); draw(); } }, '⌫');
     body.append(h('p', { class: 'p' }, (this as Card).practice ? 'Practice. Put the tiles in order to say:' : 'Put the tiles in order to say:'), h('p', { class: 'p' }, h('b', null, L[id].en)), line, grid, h('div', { class: 'row c' }, undo));
     run.footer('Next', run.next, false);

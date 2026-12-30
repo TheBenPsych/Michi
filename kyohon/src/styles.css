@@ -831,3 +831,7 @@ button.card.kjw{display:grid;grid-column:1/-1;grid-template-columns:subgrid;gap:
 .li.miss{flex-direction:column;align-items:flex-start;gap:2px}
 .li.miss .jp{font-size:1.2rem;line-height:1.6}
 .li.miss .p{margin:0;font-size:.95rem}
+/* "or say it": the small microphone under the word tiles */
+.sayit{flex-basis:100%;grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:16px;padding:6px 12px 2px;box-sizing:border-box}.sayit[hidden]{display:none}
+.sayit .mic{--ring:5px;flex:none;width:48px;height:48px;margin:0}.sayit .mic svg{width:20px;height:20px}.sayit .micsay{margin:0;text-align:left;min-height:0;max-width:16rem;line-height:1.3}
+@media (max-height:680px){.sayit .mic{width:42px;height:42px}}
