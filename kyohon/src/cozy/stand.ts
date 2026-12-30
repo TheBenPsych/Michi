@@ -11,7 +11,7 @@ const X = 90, FLOOR = 229, D = Math.PI / 180;
 type Arm = [number, number, (0 | 1)?, (0 | 1)?];
 const ARM = {
   hang: [7, -8], hip: [44, -98], back: [26, -72, 0, 1], front: [20, -84], pocket: [18, -34], strap: [28, -170], cross: [18, -112], chest: [26, -142],
-  offer: [22, 92, 1], up: [150, 14, 1], fist: [108, 54], wave: [78, 84, 1], shrug: [24, 78, 1], wide: [92, 18, 1], chin: [38, -166], hold: [10, 74], sip: [78, 130], raise: [82, 62], wrist: [36, -138], flap: [70, 30],
+  offer: [22, 92, 1], up: [150, 14, 1], fist: [108, 54], wave: [70, 76, 1], shrug: [24, 78, 1], wide: [92, 18, 1], chin: [38, -166], hold: [10, 74], sip: [78, 130], raise: [74, 58], wrist: [36, -138], flap: [70, 30],
 } satisfies Record<string, Arm>;
 type A = keyof typeof ARM;
 interface Who {
@@ -61,7 +61,7 @@ export const WHO: Record<string, () => Who> = {
     behind: G('tail', P('M74 200C40 214 8 194 14 156C18 138 34 130 40 146C44 164 56 176 80 176Z', '#D9742C') + P('M14 164C12 144 26 128 38 142Q41 150 38 158Q26 154 14 164Z', '#FFF1DE')), body: top(26, 32, 113, 200, '#F08A3C') + vee(114, '#FFF1DE', 30) + P(`M${X - 20} 144Q${X + 3} 139 ${X + 25} 144C${X + 30} 166 ${X + 34} 184 ${X + 35} 200Q${X} 210 ${X - 31} 200C${X - 30} 182 ${X - 26} 164 ${X - 20} 144Z`, IND) + S(`M${X - 17} 146L${X - 13} 113M${X + 22} 146L${X + 19} 113`, IND, 6) + R(X - 8, 166, 24, 17, 5, mix(IND, W, 0.2)),
     rest: ['hip', 'hold'], talk: 'raise', hello: 'raise', cheer: 'pump', every: 7, slow: 1.05, sig: (r, u, o) => { const s = swell(u); r.look.low = 0.75; o.hr += s * 7; r.look.mouth = 'n'; r.turn('tail', 74, 190, Math.sin(u * 19) * 15 * s); } }),
   student: () => ({ hy: 76, sh: [24, 121, 26, 16], arm: '#8D6BE4', hand: F.student.skin, hip: 180, leg: '#3E6FB0', lw: 15, shoe: '#FFF1DC', feet: [-11, 11], behind: R(X - 40, 116, 46, 58, 18, '#E2653F') + R(X - 45, 142, 18, 26, 8, '#B94C2A'), body: R(X - 24, 166, 48, 22, 9, '#3E6FB0') + top(26, 29, 113, 176, '#8D6BE4') + roll(113, '#8D6BE4', 16) + S(`M${X - 12} 116Q${X - 18} 142 ${X - 15} 174M${X + 18} 116Q${X + 23} 142 ${X + 20} 174`, '#F08A5D', 7),
-    rest: ['hang', 'strap'], cheer: 'jump', every: 8, sig: (r, u, o) => { if (u > 0.05 && u < 0.8) o.a = [52, 108 + Math.sin(u * 30) * 16, 1]; o.hr += swell(u) * 8; r.look.brow = 3; } }),
+    rest: ['hang', 'strap'], cheer: 'jump', every: 8, sig: (r, u, o) => { if (u > 0.05 && u < 0.8) o.a = [56, 84 + Math.sin(u * 30) * 16, 1]; o.hr += swell(u) * 8; r.look.brow = 3; } }),
   you: () => { youFace(); const c = TOPS[YOU.v[6]]; return { hy: 76, sh: [26, 121, 27, 17], arm: c, hand: F.you.skin, hip: 176, leg: '#46507E', lw: 16, shoe: '#FFF1DC', feet: [-14, 14], body: R(X - 24, 164, 48, 22, 9, '#46507E') + top(29, 29, 112, 172, c) + roll(112, c), rest: ['pocket', 'hang'], cheer: 'jump', every: 9, sig: (r, u, o) => { if (u > 0.05 && u < 0.8) { o.a = ARM.chin; r.look.x = 1; r.look.y = -4; } o.hr -= swell(u) * 6; } }; },
   ishida: () => ({ hy: 76, hs: 0.94, sh: [27, 128, 25, 17], arm: '#A3B86C', hand: '#A3B86C', hands: (c) => paw(c, 9.5), hip: 200, leg: '#93A85D', lw: 21, shoe: '#7F934C', feet: [-15, 17], behind: P('M84 112C38 108 18 146 24 188C28 206 58 212 92 206Z', OLI) + P('M42 134L64 126L70 154L52 168L34 156Z', mix(OLI, '#E8E6A0', 0.28)) + P('M34 172L52 176L58 200Q40 202 34 194Z', mix(OLI, '#E8E6A0', 0.2)) + S('M84 112C38 108 18 146 24 188', dk(OLI, 0.25), 5), body: top(29, 32, 116, 206, '#EFE3B4') + P(`M${X - 17} 112Q${X + 4} 128 ${X + 25} 112L${X + 29} 122L${X + 12} 134L${X + 4} 126L${X - 8} 135Z`, W) + P(`M${X} 126H${X + 10}L${X + 14} 178L${X + 5} 187L${X - 4} 178Z`, '#A6303F') + S(`M${X - 1} 146L${X + 12} 141M${X - 2} 163L${X + 13} 158`, '#D96A72', 3.4),
     rest: ['hip', 'hang'], cheer: 'clap', every: 10, slow: 1.5, sig: (r, u, o) => { if (u > 0.08 && u < 0.85) { o.a = ARM.hold; r.look.y = 4; } o.hr += swell(u) * 5; r.at('sec', 0, 0, Math.floor(r.t) * 6); }, held: `<g transform="translate(0 -4) scale(.95)">${watch()}</g>` }),
@@ -69,7 +69,7 @@ export const WHO: Record<string, () => Who> = {
 
 export const drawStand = (k: string) => {
   const w = WHO[k](), hand = (w.hands ?? mitt)(w.hand), [, , , aw] = w.sh, lit = mix(w.arm, W, 0.07), far = dk(w.arm, 0.1);
-  const arm = (n: 'A' | 'B', c: string, layer: '' | 'b') => `<g data-r="ar${n}${layer}">${L(`arm${n}${layer}`, c, aw)}${G(`h${n}${layer}`, layer ? '' : `<g data-r="m${n}">${hand}</g><g data-r="o${n}">${w.hands ? hand : open(w.hand, 8.5)}</g>`)}</g>`;
+  const arm = (n: 'A' | 'B', c: string, layer: '' | 'b') => `<g data-r="ar${n}${layer}">${L(`arm${n}${layer}`, c, aw)}${G(`h${n}${layer}`, layer ? '' : `<g data-r="m${n}">${hand}</g><g data-r="o${n}">${w.hands ? hand : open(w.hand, 8.5, n === 'A' ? 1 : -1)}</g>`)}</g>`;
   const foot = w.shoe ? boot(w.shoe, k === 'sato' || k === 'tanaka' || k === 'ishida' ? w.shoe : W) : S('M-8 5H13M0 5L10 0', w.leg, 5);
   return `<ellipse data-r="fl" cx="${X + 2}" cy="236" rx="46" ry="9" fill="var(--floor,#D8D0C0)"/><g data-r="all">${L('legB', dk(w.leg, 0.13), w.lw)}${G('fB', foot)}${L('legA', w.leg, w.lw)}${G('fA', foot)}<g data-r="bo">${w.behind ?? ''}${arm('B', far, 'b')}${arm('A', far, 'b')}${w.body}${w.over ?? ''}${arm('B', far, '')}${head(k)}${w.held ? G('held', w.held) : ''}${arm('A', lit, '')}</g></g>`;
 };
@@ -91,7 +91,7 @@ export const actStand = (k: string): Act => {
     const per = w.every, at = (t + r.seed * 1.3) % per, len = 2.2 * Math.sqrt(slow); if (k === 'tanaka' || k === 'sato') r.turn('tail', 70, 192, sin(t, 3.8) * 5); if (!m && !hold && r.dt && at < len) w.sig(r, at / len, o);
     if (hold && !m) { o.a = holds ? ARM[w.talk ?? 'hold'] : [ARM.offer[0] + tk * 5, ARM.offer[1] - tk * 14, 1]; o.lean += 1.6; if (w.talk) o.a = [ARM.hold[0] + 14 + tk * 6, ARM.hold[1] + 12]; }
     let up = 0, cr = 0; // height off the ground, and how deep the knees bend
-    if (m === 'hello') { const wv = Math.sin(q * 12) * Math.min(1, q * 3); o.a = holds ? ARM.raise : k === 'kato' ? [100 + wv * 12, 30] : k === 'yuta' ? [118, 40 + wv * 20, 1] : [ARM.wave[0], ARM.wave[1] + wv * 20, 1]; o.lean += 2.5; o.hr += 5 + wv * 1.5; }
+    if (m === 'hello') { const wv = Math.sin(q * 12) * Math.min(1, q * 3); o.a = holds ? ARM.raise : k === 'kato' ? [100 + wv * 12, 30] : k === 'yuta' ? [98, 44 + wv * 20, 1] : [ARM.wave[0], ARM.wave[1] + wv * 20, 1]; o.lean += 2.5; o.hr += 5 + wv * 1.5; }
     if (m === 'think') { o.a = holds ? o.a : ARM.chin; o.hr -= 8; }
     if (m === 'no') { const s = ease(q, 0, 0.25) - ease(q, 1.2, 1.7); if (!holds) o.a = ARM.shrug; o.b = ARM.shrug; o.hr -= 11 * s; o.dy -= 2.5 * s; o.lean -= 2 * s; r.look.brow = 4; }
     if (m === 'yes') {

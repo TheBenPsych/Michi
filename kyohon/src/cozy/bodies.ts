@@ -10,7 +10,8 @@ export const G = (n: string, s: string) => `<g data-r="${n}">${s}</g>`, L = (n: 
 const pill = (x: number, y: number, rx: number, ry = 7) => R(x - rx, y - ry, rx * 2, ry * 2, ry, 'var(--shade,#2A2027)', 'opacity=".15"');
 /** A hand closed around something, an open one, and one at rest; all around 0,0. */
 export const grip = (c: string, r = 9) => `<g transform="scale(${r / 9})">${R(-9, -9, 18, 18, 7.5, c)}${S('M1 -3.500H7M1 1.500H7', dk(c, 0.2), 1.8)}${S('M-5 -6Q0 -10 5 -9', dk(c, 0.09), 5)}</g>`;
-export const open = (c: string, r = 9) => `<g transform="scale(${r / 9})">${S('M-5 -4L-7 -14M0 -5L-0.500 -16M5 -4L6 -14', c, 5)}${S('M4 2L12 -4', c, 5.2)}${R(-8, -7, 16, 16, 7, c)}</g>`;
+/** An open hand, palm towards you. The thumb is on the side of the head: as drawn for an arm on the right of the picture; side = -1 for one on the left. */
+export const open = (c: string, r = 9, side: 1 | -1 = 1) => `<g transform="scale(${(-r / 9) * side} ${r / 9})">${S('M-5 -4L-7 -14M0 -5L-0.500 -16M5 -4L6 -14', c, 5)}${S('M4 3L12.500 -3', c, 5.2)}${R(-8, -7, 16, 16, 7, c)}${S('M4.500 -2.500Q-0.500 0 1 5.500', dk(c, 0.16), 1.8)}</g>`;
 export const rest = (c: string, r = 9) => `<g transform="scale(${r / 9})">${R(-9, -7, 19, 14, 7, c)}${S('M3 -1.500H8M3 2.500H8', dk(c, 0.2), 1.7)}${S('M-3 -6L4 -9', c, 5)}</g>`;
 export const paw = (c: string, r = 11) => C(0, 0, r, c) + S(`M1 ${-r * 0.35}H${r * 0.7}M1 ${r * 0.25}H${r * 0.7}`, mix(c, '#FFFFFF', 0.22), 1.8);
 /** A shoe with its ankle at 0,0, sole 7 below. */
