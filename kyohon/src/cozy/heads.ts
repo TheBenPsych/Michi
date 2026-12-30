@@ -19,6 +19,32 @@ export const F: Record<string, Face> = {
   student: { skin: '#F3C49A', lid: '#DBA277', low: 0.1, brow: '#7A3B22', bw: 5, tilt: -9, eyes: [6, 26, 0, 10], mouth: [17, 28, 8], lip: '#7E2B35', smile: 0.7 },
   ishida: { skin: '#A3B86C', lid: '#82974C', low: 0.46, brow: '#F4F1E4', bw: 6, tilt: 2, eyes: [6, 29, -5, 9.5], mouth: [25, 23, 13], lip: '#54602E', smile: 0.4 },
 };
+/* ---------- the learner, put together from a few choices ---------- */
+export const SKIN = ['#FFE0C6', '#FFD0A8', '#EDB283', '#C98A58', '#9A6240', '#6E432E'], HAIR = ['#5A3826', '#3A3450', '#A8552B', '#E0A53E', '#E0688A', '#6C86E0', '#A7A3B0', '#F1E8DA'], TOPS = ['#17A3A0', '#F0523D', '#3D6BE0', '#F5A623', '#8A63E0', '#2EA86B', '#E8569A', '#5B6478'];
+/** skin, hair style, hair colour, beard, glasses, hat, top */
+export type You = [number, number, number, number, number, number, number];
+export const YOU: { v: You } = { v: [1, 0, 0, 0, 0, 0, 0] };
+export const STYLES = ['Short', 'Side part', 'Curly', 'Bob', 'Long', 'Bun', 'Shaved'], BEARDS = ['None', 'Moustache', 'Short beard', 'Full beard'], GLASSES = ['None', 'Round', 'Square'], HATS = ['None', 'Cap', 'Beanie', 'Headband'];
+export function youFace(): void { const [s, , c] = YOU.v; const skin = SKIN[s]; F.you = { skin, lid: dk(skin, 0.12), low: 0.16, brow: dk(HAIR[c], c === 7 || c === 3 ? 0.35 : 0.15), bw: 5.5, tilt: -6, eyes: [6, 26, -1, 10], mouth: [17, 27, 9.5], lip: '#7E2B35', smile: 1 }; }
+youFace();
+/** What is drawn behind the head, the face, and what goes on top of it. */
+function youHead(): [string, string, string] {
+  youFace(); const [, st, hc, bd, , hat] = YOU.v, skin = F.you.skin, h = HAIR[hc], d = dk(h, 0.16), l = mix(h, '#FFFFFF', 0.16); let back = '', top = '';
+  if (st === 0) top = P('M-27 4Q-37 2 -36 -12C-40 -42 -20 -58 6 -57C30 -57 42 -42 37 -20C28 -22 18 -28 12 -36C4 -28 -4 -26 -11 -24Q-12 -8 -18 -5Q-25 -4 -27 4Z', h) + P('M-6 -56C10 -60 34 -52 38 -30C30 -40 18 -44 8 -42Z', l);
+  if (st === 1) top = P('M-27 4Q-38 0 -37 -14C-42 -44 -20 -62 2 -56C20 -68 46 -54 41 -22C24 -22 6 -30 -4 -42C-6 -28 -10 -12 -18 -5Q-25 -4 -27 4Z', h) + P('M2 -56C20 -68 46 -54 41 -22C38 -40 22 -52 2 -56Z', l);
+  if (st === 2) { back = C(-31, -8, 12, d) + C(-36, -26, 13, d); top = C(-26, -24, 12, h) + C(-26, -42, 15, h) + C(-8, -53, 16, h) + C(13, -53, 15, h) + C(30, -42, 13, h) + R(-26, -48, 58, 20, 10, h) + C(-10, -31, 9, h) + C(7, -30, 9, h) + C(22, -30, 8, h) + S('M-32 -44Q-24 -52 -18 -44M-10 -58Q0 -64 5 -56M14 -58Q24 -60 26 -51', l, 3.2); }
+  if (st === 3) { back = P('M20 -40C44 -36 44 -10 41 18Q40 25 34 25L20 25Z', dk(h, 0.28)); top = P('M37 -24L-5 -24L-5 20Q-5 30 -13 30L-38 30Q-46 30 -46 22L-45 -12C-45 -44 -24 -60 4 -60C30 -60 42 -44 41 -28Q41 -24 37 -24Z', h) + P('M-45 -12L-46 22Q-46 30 -38 30H-31C-35 4 -34 -28 -12 -57C-32 -51 -45 -36 -45 -12Z', d); }
+  if (st === 4) { back = P('M-10 -50C-52 -48 -54 0 -52 40C-52 62 -48 72 -36 74C-20 74 -14 60 -16 40Z', d); top = P('M-22 20C-40 24 -44 -4 -40 -20C-38 -46 -20 -60 4 -59C30 -58 42 -42 38 -18C20 -20 4 -28 -4 -40C-6 -24 -12 -8 -22 0Z', h) + P('M-4 -59C24 -62 42 -44 38 -18C32 -38 16 -50 -4 -59Z', l); }
+  if (st === 5) { back = C(-22, -60, 16, d) + C(-24, -63, 11, h); top = P('M-27 4Q-37 2 -36 -12C-40 -42 -20 -57 6 -56C30 -56 41 -42 37 -24C16 -24 0 -32 -8 -42C-10 -26 -12 -12 -18 -5Q-25 -4 -27 4Z', h) + S('M-34 -26Q-28 -44 -10 -50', l, 3.4); }
+  if (st === 6) top = `<g opacity=".55">${P('M-30 -6C-36 -36 -18 -46 4 -45C26 -45 37 -34 34 -20C22 -30 -4 -34 -14 -24Q-18 -10 -30 -6Z', h)}</g>`;
+  if (hat && hat < 3) { const c = hat === 1 ? '#F0523D' : '#3D6BE0', dc = dk(c, 0.18); // hair above the brim is under the hat
+    top = `<clipPath id="yh${n}"><rect x="-80" y="-31" width="160" height="140"/></clipPath><g clip-path="url(#yh${n})">${top}</g>`; if (st === 5) back = '';
+    top += hat === 1 ? P('M-39 -26C-40 -57 -16 -68 4 -68C27 -68 39 -51 38 -27Z', c) + P('M-39 -26C-40 -57 -16 -68 -2 -68C-18 -54 -22 -42 -20 -27Z', dc) + P('M10 -35Q50 -39 62 -28Q64 -21 56 -22Q26 -30 -8 -25Q-12 -33 10 -35Z', dc) + C(3, -69, 4, dc)
+      : P('M-38 -28C-42 -58 -20 -74 2 -74C28 -74 42 -56 38 -28Z', c) + R(-42, -38, 84, 16, 8, dc) + S('M-14 -66Q-20 -54 -20 -44M4 -68V-44M20 -64Q24 -54 24 -44', dc, 3) + C(1, -76, 9, '#FFF1DC'); }
+  if (hat === 3) top += P('M-41 -19C-28 -42 2 -48 40 -36L39 -26C6 -38 -22 -32 -38 -10Z', '#F0523D');
+  const beard = bd === 1 ? P('M4 21Q12 14 19 19Q28 14 34 20Q28 25 19 23Q10 26 4 21Z', dk(h, 0.1)) : bd >= 2 ? P(bd === 2 ? 'M-24 2C-20 14 -8 18 4 17Q12 12 19 17Q28 12 34 14C35 32 21 42 5 42C-14 42 -28 28 -24 2Z' : 'M-27 -4C-20 12 -8 17 4 17Q12 12 19 17Q28 12 35 12C40 40 24 60 6 60C-16 60 -34 34 -27 -4Z', dk(h, 0.1)) : '';
+  return [back, skinHead(skin) + nose(dk(skin, 0.13)) + ear(skin) + beard, top];
+}
 /** Two eyes seen from the side: the far one is narrower. The lids give the temper, and they also blink. */
 function eyes(k: string): string {
   const f = F[k], [a, b, y, r] = f.eyes, id = `ce${n}`;
@@ -50,7 +76,8 @@ export function head(k: string, own = ''): string {
   if (k === 'tanaka') { const c = f.skin, a = '#3F479E'; back = P('M-36 -14L-38 -64Q-37 -70 -31 -67L-2 -42Z', c) + P('M-32 -34L-33 -57L-14 -43Z', '#5B2A22') + P('M10 -42L28 -68Q33 -72 35 -66L40 -24Z', c) + P('M18 -44L29 -58L33 -38Z', '#5B2A22'); base = P('M-44 4C-46 -28 -24 -47 4 -47C30 -47 42 -31 44 -13C50 -6 62 2 68 8Q70 14 64 17C54 22 46 32 30 38C12 44 -10 43 -24 37L-40 41L-36 30L-54 25L-42 17Z', c) + P('M68 8Q70 14 64 17C54 22 46 32 30 38C12 44 -10 43 -24 37C-24 22 -8 14 12 14C30 14 44 8 50 -4C56 2 63 4 68 8Z', '#FFF1DE'); top = E(65, 9, 6, 5, INK) + E(64, 7.5, 2, 1.1, W, 'opacity=".7"') + P('M-40 -16C-30 -48 26 -60 43 -20C24 -40 -14 -44 -40 -16Z', a) + C(-41, -15, 6, dk(a, 0.15)) + P('M-42 -15L-58 -20L-55 -9ZM-42 -14L-52 0L-44 2Z', a); }
   if (k === 'student') { const h = '#9A4A2A', l = mix(h, '#FFD9A8', 0.18); back = C(-29, -6, 11, dk(h, 0.18)) + C(-34, -24, 13, dk(h, 0.18)); base = skinHead(f.skin) + nose('#DE9C6C') + ear(f.skin) + C(1, 14, 1.7, '#D08A5C') + C(-5, 17, 1.7, '#D08A5C') + C(5, 19, 1.7, '#D08A5C'); top = C(-26, -22, 12, h) + C(-26, -42, 15, h) + C(-8, -53, 16, h) + C(13, -54, 15, h) + C(30, -44, 13, h) + R(-26, -48, 58, 22, 10, h) + C(-10, -30, 9, h) + C(6, -28, 9, h) + C(21, -29, 8, h) + S('M-32 -44Q-24 -52 -18 -44M-10 -58Q0 -64 5 -56M14 -58Q24 -60 26 -51', l, 3.2); }
   if (k === 'ishida') { base = P('M-32 6C-34 -28 -14 -45 10 -44C38 -43 52 -24 53 -2C54 12 50 22 42 27C32 35 18 39 0 39C-20 39 -31 26 -32 6Z', f.skin) + P('M38 2C46 -2 54 0 53 8C53 14 50 20 45 22C38 18 35 8 38 2Z', mix(f.skin, '#FFF6CF', 0.35)) + S('M46 7V9', '#54602E', 3) + S('M-20 12Q-14 17 -8 14M-20 20Q-14 25 -7 22', dk(f.skin, 0.22), 2.6) + E(-16, -26, 6, 4, dk(f.skin, 0.12), 'transform="rotate(-30 -16 -26)"') + E(-22, -12, 3.5, 3, dk(f.skin, 0.12)) + E(-3, -35, 3.5, 2.4, dk(f.skin, 0.12)); }
+  if (k === 'you') [back, base, top] = youHead();
   const e = eyes(k), G = (c: string, d: string) => `<g fill="none" stroke="${c}" stroke-width="3.200" stroke-linecap="round">${d}</g>`;
-  const glass = k === 'aya' ? G('#1F6B4F', C(5, -1, 12, 'none') + E(26, -1, 8.6, 12, 'none') + S('M-7 -2L-17 0', '#1F6B4F', 3.2)) : k === 'kato' ? G('#C8453A', C(-6, -3, 11.5, 'none') + E(14, -3, 8.4, 11.5, 'none')) : k === 'ishida' ? G('#B98A2E', S('M-6 -2A12 12 0 0 0 18 -2M20.500 -2A8.500 12 0 0 0 38 -2', '#B98A2E', 3.2)) : '';
+  const gc = k === 'you' && YOU.v[0] > 3 ? '#F2C14E' : '#3B3552', glass = k === 'you' ? (YOU.v[4] ? G(gc, (YOU.v[4] === 1 ? C(6, -1, 12.5, 'none') + E(27, -1, 9, 12.5, 'none') : R(-7, -12, 25, 22, 6, 'none') + R(20, -12, 17, 22, 6, 'none')) + S('M-7 -2L-17 0', gc, 3.2)) : '') : k === 'aya' ? G('#1F6B4F', C(5, -1, 12, 'none') + E(26, -1, 8.6, 12, 'none') + S('M-7 -2L-17 0', '#1F6B4F', 3.2)) : k === 'kato' ? G('#C8453A', C(-6, -3, 11.5, 'none') + E(14, -3, 8.4, 11.5, 'none')) : k === 'ishida' ? G('#B98A2E', S('M-6 -2A12 12 0 0 0 18 -2M20.500 -2A8.500 12 0 0 0 38 -2', '#B98A2E', 3.2)) : '';
   return `<g data-r="hd">${back}${base}${k === 'kato' ? e + top : top + e}${glass}${own || mouth(k)}</g>`;
 }

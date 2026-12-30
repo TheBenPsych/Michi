@@ -23,7 +23,7 @@ export const topicOf = (id: string): string | undefined => {
   return ws.find((w) => !['watashi', 'hai', 'iie'].includes(w)) ?? ws.find((w) => w === 'watashi');
 };
 /** Japanese in one piece: plain when it can be read, with help under it when it can't. */
-export const ja = (id: string, cls = '') => { const r = rl(id); r.classList.add('lk-ja', ...cls.split(' ').filter(Boolean)); r.style.setProperty('--n', `${Math.max(...L[id].chunks.map((c) => [...c[0]].length), readable(L[id].ja) ? [...L[id].ja].length : 0)}`); return r; };
+export const ja = (id: string, cls = '') => { const r = rl(id); r.classList.add('lk-ja', ...cls.split(' ').filter(Boolean)); r.style.setProperty('--n', `${Math.max(...L[id].chunks.map((c) => [...c[0]].length), readable(L[id].ja) || [...L[id].ja].length < 6 ? [...L[id].ja].length : 0)}`); return r; };
 
 /* ---------- a new word ---------- */
 export const meetWord: Skins['meetWord'] = (run, body, id, n) => {

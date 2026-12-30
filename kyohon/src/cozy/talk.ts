@@ -23,7 +23,7 @@ type Line = [string, 'f' | 'm', string];
 export const figOf = (name: string, male = false) => { const k = castOf(name); return CAST.includes(k) || k === 'student' ? k : male ? 'sato' : 'aya'; };
 /** Two people who face each other (or one alone). say() plays the lines; whoever speaks moves their mouth and is lit. */
 function pair(lines: Line[]) {
-  const names = [...new Set(lines.map((l) => l[0]))], figs = names.map((n) => { const v = lines.find((l) => l[0] === n)![1], f = fig(figOf(n, v === 'm'), 'bust'); return { n, k: figOf(n, v === 'm'), f, el: h('div', { class: 'cz-one2' }, f, names.length > 1 ? h('small', null, n) : null) }; });
+  const names = [...new Set(lines.map((l) => l[0]))], figs = names.map((n) => { const v = lines.find((l) => l[0] === n)![1], f = fig(figOf(n, v === 'm'), 'stand'); return { n, k: figOf(n, v === 'm'), f, el: h('div', { class: 'cz-one2' }, f, names.length > 1 ? h('small', null, n) : null) }; });
   const box = h('div', { class: `cz-duo n${names.length}` }, ...figs.map((x) => x.el)); let turn = 0;
   const say = async (ls = lines, slowly = false) => { const me = ++turn; for (const [n, v, id] of ls) { if (!box.isConnected || me !== turn) return; const x = figs.find((q) => q.n === n)!; figs.forEach((q) => q.el.classList.toggle('on', q === x)); lend(x.f, x.k); await sayLine(id, v, slowly); } if (me === turn) figs.forEach((q) => q.el.classList.remove('on')); };
   setTimeout(() => figs.forEach((x) => x.f.play('hello')), 300);

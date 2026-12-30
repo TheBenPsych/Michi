@@ -18,6 +18,7 @@ import { sayLine, sayKana, sfx } from './audio';
 import { strokeAnim } from './strokes';
 import { lastLook } from './cozy/stack';
 import { roundPage } from './cozy/again';
+import { profile, thenAwards } from './cozy/me';
 import { STORIES, storyCards, MINUTE } from './cozy/story';
 import { fromRow, partPage, partsKnown, partsPage } from './cozy/parts';
 import { writePad } from './pad';
@@ -423,8 +424,8 @@ function runStep() {
     const mins = Math.max(1, Math.round((Date.now() - t0) / 60000));
     // One last look at today's words as picture cards, then the finish page.
     lastLook(n, cozy ? PLANS[n].parts.at(-1)!.who : 'aya', () => {
-    if (cozy) { const last = w.i === w.count - 1, path = () => chapterCover(w.ch); return donePart({ part: PLANS[n].parts.at(-1)!, head: 'Lesson done!', stats: statsOf(stats, fresh, t0), next: last ? undefined : STEPS[n].next, main: last ? ['Next', () => chapterResult(stats, w.ch)] : ['Continue', parts.length ? nextPart : path], link: last || !parts.length ? undefined : ['Stop here for today', quit] }); }
-    if (lookFor(w.ch)) stamp(n, stats, fresh, mins, w.i === w.count - 1 ? ['Next', () => chapterResult(stats, w.ch)] : parts.length ? ['Continue', nextPart] : [`Go to step ${w.i + 2}`, startStep], w.i === w.count - 1 ? undefined : ['Stop here for today', parts.length ? quit : home]);
+    if (cozy) { const last = w.i === w.count - 1, path = () => chapterCover(w.ch); return donePart({ part: PLANS[n].parts.at(-1)!, head: 'Lesson done!', stats: statsOf(stats, fresh, t0), next: last ? undefined : STEPS[n].next, main: last ? ['Next', () => chapterResult(stats, w.ch)] : ['Continue', () => thenAwards(parts.length ? nextPart : path)], link: last || !parts.length ? undefined : ['Stop here for today', () => thenAwards(quit)] }); }
+    if (lookFor(w.ch)) stamp(n, stats, fresh, mins, w.i === w.count - 1 ? ['Next', () => chapterResult(stats, w.ch)] : parts.length ? ['Continue', () => thenAwards(nextPart)] : [`Go to step ${w.i + 2}`, () => thenAwards(startStep)], w.i === w.count - 1 ? undefined : ['Stop here for today', () => thenAwards(parts.length ? quit : home)]);
     else if (w.i === w.count - 1) chapterResult(stats, w.ch); else stepDone(n, stats, fresh, mins);
     });
   } });
@@ -481,15 +482,15 @@ function stepDone(n: number, stats: Stats, letters: number, mins: number) {
       h('div', null, h('b', null, String(letters)), h('span', null, letters === 1 ? 'new letter' : 'new letters')),
       h('div', null, h('b', null, `${mins} min`), h('span', null, 'spent'))),
     h('p', { class: 'hint' }, st.next))),
-  parts.length ? h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: nextPart }, 'Continue'), h('button', { class: 'link c', onclick: quit }, 'Stop here for today'))
-    : h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: startStep }, `Continue to step ${w.i + 2}`), h('button', { class: 'link c', onclick: home }, 'Stop here for today')));
+  parts.length ? h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: () => thenAwards(nextPart) }, 'Continue'), h('button', { class: 'link c', onclick: () => thenAwards(quit) }, 'Stop here for today'))
+    : h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: () => thenAwards(startStep) }, `Continue to step ${w.i + 2}`), h('button', { class: 'link c', onclick: () => thenAwards(home) }, 'Stop here for today')));
 }
 const label = (item: string) => { const [k, id] = item.split(':'); return k === 'k' ? id : k === 'g' ? grammar(id).title : k === 'w' ? `${L[id].ja} (${L[id].en})` : k === 'd' ? S.saved[item.slice(2)]?.w ?? '' : k === 'x' ? S.fixes.find((f) => `x:${f.id}` === item)?.fix ?? '' : L[id].chunks.map((c) => c[1]).join(' ').replace(/^./, (c) => c.toUpperCase()); };
 /** Again = the chapter was finished before, and these pages are only being looked at once more. */
 function chapterResult(stats: Stats, ch: number, again?: () => void) {
   const c = CHAPTERS[ch], newKana = [...(c.steps[c.steps.length - 1].kana)].filter((k) => !(ch ? CHAPTERS[ch - 1].steps.at(-1)!.kana : '').includes(k));
   const missed = Object.keys(S.items).filter(weak).slice(0, 4);
-  const on = () => (c.sign ? signMoment(c.sign, again) : (again ?? nextPart)());
+  const on = () => { const go = () => (c.sign ? signMoment(c.sign, again) : (again ?? nextPart)()); if (again) go(); else thenAwards(go); };
   const date = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
   const go = () => (!again && LEVEL_END[levelOf(ch)] === ch ? levelMoment(ch, on) : on());
   const extra = again ? [] : [
@@ -788,7 +789,6 @@ function micTest() {
 function me() {
   meAgain = me;
   const s = S.settings;
-  const wordsMet = WORDS.filter((w) => S.items[`w:${w.id}`]).length;
   let armed = false;
   const wipe = h('button', { class: 'link c', onclick: () => { if (!armed) { armed = true; wipe.textContent = 'Tap again to erase all progress'; return; } reset(); applySettings(); welcome(); } }, 'Start over from the beginning');
   const li = (name: string, ctl: Node) => h('div', { class: 'li' }, name, ctl);
@@ -800,12 +800,18 @@ function me() {
     doneCh.length ? h('ul', { class: 'ticks' }, ...doneCh.slice(-4).reverse().map(([c]) => h('li', null, ic('check', ''), c.can.replace(/^./, (x) => x.toUpperCase()))))
       : h('p', { class: 'hint' }, 'Finish your first chapter and what you can do in Japanese starts to collect here.'),
     h('div', { class: 'lvbar' }, h('span', { class: 'hh' }, h('b', null, lvl), h('span', { class: 'hint' }, `${lvlDone} of ${inLvl.length} chapters`)),
-      h('div', { class: 'prog' }, h('i', { style: { width: `${(100 * lvlDone) / Math.max(1, inLvl.length)}%` } }))),
-    h('div', { class: 'stats', style: { padding: '4px 0' } },
-      h('div', null, h('b', null, String(S.kana.length)), h('span', null, 'letters')),
-      h('div', null, h('b', null, wordsMet.toLocaleString()), h('span', null, 'words')),
-      h('div', null, h('b', null, Math.min(S.step, STEPS.length).toLocaleString()), h('span', null, 'steps done'))));
+      h('div', { class: 'prog' }, h('i', { style: { width: `${(100 * lvlDone) / Math.max(1, inLvl.length)}%` } }))));
+  const col = (...kids: Node[]) => h('div', { class: 'li', style: { flexDirection: 'column', alignItems: 'stretch', gap: '8px' } }, ...kids);
   const settingsCol = (): Node => h('div', { class: 'dcol c2' },
+    grp('Lessons',
+      toggle('Sound effects', s.sfx, (v) => { s.buzz ??= s.sfx; s.sfx = v; }),
+      ...(desktop ? [] : [toggle('Vibration', s.buzz ?? s.sfx, (v) => { s.buzz = v; })]),
+      toggle('Movement', s.motion, (v) => { s.motion = v; }),
+      toggle('Snow, petals and leaves on the path', s.season !== false, (v) => { s.season = v; }),
+      toggle('Pitch accent on words', s.pitch !== false, (v) => { s.pitch = v; }),
+      col(h('span', null, 'Small letters over kanji'), h('div', { class: 'cz-furi', role: 'group', 'aria-label': 'Small letters over kanji' }, ...([['new', 'New kanji only'], ['all', 'Always'], ['none', 'Never']] as const).map(([v, name]) => h('button', { 'aria-pressed': String(s.furi === v), onclick: () => { s.furi = v; save(); meAgain(); } },
+        h('span', { class: 'jp', lang: 'ja', 'aria-hidden': 'true' }, ...(['日', 'に', '本', 'ほん'].reduce<Node[]>((a, x, i, l) => { if (i % 2 === 0) a.push(v === 'none' || (v === 'new' && i < 2) ? document.createTextNode(x) : h('ruby', null, x, h('rt', null, l[i + 1]))); return a; }, []))), h('span', null, name)))),
+        h('span', { class: 'hint' }, 'For the reader and the library.'))),
     grp('Study',
       h('div', { class: 'li', style: { flexDirection: 'column', alignItems: 'stretch', gap: '8px' } }, h('span', null, 'How often do you study?'),
         seg(s.rhythm, [['daily', 'Most days'], ['often', 'Weekly'], ['sometimes', 'When I can']], (v) => { s.rhythm = v; }),
@@ -819,14 +825,11 @@ function me() {
         seg(s.paper, [[false, 'On screen'], [true, 'On paper']], (v) => { s.paper = v; }),
         h('span', { class: 'hint' }, 'On paper: write in your notebook, then compare with the model and mark it yourself.')),
       ...(s.paper ? [] : [li('Writing check', seg(s.strict, [[false, 'Normal'], [true, 'Strict']], (v) => { s.strict = v; }))])),
-    grp('Look and sound',
-      li('Theme', seg(s.theme, [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']], (v) => { s.theme = v; })),
-      h('div', { class: 'li', style: { flexDirection: 'column', alignItems: 'stretch', gap: '8px' } }, h('span', null, 'Light paper'), pals(s.lightPal, LIGHT_PALS, (v) => { s.lightPal = v; })),
-      h('div', { class: 'li', style: { flexDirection: 'column', alignItems: 'stretch', gap: '8px' } }, h('span', null, 'Dark paper'), pals(s.darkPal, DARK_PALS, (v) => { s.darkPal = v; })),
+    grp('Look',
+      li('Theme', seg(s.theme, [['dark', 'Dark'], ['light', 'Light'], ['auto', 'Auto']], (v) => { s.theme = v; })),
+      ...(s.theme === 'light' ? [] : [col(h('span', null, 'Dark paper'), pals(s.darkPal, DARK_PALS, (v) => { s.darkPal = v; }))]),
+      ...(s.theme === 'dark' ? [] : [col(h('span', null, 'Light paper'), pals(s.lightPal, LIGHT_PALS, (v) => { s.lightPal = v; }))]),
       li('Text size', seg(s.text, [[0, 'A'], [1, 'A+'], [2, 'A++']], (v) => { s.text = v; })),
-      toggle('Sound effects', s.sfx, (v) => { s.sfx = v; }),
-      toggle('Movement', s.motion, (v) => { s.motion = v; }),
-      toggle('Pitch accent on words', s.pitch !== false, (v) => { s.pitch = v; }),
       h('div', { class: 'li', style: { flexDirection: 'column', alignItems: 'stretch', gap: '8px' } }, h('span', null, 'Pictures'), seg(s.simple, [[false, 'Paper-cut'], [true, 'Simple']], (v) => { s.simple = v; }),
         h('span', { class: 'hint' }, 'Simple drops the paper shadows and grain: flatter, and a little lighter on older phones.'))),
     grp('Phone and computer', syncRow(), transferRow()),
@@ -848,8 +851,7 @@ function me() {
   const cog = h('button', { class: 'x cog', 'aria-label': 'Settings', onclick: () => meSettings() }, ic('gear', ''));
   const meSettings = () => { meAgain = meSettings; const sc = [...document.querySelectorAll<HTMLElement>('#app .view, #app .view .pg')].map((e) => e.scrollTop), wy = window.scrollY; show(h('div', { class: 'pg mepg' }, h('div', { class: 'top' }, h('button', { class: 'x', 'aria-label': 'Back', onclick: me }, ic('back', '')), h('h2', null, 'Settings'), h('span', { class: 'sp' })), settingsCol()), tabs('me')); document.querySelectorAll<HTMLElement>('#app .view, #app .view .pg').forEach((e, i) => { e.scrollTop = sc[i] ?? 0; }); window.scrollTo(0, wy); };
   show(h('div', { class: 'pg mepg' },
-    h('div', { class: 'hello' }, h('h1', null, 'Me'), wide() ? null : cog),
-    h('div', { class: 'dcol c1' }, cando, h('span', { class: 'hint' }, 'Missing a day costs nothing. After a break, a short catch-up picks up where you left off.'), memoryMap(), progressRows(me)),
+    h('div', { class: 'dcol c1' }, ...profile(me, wide() ? null : cog), cando, h('span', { class: 'hint' }, 'Missing a day costs nothing. After a break, a short catch-up picks up where you left off.'), memoryMap(), progressRows(me)),
     wide() ? settingsCol() : null),
   tabs('me'));
 }
