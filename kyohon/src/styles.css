@@ -1,24 +1,24 @@
 @import './fonts.css';
 :root{
   --bg:#F6F0E4; --raise:#FFFCF6; --sunk:#EFE6D4; --fg:#2B2520; --muted:#6B5F52; --hair:#E4D9C5;
-  --accent:#B5432B; --accent-dk:#8E3220; --on-accent:#FFFCF6; --tint:#F6DDD3; --accent-ink:#9A3822;
+  --accent:#0D8573; --accent-dk:#086254; --on-accent:#FFFFFF; --tint:#CFEDE6; --accent-ink:#0A6D5E;
   --good:#2E5A3D; --goodbg:#DDEBDD; --bad:#9A3822; --badbg:#F6DDD3;
   --listen:#34507F; --listenbg:#DEE5F1; --read:#7A4F0C; --readbg:#F4E6C8; --speak:#7A4A78; --speakbg:#EEDDEB;
   --shadow:rgba(60,40,10,.08); --ink:#3A2E26;
   --sh:0 1px 2px rgba(60,40,10,.06),0 8px 24px rgba(60,40,10,.08); --key:0 3px 0 #E4D9C5,0 6px 14px rgba(60,40,10,.08);
   --en:'Lexend',system-ui,sans-serif; --jp:'BIZ UDPGothic','Hiragino Sans','Yu Gothic',sans-serif;
-  --tabon:#F6DDD3; --btnbg:var(--accent); --btntx:var(--on-accent); --btnsh:0 3px 0 var(--accent-dk); --seal:#B5432B; --sealtx:#FFFCF6;
+  --tabon:#CFEDE6; --btnbg:var(--accent); --btntx:var(--on-accent); --btnsh:0 3px 0 var(--accent-dk); --seal:#B5432B; --sealtx:#FFFCF6;
   --fs:16px;
 }
 :root[data-theme="dark"]{
-  /* "Night paper": warm charcoal stays, and everything on it is bright: near-white text, clear edges, vivid buttons with dark words. */
-  --bg:#191512; --raise:#2B2520; --sunk:#110E0C; --fg:#FFF8EC; --muted:#CDBFA9; --hair:#4B4138;
-  --accent:#FF8459; --accent-dk:#C24E29; --on-accent:#2A0F06; --tint:#4A2A1E; --accent-ink:#FFA581;
-  --good:#8FE8A8; --goodbg:#1D4A31; --bad:#FFB08E; --badbg:#55291C;
-  --listen:#A9CBFF; --listenbg:#223C63; --read:#FFD277; --readbg:#4D3A14; --speak:#F2B8EA; --speakbg:#4E2C4C;
-  --shadow:rgba(8,5,2,.4); --ink:#FFF8EC;
-  --sh:0 0 0 1.5px #4B4138; --key:0 0 0 1.5px #4B4138,0 4px 0 #0C0A08;
-  --tabon:#4A2A1E; --btnbg:#FF8459; --btntx:#2A0F06; --btnsh:0 4px 0 #C24E29; --seal:#D9502F; --sealtx:#FFF8EC;
+  /* "Night": deep blue-slate, near-white text, clear edges. Buttons are Shiru's own teal, turned up, with dark words. */
+  --bg:#111C25; --raise:#1C2A36; --sunk:#0B141B; --fg:#F3F8FB; --muted:#A9BBC7; --hair:#374957;
+  --accent:#1FD6B5; --accent-dk:#119680; --on-accent:#03261F; --tint:#12423C; --accent-ink:#5DE8CE;
+  --good:#B5F07F; --goodbg:#27471A; --bad:#FFC27A; --badbg:#523713;
+  --listen:#A9CBFF; --listenbg:#1F3C66; --read:#FFD277; --readbg:#4D3D14; --speak:#F2B8EA; --speakbg:#4A2C55;
+  --shadow:rgba(2,8,14,.45); --ink:#F3F8FB;
+  --sh:0 0 0 1.5px #374957; --key:0 0 0 1.5px #374957,0 4px 0 #070E14;
+  --tabon:#12423C; --btnbg:var(--accent); --btntx:var(--on-accent); --btnsh:0 4px 0 var(--accent-dk); --seal:#E2563A; --sealtx:#FFF8EC;
   color-scheme:dark;
 }
 /* Pictures keep their colours but step down a little so they do not glare on the dark page. */
@@ -168,9 +168,9 @@ button.card{all:unset;box-sizing:border-box;cursor:pointer;width:100%;background
 .ft.sheet .fb{background:none;padding:0;display:flex;gap:12px;align-items:flex-start;color:var(--fg);font-size:.98rem;animation:none}
 .fb .mk{width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center}
 .fb .mk svg{width:20px;height:20px}
-.fb.ok .mk{background:var(--good);color:var(--raise)} .fb.no .mk{background:var(--accent);color:var(--on-accent)}
+.fb.ok .mk{background:var(--good);color:var(--raise)} .fb.no .mk{background:var(--bad);color:var(--raise)}
 .fb b{display:block;font-size:1.1rem}
-.fb.ok b{color:var(--good)} .fb.no b{color:var(--accent-ink)}
+.fb.ok b{color:var(--good)} .fb.no b{color:var(--bad)}
 .ft.sheet .link{padding:4px 2px;text-align:center}
 .ft.sheet .hint{text-align:center}
 .tabs{display:flex;padding:6px 8px 10px;background:var(--raise);box-shadow:0 -1px 0 var(--hair)}
@@ -710,7 +710,7 @@ button.li.swrow{all:unset;box-sizing:border-box;cursor:pointer;display:flex;alig
 .list2>.li+.swrow.li,.list2>.swrow.li+.li{box-shadow:inset 0 1px 0 var(--hair)}
 .sw2{position:relative;width:48px;height:28px;flex:none;border-radius:99px;background:var(--hair);transition:background .15s}
 .sw2::after{content:'';position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:var(--raise);box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .15s}
-[aria-checked="true"]>.sw2{background:var(--good)}
+[aria-checked="true"]>.sw2{background:var(--accent)}
 [aria-checked="true"]>.sw2::after{transform:translateX(20px)}
 /* Page headings line up on every tab, whatever sits beside them */
 .hello{min-height:48px;align-items:center;padding:0 2px;gap:10px}
@@ -837,4 +837,4 @@ button.card.kjw{display:grid;grid-column:1/-1;grid-template-columns:subgrid;gap:
 @media (max-height:680px){.sayit .mic{width:42px;height:42px}}
 
 .lvbar .prog{flex:none}.seg{flex-wrap:wrap}
-:root[data-theme="dark"] .btn:not(.ghost)[disabled]{opacity:1;background:#3E372F;color:#A99C88;box-shadow:none}
+:root[data-theme="dark"] .btn:not(.ghost)[disabled]{opacity:1;background:#2B3A46;color:#93A6B3;box-shadow:none}
