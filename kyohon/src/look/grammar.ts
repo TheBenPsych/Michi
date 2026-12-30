@@ -10,6 +10,7 @@ import { later } from './letters';
 import { ja } from './words';
 import { ART } from './art';
 import { SHOW46 } from './grammar-ch4';
+import { sayInstead } from '../sayit';
 import { SHOW78 } from './grammar-ch7';
 import { people } from './who';
 
@@ -72,10 +73,13 @@ export const build: Skins['build'] = (m) => {
     if (locked || b.disabled) return;
     sfx('tap'); b.disabled = true; used.push(b); built.push(c); undo.disabled = false; draw();
     if (built.length < n) return;
-    locked = true; const ok = m.finish(built);
+    settle();
+  } }, h('div', { class: 'rl' }, bit(c))); return b; }), undo);
+  const settle = () => { locked = true; away(); const ok = m.finish(built);
     if (ok) body.classList.add('off'); else later(() => { draw(want); body.classList.add('off'); }, 900);
     low.replaceChildren(h('div', { class: 'lk-fill said' }, sent(want), h('div', { class: 'row c' }, t('lk-h c', L[id].en), sound(() => sayLine(id, voiceOf(id)), 'm', 'play'))));
-  } }, h('div', { class: 'rl' }, bit(c))); return b; }), undo);
+  };
+  const away = sayInstead(id, tiles, () => { if (locked) return; built.splice(0, built.length, ...want); draw(); settle(); });
   const low = h('div', { class: 'yard' }, t('lk-q', 'Couple the words together.'), tiles);
   body.append(h('div', { class: 'land' }, raw(svg(LAND, 390, 250, '', 'preserveAspectRatio="xMidYMax slice"'), 'lk-art back'), t('lk-h', L[id].en), rail, raw('', 'track')), low);
   draw();

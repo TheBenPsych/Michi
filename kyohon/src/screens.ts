@@ -17,6 +17,8 @@ import { ill } from './art';
 import { sayLine, sayKana, sfx } from './audio';
 import { strokeAnim } from './strokes';
 import { lastLook } from './cozy/stack';
+import { roundPage } from './cozy/again';
+import { STORIES, storyCards, MINUTE } from './cozy/story';
 import { fromRow, partPage, partsKnown, partsPage } from './cozy/parts';
 import { writePad } from './pad';
 import { fb } from './engine';
@@ -358,24 +360,38 @@ const cardsIn = (n: number) => stepCards(n, n === S.step ? (S.pos ? S.base : S.k
 const cozyPart = (n: number, pos: number) => PLANS[n].parts[pos ? partAt(n, pos, cardsIn(n)) : 0];
 /** A cozy chapter: its steps as stones on a winding path. A long step is two or three stones; every card is in one of them. */
 function cozyChapter(ch: number, first: number, low: Node | null) {
-  const c = CHAPTERS[ch], after = CHAPTERS[ch + 1], stones: Stone[] = c.steps.flatMap((_, i) => {
+  const c = CHAPTERS[ch], after = CHAPTERS[ch + 1], stoneStep = c.steps.flatMap((_, i) => PLANS[first + i].parts.map(() => first + i)), stones: Stone[] = c.steps.flatMap((_, i) => {
     const n = first + i, plan = PLANS[n], cuts = plan.cuts.length ? cutsOf(n, cardsIn(n)) : [], here1 = n === S.step ? cuts.filter((x) => S.pos >= x).length : -1;
     return plan.parts.map((p, k): Stone => {
       const state = n < S.step || k < here1 ? 'done' : k === here1 ? 'now' : 'next', begun = state === 'now' && S.pos > (cuts[k - 1] ?? 0);
       return { ...p, state, begun, go: state === 'done' ? () => replayPart(n, k) : begun ? runStep : () => openPart(p, runStep, () => chapterCover(ch)) };
     });
   });
-  const guide = () => guidePage(view, [low], () => everyone(guide), () => chapterCover(ch)), view: Chapter = { ch, title: c.title, story: c.story, can: c.can, stones, back: wide() ? null : courseList, next: after ? { title: after.title, go: () => chapterCover(ch + 1) } : undefined, guide };
+  const tale = STORIES[ch];
+  if (tale) stones.splice(stoneStep.findIndex((n) => n > tale.after), 0, { ...tale.part, story: true, state: S.told[ch] ? 'done' : S.step > tale.after ? 'open' : 'next', go: () => playStory(ch, () => chapterCover(ch)) });
+  const guide = () => guidePage(view, [low], () => everyone(guide), () => chapterCover(ch)), view: Chapter = { ch, title: c.title, story: c.story, can: c.can, stones, friend: (who) => minute(who, () => chapterCover(ch)), back: wide() ? null : courseList, next: after ? { title: after.title, go: () => chapterCover(ch + 1) } : undefined, guide };
   show(h('div', { class: 'pg course' }, h('div', { class: 'dcol c2 dsk' }, contents(ch, (i) => chapterCover(i < 0 ? ch : i))),
     h('div', { class: 'dcol c1' }, pathView(view))), tabs('course'));
   document.querySelector('.pg.course .c2 [aria-current]')?.scrollIntoView({ block: 'center' });
   if (stones.findIndex((s) => s.state === 'now') > 1) document.querySelector('.cz-stone.now')?.scrollIntoView({ block: 'center' });
 }
+/** A story from the path. Extra: the course position does not move. */
+function playStory(ch: number, back: () => void) {
+  const s = STORIES[ch], who = s.part.who;
+  openPart(s.part, () => runSession({ cards: storyCards(s), look: true, host: () => who, onExit: back, onDone: () => { S.told[ch] ??= today(); save(); donePart({ part: s.part, head: 'The end!', stats: [], main: ['Back to the path', back] }); } }), back);
+}
+/** One minute with someone on the path: five things from the whole course that are the closest to being forgotten. They count, like any review. */
+function minute(who: string, back: () => void) {
+  const ids = fadeSample(8).filter((id) => canQuiz(id)).slice(0, 5); if (ids.length < 4) return null;
+  const [say, thanks] = MINUTE[who] ?? MINUTE.kenji, part = { title: 'One minute', goal: 'remember these a little longer now', icon: 'talk', who, hi: say }, t0 = Date.now();
+  return { say, go: () => runSession({ round: (m, go, skip) => roundPage(who, m, go, skip), cards: ids.map(quizFor).filter((c): c is Card => !!c), look: true, host: () => who, onExit: back,
+    onDone: (st) => donePart({ part, head: thanks, stats: statsOf(st, 0, t0), main: ['Back to the path', back] }) }) };
+}
 const statsOf = (s: Stats, letters: number, t0: number): [string, string][] => [...(s.asked ? [[`${s.right} of ${s.asked}`, 'right first time']] : []), ...(letters ? [[String(letters), letters === 1 ? 'new letter' : 'new letters']] : []), [`${Math.max(1, Math.round((Date.now() - t0) / 60000))} min`, 'today']] as [string, string][];
 /** One finished stone again. The course position does not move. */
 function replayPart(n: number, k: number) {
   const w = where(n), plan = PLANS[n], part = plan.parts[k], back = () => chapterCover(w.ch), all = stepCards(n, [...(STEP_KANA[n - 1] ?? '')]), cuts = [0, ...cutsOf(n, all.length), all.length], t0 = Date.now();
-  openPart(part, () => runSession({ cards: all.slice(cuts[k], cuts[k + 1]), look: true, host: () => part.who, notes: () => notesFor(STEP_ITEMS[n], `Step ${w.i + 1} · ${STEPS[n].title}`), onExit: back,
+  openPart(part, () => runSession({ round: (m, go, skip) => roundPage(part.who, m, go, skip), cards: all.slice(cuts[k], cuts[k + 1]), look: true, host: () => part.who, notes: () => notesFor(STEP_ITEMS[n], `Step ${w.i + 1} · ${STEPS[n].title}`), onExit: back,
     onDone: (stats) => (k === plan.parts.length - 1 ? lastLook : skipLook)(n, part.who, () => donePart({ part, head: 'Still got it!', stats: statsOf(stats, 0, t0), main: w.i === w.count - 1 && k === plan.parts.length - 1 ? ['Next', () => chapterResult({ asked: 0, right: 0, missed: [] }, w.ch, back)] : ['Back to the path', back] })) }), back);
 }
 
@@ -387,6 +403,8 @@ function startStep() {
   if (S.step < STEPS.length && S.pos === 0 && cozyFor(w.ch)) openPart(cozyPart(S.step, 0), runStep, parts.length ? quit : () => chapterCover(w.ch));
   else if (S.step < STEPS.length && S.pos === 0 && w.i === 0 && lookFor(w.ch)) doors(w.ch, runStep, quit); else runStep();
 }
+/** Who brings back the mistakes in chapters that have nobody with you yet. */
+const FRIENDS = ['aya', 'yuta', 'fumi', 'sato', 'lin', 'kenji', 'mika', 'ryo', 'tanaka', 'haruka', 'kato', 'ishida'];
 function runStep() {
   const n = S.step;
   if (n >= STEPS.length) return home();
@@ -397,7 +415,7 @@ function runStep() {
   // A long step rests between its parts: the place is saved, so the next stone can wait for another day.
   const pause = (i: number, s: Stats, go: () => void) => { const k = cutsOf(n, own.length).indexOf(i - recap.length); if (k < 0) return false; const p = PLANS[n].parts;
     donePart({ part: p[k], head: 'Lesson done!', stats: statsOf(s, 0, t0), next: `Next: ${p[k + 1].title}.`, main: ['Keep going', () => openPart(p[k + 1], go, parts.length ? quit : () => chapterCover(ch))], link: ['Stop here for today', parts.length ? quit : () => chapterCover(ch)] }); return true; };
-  runSession({ cards: [...recap, ...own], start: S.pos, look: lookFor(ch), host: cozy ? (i) => PLANS[n].parts[at(i)].who : undefined, pause: cozy ? pause : undefined, notes: () => notesFor(STEP_ITEMS[n], `Step ${where(n).i + 1} · ${STEPS[n].title}`), onPos: (i) => { S.pos = Math.max(0, i - recap.length); save(); }, onExit: cozy && !parts.length ? () => chapterCover(ch) : quit, onDone: (stats) => {
+  runSession({ round: (k, go, skip) => roundPage(cozy ? PLANS[n].parts.at(-1)!.who : FRIENDS[n % FRIENDS.length], k, go, skip), cards: [...recap, ...own], start: S.pos, look: lookFor(ch), host: cozy ? (i) => PLANS[n].parts[at(i)].who : undefined, pause: cozy ? pause : undefined, notes: () => notesFor(STEP_ITEMS[n], `Step ${where(n).i + 1} · ${STEPS[n].title}`), onPos: (i) => { S.pos = Math.max(0, i - recap.length); save(); }, onExit: cozy && !parts.length ? () => chapterCover(ch) : quit, onDone: (stats) => {
     const fresh = [...STEP_KANA[n]].filter((k) => !S.base.includes(k)).length;
     learnKana([...STEP_KANA[n]]);
     S.step = n + 1; S.pos = 0; S.caught = false; S.stepDays = [...S.stepDays, today()].slice(-200); save(); sfx('done');
@@ -421,7 +439,7 @@ const skipLook: typeof lastLook = (_n, _who, done) => done();
 /** Go through a finished step again, taught from the start as it was the first time. The course position does not move. */
 function replayStep(n: number) {
   const w = where(n), back = () => chapterCover(w.ch), own = lookFor(w.ch), t0 = Date.now();
-  const run = () => runSession({ look: own, cards: stepCards(n, [...(STEP_KANA[n - 1] ?? '')]), notes: () => notesFor(STEP_ITEMS[n], `Step ${w.i + 1} · ${STEPS[n].title}`), onExit: back, onDone: (stats) => {
+  const run = () => runSession({ round: (k, go, skip) => roundPage(FRIENDS[n % FRIENDS.length], k, go, skip), look: own, cards: stepCards(n, [...(STEP_KANA[n - 1] ?? '')]), notes: () => notesFor(STEP_ITEMS[n], `Step ${w.i + 1} · ${STEPS[n].title}`), onExit: back, onDone: (stats) => {
     const next = w.i + 1 < w.count && n + 1 < S.step; sfx('done');
     lastLook(n, 'aya', () => {
     if (own) return stamp(n, stats, 0, Math.max(1, Math.round((Date.now() - t0) / 60000)), w.i === w.count - 1 ? ['Next', () => chapterResult({ asked: 0, right: 0, missed: [] }, w.ch, back)] : next ? [`Step ${w.i + 2} again`, () => replayStep(n + 1)] : [`Back to chapter ${w.ch + 1}`, back], next ? [`Back to chapter ${w.ch + 1}`, back] : undefined);

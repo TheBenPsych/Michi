@@ -15,6 +15,7 @@ import { gift } from './art';
 import { CAST, NAMES, fig } from './figs';
 import { bubble, hostRow, lend, manly, stageOf } from './host';
 import { page, pic, options } from './skins';
+import { sayInstead } from '../sayit';
 
 /* ---------- a conversation ---------- */
 type Line = [string, 'f' | 'm', string];
@@ -61,8 +62,14 @@ const build: Skins['build'] = (m) => {
   const tiles = h('div', { class: 'cz-bank' }, ...bank(m.tiles, (c, b) => {
     if (locked || b.disabled) return;
     sfx('tap'); const from = b.getBoundingClientRect(); b.disabled = true; built.push({ c, b }); draw(); fly(line.lastElementChild as HTMLElement, from); if (built.length < n) return;
-    locked = true; const ok = m.finish(built.map((x) => x.c)); line.classList.add(ok ? 'ok' : 'no'); later(() => p.mid.replaceChildren(...only(about(id), ...whole(id))), ok ? 450 : 1100);
+    settle();
   }));
+  const settle = () => { locked = true; away(); const ok = m.finish(built.map((x) => x.c)); line.classList.add(ok ? 'ok' : 'no'); later(() => p.mid.replaceChildren(...only(about(id), ...whole(id))), ok ? 450 : 1100); };
+  // Said out loud: the right tiles go up by themselves, from where they lie.
+  const away = sayInstead(id, tiles, () => { if (locked) return;
+    const all = [...tiles.querySelectorAll<HTMLButtonElement>('.tile')], from = want.map((c) => all[m.tiles.indexOf(c)].getBoundingClientRect());
+    all.forEach((b) => { b.disabled = false; }); built.splice(0, built.length, ...want.map((c) => ({ c, b: all[m.tiles.indexOf(c)] }))); built.forEach((x) => { x.b.disabled = true; });
+    draw(); [...line.children].forEach((el, i) => fly(el as HTMLElement, from[i])); settle(); });
   const p = page(body, ['How would you say: ', h('b', null, L[id].en)], [m.tiles.length > 6 ? null : about(id), line], tiles); run.footer('Next', run.next, false);
 };
 const gap: Skins['gap'] = (m) => {
