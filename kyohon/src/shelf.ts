@@ -7,6 +7,7 @@ import { KANJI } from './data/kana';
 import { load, ready, search, Entry, Hit, kanjiInfo, wordsWith, tokenize, ruby, Token, word, reading, gloss, common, count } from './dict';
 import { sayLine, sayText } from './audio';
 import { strokeAnim } from './strokes';
+import { fromRow, partPage, partsKnown, partsPage } from './cozy/parts';
 import { quizFor, rl, choose, shuffle, pick, voiceOf } from './cards';
 import { tabs, wordList } from './screens';
 import { cameraButtons, canCamera } from './realia';
@@ -173,6 +174,7 @@ const top = (title: string, back: () => void) => h('div', { class: 'top' }, h('b
 function kanjiList(box: HTMLElement, q: string) {
   const met = KANJI.filter((k) => knows(k.k) && (!q || k.k.includes(q) || (k.mean ?? '').includes(q.toLowerCase())));
   if (!met.length && !q) { box.append(h('p', { class: 'hint' }, 'Kanji show here as you meet them in the chapters. Any other kanji: search the dictionary.')); return; }
+  if (!q && partsKnown().length) box.append(h('button', { class: 'btn ghost', onclick: () => partsPage(() => shelf('kanji')) }, `Kanji parts (${partsKnown().length})`));
   box.append(h('p', { class: 'hint' }, `${met.length} kanji you have met`), h('div', { class: 'shkg' }, ...met.map((k) => h('button', { class: 'shkc', onclick: () => withDict(box, () => kanjiPage(k.k, () => shelf('kanji'))) }, ja(k.k), h('small', null, k.mean ?? '')))));
 }
 export function kanjiPage(c: string, back: () => void) {
@@ -186,6 +188,7 @@ export function kanjiPage(c: string, back: () => void) {
       h('div', { class: 'li' }, 'On reading (from Chinese)', ja(k.on.join('、') || '–')),
       h('div', { class: 'li' }, 'Kun reading (Japanese)', ja(k.kun.join('、') || '–')),
       h('div', { class: 'li' }, 'Meanings', h('span', { class: 'hint', style: { textAlign: 'right' } }, k.mean))) : null,
+    fromRow(c, (id) => partPage(id, () => kanjiPage(c, back))),
     course?.hook ? h('div', { class: 'note' }, h('h4', null, 'Memory hook'), h('p', null, course.hook)) : null,
     h('p', { class: 'ey' }, 'Common words with it'),
     h('div', { class: 'list2' }, ...wordsWith(c).map((e) => resultRow({ e, base: word(e), why: [] }, knownWords(), () => entryPage(e, () => kanjiPage(c, back)))))));
