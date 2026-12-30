@@ -9,6 +9,7 @@ import { withDrills, HEAR } from './drills';
 import { fromMemory } from './typing';
 import { vocabCards } from './vocab';
 import { withKanji } from './kanjiwords';
+import { withParts } from './cozy/parts';
 import { reuseCards } from './reuse';
 import { Card } from './engine';
 import { hearNumber, grammarNote, buildLine, meaningOf, dialogue, pickPic, hear, meetKana, writeKana, recallSound, recallLetter, meetWord, spell, rowDone, typeSound, sayIt, whenPhrase, whichPhrase, choose, shuffle, pick, practise, rl, compareSounds, fillGap, gapTier, GapTier } from './cards';
@@ -73,7 +74,7 @@ const byEar = (c: Card) => c.typed === 'dictate' && L[c.line!].chunks.length > 1
 const lightly = (c: Card): Card => (c.item && LIGHT.has(c.item) && !c.fill && !byEar(c) ? { ...c, item: undefined, learn: c.item, practice: true } : c);
 /** A step's cards. The last step of a chapter ends with the chapter's spoken conversation, when it has one. */
 export function stepCards(n: number, base: string[] = S.kana): Card[] {
-  const cards = [...reuseCards(n), ...vocabCards(n), ...withGaps(basicsCards(n), gapTier(where(n).ch)), ...withDrills(withGaps(stepCards0(n, base), gapTier(where(n).ch)), n)], w = where(n), mine = withKanji(fromMemory(cards, n, gapTier(w.ch)), n).map(lightly);
+  const cards = [...reuseCards(n), ...vocabCards(n), ...withGaps(basicsCards(n), gapTier(where(n).ch)), ...withDrills(withGaps(stepCards0(n, base), gapTier(where(n).ch)), n)], w = where(n), mine = withParts(withKanji(fromMemory(cards, n, gapTier(w.ch)), n).map(lightly), n);
   return w.i === w.count - 1 ? [...mine, ...talkLesson(w.ch), ...meCards(w.ch), ...serialCards(w.ch), ...convoCards(w.ch)] : mine;
 }
 /** Fill-the-gap ladder: an ungraded gap before the step's first sentence build, and a graded one (another line, same grammar) before its first graded build. */

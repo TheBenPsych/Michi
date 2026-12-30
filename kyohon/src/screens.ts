@@ -16,6 +16,8 @@ import { rl, quizFor, canQuiz, recallCard, recallSound, recallLetter, writeKana,
 import { ill } from './art';
 import { sayLine, sayKana, sfx } from './audio';
 import { strokeAnim } from './strokes';
+import { lastLook } from './cozy/stack';
+import { fromRow, partPage, partsKnown, partsPage } from './cozy/parts';
 import { writePad } from './pad';
 import { fb } from './engine';
 import { micButton } from './mic';
@@ -374,7 +376,7 @@ const statsOf = (s: Stats, letters: number, t0: number): [string, string][] => [
 function replayPart(n: number, k: number) {
   const w = where(n), plan = PLANS[n], part = plan.parts[k], back = () => chapterCover(w.ch), all = stepCards(n, [...(STEP_KANA[n - 1] ?? '')]), cuts = [0, ...cutsOf(n, all.length), all.length], t0 = Date.now();
   openPart(part, () => runSession({ cards: all.slice(cuts[k], cuts[k + 1]), look: true, host: () => part.who, notes: () => notesFor(STEP_ITEMS[n], `Step ${w.i + 1} · ${STEPS[n].title}`), onExit: back,
-    onDone: (stats) => donePart({ part, head: 'Still got it!', stats: statsOf(stats, 0, t0), main: w.i === w.count - 1 && k === plan.parts.length - 1 ? ['Next', () => chapterResult({ asked: 0, right: 0, missed: [] }, w.ch, back)] : ['Back to the path', back] }) }), back);
+    onDone: (stats) => (k === plan.parts.length - 1 ? lastLook : skipLook)(n, part.who, () => donePart({ part, head: 'Still got it!', stats: statsOf(stats, 0, t0), main: w.i === w.count - 1 && k === plan.parts.length - 1 ? ['Next', () => chapterResult({ asked: 0, right: 0, missed: [] }, w.ch, back)] : ['Back to the path', back] })) }), back);
 }
 
 /* ---------- chapter steps ---------- */
@@ -401,9 +403,12 @@ function runStep() {
     S.step = n + 1; S.pos = 0; S.caught = false; S.stepDays = [...S.stepDays, today()].slice(-200); save(); sfx('done');
     const w = where(n);
     const mins = Math.max(1, Math.round((Date.now() - t0) / 60000));
+    // One last look at today's words as picture cards, then the finish page.
+    lastLook(n, cozy ? PLANS[n].parts.at(-1)!.who : 'aya', () => {
     if (cozy) { const last = w.i === w.count - 1, path = () => chapterCover(w.ch); return donePart({ part: PLANS[n].parts.at(-1)!, head: 'Lesson done!', stats: statsOf(stats, fresh, t0), next: last ? undefined : STEPS[n].next, main: last ? ['Next', () => chapterResult(stats, w.ch)] : ['Continue', parts.length ? nextPart : path], link: last || !parts.length ? undefined : ['Stop here for today', quit] }); }
     if (lookFor(w.ch)) stamp(n, stats, fresh, mins, w.i === w.count - 1 ? ['Next', () => chapterResult(stats, w.ch)] : parts.length ? ['Continue', nextPart] : [`Go to step ${w.i + 2}`, startStep], w.i === w.count - 1 ? undefined : ['Stop here for today', parts.length ? quit : home]);
     else if (w.i === w.count - 1) chapterResult(stats, w.ch); else stepDone(n, stats, fresh, mins);
+    });
   } });
 }
 /** The stamp for a finished step, in the chapters that have their own look. */
@@ -412,17 +417,20 @@ function stamp(n: number, stats: Stats, letters: number, mins: number, main: [st
   stampPage({ i: w.i, first: w.first, count: w.count, ch: w.ch, earned: Math.min(w.count, S.step - w.first), title: st.title, chapter: w.chapter.title, can: st.can, next: S.step === n + 1 ? st.next : '',
     stats: [...(stats.asked ? [[`${stats.right} of ${stats.asked}`, 'right first time']] : []), ...(letters ? [[String(letters), letters === 1 ? 'new letter' : 'new letters']] : []), [`${mins} min`, 'today']] as [string, string][], main, link });
 }
+const skipLook: typeof lastLook = (_n, _who, done) => done();
 /** Go through a finished step again, taught from the start as it was the first time. The course position does not move. */
 function replayStep(n: number) {
   const w = where(n), back = () => chapterCover(w.ch), own = lookFor(w.ch), t0 = Date.now();
   const run = () => runSession({ look: own, cards: stepCards(n, [...(STEP_KANA[n - 1] ?? '')]), notes: () => notesFor(STEP_ITEMS[n], `Step ${w.i + 1} · ${STEPS[n].title}`), onExit: back, onDone: (stats) => {
     const next = w.i + 1 < w.count && n + 1 < S.step; sfx('done');
+    lastLook(n, 'aya', () => {
     if (own) return stamp(n, stats, 0, Math.max(1, Math.round((Date.now() - t0) / 60000)), w.i === w.count - 1 ? ['Next', () => chapterResult({ asked: 0, right: 0, missed: [] }, w.ch, back)] : next ? [`Step ${w.i + 2} again`, () => replayStep(n + 1)] : [`Back to chapter ${w.ch + 1}`, back], next ? [`Back to chapter ${w.ch + 1}`, back] : undefined);
     show(h('div', { class: 'pg' }, h('div', { class: 'mid', style: { alignItems: 'center', textAlign: 'center' } },
       h('div', { class: 'seal', 'aria-hidden': 'true' }, SEAL[w.i]),
       h('p', { class: 'ey' }, `Step ${w.i + 1} of ${w.count} · done again`), h('h2', { class: 'lt' }, STEPS[n].title),
       stats.asked ? h('p', { class: 'p muted' }, `${stats.right} of ${stats.asked} right first time.`) : null)),
     h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: back }, `Back to chapter ${w.ch + 1}`), next ? h('button', { class: 'link c', onclick: () => replayStep(n + 1) }, `Step ${w.i + 2} again`) : null));
+    });
   } });
   if (own && w.i === 0) doors(w.ch, run, back); else run();
 }
@@ -543,6 +551,7 @@ export function kanaChart(sel?: string) {
     h('div', { class: 'row kbtns' },
       S.kana.length >= 3 ? h('button', { class: 'btn ghost', onclick: practice }, 'Practise') : null,
       knownPairs().length ? h('button', { class: 'btn ghost', onclick: soundsAlike }, 'Sounds alike') : null,
+      KJ && partsKnown().length ? h('button', { class: 'btn ghost', onclick: () => partsPage(() => kanaChart()) }, 'Kanji parts') : null,
       nr >= 0 ? h('button', { class: 'btn', style: { padding: '12px 10px', fontSize: '.92rem' }, onclick: () => learnRow(nr) }, `Learn ahead: ${ROW_NAMES[nr]}`) : null),
     chart];
   show(side ? h('div', { class: 'pg split' }, h('div', { class: 'col' }, ...left), h('aside', { class: 'sheet' }, ...kanaSheet(cur!))) : h('div', { class: 'pg' }, ...left), tabs('kana'));
@@ -570,6 +579,7 @@ function kanaSheet(k: string): Node[] {
   return [
     h('div', { class: 'kbig jp', lang: 'ja' }, k), h('p', { class: 'p c' }, h('b', null, d.mean ? `${d.mean} · ${d.r}` : d.r), d.sound ? ` · ${d.sound}` : ''),
     h('div', { class: 'row c' }, h('button', { class: 'play', 'aria-label': 'Play', onclick: () => sayKana(k) }, '▶'), h('button', { class: 'play', 'aria-label': 'Play slowly', onclick: () => sayKana(k, true) }, '½')),
+    d.mean ? fromRow(k, (id) => partPage(id, () => kanaPage(k))) : null,
     hookBox(`k:${k}`, d.hook),
     h('div', { class: 'row' }, h('button', { class: 'btn ghost', onclick: strokes }, 'Watch the strokes'), h('button', { class: 'btn ghost', onclick: write }, 'Write it')),
     slot,

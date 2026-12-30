@@ -1,0 +1,15 @@
+/* The stack of cards at the end of a lesson. */
+.st-page{gap:10px}
+.st-table{flex:1 1 auto!important;position:relative;min-height:0;display:grid;place-items:center;padding:14px 0 26px}
+.st-card{grid-area:1/1;width:min(76cqw,50cqh,22rem);aspect-ratio:4/5;background:var(--raise);border-radius:32px;box-shadow:0 0 0 2px var(--edge),0 6px 0 var(--edge);display:grid;padding:18px;cursor:pointer;touch-action:pan-y;user-select:none;z-index:2;transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
+.st-card.under{z-index:1;cursor:default;transform:translateY(calc(var(--d)*13px)) scale(calc(1 - var(--d)*.05))}
+.st-f{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;min-width:0;min-height:0}
+.st-f p{margin:0;font-size:1.25rem;font-weight:600;line-height:1.25;text-wrap:balance}.st-f .st-en{font-size:1.8rem;font-weight:700}
+.cz-pic.st-pic{width:min(100%,33cqh)!important;border-radius:22px}
+.st-k{width:min(78%,30cqh)}.st-k.sm{width:min(46%,15cqh)}
+.st-f .st-ja{font-size:min(3.4rem,calc(60cqw/var(--n,3)));font-weight:700;line-height:1.15;white-space:nowrap}.st-f .st-rd{font-size:1.3rem;color:var(--muted)}
+.st-ft{flex-direction:row!important;gap:12px}.st-ft .btn{flex:1}
+.motion .st-card:not(.under){animation:stin .32s cubic-bezier(.3,1.4,.5,1)}.motion .st-card.flip{animation:stflip .3s ease-out}
+@keyframes stin{from{transform:translateY(13px) scale(.95)}}@keyframes stflip{from{transform:rotateY(88deg)}}
+@media (prefers-reduced-motion:reduce){.motion .st-card{animation:none!important}}
+@media (max-height:680px){.st-card{padding:12px;border-radius:26px}.st-f{gap:7px}.st-f p{font-size:1.1rem}}

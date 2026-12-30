@@ -14,6 +14,7 @@ import { savedQuiz } from './shelf';
 import { closest } from './closest';
 import { wordPitch } from './pitch';
 import { look, skins } from './look/on';
+import { fromRow } from './cozy/parts';
 import { askKanji, inKanji, kanjiQuiz, named, seenKanji } from './kanjiwords';
 
 export const shuffle = <T>(a: T[]): T[] => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
@@ -135,6 +136,7 @@ export const meetKana = (k: string, then = 'Write it'): Card => ({
       ...(d.mean ? [h('p', { class: 'p c' }, h('b', null, d.mean)), h('p', { class: 'p c' }, 'Read ', h('b', { class: 'jp', lang: 'ja' }, kread(k)), ` (${d.r})`)]
         : [h('p', { class: 'p c' }, h('b', null, d.r), d.sound ? ` · ${d.sound}` : '')]),
       h('div', { class: 'row c' }, playBtn(() => sayKana(k)), playBtn(() => sayKana(k, true), '½')),
+      ...(d.mean ? [fromRow(k)].filter((x): x is HTMLElement => !!x) : []),
       h('div', { class: 'note' }, h('p', null, h('b', null, 'Memory hook. '), d.hook)),
       ...(ex || like || d.mean ? [moreBtn(d.mean ? `${k} · ${d.mean}` : k, extra)] : []));
     sayKana(k); learnKana([k]);
