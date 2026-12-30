@@ -7,7 +7,7 @@ import { look } from '../look/on';
 import { leaving } from '../engine';
 import { fig, type Fig } from './figs';
 
-const MEN = new Set(['sato', 'kato', 'kenji', 'ryo', 'ishida']);
+const MEN = new Set(['sato', 'kato', 'kenji', 'ryo', 'ishida', 'student']);
 export const manly = (who: string) => MEN.has(who);
 const PRAISE: Record<string, string[]> = {
   sato: ['Just right!', 'Ha, perfect!', 'You sound like a neighbour already.'], kato: ['Very good.', 'Exactly so.', 'Well done.'], mika: ['Yes, that’s it!', 'You got it!', 'Lovely!'], aya: ['Tick! Next one.', 'Correct, of course.', 'Yes! Off the list.'],

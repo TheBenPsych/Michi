@@ -19,7 +19,7 @@ export const picOf = (id: string, go = false) => wordArt(id, go) ?? (word(id)?.s
 /** The word a sentence is about, if it has a picture. */
 export const topicOf = (id: string): string | undefined => {
   // Only words we have drawn: さん after a name is not the number three.
-  const ws = L[id].chunks.map((c) => c[0].replace(/[。、]/g, '')).flatMap((ja) => WORDS.filter((w) => ART[w.id] && [ja, ja.replace(/^お/, '')].includes(L[w.id].ja)).map((w) => w.id));
+  const ws = L[id].chunks.filter((c, i) => !i || c[0] !== 'さん').map((c) => c[0].replace(/[。、]/g, '')).flatMap((ja) => WORDS.filter((w) => ART[w.id] && [ja, ja.replace(/^お/, '')].includes(L[w.id].ja)).map((w) => w.id));
   return ws.find((w) => !['watashi', 'hai', 'iie'].includes(w)) ?? ws.find((w) => w === 'watashi');
 };
 /** Japanese in one piece: plain when it can be read, with help under it when it can't. */
