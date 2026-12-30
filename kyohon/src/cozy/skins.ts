@@ -14,7 +14,8 @@ import { ART } from '../look/art';
 import { trick } from '../look/tricks';
 import { later } from '../look/letters';
 import { MOMENT, gift } from './art';
-import { CAST, NAMES } from './figs';
+import { NAMES } from './figs';
+import { figOf } from './talk';
 import { bubble, hostRow, lend, reacts, stageOf } from './host';
 
 heading.host = (...kids) => hostRow(...kids);
@@ -25,12 +26,12 @@ const roma = (id: string) => { const r = L[id].chunks.map((c) => c[1]).join(' ')
 const word = (id: string) => (readable(L[id].ja) ? L[id].ja : roma(id));
 const tile = (id: string, cls = '') => (MOMENT[id] ? raw(MOMENT[id](), `cz-tile ${cls}`) : null);
 /** A word's picture. It comes alive by itself, unless it waits for you to say the word. */
-const pic = (id: string, go = true) => { const p = picOf(id); if (!p) return null; if (go) later(() => p.classList.add('go'), 350); return h('div', { class: 'cz-pic', 'data-tone': ART[id]?.tone ?? 'sand' }, p); };
+export const pic = (id: string, go = true) => { const p = picOf(id); if (!p) return null; if (go) later(() => p.classList.add('go'), 350); return h('div', { class: 'cz-pic', 'data-tone': ART[id]?.tone ?? 'sand' }, p); };
 const both = (say: () => void, slowly: () => void, size = 'xl') => h('div', { class: 'cz-snds' }, sound(say, size), slow(slowly, 'm'));
 const talk = (c: PickCtx, slowly: () => void) => h('div', { class: 'cz-ear' }, sound(() => c.spec.audio?.(), 'l'), waves(), slow(slowly, 's'));
 
 /** The page: who asks, the middle, and what you answer with. */
-function page(body: HTMLElement, says: Kid | string | (Node | string)[], mid: Kid[], ...low: Kid[]) {
+export function page(body: HTMLElement, says: Kid | string | (Node | string)[], mid: Kid[], ...low: Kid[]) {
   stage(body, 'cozy').classList.add('quiz');
   const host = hostRow(...(Array.isArray(says) ? says : [says as Node | string])), m = h('div', { class: 'cz-mid' }, ...mid);
   body.append(host, m, ...(low.length ? [h('div', { class: 'lk-ask' }, ...low)] : [])); return { host, mid: m };
@@ -43,7 +44,7 @@ function answer(mid: HTMLElement, id: string) {
 const letter = (mid: HTMLElement, k: string) => mid.replaceChildren(glyphEl(k, 8, 'cz-let'), h('div', { class: 'cz-mean' }, t('lk-ro sm', kanaOf(k).r), sound(() => sayKana(k), 's', 'play')));
 /** After a miss: what you tapped and what it was, one under the other, so you can see the difference. */
 const mixed = (you: string, was: string) => h('span', { class: 'mixes' }, ...[['You tapped', you], ['It was', was]].map(([a, b]) => h('span', { class: 'mix' }, h('small', null, a), h('b', null, b))));
-function options(c: PickCtx, cls: string, face: (o: Opt) => Kid[], name: (o: Opt) => string, done: (o: Opt) => void) {
+export function options(c: PickCtx, cls: string, face: (o: Opt) => Kid[], name: (o: Opt) => string, done: (o: Opt) => void) {
   const right = c.opts.find((o) => o.ok)!, grid = h('div', { class: `opts cz-opts ${cls}` }, ...c.opts.map((o) => { const b = h('button', { class: 'opt', 'aria-label': name(o), onclick: () => {
     if (grid.classList.contains('done')) return;
     grid.classList.add('done'); b.classList.add(o.ok ? 'ok' : 'no'); done(o); c.answer(o, o.ok ? {} : { msg: mixed(name(o), name(right)) });
@@ -93,7 +94,9 @@ export const cozyPicks: Record<string, (c: PickCtx, k: string) => boolean | void
 };
 
 /* ---------- everything else ---------- */
-const HI: Record<string, string> = { ohayo: 'I say this every morning.', konnichiwa: 'This one is for the daytime.', konbanwa: 'And this one, once it gets dark.', arigato: 'Someone was kind to you? Say this.', sumimasen: 'Need to get past, or need some help?' };
+const HI: Record<string, string> = { ohayo: 'I say this every morning.', konnichiwa: 'This one is for the daytime.', konbanwa: 'And this one, once it gets dark.', arigato: 'Someone was kind to you? Say this.', sumimasen: 'Need to get past, or need some help?', hajimemashite: 'Meeting someone for the first time? Start with this.', yoroshiku: 'You have said your name. Now add this.' };
+/** Who you talk to when the task is to ask someone. */
+const ASKED: Record<string, string> = { s_onamae: 'student', s_gaku_ka: 'student' };
 export const cozy: Partial<Skins> = {
   /** Hear a phrase from someone, then see the words. */
   hear(run, body, id) {
@@ -166,7 +169,7 @@ export const cozy: Partial<Skins> = {
   /** Say it to someone: they stand there, in the light of that time of day. The card adds the answer below. */
   say(body, s) {
     stage(body, 'cozy').classList.add('cz-say');
-    const named = castOf(s.partner?.who ?? ''), who = CAST.includes(named) ? named : s.partner ? 'sato' : look.host, st = stageOf(who, SKY[s.id] ?? 'day', 'hello'), bub = s.partner ? bubble(h('small', null, CAST.includes(named) ? NAMES[who] : s.partner.who), h('div', { class: 'row' }, ja(s.partner.id, 'line'), sound(() => sayLine(s.partner!.id), 's', 'play')), t('lk-b', L[s.partner.id].en)) : null;
+    const who = s.partner ? figOf(s.partner.who, true) : ASKED[s.id] ?? look.host, named = castOf(s.partner?.who ?? ''), st = stageOf(who, SKY[s.id] ?? 'day', 'hello'), bub = s.partner ? bubble(h('small', null, figOf(s.partner.who, true) === named ? NAMES[who] : s.partner.who), h('div', { class: 'row' }, ja(s.partner.id, 'line'), sound(() => sayLine(s.partner!.id), 's', 'play')), t('lk-b', L[s.partner.id].en)) : null;
     if (bub) body.append(bub);
     body.append(st.box, t('lk-h c cue', s.cue)); reacts(st.el, null, who); lend(st.el, who);
     return () => {};

@@ -555,7 +555,7 @@ export const buildLine = (id: string, pool: string[], item?: string): Card => ({
     const judge = (got: string[][]) => {
       const exact = got.map((x) => x[0]).join('') === L[id].ja, ok = exact || sameMeaning(want.map((x) => x[0]), got.map((x) => x[0]));
       sayLine(id, voiceOf(id));
-      run.answer(ok, exact ? `Correct. ${L[id].ja}: ${L[id].en}` : ok ? `That order is fine too. The usual one is ${want.map((x) => x[0]).join(' ')}.` : `It is ${want.map((x) => x[0]).join(' ')} (${want.map((x) => x[1]).join(' ')}).`, { undo: true, title: ok && look.on ? 'All aboard.' : undefined });
+      run.answer(ok, exact ? `Correct. ${L[id].ja}: ${L[id].en}` : ok ? `That order is fine too. The usual one is ${want.map((x) => x[0]).join(' ')}.` : `It is ${want.map((x) => x[0]).join(' ')} (${want.map((x) => x[1]).join(' ')}).`, { undo: true, title: ok && look.on && !look.host ? 'All aboard.' : undefined });
       return ok;
     };
     if (look.on && skins.build) return skins.build({ run, body, id, want, tiles, practice: !!(this as Card).practice, finish: judge });
