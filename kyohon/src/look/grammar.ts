@@ -17,13 +17,13 @@ const W = '#FFFCF6', INK = '#2B2520', DB = '#7B3F26', RED = '#E5533C', YE = '#F2
 const txt = (x: number, y: number, s: string, z: number, c = INK) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="var(--jp)" font-size="${z}" font-weight="700" fill="${c}">${s}</text>`;
 /** A piece of a sentence, with romaji under letters not taught yet. */
 export const bit = (c: string[], hi = false) => { const all = [...c[0]].every((k) => knows(k) || punct(k)); return h('span', { class: hi ? 'hi' : '' }, h('span', { style: { flexDirection: 'row' } }, ...[...c[0]].map((k) => (knows(k) || punct(k) ? k : h('i', null, k)))), h('small', { lang: 'en' }, all ? '' : c[1])); };
-const sent = (chunks: string[][], hi: number[] = []) => { const r = h('div', { class: 'rl lk-ja line big', lang: 'ja' }, ...chunks.map((c, i) => bit(c, hi.includes(i)))); r.style.setProperty('--n', `${chunks.reduce((n, c) => n + [...c[0]].length, 0) + chunks.length * .3}`); return r; };
+export const sent = (chunks: string[][], hi: number[] = []) => { const r = h('div', { class: 'rl lk-ja line big', lang: 'ja' }, ...chunks.map((c, i) => bit(c, hi.includes(i)))); r.style.setProperty('--n', `${chunks.reduce((n, c) => n + [...c[0]].length, 0) + chunks.length * .3}`); return r; };
 
 /* ---------- a new pattern ---------- */
 export interface Show { tone?: string; act: string; from: [string[][], string, string?]; to: [string, number[], string]; pic: string }
 const stand = (x: number, s: string, ro: string, dim = false) => G(R(-6, 60, 12, 70, '#5E4630') + R(-30, 126, 60, 10, '#5E4630', 4) + R(-52, 0, 104, 66, dim ? '#6A5F6E' : W, 6) + txt(0, 34, s, 26, dim ? '#40364A' : INK) + `<text x="0" y="56" text-anchor="middle" font-family="var(--en)" font-size="14" font-weight="600" fill="${dim ? '#40364A' : '#6B5F52'}">${ro}</text>`, `translate(${x} 100)`);
 const CAT = 'M-44 74V22C-44 -8 -30 -18 -26 -30L-30 -58L-8 -42H14L36 -58L32 -30C40 -14 52 8 52 40V74Z';
-const SHOW: Record<string, Show> = {
+export const SHOW: Record<string, Show> = {
   ...SHOW46, ...SHOW78,
   desu: { act: 'Add です', from: [[['かさ', 'kasa']], 'umbrella', 'kasa'], to: ['s_kasa', [1], 'It’s an umbrella.'],
     pic: `<g class="go still">${ART.kasa.s.replace(/<g transform="translate\((20|64|250|286|22|276|30|262) \d+\)"><path class="fall".*?<\/g>/g, '')}</g>` + `<g class="fi">${M(P('M138 170C176 176 196 184 214 200', 'none', DB, 4) + P('M196 196L214 184H300C304 184 308 188 308 192V244C308 248 304 252 300 252H214L196 240Z', YE) + C(212, 218, 5, DB) + txt(260, 230, 'です', 34), 'translate(120px,-60px) rotate(30deg)', 'none', '138px 170px')}</g>` },

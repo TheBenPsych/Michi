@@ -102,6 +102,11 @@ const SAID: Record<string, [string, string, string]> = {
 /** For letters without their own line: the vowel shapes the mouth, the consonant says what the air does. */
 const HOW: [RegExp, string, string][] = [[/^[gzdbj]/, 'buzz', 'Hand on your throat: it buzzes.'], [/^[ktpc]/, 'stop', 'Crisp and quiet. No buzz.'], [/^[sh]/, 'hiss', 'Only air. No buzz.'], [/^r/, 'none', 'One light flick of the tongue.']];
 const howSaid = (k: string): [string, string, string] | null => { const r = kanaOf(k)?.r, how = r && HOW.find(([re]) => re.test(r)); return how ? [r[r.length - 1], how[1], how[2]] : null; };
+/** How two letters that sound alike are said: a picture of the mouth and one line for each. */
+export function mouthPair(a: string, b: string) {
+  const voiced = [a, b].some((k) => /^[gzdbj]/.test(kanaOf(k).r)), said = (k: string) => (voiced ? howSaid(k) : null) ?? SAID[k] ?? howSaid(k);
+  return said(a) && said(b) ? [a, b].map((k) => { const [m, air, tip] = said(k)!; return { k, tip, pic: () => raw(svg(MOUTHS[m] + AIR[air], 274, 126), 'mouth') }; }) : null;
+}
 function mouths(c: PickCtx, key: string): boolean {
   const [a, b, target] = [...key], voiced = [a, b].some((k) => /^[gzdbj]/.test(kanaOf(k).r)), said = (k: string) => (voiced ? howSaid(k) : null) ?? SAID[k] ?? howSaid(k); if (!said(a) || !said(b)) return false;
   const { run, body, spec } = c, pair = [a, b];

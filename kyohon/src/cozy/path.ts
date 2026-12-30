@@ -18,6 +18,16 @@ export const PLANS: Record<number, Plan> = {
   2: { len: 11, cuts: [], parts: [p('Thank you', 'thank someone and get their attention', 'gift', 'kato', 'Good manners open every door. Two small phrases, and you have them.')] },
   3: { len: 44, cuts: [11, 26], parts: [p('か and き', 'read two new letters and two words', 'か', 'haruka', 'New letters! We can be done before my coffee is cold.'), p('く, け and こ', 'read and write the whole k row', 'け', 'tanaka', 'Three letters, two words. Take your time, I’ll keep the kettle on.'), p('Read and spell', 'read and spell six real words', 'こ', 'fumi', 'Sit down, sit down. Show me what you can read.')] },
   4: { len: 13, cuts: [], parts: [p('Put it together', 'use everything from this chapter', 'seal', 'mika', 'We know so much already. Let’s use all of it!')] },
+  5: { len: 44, cuts: [18, 35], parts: [p('さ, し and す', 'read three new letters and four words', 'さ', 'aya', 'Umbrella: packed. Letters: three. Let’s tick them off.'), p('せ and そ', 'read and write the whole s row', 'そ', 'haruka', 'Only two left in this row. Easy.'), p('Read and spell', 'read and spell morning, chair, umbrella and sushi', 'す', 'fumi', 'My eyes are tired. You read, I’ll listen.')] },
+  6: { len: 20, cuts: [4], parts: [p('Nice to meet you', 'greet someone you have never met', 'talk', 'kato', 'Welcome to my evening class. First, we introduce ourselves.'), p('It’s sushi', 'say what something is, with です', 'blocks', 'lin', 'Today I made my first whole sentence! Now you.')] },
+  7: { len: 45, cuts: [16, 36], parts: [p('た, ち and つ', 'read three new letters and two words', 'た', 'tanaka', 'Three letters today, freshly made.'), p('て and と', 'read and write the whole t row', 'て', 'haruka', 'Two quick ones. My ball and I are ready.'), p('Read and spell', 'read and spell hand, mouth, desk and octopus', 'と', 'aya', 'Reading, then spelling. In that order, please.')] },
+  8: { len: 24, cuts: [9], parts: [p('Student or teacher?', 'say I, student and teacher', 'me', 'mika', 'Everyone in class asks what I do. Let’s learn to answer.'), p('I’m a student', 'say what you and other people are', 'blocks', 'lin', 'I’m a student. You’re a student. Let’s say it!')] },
+  9: { len: 19, cuts: [], parts: [p('Put it together', 'introduce yourself from start to finish', 'seal', 'mika', 'Say hello, say your name, say what you are. We can do all three!')] },
+  10: { len: 43, cuts: [14, 34], parts: [p('な, に and ぬ', 'read three new letters and two words', 'な', 'lin', 'Mochi says this row is the best one. You’ll see why.'), p('ね and の', 'read and write the whole n row', 'ね', 'fumi', 'There’s a cat in this one. And a dog. Come, sit.'), p('Read and spell', 'read and spell meat, crab, dog and cat', 'に', 'haruka', 'Four words. I’m timing us. Just kidding.')] },
+  11: { len: 48, cuts: [17, 39], parts: [p('は, ひ and ふ', 'read three new letters and two words', 'は', 'tanaka', 'These start with a little breath. Like blowing on hot tea.'), p('へ and ほ', 'read and write the whole h row', 'ほ', 'aya', 'One of these is the easiest letter of all. Guess which.'), p('Read and spell', 'read and spell flower, person, boat and star', 'ひ', 'lin', 'I read a whole sign yesterday! Let’s practise more.')] },
+  12: { len: 21, cuts: [6], parts: [p('Yes and no', 'answer yes or no', 'yes', 'haruka', 'Yes or no? I like quick answers.'), p('Is it a cat?', 'ask a question, with か', 'ask', 'mika', 'One tiny sound turns any sentence into a question.')] },
+  13: { len: 54, cuts: [15, 35], parts: [p('ま, み and む', 'read three new letters and two words', 'ま', 'fumi', 'Hum with me: mmm. That is how they all begin.'), p('め and も', 'read and write the whole m row', 'も', 'lin', 'Peaches are in this lesson. I brought some.'), p('What is it?', 'ask what something is and what someone is called', 'box', 'tanaka', 'Someone left a box in my café. What could it be?')] },
+  14: { len: 21, cuts: [], parts: [p('Put it together', 'ask someone’s name and what they do', 'seal', 'aya', 'There is a new student after class. Let’s find out who.')] },
 };
 /** Where the parts of a step are cut, for the number of cards it really has (a step opened again can be shorter). */
 export const cutsOf = (n: number, total: number) => { const x = PLANS[n]; return x ? x.cuts.map((c) => Math.round((c / x.len) * total)) : []; };
@@ -26,13 +36,16 @@ export const partAt = (n: number, pos: number, total: number) => cutsOf(n, total
 /* ---------- the path ---------- */
 export interface Stone extends Part { state: 'done' | 'now' | 'next'; /** Started, but not finished. */ begun?: boolean; go: () => void }
 const ICON: Record<string, string> = {
+  blocks: '<rect x="7" y="16" width="17" height="18" rx="5" fill="currentColor"/><rect x="27" y="16" width="16" height="18" rx="5" fill="currentColor" opacity=".6"/>', me: '<circle cx="25" cy="16" r="8" fill="currentColor"/><path d="M10 40Q10 27 25 27T40 40Q40 42 38 42H12Q10 42 10 40Z" fill="currentColor"/>',
+  yes: '<circle cx="25" cy="25" r="12" fill="none" stroke="currentColor" stroke-width="6"/>', ask: '<path d="M17 19Q17 10 25.500 10T34 18.500Q34 24 28.500 26T25 32" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><circle cx="25" cy="41" r="3.600" fill="currentColor"/>',
+  box: '<path d="M12 22L25 27L38 22V37Q38 39 36 40L25 44L14 40Q12 39 12 37ZM10 17L25 11L40 17L25 23Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
   talk: '<path d="M12 16Q12 10 18 10H32Q38 10 38 16V26Q38 32 32 32H24L15 40V32Q12 31 12 26Z" fill="currentColor"/>', gift: '<path d="M11 24H39V36Q39 40 35 40H15Q11 40 11 36ZM10 16H40Q42 16 42 18V21H8V18Q8 16 10 16Z" fill="currentColor"/><path d="M25 16Q14 16 15 10Q19 6 25 16Q31 6 35 10Q36 16 25 16Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
 };
 const face = (icon: string) => (ICON[icon] ? raw(`<svg viewBox="0 0 50 50" aria-hidden="true">${ICON[icon]}</svg>`) : icon === 'seal' ? h('span', { class: 'cz-seal jp' }, '標') : h('span', { class: 'jp', lang: 'ja' }, icon));
 /** One gentle wave: how far each stone stands from the middle. Every bend has room for one busy person. */
 const X = [0, -46, -70, -46, 0, 46, 70, 46], GAP = 90, TOP = 30;
-/** Who is busy in the first and second bend, by chapter. */
-const BENDS: [string, string][] = [['sato', 'kenji']];
+/** Who is busy in each bend, by chapter. */
+const BENDS = [['sato', 'kenji'], ['kato', 'haruka', 'tanaka'], ['yuta', 'lin', 'ryo']];
 export interface Chapter { ch: number; title: string; story: string; can: string; stones: Stone[]; back: (() => void) | null; next?: { title: string; go: () => void }; guide: () => void }
 /** Where the learner stood when the path was last shown, so that a stone finished since then can celebrate. */
 const stood: Record<number, number> = {};
@@ -56,7 +69,7 @@ export function pathView(o: Chapter): HTMLElement {
       s.state === 'now' ? at(h('button', { class: 'cz-tag', onclick: tap }, s.begun ? 'Carry on' : 'Start'), x, y - 38) : null];
   });
   // Someone in the middle of each bend, on the open side.
-  const people = (BENDS[o.ch] ?? BENDS[0]).flatMap((k, j) => { const i = 2 + j * 4; if (i >= o.stones.length) return []; const side = -Math.sign(X[i]), f = fig(k, 'do'); return [at(h('button', { class: 'cz-by', 'aria-label': NAMES[k], onclick: () => f.play('yes') }, f), side * 84, top(i) - 34)]; });
+  const people = (BENDS[o.ch] ?? BENDS[0]).flatMap((k, j) => { const i = 2 + j * 4; if (i >= o.stones.length) return []; const side = -Math.sign(X[i % X.length]), f = fig(k, 'do'); return [at(h('button', { class: 'cz-by', 'aria-label': NAMES[k], onclick: () => f.play('yes') }, f), side * 84, top(i) - 34)]; });
   way.append(...people, ...stones.filter((s): s is HTMLElement => !!s));
   return h('div', { class: 'cz-home' },
     h('header', { class: 'cz-chap' }, o.back ? h('button', { class: 'cz-back', 'aria-label': 'Contents', onclick: o.back }, ic('back', '')) : null, h('div', null, h('p', null, `Chapter ${o.ch + 1}`), h('h1', null, o.title)),
@@ -89,7 +102,7 @@ export function donePart(o: Done) {
 }
 /** The whole chapter is finished: everyone comes. */
 export function doneChapter(o: { ch: number; title: string; can: string; letters: string[]; extra: (Node | null)[]; go: () => void }) {
-  const all = ['lin', 'aya', 'sato', 'mika', 'kato'].map((k, i) => { const f = fig(k, 'bust'); setTimeout(() => f.play('yes'), 500 + i * 130); return f; });
+  const all = [['lin', 'aya', 'sato', 'mika', 'kato'], ['haruka', 'lin', 'kato', 'mika', 'tanaka'], ['yuta', 'fumi', 'student', 'mika', 'aya']][o.ch % 3].map((k, i) => { const f = fig(k, 'bust'); setTimeout(() => f.play('yes'), 500 + i * 130); return f; });
   page([h('div', { class: 'cz-crowd' }, bits(16, 'big'), ...all), h('div', { class: 'cz-txt' }, h('h1', null, `Chapter ${o.ch + 1} is done!`), t('lk-sub c', `You can now ${o.can}.`)),
     o.letters.length ? h('div', { class: 'cz-got' }, ...o.letters.map((k) => h('button', { 'aria-label': k, onclick: () => sayKana(k) }, glyphEl(k, 8)))) : null, ...o.extra], [btn('One more thing', o.go)]);
 }
