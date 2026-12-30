@@ -32,7 +32,7 @@ import { progressRows, testOut, paceLine } from './progress';
 import { levelCheck } from './placement';
 import { corrections } from './extras';
 import { look, lookFor, cozyFor } from './look/on';
-import { PLANS, cutsOf, partAt, pathView, openPart, donePart, doneChapter, everyone, someone, type Stone } from './cozy/path';
+import { PLANS, cutsOf, partAt, pathView, openPart, donePart, doneChapter, everyone, someone, guidePage, type Stone, type Chapter } from './cozy/path';
 import { openChapter, stampPage, scrollPage, signPage, hasSign, coverArt } from './look/ends';
 
 const top = (title: string, back: () => void = home) => h('div', { class: 'top' }, h('button', { class: 'x', 'aria-label': 'Back', onclick: back }, ic('back', '')), h('h2', null, title), h('span', { class: 'sp' }));
@@ -363,8 +363,9 @@ function cozyChapter(ch: number, first: number, low: Node | null) {
       return { ...p, state, begun, go: state === 'done' ? () => replayPart(n, k) : begun ? runStep : () => openPart(p, runStep, () => chapterCover(ch)) };
     });
   });
+  const guide = () => guidePage(view, [low], () => everyone(guide), () => chapterCover(ch)), view: Chapter = { ch, title: c.title, story: c.story, can: c.can, stones, back: wide() ? null : courseList, next: after ? { title: after.title, go: () => chapterCover(ch + 1) } : undefined, guide };
   show(h('div', { class: 'pg course' }, h('div', { class: 'dcol c2 dsk' }, contents(ch, (i) => chapterCover(i < 0 ? ch : i))),
-    h('div', { class: 'dcol c1' }, pathView({ ch, title: c.title, story: c.story, can: c.can, stones, back: wide() ? null : courseList, low: [low], next: after ? { title: after.title, go: () => chapterCover(ch + 1) } : undefined, people: () => everyone(() => chapterCover(ch)) }))), tabs('course'));
+    h('div', { class: 'dcol c1' }, pathView(view))), tabs('course'));
   document.querySelector('.pg.course .c2 [aria-current]')?.scrollIntoView({ block: 'center' });
   if (stones.findIndex((s) => s.state === 'now') > 1) document.querySelector('.cz-stone.now')?.scrollIntoView({ block: 'center' });
 }

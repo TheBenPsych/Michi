@@ -27,33 +27,49 @@ export const partAt = (n: number, pos: number, total: number) => cutsOf(n, total
 export interface Stone extends Part { state: 'done' | 'now' | 'next'; /** Started, but not finished. */ begun?: boolean; go: () => void }
 const ICON: Record<string, string> = {
   talk: '<path d="M12 16Q12 10 18 10H32Q38 10 38 16V26Q38 32 32 32H24L15 40V32Q12 31 12 26Z" fill="currentColor"/>', gift: '<path d="M11 24H39V36Q39 40 35 40H15Q11 40 11 36ZM10 16H40Q42 16 42 18V21H8V18Q8 16 10 16Z" fill="currentColor"/><path d="M25 16Q14 16 15 10Q19 6 25 16Q31 6 35 10Q36 16 25 16Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
-  done: '<path d="M13 26L21.500 34.500L38 16" fill="none" stroke="currentColor" stroke-width="6.500" stroke-linecap="round" stroke-linejoin="round"/>',
 };
 const face = (icon: string) => (ICON[icon] ? raw(`<svg viewBox="0 0 50 50" aria-hidden="true">${ICON[icon]}</svg>`) : icon === 'seal' ? h('span', { class: 'cz-seal jp' }, '標') : h('span', { class: 'jp', lang: 'ja' }, icon));
-const X = [22, 62, 44, -28, -60, -22, 46, 30], GAP = 148;
-/** Who is busy beside the path: next to which stone, which side, and whether they look left. */
-const BESIDE: [string, number, number][] = [['sato', 0.2, -1], ['kenji', 1.75, -1], ['aya', 3.1, 1], ['kato', 4.4, 1], ['yuta', 5.92, -1], ['mika', 7, -1]];
-export interface Chapter { ch: number; title: string; story: string; can: string; stones: Stone[]; back: (() => void) | null; low: (Node | null)[]; next?: { title: string; go: () => void }; people: () => void }
+/** One gentle wave: how far each stone stands from the middle. Every bend has room for one busy person. */
+const X = [0, -46, -70, -46, 0, 46, 70, 46], GAP = 90, TOP = 30;
+/** Who is busy in the first and second bend, by chapter. */
+const BENDS: [string, string][] = [['sato', 'kenji']];
+export interface Chapter { ch: number; title: string; story: string; can: string; stones: Stone[]; back: (() => void) | null; next?: { title: string; go: () => void }; guide: () => void }
+/** Where the learner stood when the path was last shown, so that a stone finished since then can celebrate. */
+const stood: Record<number, number> = {};
+/** A few small paper bits that fly out once from behind something. */
+const bits = (n: number, cls = '') => h('span', { class: `cz-bits ${cls}`, 'aria-hidden': 'true' }, ...Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2 + .3; return h('i', { style: `--a:${Math.cos(a).toFixed(2)};--b:${Math.sin(a).toFixed(2)};--k:${i % 4}` }); }));
 export function pathView(o: Chapter): HTMLElement {
-  const way = h('div', { class: 'cz-way', style: `height:${o.stones.length * GAP + 16}px` }); let open: HTMLElement | null = null;
+  const now = o.stones.findIndex((s) => s.state === 'now'), room = (i: number) => (now > 0 && i >= now ? 30 : 0) + (now >= 0 && i > now ? 10 : 0), top = (i: number) => TOP + i * GAP + room(i);
+  const way = h('div', { class: 'cz-way', style: `height:${top(o.stones.length)}px` }); let open: HTMLElement | null = null;
+  const was = stood[o.ch], fresh = was !== undefined && now > was ? now - 1 : -1; stood[o.ch] = now;
   const at = (el: HTMLElement, x: number, y: number) => { el.style.setProperty('--x', `${x}px`); el.style.top = `${y}px`; return el; };
-  const stones = o.stones.flatMap((s, i) => {
-    const x = X[i % X.length], y = i * GAP + 34, tap = () => {
-      const was = open; open?.remove(); open = null; if (was?.dataset.i === String(i)) return;
+  const stoneEls: HTMLElement[] = [], stones = o.stones.flatMap((s, i) => {
+    const x = X[i % X.length], y = top(i), tap = () => {
+      const shown = open; open?.remove(); open = null; if (shown?.dataset.i === String(i)) return;
+      const st = stoneEls[i]; if (s.state === 'next') { st.classList.remove('nope'); void st.offsetWidth; st.classList.add('nope'); }
       open = at(h('div', { class: `cz-pop${s.state === 'next' ? ' off' : ''}`, 'data-i': String(i) }, h('b', null, s.title), h('p', null, `${s.state === 'next' ? 'Here you will' : s.state === 'done' ? 'You can' : 'Learn to'} ${s.goal}.`),
-        s.state === 'next' ? h('small', null, 'Finish the stones before this one first.') : h('button', { class: 'btn', onclick: s.go }, s.state === 'done' ? 'Practise again' : s.begun ? 'Carry on' : 'Start')), x, y + 100);
+        s.state === 'next' ? h('small', null, 'Finish the lessons before this one first.') : h('button', { class: 'btn', onclick: s.go }, s.state === 'done' ? 'Practise again' : s.begun ? 'Carry on' : 'Start')), x, y + 80);
       way.append(open); open.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     };
-    return [at(h('button', { class: `cz-stone s${i % 3} ${s.state}`, 'aria-label': `${s.title}. ${s.state === 'done' ? 'Finished' : s.state === 'now' ? 'Your next lesson' : 'Not open yet'}`, onclick: tap }, face(s.state === 'done' ? 'done' : s.icon)), x, y), at(h('span', { class: 'nm' }, s.title), x, y + 84),
-      s.state === 'now' ? at(h('button', { class: 'cz-tag', onclick: s.go }, s.begun ? 'Carry on' : 'Start'), x, y - 34) : null];
+    stoneEls[i] = at(h('button', { class: `cz-stone ${s.state}${i === fresh ? ' fresh' : ''}`, 'aria-label': `${s.title}. ${s.state === 'done' ? 'Finished' : s.state === 'now' ? 'Your next lesson' : 'Not open yet'}`, onclick: tap }, face(s.icon), i === fresh ? bits(8) : null), x, y); stoneEls[i].style.setProperty('--i', String(Math.abs(i - Math.max(0, now))));
+    return [stoneEls[i],
+      s.state === 'now' ? at(h('button', { class: 'cz-tag', onclick: tap }, s.begun ? 'Carry on' : 'Start'), x, y - 38) : null];
   });
-  const people = BESIDE.map(([k, i, side]) => { const f = fig(k, 'do'), b = at(h('button', { class: `cz-by${side > 0 ? ' flip' : ''}`, 'aria-label': NAMES[k], onclick: () => f.play('yes') }, f), side * 112, i * GAP); return b; });
+  // Someone in the middle of each bend, on the open side.
+  const people = (BENDS[o.ch] ?? BENDS[0]).flatMap((k, j) => { const i = 2 + j * 4; if (i >= o.stones.length) return []; const side = -Math.sign(X[i]), f = fig(k, 'do'); return [at(h('button', { class: 'cz-by', 'aria-label': NAMES[k], onclick: () => f.play('yes') }, f), side * 84, top(i) - 34)]; });
   way.append(...people, ...stones.filter((s): s is HTMLElement => !!s));
   return h('div', { class: 'cz-home' },
-    h('header', { class: 'cz-chap' }, o.back ? h('button', { class: 'cz-back', 'aria-label': 'Contents', onclick: o.back }, ic('back', '')) : null, h('div', null, h('p', null, `Chapter ${o.ch + 1}`), h('h1', null, o.title))),
-    h('p', { class: 'cz-story' }, o.story), way, ...o.low,
-    h('button', { class: 'btn ghost', onclick: o.people }, 'Meet everyone'),
-    o.next ? h('button', { class: 'cz-cut', onclick: o.next.go }, h('span', null, `Chapter ${o.ch + 2}: ${o.next.title}`)) : null);
+    h('header', { class: 'cz-chap' }, o.back ? h('button', { class: 'cz-back', 'aria-label': 'Contents', onclick: o.back }, ic('back', '')) : null, h('div', null, h('p', null, `Chapter ${o.ch + 1}`), h('h1', null, o.title)),
+      h('button', { class: 'cz-guide', 'aria-label': 'Chapter guide', onclick: o.guide }, raw(GUIDE))),
+    way, o.next ? h('button', { class: 'cz-cut', onclick: o.next.go }, h('span', null, `Chapter ${o.ch + 2}: ${o.next.title}`)) : null);
+}
+const GUIDE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3H18Q20 3 20 5V19Q20 21 18 21H7Q5 21 5 19V5Q5 3 7 3Z" fill="currentColor"/><path d="M3.500 7.500H6.500M3.500 12H6.500M3.500 16.500H6.500" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M10 8.500H16M10 12.500H16M10 16.500H13.500" stroke="var(--way)" stroke-width="2" stroke-linecap="round"/></svg>';
+/** What the path page leaves out to stay calm: the story, what each lesson is for, and the chapter's own buttons. */
+export function guidePage(o: Chapter, low: (Node | null)[], people: () => void, back: () => void) {
+  show(h('div', { class: 'top' }, h('button', { class: 'link', 'aria-label': 'Back', onclick: back }, 'Back'), h('h2', null, 'Chapter guide'), h('span', { class: 'sp' })),
+    h('div', { class: 'pg cz-book' }, h('h1', null, o.title), h('p', null, o.story), h('p', null, h('b', null, 'By the end you can '), `${o.can}.`),
+      h('ol', null, ...o.stones.map((s) => h('li', { class: s.state }, h('i', null, face(s.icon)), h('div', null, h('b', null, s.title), h('span', null, `${s.goal[0].toUpperCase()}${s.goal.slice(1)}.`))))),
+      ...low, h('button', { class: 'btn ghost', onclick: people }, 'Meet everyone')));
 }
 
 /* ---------- before, between and after ---------- */
@@ -68,13 +84,13 @@ export function openPart(s: Part, go: () => void, back: () => void) {
 export interface Done { part: Part; head: string; stats: [string, string][]; next?: string; main: [string, () => void]; link?: [string, () => void] }
 export function donePart(o: Done) {
   const f = fig(o.part.who, 'bust'); sfx('done'); setTimeout(() => f.play('yes'), 450);
-  page([h('div', { class: 'cz-stage sky-plain' }, f), h('div', { class: 'cz-txt' }, h('h1', null, o.head), t('lk-sub c', `You can ${o.part.goal}.`)), o.stats.length ? h('div', { class: 'cz-three' }, ...o.stats.map(([a, b]) => h('div', null, h('b', null, a), h('span', null, b)))) : null, o.next ? t('lk-hint', o.next) : null],
+  page([h('div', { class: 'cz-stage sky-plain' }, bits(12, 'big'), f), h('div', { class: 'cz-txt' }, h('h1', null, o.head), t('lk-sub c', `You can ${o.part.goal}.`)), o.stats.length ? h('div', { class: 'cz-three' }, ...o.stats.map(([a, b]) => h('div', null, h('b', null, a), h('span', null, b)))) : null, o.next ? t('lk-hint', o.next) : null],
     [btn(...o.main), ...(o.link ? [btn(o.link[0], o.link[1], 'link c')] : [])]);
 }
 /** The whole chapter is finished: everyone comes. */
 export function doneChapter(o: { ch: number; title: string; can: string; letters: string[]; extra: (Node | null)[]; go: () => void }) {
   const all = ['lin', 'aya', 'sato', 'mika', 'kato'].map((k, i) => { const f = fig(k, 'bust'); setTimeout(() => f.play('yes'), 500 + i * 130); return f; });
-  page([h('div', { class: 'cz-crowd' }, ...all), h('div', { class: 'cz-txt' }, h('h1', null, `Chapter ${o.ch + 1} is done!`), t('lk-sub c', `You can now ${o.can}.`)),
+  page([h('div', { class: 'cz-crowd' }, bits(16, 'big'), ...all), h('div', { class: 'cz-txt' }, h('h1', null, `Chapter ${o.ch + 1} is done!`), t('lk-sub c', `You can now ${o.can}.`)),
     o.letters.length ? h('div', { class: 'cz-got' }, ...o.letters.map((k) => h('button', { 'aria-label': k, onclick: () => sayKana(k) }, glyphEl(k, 8)))) : null, ...o.extra], [btn('One more thing', o.go)]);
 }
 const ABOUT: Record<string, string> = { mika: 'Just moved in. Has not unpacked. Is having lunch.', kenji: 'Always running late, always with breakfast.', aya: 'Has a list. Redoes the stroke until it is right.', sato: 'Lives next door. Pours tea for whoever turns up.', kato: 'Your teacher. Thinks best on one leg.', yuta: 'Mika’s little brother, ten. Asks why. Asks again.', fumi: 'Mika’s grandma. Unhurried, and wins every argument.', lin: 'Learning Japanese too. Shares lunch with Mochi the cat.', ryo: 'Mika’s cousin. Wants to act. Rehearses at everyone.', haruka: 'Finished yesterday. Never sits on a normal chair.', tanaka: 'Runs the café. Already knows your order.', ishida: 'The manager. Exactly on time. You are not.' };
