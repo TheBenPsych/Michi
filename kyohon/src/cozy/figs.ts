@@ -1,12 +1,12 @@
 /** The cozy cast, ready to use: fig(who, 'do') is someone busy on the chapter path, fig(who, 'bust') is the same person beside you in a lesson. */
 import { E, P, R, S, dk, mix } from '../cast/engine';
-import { F, W, head } from './heads';
+import { F, TOPS, W, YOU, head, youFace } from './heads';
 import { ACT, BLU, CAST, DRAW, G, GRN, IND, L, LIL, MAG, OLI, ORA, RED, SAT, TEA, YEL, cup, grip, lens, mug, open, paw, puff, toast, watch } from './bodies';
 import { Rig, lerp, sin, start, still, type Act, type Fig, type Mood, type Mouths } from './rig';
 export { CAST } from './bodies';
 export type { Fig } from './rig';
 
-export const NAMES: Record<string, string> = { mika: 'Mika', kenji: 'Kenji', aya: 'Aya', sato: 'Mr Sato', kato: 'Mr Katō', yuta: 'Yuta', fumi: 'Grandma Fumi', lin: 'Lin', ryo: 'Ryō', haruka: 'Haruka', tanaka: 'Ms Tanaka', ishida: 'Mr Ishida', student: 'New student' };
+export const NAMES: Record<string, string> = { mika: 'Mika', kenji: 'Kenji', aya: 'Aya', sato: 'Mr Sato', kato: 'Mr Katō', yuta: 'Yuta', fumi: 'Grandma Fumi', lin: 'Lin', ryo: 'Ryō', haruka: 'Haruka', tanaka: 'Ms Tanaka', ishida: 'Mr Ishida', student: 'New student', you: 'You' };
 
 /* ---------- from the waist up (200 by 196) ---------- */
 const torso = (c: string) => P('M46 200C42 152 58 124 94 122C130 122 144 152 142 200Z', c) + P('M46 200C42 152 58 124 86 122C72 144 68 174 72 200Z', dk(c, 0.15));
@@ -25,10 +25,11 @@ const BUST: Record<string, () => Bust> = {
   ryo: () => ({ arm: MAG, wave: true, held: open(F.ryo.skin, 12.5), body: neck('ryo') + torso(MAG) + P('M76 122L98 166L118 124Z', '#FFF7EA') + P('M68 124Q94 144 122 125L124 138Q94 160 66 138Z', '#FFD84D') + P('M74 140L64 182L84 180L92 148Z', dk('#FFD84D', 0.1)) }),
   haruka: () => ({ arm: ORA, held: S('M-13 10L4 18', '#D6F25A', 7) + `<g transform="translate(2 -4) rotate(14)">${R(-9, -8, 20, 19, 8, F.haruka.skin)}${S('M-4 -6L-5 -17', F.haruka.skin, 7)}${S('M3 -3H9M3 2H9M3 7H8', dk(F.haruka.skin, 0.25), 2)}</g>`, body: neck('haruka') + torso(ORA) + P('M72 126Q94 144 118 126L118 138Q94 154 70 138Z', dk(ORA, 0.22)) }),
   tanaka: () => ({ arm: '#F08A3C', far: '#D9742C', held: `<g transform="translate(7 2) scale(1.200)">${mug()}</g>` + `<path data-r="st" d="M0 0q-5 -6 0 -11t0 -11" fill="none" stroke="var(--steam,#CDBFB2)" stroke-width="3.200" stroke-linecap="round"/>` + paw('#5B2A22', 12), body: P('M42 200C38 150 56 120 96 118C136 118 150 152 146 200Z', '#F08A3C') + P('M74 122L98 154L120 124Z', '#FFF1DE') + P('M54 162Q96 152 138 162L142 200H50Z', IND) + S('M66 162L76 124M128 161L118 124', IND, 8) }),
+  you: () => { youFace(); const c = TOPS[YOU.v[6]]; return { arm: c, wave: true, held: open(F.you.skin, 12.5), body: neck('you') + torso(c) + P('M70 126Q94 144 120 126L122 138Q94 158 66 138Z', dk(c, 0.22)) }; },
   student: () => ({ arm: '#7A5BD0', wave: true, held: open(F.student.skin, 12), body: S('M50 146V200', '#E2653F', 22) + neck('student') + torso('#7A5BD0') + P('M72 126Q94 144 118 126L122 137Q94 158 67 137Z', dk('#7A5BD0', 0.2)) + S('M70 130Q62 162 68 200M118 130Q124 162 122 200', '#F08A5D', 8) }),
   ishida: () => ({ arm: '#A3B86C', w: 21, far: dk('#A3B86C', 0.1), held: `<g transform="translate(7 -22) scale(1.350)">${watch()}</g>` + paw('#A3B86C', 12), body: P('M96 118C40 112 14 150 18 200H96Z', OLI) + P('M46 138L74 128L82 160L60 176L36 164Z', mix(OLI, '#E8E6A0', 0.28)) + S('M96 118C40 112 14 150 18 200', dk(OLI, 0.25), 5) + P('M58 200C52 152 68 128 100 126C134 128 150 154 146 200Z', '#EFE3B4') + S('M95 134Q96 112 100 100', '#A3B86C', 40) + P('M68 134Q98 154 128 132L134 144L108 158L100 148L82 160Z', W) + P('M94 148H108L112 200H92Z', '#A6303F') + S('M93 166L110 160M92 184L111 178', '#D96A72', 4) }),
 };
-const HEADAT: Record<string, [number, number, number]> = { student: [92, 84, 1.15], mika: [92, 80, 1.2], kenji: [92, 82, 1.2], aya: [92, 82, 1.18], sato: [92, 78, 1.18], kato: [92, 60, 1.24], yuta: [92, 84, 1.12], fumi: [92, 82, 1.15], lin: [92, 82, 1.18], ryo: [92, 78, 1.18], haruka: [92, 82, 1.18], tanaka: [88, 78, 1.15], ishida: [92, 78, 1.18] };
+const HEADAT: Record<string, [number, number, number]> = { you: [92, 82, 1.18], student: [92, 84, 1.15], mika: [92, 80, 1.2], kenji: [92, 82, 1.2], aya: [92, 82, 1.18], sato: [92, 78, 1.18], kato: [92, 60, 1.24], yuta: [92, 84, 1.12], fumi: [92, 82, 1.15], lin: [92, 82, 1.18], ryo: [92, 78, 1.18], haruka: [92, 82, 1.18], tanaka: [88, 78, 1.15], ishida: [92, 78, 1.18] };
 const drawBust = (k: string) => { const b = BUST[k](), w = b.w ?? 20; return `<g data-r="bo">${b.body}${k === 'kato' ? `<path data-r="neck" fill="none" stroke="#4B5272" stroke-width="30" stroke-linecap="round"/>${S('M74 152Q100 168 128 148', '#E5402F', 17)}${G('scarf', P('M84 158L76 188L94 184Z', dk('#E5402F', 0.15)))}` : ''}${b.far === '' ? '' : L('armB', b.far ?? dk(b.arm, 0.08), w)}${head(k)}${L('armA', b.arm, w)}${G('hA', b.held)}</g>`; };
 const actBust = (k: string): Act => {
   const [hx, hy, hs] = HEADAT[k], empty = !!BUST[k]().wave, slow = ({ kenji: 0.8, yuta: 0.75, ishida: 1.4, fumi: 1.25, kato: 1.2 } as Record<string, number>)[k] ?? 1, big = k === 'sato' || k === 'kato' || k === 'ishida' ? 6 : 0;

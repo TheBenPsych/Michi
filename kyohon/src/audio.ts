@@ -186,13 +186,13 @@ function tone(freq: number, start: number, dur: number, type: OscillatorType = '
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + dur + 0.02);
 }
-/** Quiet feedback sounds. Off when "Sound effects" is off. */
+/** Quiet feedback sounds and a small vibration on the phone, each with its own switch in Settings. */
 export function sfx(kind: 'good' | 'bad' | 'tap' | 'done') {
-  if (!S.settings.sfx) return;
-  if (native) {
+  if (native && (S.settings.buzz ?? S.settings.sfx)) {
     if (kind === 'bad') Haptics.notification({ type: NotificationType.Warning }).catch(() => {});
     else if (kind !== 'tap') Haptics.impact({ style: ImpactStyle.Light }).catch(() => {});
   }
+  if (!S.settings.sfx) return;
   try {
     if (kind === 'good') { tone(660, 0, 0.14); tone(880, 0.09, 0.22); }
     else if (kind === 'bad') tone(233, 0, 0.22, 'triangle', 0.07);

@@ -16,7 +16,7 @@ export interface Item {
 }
 export type Rhythm = 'daily' | 'often' | 'sometimes';
 export type Size = 2 | 6 | 15;
-export interface Settings { theme: 'auto' | 'light' | 'dark'; lightPal: string; darkPal: string; sfx: boolean; motion: boolean; speech: boolean; strict: boolean; paper: boolean; warm: 3 | 5 | 10; text: 0 | 1 | 2; rhythm: Rhythm; size: Size; remind: number; /** Reader furigana: only over kanji not yet learned, over all, or none. */ furi: 'new' | 'all' | 'none'; /** Flat pictures without the paper-cut shadows and grain. */ simple: boolean; /** Pitch-accent line over the kana on word cards. */ pitch?: boolean; /** Quiet mode: answer by keyboard only, no microphone. */ quiet?: boolean; /** Flashcard front: the Japanese, the English, or either. */ flash?: 'ja' | 'en' | 'mix' }
+export interface Settings { theme: 'auto' | 'light' | 'dark'; /** Set once dark became the normal look (December 2026): an 'auto' saved before that was only the old default. */ dk?: 1; /** Vibration, and what drifts past the path in each season (both on unless turned off). */ buzz?: boolean; season?: boolean; lightPal: string; darkPal: string; sfx: boolean; motion: boolean; speech: boolean; strict: boolean; paper: boolean; warm: 3 | 5 | 10; text: 0 | 1 | 2; rhythm: Rhythm; size: Size; remind: number; /** Reader furigana: only over kanji not yet learned, over all, or none. */ furi: 'new' | 'all' | 'none'; /** Flat pictures without the paper-cut shadows and grain. */ simple: boolean; /** Pitch-accent line over the kana on word cards. */ pitch?: boolean; /** Quiet mode: answer by keyboard only, no microphone. */ quiet?: boolean; /** Flashcard front: the Japanese, the English, or either. */ flash?: 'ja' | 'en' | 'mix' }
 /** A word saved from the dictionary (reviewed as item d:word|reading). */
 export interface Saved { w: string; r: string; en: string; day: number; /** The sentence it was saved from. */ from?: From }
 /** Where a word was met: the word as it stood there, the sentence, its English and its course line when it is a whole line. */
@@ -39,7 +39,7 @@ export interface State {
   lastDay: number; backDay: number;
   /** The learner's own memory hooks, by item id. */
   hooks: Record<string, string>;
-  /** Answers given on each day (day number to count), for the activity strip on the desktop Today page. */
+  /** Answers given on each day (day number to count), for the activity strip, the monthly badges and the look back at a year. */
   log: Record<number, number>;
   /** Words saved from the dictionary, by "word|reading". */
   saved: Record<string, Saved>;
@@ -51,6 +51,12 @@ export interface State {
   cando: Record<number, number>;
   /** Path stories heard: chapter number (0-based) to the day of the first time. */
   told: Record<number, number>;
+  /** Awards (cozy/awards.ts): the day each level was reached, by award, and the days of the monthly badges. Never taken away. */
+  won: Record<string, number[]>;
+  /** What there was at the start of each year, for the look back: words, kanji, letters, steps. */
+  yr: Record<number, number[]>;
+  /** The learner's own character: skin, hair, hair colour, beard, glasses, hat, top. Empty until they make one. */
+  you: number[];
   /** JLPT plan: the level and test date (YYYY-MM-DD) the learner is aiming for, if any. */
   plan: { level: 'N5' | 'N4' | 'N3' | 'N2' | 'N1'; date: string } | null;
   /** New steps a day the learner is aiming for, and the days on which steps were finished (newest last), to compare. */
@@ -85,8 +91,8 @@ const flag = () => { try { return localStorage.getItem(DEVFLAG) === '1'; } catch
 export const dev = { on: flag() };
 /** The secret code that unlocks dev tools (typed on the Me page). */
 export const DEV_CODE = 'shirube-dev';
-export const fresh = (): State => ({ born: 0, started: false, step: 0, pos: 0, kana: [], base: [], items: {}, warmDay: 0, lastDay: 0, backDay: 0, hooks: {}, log: {}, saved: {}, texts: [], slips: {}, cando: {}, told: {}, plan: null, pace: 1, stepDays: [], tools: [], me: {}, journal: {}, caught: false, reads: {}, swaps: {}, gaps: [], fixes: [], out: { read: 0, listen: 0, talk: 0, write: 0 }, outDay: { day: 0, done: [] },
-  settings: { theme: 'auto', lightPal: 'paper', darkPal: 'night', sfx: true, motion: true, speech: true, strict: false, paper: false, warm: 3, text: 0, rhythm: 'daily', size: 6, remind: -1, furi: 'new', simple: false } });
+export const fresh = (): State => ({ born: 0, started: false, step: 0, pos: 0, kana: [], base: [], items: {}, warmDay: 0, lastDay: 0, backDay: 0, hooks: {}, log: {}, saved: {}, texts: [], slips: {}, cando: {}, told: {}, won: {}, yr: {}, you: [], plan: null, pace: 1, stepDays: [], tools: [], me: {}, journal: {}, caught: false, reads: {}, swaps: {}, gaps: [], fixes: [], out: { read: 0, listen: 0, talk: 0, write: 0 }, outDay: { day: 0, done: [] },
+  settings: { theme: 'dark', dk: 1, lightPal: 'paper', darkPal: 'night', sfx: true, motion: true, speech: true, strict: false, paper: false, warm: 3, text: 0, rhythm: 'daily', size: 6, remind: -1, furi: 'new', simple: false } });
 export const DAY = 86400000;
 export const today = (now = Date.now()) => Math.floor((now - new Date(now).getTimezoneOffset() * 60000) / DAY);
 const GAPS = [1, 2, 4, 7, 14, 30];
@@ -94,7 +100,8 @@ const boxOf = (s: number) => (s >= 21 ? 4 : s >= 7 ? 3 : s >= 3 ? 2 : s >= 1.5 ?
 /** Fill in anything an older save is missing. */
 export function normalise(s: State): State {
   const f = fresh();
-  const st: State = { ...f, ...s, hooks: { ...s.hooks }, log: { ...s.log }, saved: { ...s.saved }, texts: [...(s.texts ?? [])], slips: { ...s.slips }, cando: { ...s.cando }, told: { ...s.told }, tools: [...(s.tools ?? [])], stepDays: [...(s.stepDays ?? [])], me: { ...s.me }, journal: { ...s.journal }, reads: { ...s.reads }, swaps: { ...s.swaps }, gaps: [...(s.gaps ?? [])], fixes: [...(s.fixes ?? [])], out: { ...f.out, ...s.out }, outDay: { ...f.outDay, ...s.outDay }, settings: { ...f.settings, ...s.settings } };
+  const st: State = { ...f, ...s, hooks: { ...s.hooks }, log: { ...s.log }, saved: { ...s.saved }, texts: [...(s.texts ?? [])], slips: { ...s.slips }, cando: { ...s.cando }, told: { ...s.told }, won: { ...s.won }, yr: { ...s.yr }, you: [...(s.you ?? [])], tools: [...(s.tools ?? [])], stepDays: [...(s.stepDays ?? [])], me: { ...s.me }, journal: { ...s.journal }, reads: { ...s.reads }, swaps: { ...s.swaps }, gaps: [...(s.gaps ?? [])], fixes: [...(s.fixes ?? [])], out: { ...f.out, ...s.out }, outDay: { ...f.outDay, ...s.outDay }, settings: { ...f.settings, ...s.settings } };
+  if (!s.settings?.dk) { st.settings.dk = 1; if (st.settings.theme === 'auto') st.settings.theme = 'dark'; }
   // Items saved by the old fixed ladder get a strength that matches their step on it.
   for (const it of Object.values(st.items)) if (it.s == null) { it.s = GAPS[Math.max(0, it.box - 1)] ?? 1; it.last = it.due - GAPS[Math.min(it.box, GAPS.length - 1)]; }
   if (!st.lastDay) st.lastDay = Math.max(0, ...Object.values(st.items).map((i) => i.last));
@@ -175,7 +182,7 @@ export function grade(id: string, ok: boolean, now = today()) {
   it.box = boxOf(it.s);
   S.lastDay = now;
   S.log[now] = (S.log[now] ?? 0) + 1;
-  for (const d of Object.keys(S.log)) if (Number(d) < now - 60) delete S.log[Number(d)];
+  for (const d of Object.keys(S.log)) if (Number(d) < now - 800) delete S.log[Number(d)];
   save();
 }
 /** Flashcard ratings, Anki-style: 1 Again, 2 Hard, 3 Good, 4 Easy. The new strength in days, worked out the same way as grade(). */

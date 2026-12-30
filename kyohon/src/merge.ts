@@ -54,6 +54,8 @@ export function merge(base: State | null, mine: State, theirs: State): State {
     log: rec(b.log as Rec<number>, mine.log as Rec<number>, theirs.log as Rec<number>, count), out: rec(b.out as Rec<number>, mine.out as Rec<number>, theirs.out as Rec<number>, count) as State['out'],
     slips: rec(b.slips, mine.slips, theirs.slips, longer), reads: rec(b.reads, mine.reads, theirs.reads, longer), swaps: rec(b.swaps ?? {}, mine.swaps ?? {}, theirs.swaps ?? {}, (m, t) => Math.min(m, t)), cando: rec(b.cando as Rec<number>, mine.cando as Rec<number>, theirs.cando as Rec<number>, (m, t) => Math.min(m, t)),
     told: rec((b.told ?? {}) as Rec<number>, (mine.told ?? {}) as Rec<number>, (theirs.told ?? {}) as Rec<number>, (m, t) => Math.min(m, t)),
+    // An award counts from the first day either device had it, and is never lost.
+    won: rec({}, mine.won ?? {}, theirs.won ?? {}, (m, t) => longer(m, t).map((d, i) => Math.min(d, m[i] ?? d, t[i] ?? d))), yr: rec({} as Rec<number[]>, (mine.yr ?? {}) as Rec<number[]>, (theirs.yr ?? {}) as Rec<number[]>, (m, t) => m.map((x, i) => Math.min(x, t[i] ?? x))) as State['yr'], you: pickOne('you') ?? [],
     texts: list(b.texts, mine.texts, theirs.texts, (x) => String(x.id), (x) => x.id), fixes: list(b.fixes, mine.fixes, theirs.fixes, (x) => String(x.id), (x) => x.id),
     gaps: list(b.gaps, mine.gaps, theirs.gaps, (x) => x.en, (x) => x.day),
     stepDays: (first ? longer(mine.stepDays, theirs.stepDays) : days(b.stepDays, mine.stepDays, theirs.stepDays)).slice(-200),

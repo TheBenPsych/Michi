@@ -1,6 +1,7 @@
 /** A cozy chapter's own pages: the winding path of stepping stones with everyone busy beside it, and the pages before and after each stone. */
 import { h, ic } from '../ui';
 import { show } from '../engine';
+import { S } from '../store';
 import { sfx, sayKana } from '../audio';
 import { dress } from '../look/on';
 import { t, raw, glyphEl, moves } from '../look/kit';
@@ -49,6 +50,8 @@ const X = [0, -46, -70, -46, 0, 46, 70, 46], GAP = 90, TOP = 30;
 const BENDS = [['sato', 'kenji'], ['kato', 'haruka', 'tanaka'], ['yuta', 'lin', 'ryo']];
 export interface Chapter { ch: number; title: string; story: string; can: string; stones: Stone[]; back: (() => void) | null; next?: { title: string; go: () => void }; guide: () => void;
   /** Someone on the path has a minute for you: what they say, and the short practice. Nothing when there is too little to go over yet. */ friend?: (who: string) => { say: string; go: () => void } | null }
+/** Every chapter's path has its own colour; the first keeps the app's own. */
+const WAYS = ['', '#1C8AD0', '#8A5FE0', '#23935A', '#D8468A'];
 /** Where the learner stood when the path was last shown, so that a stone finished since then can celebrate. */
 const stood: Record<number, number> = {};
 /** A few small paper bits that fly out once from behind something. */
@@ -80,8 +83,8 @@ export function pathView(o: Chapter): HTMLElement {
     way.append(open); open.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   };
   const people = (BENDS[o.ch] ?? BENDS[0]).flatMap((k, j) => { const i = 2 + j * 4; if (i >= o.stones.length) return []; const side = -Math.sign(X[i % X.length]), f = fig(k, 'do'); return [at(h('button', { class: 'cz-by', 'aria-label': NAMES[k], onclick: () => meet(k, f, i, side) }, f), side * 84, top(i) - 34)]; });
-  way.append(season(), ...people, ...stones.filter((s): s is HTMLElement => !!s));
-  return h('div', { class: 'cz-home' },
+  way.append(...(S.settings.season === false ? [] : [season()]), ...people, ...stones.filter((s): s is HTMLElement => !!s));
+  return h('div', { class: 'cz-home', style: WAYS[o.ch % WAYS.length] ? `--way:${WAYS[o.ch % WAYS.length]};--wayd:color-mix(in srgb,${WAYS[o.ch % WAYS.length]} 62%,#0C0A14)` : '' },
     h('header', { class: 'cz-chap' }, o.back ? h('button', { class: 'cz-back', 'aria-label': 'Contents', onclick: o.back }, ic('back', '')) : null, h('div', null, h('p', null, `Chapter ${o.ch + 1}`), h('h1', null, o.title)),
       h('button', { class: 'cz-guide', 'aria-label': 'Chapter guide', onclick: o.guide }, raw(GUIDE))),
     way, o.next ? h('button', { class: 'cz-cut', onclick: o.next.go }, h('span', null, `Chapter ${o.ch + 2}: ${o.next.title}`)) : null);
