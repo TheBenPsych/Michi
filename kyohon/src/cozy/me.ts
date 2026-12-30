@@ -78,7 +78,7 @@ export function yearPage(y: number, back: () => void) {
   ].filter((p) => p.n > 0);
   const step = (i: number) => {
     const p = pages[i]; if (!p) return last();
-    const f = fig(p.who, 'bust'), n = h('b', null, num(p.n)); setTimeout(() => f.play('yes'), 300); roll(n, p.n);
+    const f = fig(p.who, 'stand'), n = h('b', null, num(p.n)); setTimeout(() => f.play('yes'), 300); roll(n, p.n);
     show(h('div', { class: 'top' }, h('button', { class: 'x', 'aria-label': 'Close', onclick: back }, ic('close', '')), h('div', { class: 'cz-dots', 'aria-hidden': 'true' }, ...Array.from({ length: pages.length + 1 }, (_, k) => h('i', { class: k <= i ? 'on' : '' }))), h('span', { class: 'sp' })),
       h('div', { class: 'pg stage lk-cozy cz-full cz-year', style: `--sky:${p.sky}` }, bubble(h('p', null, p.say)), h('div', { class: 'cz-stage' }, f), h('div', { class: 'cz-txt' }, h('h1', null, n, h('span', null, p.what)), t('lk-sub c', p.sub))),
       h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: () => step(i + 1) }, 'Next'))); dress('cozy');

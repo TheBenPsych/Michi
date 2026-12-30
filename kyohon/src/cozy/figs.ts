@@ -2,6 +2,7 @@
 import { E, P, R, S, dk, mix } from '../cast/engine';
 import { F, TOPS, W, YOU, head, youFace } from './heads';
 import { ACT, BLU, CAST, DRAW, G, GRN, IND, L, LIL, MAG, OLI, ORA, RED, SAT, TEA, YEL, cup, grip, lens, mug, open, paw, puff, toast, watch } from './bodies';
+import { actStand, drawStand } from './stand';
 import { Rig, lerp, sin, start, still, type Act, type Fig, type Mood, type Mouths } from './rig';
 export { CAST } from './bodies';
 export type { Fig } from './rig';
@@ -52,12 +53,12 @@ const actBust = (k: string): Act => {
 };
 
 let made = 0;
-/** The whole person at what they are doing ('do'), or from the waist up ('bust'). It moves while it is on screen, inside something with the class "motion". */
-export function fig(k: string, pose: 'do' | 'bust' = 'bust'): Fig {
+/** The whole person at what they are doing ('do'), on their feet beside you ('stand'), or from the waist up ('bust'). It moves while it is on screen, inside something with the class "motion". */
+export function fig(k: string, pose: 'do' | 'stand' | 'bust' = 'bust'): Fig {
   const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg') as Fig;
-  s.setAttribute('viewBox', pose === 'do' ? '0 0 240 232' : '8 0 192 196'); s.setAttribute('class', `fig ${pose} is-${k}`); s.setAttribute('role', 'img'); s.setAttribute('aria-label', NAMES[k] ?? k);
-  s.innerHTML = pose === 'do' ? G('all', DRAW[k]()) : drawBust(k);
-  const act = pose === 'bust' ? actBust(k) : (r: Rig, t: number) => { ACT[k](r, t); const q = r.moodT, j = r.mood === 'yes' ? (q < 0.13 ? -q / 0.13 : q < 0.55 ? Math.sin(((q - 0.13) / 0.42) * Math.PI) * 1.5 : q < 0.7 ? -Math.sin(((q - 0.55) / 0.15) * Math.PI) * 0.8 : 0) : 0, u = r.sp('all', j, 900, 42); r.turn('all', 118, 214, 0, 1 - u * 0.03, 1 + u * 0.035, 0, -Math.max(0, u) * 13); };
+  s.setAttribute('viewBox', pose === 'do' ? '0 0 240 232' : pose === 'stand' ? '10 0 164 248' : '8 0 192 196'); s.setAttribute('class', `fig ${pose} is-${k}`); s.setAttribute('role', 'img'); s.setAttribute('aria-label', NAMES[k] ?? k);
+  s.innerHTML = pose === 'do' ? G('all', DRAW[k]()) : pose === 'stand' ? drawStand(k) : drawBust(k);
+  const act = pose === 'bust' ? actBust(k) : pose === 'stand' ? actStand(k) : (r: Rig, t: number) => { ACT[k](r, t); const q = r.moodT, j = r.mood === 'yes' ? (q < 0.13 ? -q / 0.13 : q < 0.55 ? Math.sin(((q - 0.13) / 0.42) * Math.PI) * 1.5 : q < 0.7 ? -Math.sin(((q - 0.55) / 0.15) * Math.PI) * 0.8 : 0) : 0, u = r.sp('all', j, 900, 42); r.turn('all', 118, 214, 0, 1 - u * 0.03, 1 + u * 0.035, 0, -Math.max(0, u) * 13); };
   const r = new Rig(k, s, act, (CAST.indexOf(k) * 1.7 + made++ * 0.9) % 6 + 0.3); s.rig = r; r.step(0);
   const quiet = () => still() || (s.isConnected && !s.closest('.motion'));
   s.play = (m) => { if (!quiet()) r.play((m === 'sig' ? 'hello' : m) as Mood); };

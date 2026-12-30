@@ -115,13 +115,13 @@ function countUp(el: HTMLElement, wait: number) {
 }
 export interface Done { part: Part; head: string; stats: [string, string][]; next?: string; main: [string, () => void]; link?: [string, () => void] }
 export function donePart(o: Done) {
-  const f = fig(o.part.who, 'bust'); sfx('done'); setTimeout(() => f.play('yes'), 250);
+  const f = fig(o.part.who, 'stand'); sfx('done'); setTimeout(() => f.play('yes'), 250);
   page([h('div', { class: 'cz-stage sky-plain' }, bits(12, 'big'), f), h('div', { class: 'cz-txt' }, h('h1', null, o.head), t('lk-sub c', `You can ${o.part.goal}.`)), o.stats.length ? h('div', { class: 'cz-three' }, ...o.stats.map(([a, b], i) => { const n = h('b', null, a); countUp(n, 950 + i * 450); return h('div', { style: `--i:${i}` }, n, h('span', null, b)); })) : null, o.next ? t('lk-hint', o.next) : null],
     [btn(...o.main), ...(o.link ? [btn(o.link[0], o.link[1], 'link c')] : [])]);
 }
 /** The whole chapter is finished: everyone comes. */
 export function doneChapter(o: { ch: number; title: string; can: string; letters: string[]; extra: (Node | null)[]; go: () => void }) {
-  const all = [['lin', 'aya', 'sato', 'mika', 'kato'], ['haruka', 'lin', 'kato', 'mika', 'tanaka'], ['yuta', 'fumi', 'student', 'mika', 'aya']][o.ch % 3].map((k, i) => { const f = fig(k, 'bust'); setTimeout(() => f.play('yes'), 500 + i * 130); return f; });
+  const all = [['lin', 'aya', 'sato', 'mika', 'kato'], ['haruka', 'lin', 'kato', 'mika', 'tanaka'], ['yuta', 'fumi', 'student', 'mika', 'aya']][o.ch % 3].map((k, i) => { const f = fig(k, 'stand'); setTimeout(() => f.play('yes'), 500 + i * 130); return f; });
   page([h('div', { class: 'cz-crowd' }, bits(16, 'big'), ...all), h('div', { class: 'cz-txt' }, h('h1', null, `Chapter ${o.ch + 1} is done!`), t('lk-sub c', `You can now ${o.can}.`)),
     o.letters.length ? h('div', { class: 'cz-got' }, ...o.letters.map((k) => h('button', { 'aria-label': k, onclick: () => sayKana(k) }, glyphEl(k, 8)))) : null, ...o.extra], [btn('One more thing', o.go)]);
 }

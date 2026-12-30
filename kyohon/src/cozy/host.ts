@@ -43,12 +43,12 @@ export function reacts(el: Fig, bub: HTMLElement | null, who = look.host) {
 }
 /** Who is with you, and what they say. */
 export function hostRow(...kids: (Node | string)[]) {
-  const who = look.host, el = fig(who, 'bust'), text = kids.every((k) => typeof k === 'string' || (k as Element).tagName === 'B'), bub = bubble(...(text ? [h('p', null, ...kids)] : kids));
+  const who = look.host, el = fig(who, 'stand'), text = kids.every((k) => typeof k === 'string' || (k as Element).tagName === 'B'), bub = bubble(...(text ? [h('p', null, ...kids)] : kids));
   lend(el, who); reacts(el, bub);
   return Object.assign(h('div', { class: 'cz-host' }, el, bub), { fig: el, bub });
 }
 /** Someone large, with the morning, the day or the evening behind them. */
 export function stageOf(who: string, sky = 'day', mood = '') {
-  const el = fig(who, 'bust'); lend(el, who); if (mood) setTimeout(() => el.play(mood), 300);
+  const el = fig(who, 'stand'); lend(el, who); if (mood) setTimeout(() => el.play(mood), 300);
   return { el, box: h('div', { class: `cz-stage sky-${sky}` }, el) };
 }
