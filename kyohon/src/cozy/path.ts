@@ -1,4 +1,5 @@
 /** A cozy chapter's own pages: the winding path of stepping stones with everyone busy beside it, and the pages before and after each stone. */
+import { solid } from '../icons';
 import { h, ic } from '../ui';
 import { show } from '../engine';
 import { S } from '../store';
@@ -37,13 +38,11 @@ export const partAt = (n: number, pos: number, total: number) => cutsOf(n, total
 /* ---------- the path ---------- */
 export interface Stone extends Part { state: 'done' | 'now' | 'next' | /** Extra, and ready: a story. */ 'open'; story?: boolean; /** Started, but not finished. */ begun?: boolean; go: () => void }
 const ICON: Record<string, string> = {
-  blocks: '<rect x="7" y="16" width="17" height="18" rx="5" fill="currentColor"/><rect x="27" y="16" width="16" height="18" rx="5" fill="currentColor" opacity=".6"/>', me: '<circle cx="25" cy="16" r="8" fill="currentColor"/><path d="M10 40Q10 27 25 27T40 40Q40 42 38 42H12Q10 42 10 40Z" fill="currentColor"/>',
   yes: '<circle cx="25" cy="25" r="12" fill="none" stroke="currentColor" stroke-width="6"/>', ask: '<path d="M17 19Q17 10 25.500 10T34 18.500Q34 24 28.500 26T25 32" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><circle cx="25" cy="41" r="3.600" fill="currentColor"/>',
   box: '<path d="M12 22L25 27L38 22V37Q38 39 36 40L25 44L14 40Q12 39 12 37ZM10 17L25 11L40 17L25 23Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
-  story: '<path d="M25 15Q18 10 9 12V37Q18 35 25 40Z" fill="currentColor"/><path d="M25 15Q32 10 41 12V37Q32 35 25 40Z" fill="currentColor" opacity=".6"/>',
-  talk: '<path d="M12 16Q12 10 18 10H32Q38 10 38 16V26Q38 32 32 32H24L15 40V32Q12 31 12 26Z" fill="currentColor"/>', gift: '<path d="M11 24H39V36Q39 40 35 40H15Q11 40 11 36ZM10 16H40Q42 16 42 18V21H8V18Q8 16 10 16Z" fill="currentColor"/><path d="M25 16Q14 16 15 10Q19 6 25 16Q31 6 35 10Q36 16 25 16Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
 };
-const face = (icon: string) => (ICON[icon] ? raw(`<svg viewBox="0 0 50 50" aria-hidden="true">${ICON[icon]}</svg>`) : icon === 'seal' ? h('span', { class: 'cz-seal jp' }, '標') : h('span', { class: 'jp', lang: 'ja' }, icon));
+const PIC = ['blocks', 'story', 'talk', 'gift', 'me', 'words', 'listen', 'letters', 'test', 'mail'];
+const face = (icon: string) => (PIC.includes(icon) ? raw(solid(icon, '')) : ICON[icon] ? raw(`<svg viewBox="0 0 50 50" aria-hidden="true">${ICON[icon]}</svg>`) : icon === 'seal' ? h('span', { class: 'cz-seal jp' }, '標') : h('span', { class: 'jp', lang: 'ja' }, icon));
 /** One gentle wave: how far each stone stands from the middle. Every bend has room for one busy person. */
 const X = [0, -46, -70, -46, 0, 46, 70, 46], GAP = 90, TOP = 30;
 /** Who is busy in each bend, by chapter. */

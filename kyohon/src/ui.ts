@@ -1,3 +1,4 @@
+import { pic, solid } from './icons';
 type Child = Node | string | number | null | undefined | false | Child[];
 type Attrs = Record<string, unknown> | null;
 
@@ -55,9 +56,16 @@ const PATHS: Record<string, string> = {
   gear: '<path d="M19.0 12.6 L21.7 13.7 L20.0 17.6 L17.4 16.5 L16.5 17.4 L17.6 20.0 L13.7 21.7 L12.6 19.0 L11.4 19.0 L10.3 21.7 L6.4 20.0 L7.5 17.4 L6.6 16.5 L4.0 17.6 L2.3 13.7 L5.0 12.6 L5.0 11.4 L2.3 10.3 L4.0 6.4 L6.6 7.5 L7.5 6.6 L6.4 4.0 L10.3 2.3 L11.4 5.0 L12.6 5.0 L13.7 2.3 L17.6 4.0 L16.5 6.6 L17.4 7.5 L20.0 6.4 L21.7 10.3 L19.0 11.4Z" stroke-linejoin="miter" stroke-width="1.8"/><circle cx="12" cy="12" r="2.8" stroke-width="1.8"/>',
   me: '<circle cx="12" cy="8" r="4"/><path d="M4 21 Q4 14 12 14 Q20 14 20 21"/>',
 };
+/** A coloured picture from the icon family. */
+export const picEl = (name: string, cls = 'ico pic'): HTMLElement => { const s = document.createElement('span'); s.style.lineHeight = '0'; s.innerHTML = pic(name, cls); return s; };
+/** Names that have a coloured picture in icons.ts. */
+const PICS: Record<string, string> = { today: 'today', course: 'course', practice: 'practice', pen: 'practice', shelf: 'shelf', me: 'me', sound: 'sound', mic: 'mic', redo: 'review', book: 'story', cards: 'words', search: 'search', ear: 'listen', radio: 'radio', test: 'test', mistakes: 'mistakes' };
+/** The size class 'ico' alone means the coloured picture; any other class (buttons, small links) means one colour. */
 export function ic(name: keyof typeof PATHS | string, cls = 'ico'): HTMLElement {
   const s = document.createElement('span');
   s.style.lineHeight = '0';
+  const big = PICS[name];
+  if (big && (cls === 'ico' || name === 'sound' || name === 'mic')) { s.innerHTML = cls === 'ico' ? pic(big, 'ico pic') : solid(big, cls); return s; }
   s.innerHTML = `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PATHS[name] ?? ''}</svg>`;
   return s;
 }

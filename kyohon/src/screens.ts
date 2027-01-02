@@ -32,7 +32,7 @@ import { syncRow } from './sync';
 import { voicesCard, packaged } from './voices';
 import { shelf } from './shelf';
 import { LIGHT_PALS, DARK_PALS } from './themes';
-import { practiceHub, newTools, chapterPractice } from './gym';
+import { toolTile, practiceHub, newTools, chapterPractice } from './gym';
 import { progressRows, testOut, paceLine } from './progress';
 import { levelCheck } from './placement';
 import { corrections } from './extras';
@@ -523,7 +523,7 @@ function levelMoment(ch: number, on: () => void) {
 function nowInPractice(ch: number) {
   const fresh = newTools(), items = chapterPractice(ch);
   if (!fresh.length && !items.length) return null;
-  const row = (k: string, name: string, sub: string, go: () => void) => h('button', { class: 'rowcard', onclick: go }, h('span', { class: 'ib read jp', style: { fontSize: '1.2rem' } }, k), h('span', { class: 'tx' }, h('b', null, name), h('span', { class: 'hint' }, sub)), ic('chev', 'ico'));
+  const row = (k: string, name: string, sub: string, go: () => void) => h('button', { class: 'rowcard', onclick: go }, toolTile(k), h('span', { class: 'tx' }, h('b', null, name), h('span', { class: 'hint' }, sub)), ic('chev', 'ico'));
   return h('div', { class: 'res', style: { gap: '8px' } }, h('span', { class: 'ey' }, 'Now in Practice'),
     ...fresh.map((t) => row(t.k, t.name, `New tool · ${t.sub}`, () => { if (!S.tools.includes(t.id)) { S.tools.push(t.id); save(); } t.go(); })),
     ...items.slice(0, 4).map((x) => row(x.k, x.name, x.sub, x.go)),
@@ -703,9 +703,9 @@ export function wordList() {
     h('div', { class: 'hello' }, h('button', { class: 'x', 'aria-label': 'Back to the Shelf', onclick: () => shelf() }, ic('back', '')), h('h1', null, 'My words'), h('span', { class: 'hint' }, `${ws.length.toLocaleString()} words`)),
     any ? null : shiruRow('think', h('p', { class: 'p muted' }, 'Words and phrases appear here as you meet them in the chapters.')),
     h('div', { class: 'wtools' },
-      quizable.length >= 2 ? tool('good', 'redo', 'Quiz me', wordF === 'fading' ? '20 fading words' : '20 words at random', quiz) : null,
+      quizable.length >= 2 ? tool('good', 'test', 'Quiz me', wordF === 'fading' ? '20 fading words' : '20 words at random', quiz) : null,
       tool('read', 'cards', 'Flashcards', saved ? `${saved} saved${due ? ` · ${due} to study` : ''}` : 'Words you save', () => flashDeck(wordList)),
-      tool('speak', 'pen', 'Corrections', S.fixes.length ? `${S.fixes.length} kept` : 'From a partner or tutor', () => corrections(wordList))),
+      tool('speak', 'mistakes', 'Corrections', S.fixes.length ? `${S.fixes.length} kept` : 'From a partner or tutor', () => corrections(wordList))),
     any ? h('div', { class: 'radio', role: 'group', 'aria-label': 'Show' }, chip('all', 'Newest'), chip('fading', `Fading · ${nFade}`), chip('phrases', `Phrases · ${ps.length}`)) : null,
     any ? h('input', { class: 'csearch', type: 'search', placeholder: 'Find a word: kana, romaji or English', 'aria-label': 'Find a word', value: wordQ, oninput: (e: Event) => { wordQ = (e.target as HTMLInputElement).value; fill(); } }) : null,
     any ? box : null),

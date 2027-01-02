@@ -839,3 +839,10 @@ button.card.kjw{display:grid;grid-column:1/-1;grid-template-columns:subgrid;gap:
 
 .lvbar .prog{flex:none}.seg{flex-wrap:wrap}
 :root[data-theme="dark"] .btn:not(.ghost)[disabled]{opacity:1;background:#2B3A46;color:#93A6B3;box-shadow:none}
+/* The coloured icon family (src/icons.ts) */
+.ico.pic{width:32px;height:32px}
+.ib:has(>span>.pic){background:color-mix(in srgb,var(--fg) 8%,transparent)}
+.wtools .ico.pic{width:26px;height:26px}
+.tabdot{left:calc(50% + 20px);top:3px}
+.tabs .ico.pic{width:30px;height:30px}
+.tabs button:not([aria-current]) .pic{opacity:.82}

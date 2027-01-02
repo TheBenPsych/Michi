@@ -1,7 +1,7 @@
 /** The Practice tab and its tools: Form gym (typed drills for forms, counters, dates, times, prices), the Confusables clinic and the Keigo ladder.
  * All of it is practice: nothing here changes memory strength, but mistakes are noted for Mistake patterns. */
 import { flashDeck } from './flash';
-import { h, ic } from './ui';
+import { h, ic, picEl } from './ui';
 import { show, runSession, Card, Run } from './engine';
 import { S, slip, save, dev } from './store';
 import { STEP_ITEMS, STEP_KANA, STEPS, CHAPTERS, where } from './data/content';
@@ -88,8 +88,12 @@ export function chapterPractice(ch: number): { k: string; name: string; sub: str
   for (const x of SIT as { step: number; title: string }[]) if (inChOpen(x.step)) out.push({ k: '話', name: x.title, sub: 'Situations · answer out loud', go: () => runSit(x as Parameters<typeof runSit>[0]) });
   return out;
 }
+/** The picture of each practice tool, by its old one-letter mark. */
+const TOOLPIC: Record<string, string> = { 札: 'words', あ: 'letters', 高: 'mic', 調: 'note', 活: 'blocks', 違: 'tip', 票: 'mail', 読: 'story', 書: 'practice', 聴: 'listen', 音: 'sound', 季: 'season', 話: 'talk', 速: 'time', 入: 'keys', 歩: 'walk', 語: 'mega', 会: 'phone', 試: 'test', 敬: 'ladder' };
+/** The tile in front of a practice tool: its picture, or the letter itself when there is no picture. */
+export const toolTile = (k: string, tone = 'read') => TOOLPIC[k] ? h('span', { class: `ib ${tone}` }, picEl(TOOLPIC[k])) : h('span', { class: `ib ${tone} jp`, style: { fontSize: '1.3rem' } }, k);
 const rowOf = (k: string, name: string, sub: string, go: () => void, isNew = false, tone = 'read') => h('button', { class: 'rowcard', onclick: go },
-  h('span', { class: `ib ${tone} jp`, style: { fontSize: '1.3rem' } }, k), h('span', { class: 'tx' }, h('b', null, name, isNew ? h('span', { class: 'chip ok newchip' }, 'New') : null), h('span', { class: 'hint' }, sub)), ic('chev', 'ico'));
+  toolTile(k, tone), h('span', { class: 'tx' }, h('b', null, name, isNew ? h('span', { class: 'chip ok newchip' }, 'New') : null), h('span', { class: 'hint' }, sub)), ic('chev', 'ico'));
 
 /** Practice tools grouped by skill, in the order a learner usually reaches for them. */
 const GROUPS: [string, string, string[]][] = [
