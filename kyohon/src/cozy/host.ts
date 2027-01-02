@@ -11,6 +11,7 @@ const MEN = new Set(['sato', 'kato', 'kenji', 'ryo', 'ishida', 'student']);
 export const manly = (who: string) => MEN.has(who);
 const PRAISE: Record<string, string[]> = {
   sato: ['Just right!', 'Ha, perfect!', 'You sound like a neighbour already.'], kato: ['Very good.', 'Exactly so.', 'Well done.'], mika: ['Yes, that’s it!', 'You got it!', 'Lovely!'], aya: ['Tick! Next one.', 'Correct, of course.', 'Yes! Off the list.'],
+  nami: ['Smooth!', 'You caught it.', 'That’s the one. Next wave.'], kenji: ['Yes! And on time, too.', 'You’re faster than my train.', 'Exactly!'], yuta: ['Victory!', 'Hai! Got it!', 'Even my beetle knew that one.'],
   lin: ['We’re both learning!', 'Yes! Mochi agrees.', 'You remembered!'], haruka: ['Done. Next!', 'Fast. I like it.', 'Yes!'], tanaka: ['Coming right up. Correct!', 'Smooth.', 'That’s the one.'], fumi: ['Well now, look at you.', 'Of course you knew it.', 'Good, good.'],
 };
 const NEARLY = ['Nearly!', 'So close.', 'That one is tricky.'];

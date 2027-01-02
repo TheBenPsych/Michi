@@ -22,7 +22,9 @@ export type Mouths = [number, string][];
 /** What the face is doing this frame. */
 export interface Look { low?: number; x?: number; y?: number; brow?: number; joy?: boolean; mouth?: string }
 export type Act = (r: Rig, t: number) => void;
-export type Fig = SVGSVGElement & { rig: Rig; play(m: string): void; say(list: Mouths, clock?: () => number): void };
+/** Anyone on the page's clock. */
+export interface Mover { readonly svg: SVGSVGElement; step(dt: number): void }
+export type Fig = SVGSVGElement & { rig: Mover; play(m: string): void; say(list: Mouths, clock?: () => number): void };
 const VOWS = 'aiueo';
 
 export class Rig {
@@ -82,7 +84,7 @@ export class Rig {
 }
 
 /* ---------- one clock for everyone on the page ---------- */
-const live = new Map<Rig, { on: boolean; seen: boolean; gone: number }>(); let running = false, last = 0;
+const live = new Map<Mover, { on: boolean; seen: boolean; gone: number }>(); let running = false, last = 0;
 export const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const watch = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver((es) => { for (const e of es) { const s = live.get((e.target as Fig).rig); if (s) s.on = e.isIntersecting; } }, { rootMargin: '40px' });
 function tick(now: number) {
@@ -94,4 +96,6 @@ function tick(now: number) {
   }
   if (live.size) requestAnimationFrame(tick); else { running = false; last = 0; }
 }
-export function start(r: Rig) { live.set(r, { on: true, seen: false, gone: 0 }); watch?.observe(r.svg); if (!running && typeof requestAnimationFrame === 'function') { running = true; requestAnimationFrame(tick); } }
+/** How many are moving on screen now. */
+export const lively = () => { let n = 0; for (const s of live.values()) if (s.on && s.seen) n++; return n; };
+export function start(r: Mover) { live.set(r, { on: true, seen: false, gone: 0 }); watch?.observe(r.svg); if (!running && typeof requestAnimationFrame === 'function') { running = true; requestAnimationFrame(tick); } }
