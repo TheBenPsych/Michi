@@ -9,7 +9,7 @@ export type Tone = 'sky' | 'peach' | 'mint' | 'lilac' | 'sand' | 'rose' | 'sea' 
 export interface Trick { tone: Tone; b?: string; f?: string; c?: string[]; w?: number; /** A second, wider line under each stroke. */ o?: string[] }
 const INK = '#2B2520', W = '#FFFCF6', RED = '#D2462B', BR = '#7B3F26', GR = '#3F9268', BL = '#3E7FD0', YE = '#F2B632', ST = '#5F7482';
 const L = (d: string, c: string, w = 4, ex = '') => P(d, 'none', c, w, ex);
-const T = (s: string, x: number, y: number, z: number, c: string, ex = '') => `<text x="${x}" y="${y}" font-family="Lexend,sans-serif" font-size="${z}" font-weight="700" fill="${c}" text-anchor="middle" ${ex}>${s}</text>`;
+const T = (s: string, x: number, y: number, z: number, c: string, ex = '') => `<text x="${x}" y="${y}" font-family="Fredoka,Nunito,sans-serif" font-size="${z}" font-weight="700" fill="${c}" text-anchor="middle" ${ex}>${s}</text>`;
 const dash = 'stroke-dasharray="4 5"';
 const sea = (y: number, c = '#6DB3D8', d = '#4E97C4') => P(`M-16 ${y}Q-6 ${y - 7} 4 ${y}T24 ${y}T44 ${y}T64 ${y}T84 ${y}T104 ${y}T125 ${y}V128H-16Z`, c) + P(`M-16 ${y + 13}Q-2 ${y + 7} 12 ${y + 13}T40 ${y + 13}T68 ${y + 13}T96 ${y + 13}T125 ${y + 13}V128H-16Z`, d);
 const fish = (x: number, y: number, r: number, c: string, s = 1, belly = W) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${P('M0 0C8 -11 28 -11 38 0L50 -8V9L38 1C28 12 8 12 0 0Z', c)}${P('M5 3C12 10 26 10 35 2C26 5 14 6 5 3Z', belly)}${C(8, -2, 1.8, INK)}</g>`;
@@ -71,7 +71,7 @@ const startOf = (d: string) => (d.match(/^M\s*(-?[\d.]+)[ ,](-?[\d.]+)/) ?? ['',
 function marked(k: string): Trick | null {
   const i = MARK.indexOf(k); if (i < 0) return null;
   const all = strokesOf(k), pop = i >= 20, own = all.length - (pop ? 1 : 2), [x, y] = startOf(all[own] ?? '');
-  const sum = `<g class="pop">${R(40, 104, 82, 22, 'var(--raise)', 11)}<text x="81" y="120" text-anchor="middle" font-family="Lexend,sans-serif" font-size="14" font-weight="700" fill="var(--fg)">${kanaOf(PLAIN[i]).r} → <tspan fill="var(--rk)">${kanaOf(k).r}</tspan></text></g>`;
+  const sum = `<g class="pop">${R(40, 104, 82, 22, 'var(--raise)', 11)}<text x="81" y="120" text-anchor="middle" font-family="Fredoka,Nunito,sans-serif" font-size="14" font-weight="700" fill="var(--fg)">${kanaOf(PLAIN[i]).r} → <tspan fill="var(--rk)">${kanaOf(k).r}</tspan></text></g>`;
   return { tone: ROWS[Math.floor(i / 5)], c: all.map((_, j) => (j < own ? INK : RED)), w: 7,
     b: pop ? C(x, y - 7, 16, W, 'opacity=".6"') + L(`M${x + 15} ${y - 20}L${x + 20} ${y - 26}M${x - 15} ${y - 20}L${x - 20} ${y - 26}M${x + 20} ${y + 2}L${x + 27} ${y + 5}`, RED, 3, 'class="pop"') : '',
     f: (pop ? '' : `<g class="buzz">${bee(26, 112, -10)}</g>`) + sum };
