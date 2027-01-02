@@ -621,13 +621,13 @@ small.who{color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-sp
 [data-theme="dark"] .ill .grain{opacity:.14}
 .ill .pc>.toon{filter:none!important}
 /* Shiru */
-.shiru{display:block;height:auto;max-width:100%;align-self:center}
+.shiru{display:block;height:auto;max-width:100%;align-self:center;overflow:visible}
 
 .shiru-row{display:flex;align-items:center;gap:14px}
 .shiru-row .shiru{flex:none}
 .shiru-row .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
-.welhero{background:linear-gradient(#1c7566,#12564c);border-radius:20px;box-shadow:var(--sh);padding:14px 10px 10px;display:grid;place-items:center}
-.wordmark{color:#1c7566;line-height:0;margin-top:6px}.wordmark svg{width:min(210px,60%);height:auto}[data-theme="dark"] .wordmark{color:#f3e9d6}
+.welhero{background:linear-gradient(#1FD6B5,#14B89B);border-radius:20px;box-shadow:var(--sh);padding:14px 10px 10px;display:grid;place-items:center}
+.wordmark{font-family:var(--hd);font-weight:600;font-size:2.6rem;line-height:1;margin-top:8px}
 .lvlend{align-items:center;text-align:center}
 .ill.nopic{display:none}
 .doc-email .dhead,.doc-letter .dhead{font-weight:700;border-bottom:1px solid color-mix(in srgb,var(--ink) 20%,transparent);padding-bottom:6px}

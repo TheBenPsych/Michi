@@ -84,7 +84,7 @@
 .lk-inrow{padding:16px 20px}.lk-inrow .in{width:100%}
 .lk-reveal{flex:1 1 0!important;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}.lk-reveal:empty{display:none}.lk-reveal .lk-art{flex:1;width:100%}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);border-top:1.5px solid var(--line);width:min(100cqw,84cqh)!important;margin-inline:auto}
-.lk-shiru{display:flex;justify-content:center;flex:0 1 auto!important}.lk-shiru img{max-height:32cqh;object-fit:contain}
+.lk-shiru{display:flex;justify-content:center;flex:0 1 auto!important}.lk-shiru .shiru{max-height:32cqh;object-fit:contain}
 
 /* ---------- station sign ---------- */
 [data-look=sign]{--bg:#DCE8EE;--paper:#FFFFFF}:root[data-theme=dark] [data-look=sign]{--bg:#1C2429;--paper:#1E2B33;--raise:#2B343A}

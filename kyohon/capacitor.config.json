@@ -3,5 +3,5 @@
   "appName": "Shirube",
   "webDir": "dist",
   "android": { "backgroundColor": "#111C25" },
-  "plugins": { "LocalNotifications": { "smallIcon": "ic_stat_shiru", "iconColor": "#1C7566" } }
+  "plugins": { "LocalNotifications": { "smallIcon": "ic_stat_shiru", "iconColor": "#0D8573" } }
 }
