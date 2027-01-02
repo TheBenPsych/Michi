@@ -7,7 +7,7 @@ import { S, save, reset, reviewCap, realPace, learnKana, knows, dueItems, today,
 import { planReminders, allowReminders, REMIND_TIMES } from './remind';
 import { STEPS, STEP_KANA, WORDS, L, PHRASES, storySoFar, STEP_ITEMS, phrase, CHAPTERS, where, grammar, LEVEL_END } from './data/content';
 import CASTVOICES from './data/castvoices.json';
-import { shiruSvg, wordmarkSvg } from './logo';
+import { logoSvg } from './logo';
 import { dev, devOn, devOff, devJump, DEV_CODE } from './store';
 import { ROWS, ALL, kanaOf, ROW_NAMES, MARKED, KROWS, KALL, KMARKED, KANJI, kata, isKata, isKanji, SOUNDALIKE, soundAlike } from './data/kana';
 import { stepCards, kanaLesson } from './lessons';
@@ -52,8 +52,8 @@ export const tabs = (cur: TabName | 'words', side = false) => { if (cur === 'wor
 let lastTab: TabName = 'today';
 nav.side = () => { const t = tabs(lastTab, true); t.classList.add('sub'); return t; };
 const SEAL = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
-/** The logo: Shiru as the letter し. */
-const logo = () => { const s = h('span', { class: 'logo' }); s.innerHTML = shiruSvg(); return s; };
+/** The logo: Shiru's face. */
+const logo = () => { const s = h('span', { class: 'logo' }); s.innerHTML = logoSvg(); return s; };
 /** The chapter the learner is in (or the last one, once everything is finished). */
 const here = () => where(Math.min(S.step, STEPS.length - 1));
 const allDone = () => S.step >= STEPS.length;
@@ -73,11 +73,9 @@ export function onResize() { if (document.querySelector('#app .view .kc')) kanaC
 /* ---------- welcome ---------- */
 export function welcome() {
   const feat = (cls: string, icon: string, text: string) => h('div', { class: 'row', style: { gap: '12px' } }, h('span', { class: `ib ${cls}`, style: { width: '36px', height: '36px', borderRadius: '12px', display: 'grid', placeItems: 'center' } }, ic(icon)), h('span', null, text));
-  const word = h('div', { class: 'wordmark' });
-  word.innerHTML = wordmarkSvg();
   show(h('div', { class: 'pg' },
-    h('div', { class: 'welhero' }, shiru('fly', 160)),
-    word, h('p', { class: 'ey' }, 'Shirube'),
+    h('div', { class: 'welhero' }, shiru('fly', 200)),
+    h('div', { class: 'wordmark' }, 'Shirube'),
     h('h1', { class: 'lt', style: { fontSize: '1.85rem', lineHeight: '1.15', letterSpacing: '-.015em' } }, 'Learn Japanese properly, a few minutes at a time.'),
     feat('listen', 'ear', 'Hear real Japanese voices'), feat('speak', 'mic', 'Speak, and see what was understood'), feat('read', 'pen', 'Write every letter with your finger')),
   h('div', { class: 'ft' },
@@ -519,11 +517,11 @@ function chapterResult(stats: Stats, ch: number, again?: () => void) {
     ...extra),
   h('div', { class: 'ft' }, h('button', { class: 'btn', onclick: go }, 'Next')));
 }
-/** The end of a whole JLPT level: the one place the long dragon appears. */
+/** The end of a whole JLPT level: the one place Shiru turns into Mount Fuji. */
 function levelMoment(ch: number, on: () => void) {
   const lv = levelOf(ch), next = LEVELS[LEVELS.indexOf(lv) + 1], n = CHAPTERS.filter((_, i) => levelOf(i) === lv).length;
   sfx('done');
-  show(h('div', { class: 'pg' }, h('div', { class: 'mid lvlend' }, shiru('long', 380),
+  show(h('div', { class: 'pg' }, h('div', { class: 'mid lvlend' }, shiru('long', 300),
     h('p', { class: 'ey' }, `${lv} · complete`), h('h2', { class: 'lt' }, next ? `You have finished ${lv}` : 'You have finished the whole course'),
     h('p', { class: 'p muted' }, `All ${n} ${lv} chapters are behind you. The ${lv} practice test is open in Practice whenever you want to try it.`),
     next ? h('p', { class: 'hint' }, `Next is ${next}.`) : null)),

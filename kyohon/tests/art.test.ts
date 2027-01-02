@@ -17,12 +17,13 @@ describe('pictures', () => {
       expect(new Set(names).size, `${k}: ${tag.slice(0, 80)}`).toBe(names.length);
     }
   });
-  it('every Shiru pose has its drawing, at the width the app expects', async () => {
-    const { POSES } = await import('../src/shiru');
-    const files = import.meta.glob('../public/shiru/*.svg', { query: '?raw', eager: true } as object) as Record<string, { default: string }>;
-    for (const [k, [, ratio]] of Object.entries(POSES)) {
-      const [w, h] = files[`../public/shiru/${k}.svg`].default.match(/viewBox="\S+ \S+ (\S+) (\S+)"/)!.slice(1).map(Number);
-      expect(w / h, k).toBeCloseTo(ratio, 1);
+  it('Shiru keeps his face, leaf and tail through every pose, and nothing in his drawing breaks', async () => {
+    const { ACTS, tanuki } = await import('../src/tanuki');
+    for (const [k, a] of Object.entries(ACTS)) {
+      expect(a.best, k).toBeLessThan(a.len);
+      for (let t = 0; t < a.len; t += 0.05) expect(tanuki(a.do(t)), `${k} at ${t.toFixed(2)}`).not.toMatch(/NaN|undefined|Infinity|r="-/);
+      const svg = tanuki(a.do(a.best), 'x');
+      for (const part of ['id="xt"', 'M150 132C138 104', '#8BDB3E']) expect(svg, k).toContain(part);
     }
   });
 });
