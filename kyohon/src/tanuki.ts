@@ -75,7 +75,7 @@ const idle = (t: number): Want => ({ sq: 0.014 * sin(t * 3.4), tail: 5 * sin(t *
 function puff(t: number, a: number) {
   const q = (t - a) / 0.55; if (q < -0.18 || q > 1) return '';
   const o = q < 0 ? (q + 0.18) / 0.18 : 1, r = 62 * (q < 0 ? o : 1 - q * 0.95), d = q < 0 ? 64 * o : 64 + 120 * (1 - (1 - q) ** 3);
-  return (q < 0.12 ? `<circle cx="150" cy="160" r="${f(112 * o)}" fill="#fff"/>` : '') + [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => `<circle cx="${f(150 + Math.cos((i * TAU) / 9) * d)}" cy="${f(155 + sin((i * TAU) / 9) * d)}" r="${f(Math.max(0, r))}" fill="${i % 2 ? '#DCEAF5' : '#fff'}"/>`).join('');
+  return (q < 0.12 ? `<circle cx="150" cy="145" r="${f(122 * o)}" fill="#fff"/>` : '') + [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => `<circle cx="${f(150 + Math.cos((i * TAU) / 9) * d)}" cy="${f(140 + sin((i * TAU) / 9) * d * 1.2)}" r="${f(Math.max(0, r))}" fill="${i % 2 ? '#DCEAF5' : '#fff'}"/>`).join('');
 }
 const grow = (q: number, s: string) => `<g opacity="${f(Math.max(0, 1 - q * q))}" transform="translate(150 ${f(150 - 26 * q)}) scale(${f(0.8 + 0.35 * q)}) translate(-150 -150)">${s}</g>`;
 /** Crouch, jump with both paws up, land. Starts at a, lasts 1.9 s. */
@@ -91,7 +91,7 @@ function drum(t: number): Want {
   const l = Math.floor(t / 0.2) % 2, q = (t % 0.2) / 0.2;
   return { m: 'open', shut: 1, aL: l ? -58 : -22, aR: l ? -22 : -58, rot: l ? 7 : -7, y: q < 0.5 ? -9 : 0, sq: l ? 0.05 : -0.03, fl: l ? 18 : -18, tail: l ? 20 : -20, over: `<g opacity="${f(1 - q)}">${DRUM}</g>` };
 }
-const wave = (t: number): Want => ({ m: 'open', aR: 160 + 18 * sin(t * 17), rot: -5, low: 0.12, tail: 14 * sin(t * 9) });
+const wave = (t: number): Want => ({ m: 'open', aR: 132 + 16 * sin(t * 17), rot: -5, low: 0.12, tail: 24 + 6 * sin(t * 9) });
 const TEAR = 'M0 -11C7 -1 9 3 9 7a9 9 0 0 1-18 0C-9 3-7 -1 0 -11Z';
 
 /** One loop per pose: the seconds it lasts, a moment that shows it best (for people who turn movement off), and what he does. */
