@@ -8,6 +8,7 @@ import { fig } from './figs';
 import { bubble } from './host';
 
 const SAY: Record<string, [string, string]> = {
+  nami: ['A few slipped past.', 'They always roll back in. Once more.'],
   aya: ['I kept a list.', 'Of course I did. One more go at each.'], kenji: ['Wait, wait!', 'I got these wrong too. Again, together?'], mika: ['Found these at the bottom of the box.', 'Shall we have another go?'],
   sato: ['Sit, sit. More tea.', 'These ones only need a second pour.'], kato: ['One moment.', 'A second look is how things stay.'], yuta: ['Found some!', 'These ones were hiding. Let’s catch them.'], fumi: ['I dropped a stitch or two.', 'So did you. We pick them up and go on.'],
   lin: ['I mix these up too!', 'Let’s do them once more.'], ryo: ['Take two!', 'Same lines, more feeling.'], haruka: ['Quick fix.', 'Two minutes and these are done.'], tanaka: ['One more round?', 'On the house.'], ishida: ['There is time.', 'Let us go over these again, slowly.'],
