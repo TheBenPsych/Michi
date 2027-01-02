@@ -54,7 +54,7 @@ const WAYS = ['', '#1C8AD0', '#8A5FE0', '#23935A', '#D8468A'];
 /** Where the learner stood when the path was last shown, so that a stone finished since then can celebrate. */
 const stood: Record<number, number> = {};
 /** A few small paper bits that fly out once from behind something. */
-const bits = (n: number, cls = '') => h('span', { class: `cz-bits ${cls}`, 'aria-hidden': 'true' }, ...Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2 + .3; return h('i', { style: `--a:${Math.cos(a).toFixed(2)};--b:${Math.sin(a).toFixed(2)};--k:${i % 4}` }); }));
+export const bits = (n: number, cls = '') => h('span', { class: `cz-bits ${cls}`, 'aria-hidden': 'true' }, ...Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2 + .3; return h('i', { style: `--a:${Math.cos(a).toFixed(2)};--b:${Math.sin(a).toFixed(2)};--k:${i % 4}` }); }));
 /** What drifts past the path at this time of year: petals, bubbles of light, leaves or snow. Only a few, slowly, behind everything. */
 const season = () => { const m = new Date().getMonth(), k = m < 2 || m === 11 ? 'snow' : m < 5 ? 'petal' : m < 8 ? 'glow' : 'leaf'; return h('div', { class: `cz-air ${k}`, 'aria-hidden': 'true' }, ...Array.from({ length: 9 }, (_, i) => h('i', { style: `--l:${(i * 37 + 6) % 96}%;--d:${-(i * 2.3).toFixed(1)}s;--s:${(.7 + (i % 4) * .15).toFixed(2)}` }))); };
 /** Nami stands on your next stone. After a lesson she comes from the last one, a hop for every stone on the way, and the stone gives a little where she lands. */

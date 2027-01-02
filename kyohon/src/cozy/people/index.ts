@@ -105,6 +105,8 @@ function bamboo(t: number): number[] {
 const HELLO: Beat[] = [[0, 'hello'], [2.1, '']], THINK: Beat[] = [[0, 'think'], [3, '']], TALK: Beat[] = [[0, 'talk'], [1e9, '']];
 /** A hop from stone to stone: the page moves them, so the jump itself stays on the spot. */
 const HOP: Beat[] = [[0, 'crouch'], [0.16, 'up'], [0.56, 'crouch'], [0.72, 'proud'], [2, '']];
+/** A big bite and a good chew (Mika). */
+const EAT: Beat[] = [[0, 'look'], [0.2, 'bite'], [0.9, 'chew'], [2.4, '']];
 /** How wide the mouth opens for each vowel. */
 const OPEN: Record<string, number> = { a: 0.95, e: 0.55, i: 0.35, o: 0.72, u: 0.3 };
 export const DRAWN = Object.keys(PEOPLE);
@@ -123,7 +125,7 @@ export class Person {
     this.who = PEOPLE[k]; this.next = this.who.player(); this.act = this.calm; this.list = this.who.acts[this.calm]; this.blink = t + 1 + Math.random() * 3; for (let i = 0; i < 30; i++) this.tick();
   }
   private get calm(): 'busy' | 'idle' { return this.use === 'do' ? 'busy' : 'idle'; }
-  play(m: string) { const a = this.who.acts, l = ({ yes: (this.use === 'do' && a.stop) || a.yes, no: a.no, hello: a.hello ?? HELLO, think: THINK, hop: HOP } as Record<string, Beat[]>)[m]; if (l) this.go(m, l); }
+  play(m: string) { const a = this.who.acts, l = ({ yes: (this.use === 'do' && a.stop) || a.yes, no: a.no, hello: a.hello ?? HELLO, think: THINK, hop: HOP, eat: this.who.P.bite ? EAT : THINK } as Record<string, Beat[]>)[m]; if (l) this.go(m, l); }
   private go(act: string, list: Beat[]) { this.act = act; this.list = list; this.q = 0; this.pose = ''; }
   /** Moves on by dt seconds, in steps of a 60th. Says if anything changed. */
   step(dt: number): boolean { this.owed = Math.min(this.owed + dt, 0.07); let any = false; while (this.owed >= 1 / 61) { this.owed -= 1 / 60; this.tick(); any = true; } return any; }
