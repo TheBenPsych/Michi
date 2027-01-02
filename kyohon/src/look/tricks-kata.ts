@@ -17,7 +17,7 @@ export const KATA: Record<string, Trick> = {
   カ: { tone: 'mint', b: from('か'), c: [INK, INK] },
   キ: { tone: 'lilac', b: C(64, 104, 14, 'none', `stroke="#E0A32E" stroke-width="8"`), c: ['#C48A12', '#C48A12', '#E0A32E'], w: 9 },
   ク: { tone: 'sea', b: P('M51 29L79 24C82 25 80 30 78 34C66 60 50 76 27 90C38 70 48 48 51 29Z', '#D9E4E9') + P('M27 90C38 70 48 48 51 29L58 28C55 50 44 72 27 90Z', W), c: [BR, INK], w: 8, f: `<g class="pop">${C(82, 92, 11, '#F2934B')}${C(82, 92, 5, '#F7B27A')}${C(102, 80, 9, '#F2934B')}${C(102, 80, 4, '#F7B27A')}</g>` },
-  ケ: { tone: 'lilac', b: `<g transform="rotate(22 56 54)" opacity=".28"><text x="56" y="90" font-family="Lexend,sans-serif" font-size="104" font-weight="700" fill="#6B5BB5" text-anchor="middle">K</text></g>`, c: [INK, INK, INK] },
+  ケ: { tone: 'lilac', b: `<g transform="rotate(22 56 54)" opacity=".28"><text x="56" y="90" font-family="Fredoka,Nunito,sans-serif" font-size="104" font-weight="700" fill="#6B5BB5" text-anchor="middle">K</text></g>`, c: [INK, INK, INK] },
   コ: { tone: 'sky', b: P('M29 35L83 27L77 78L27 78Z', '#D9A85E') + P('M50 32L62 30V78H50Z', '#F1D3A0') + L('M36 66H44', '#A9784E', 4), c: [BR, BR], w: 8 },
   サ: { tone: 'sea', b: [[37, 18, 72], [70, 12, 94]].map(([x, y0, y1]) => E(x, (y0 + y1) / 2, 14, (y1 - y0) / 2, '#8FB3C4') + P(`M${x} ${y1 - 6}L${x - 12} ${y1 + 14}H${x + 12}Z`, '#8FB3C4') + C(x - 5, y0 + 10, 2.6, INK)).join(''), c: [BR, '#2F5D74', '#2F5D74'] },
   シ: { tone: 'sand', b: C(54, 54, 50, SK) + P('M3 50C-4 14 24 -6 56 -4C84 -4 104 16 104 40C94 28 84 16 70 9C46 12 18 22 3 50Z', BR), c: [INK, INK, RED], w: 7.5 },
