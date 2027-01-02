@@ -1,7 +1,7 @@
 /* The cozy style: the app's own paper and night colours, round shapes, one person with you. */
 #app[data-look=cozy]{--bg:inherit;--raise:inherit;--sunk:inherit;--fg:inherit;--muted:inherit;--hair:inherit;--accent:inherit;--btnbg:inherit;--btntx:inherit;--track:var(--sunk);--fill:var(--accent);--rk:var(--accent-ink);
   --edge:color-mix(in srgb,var(--fg) 20%,var(--bg));--pbg:var(--accent);--ptx:var(--on-accent);--line:color-mix(in srgb,var(--accent) 38%,var(--bg));--dash:color-mix(in srgb,var(--accent) 20%,var(--bg));--lip:color-mix(in srgb,var(--fg) 26%,var(--bg));--key:0 0 0 2px var(--edge),0 5px 0 0 var(--lip)}
-:root[data-theme=dark] #app[data-look=cozy]{--edge:#4B6070;--lip:#070E14;--track:#2C3C49;--okbg:#27471A;--okln:#8FDD4C;--nobg:#523713;--noln:#FFB938;--shbtn:#8FDD4C;--pbg:var(--accent);--ptx:var(--on-accent);--btnbg:var(--accent);--btntx:var(--on-accent)}
+:root[data-theme=dark] #app[data-look=cozy]{--edge:#4B6070;--lip:#070E14;--track:#2C3C49;--okbg:#27471A;--okln:#8FDD4C;--nobg:#2B3E4D;--noln:#FFB938;--shbtn:#8FDD4C;--pbg:var(--accent);--ptx:var(--on-accent);--btnbg:var(--accent);--btntx:var(--on-accent)}
 #app[data-look=cozy]{--btnlip:color-mix(in srgb,var(--btnbg) 70%,#04181C)}
 [data-look=cozy] .prog{height:14px;border-radius:9px}[data-look=cozy] .prog i{border-radius:9px;min-width:14px}
 [data-look=cozy] .btn:not(.ghost){border-radius:20px;font-weight:700;box-shadow:0 5px 0 var(--btnlip);margin-bottom:5px}[data-look=cozy] .btn:not(.ghost):active{transform:translateY(4px);box-shadow:0 1px 0 var(--btnlip)}

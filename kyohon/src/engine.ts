@@ -22,6 +22,8 @@ export interface Card {
   fill?: number;
   /** Set on the seven extra exercise types (drills.ts): which one it is. */
   drill?: string;
+  /** Set on the playful cards (src/play): which kind. */
+  play?: 'act' | 'hand' | 'tale' | 'fade';
   /** A fill-the-gap card's (first) line, so the course can ask for the whole of it by ear instead (typing.ts). */
   line?: string;
   /** A card that asks for one word by tapping: which word, and from what (its sound, its picture or its meaning). */
@@ -39,7 +41,7 @@ export interface Card {
 export type Tag = 'listen' | 'read' | 'speak';
 const TAGS: Record<Tag, [string, string]> = { listen: ['Listen', 'ear'], read: ['Read and write', 'pen'], speak: ['Speak', 'mic'] };
 export const tagEl = (t: Tag) => h('span', { class: `tag ${t}` }, ic(TAGS[t][1], ''), TAGS[t][0]);
-export interface Stats { asked: number; right: number; missed: string[] }
+export interface Stats { asked: number; right: number; missed: string[]; /** Everything that was asked, in order. */ seen?: string[] }
 export interface Run {
   next(): void;
   /** Set the main button. */
@@ -140,7 +142,7 @@ export function runSession(o: { cards: Card[]; start?: number; /** A test: a mis
       mark(ok) {
         lookupLock.on = false;
         sfx(ok ? 'good' : 'bad');
-        if (card.item && !card.retry) { grade(card.item, ok); stats.asked++; if (ok) stats.right++; else if (!stats.missed.includes(card.item)) stats.missed.push(card.item); if (!ok) tricky.push(card); }
+        if (card.item && !card.retry) { grade(card.item, ok); stats.asked++; (stats.seen ??= []).push(card.item); if (ok) stats.right++; else if (!stats.missed.includes(card.item)) stats.missed.push(card.item); if (!ok) tricky.push(card); }
         if (!ok && !o.noRetry) queue.splice(Math.min(i + 3, queue.length), 0, { ...card, retry: true });
         run.next();
       },
@@ -148,7 +150,7 @@ export function runSession(o: { cards: Card[]; start?: number; /** A test: a mis
         lookupLock.on = false;
         sfx(ok ? 'good' : 'bad'); warm(ok);
         let clone: Card | null = null, before: Graded | null = null;
-        if (card.item && !card.retry && !opt.free) { before = snapshot(card.item); grade(card.item, ok); stats.asked++; if (ok) stats.right++; else if (!stats.missed.includes(card.item)) stats.missed.push(card.item); if (!ok) tricky.push(card); }
+        if (card.item && !card.retry && !opt.free) { before = snapshot(card.item); grade(card.item, ok); stats.asked++; (stats.seen ??= []).push(card.item); if (ok) stats.right++; else if (!stats.missed.includes(card.item)) stats.missed.push(card.item); if (!ok) tricky.push(card); }
         if (!ok && !o.noRetry) { clone = { ...card, retry: true }; queue.splice(Math.min(i + 3, queue.length), 0, clone); }
         const first = body.firstElementChild, y0 = first ? first.getBoundingClientRect().top - body.getBoundingClientRect().top : 0;
         // The answer rises from the bottom with the Next button inside it, so the thumb never moves.

@@ -20,6 +20,8 @@ import { lastLook } from './cozy/stack';
 import { roundPage } from './cozy/again';
 import { profile, thenAwards } from './cozy/me';
 import { STORIES, storyCards, MINUTE } from './cozy/story';
+import { playFor } from './play';
+import { finishPage } from './play/finish';
 import { fromRow, partPage, partsKnown, partsPage } from './cozy/parts';
 import { writePad } from './pad';
 import { fb } from './engine';
@@ -411,6 +413,7 @@ function runStep() {
   if (n >= STEPS.length) return home();
   const fresh0 = S.pos === 0;
   if (fresh0) { S.base = [...S.kana]; save(); }
+  const back = S.backDay === today() && !S.stepDays.includes(today()); // the first lesson after some days away
   const t0 = Date.now(), recap = fresh0 ? [...lastTime(n), ...missedCards(n)] : [];
   const own = stepCards(n, S.base), ch = where(n).ch, cozy = cozyFor(ch), at = (i: number) => partAt(n, Math.max(0, i - recap.length), own.length);
   // A long step rests between its parts: the place is saved, so the next stone can wait for another day.
@@ -425,10 +428,16 @@ function runStep() {
     // One last look at today's words as picture cards, then the finish page.
     lastLook(n, cozy ? PLANS[n].parts.at(-1)!.who : 'aya', () => {
     if (cozy) { const last = w.i === w.count - 1, path = () => chapterCover(w.ch); return donePart({ part: PLANS[n].parts.at(-1)!, head: 'Lesson done!', stats: statsOf(stats, fresh, t0), next: last ? undefined : STEPS[n].next, main: last ? ['Next', () => chapterResult(stats, w.ch)] : ['Continue', () => thenAwards(parts.length ? nextPart : path)], link: last || !parts.length ? undefined : ['Stop here for today', () => thenAwards(quit)] }); }
+    if (playFor(w.ch)) return finish(n, stats, t0, w.i === w.count - 1 ? ['Next', () => chapterResult(stats, w.ch)] : ['Continue', () => thenAwards(parts.length ? nextPart : startStep)], w.i === w.count - 1 ? undefined : ['Stop here for today', () => thenAwards(parts.length ? quit : home)], back);
     if (lookFor(w.ch)) stamp(n, stats, fresh, mins, w.i === w.count - 1 ? ['Next', () => chapterResult(stats, w.ch)] : parts.length ? ['Continue', () => thenAwards(nextPart)] : [`Go to step ${w.i + 2}`, () => thenAwards(startStep)], w.i === w.count - 1 ? undefined : ['Stop here for today', () => thenAwards(parts.length ? quit : home)]);
     else if (w.i === w.count - 1) chapterResult(stats, w.ch); else stepDone(n, stats, fresh, mins);
     });
   } });
+}
+/** The finish page of the playful chapters (src/play): who comes in, and how, depends on how the lesson went. */
+function finish(n: number, stats: Stats, t0: number, main: [string, () => void], link: [string, () => void] | undefined, back: boolean) {
+  const w = where(n), st = STEPS[n];
+  finishPage({ n, place: `Chapter ${w.ch + 1}, step ${w.i + 1} of ${w.count}`, can: st.can, right: stats.right, asked: stats.asked, missed: stats.missed, seen: [...new Set([...STEP_ITEMS[n], ...(stats.seen ?? [])])], mins: Math.max(1, Math.round((Date.now() - t0) / 60000)), back, main, link });
 }
 /** The stamp for a finished step, in the chapters that have their own look. */
 function stamp(n: number, stats: Stats, letters: number, mins: number, main: [string, () => void], link?: [string, () => void]) {
@@ -443,6 +452,7 @@ function replayStep(n: number) {
   const run = () => runSession({ round: (k, go, skip) => roundPage(FRIENDS[n % FRIENDS.length], k, go, skip), look: own, cards: stepCards(n, [...(STEP_KANA[n - 1] ?? '')]), notes: () => notesFor(STEP_ITEMS[n], `Step ${w.i + 1} · ${STEPS[n].title}`), onExit: back, onDone: (stats) => {
     const next = w.i + 1 < w.count && n + 1 < S.step; sfx('done');
     lastLook(n, 'aya', () => {
+    if (playFor(w.ch)) return finish(n, stats, t0, w.i === w.count - 1 ? ['Next', () => chapterResult({ asked: 0, right: 0, missed: [] }, w.ch, back)] : next ? [`Step ${w.i + 2} again`, () => replayStep(n + 1)] : [`Back to chapter ${w.ch + 1}`, back], next ? [`Back to chapter ${w.ch + 1}`, back] : undefined, false);
     if (own) return stamp(n, stats, 0, Math.max(1, Math.round((Date.now() - t0) / 60000)), w.i === w.count - 1 ? ['Next', () => chapterResult({ asked: 0, right: 0, missed: [] }, w.ch, back)] : next ? [`Step ${w.i + 2} again`, () => replayStep(n + 1)] : [`Back to chapter ${w.ch + 1}`, back], next ? [`Back to chapter ${w.ch + 1}`, back] : undefined);
     show(h('div', { class: 'pg' }, h('div', { class: 'mid', style: { alignItems: 'center', textAlign: 'center' } },
       h('div', { class: 'seal', 'aria-hidden': 'true' }, SEAL[w.i]),
