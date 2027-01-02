@@ -1,11 +1,14 @@
-/** The people drawn in our newer style (Nami, Mika, Kenji, Aya, Yuta, Grandma Fumi). Each has a file with one draw() and a set of poses;
+/** The people drawn in our newer style (Nami, Mika, Kenji, Aya, Yuta, Grandma Fumi, Lin, Ryō, Haruka). Each has a file with one draw() and a set of poses;
  * here is when they take which pose: what they do while they wait, when they are busy on the path, and when you are right or not quite.
  * Springs carry them from pose to pose, so a list only says what comes next. Everyone knows the poses rest, hello, talk, crouch, up, proud and oops. */
 import * as aya from './aya';
 import * as fumi from './fumi';
+import * as haruka from './haruka';
 import * as kenji from './kenji';
+import * as lin from './lin';
 import * as mika from './mika';
 import * as nami from './nami';
+import * as ryo from './ryo';
 import * as yuta from './yuta';
 import { ids } from './kit';
 
@@ -94,7 +97,57 @@ const PEOPLE: Record<string, Who> = {
       if (pose === 'oops') { if (u < 0.6) { e.gl = 0; e.smile = 0.1; e.mo = 0.25; e.lid = 0.05; e.eL = 1; e.hipx = 2; e.hipy = 52; } else if (u > 2.1) { e.smile = 0.9; e.gl = 0.4; e.ly = 0; e.look = 0.2; e.tilt = -3 + g(t * 5) * 1.5; } else e.tilt = -6 + g(t * 2.4) * 1.5; }
       const k = act === 'yes' ? q - 0.34 : 0; h.pet = k > 0 ? k : 0; h.petO = k > 0 ? Math.min(1, k * 4) * clamp((3.5 - k) * 1.6) : 0;
     } },
+  lin: { ...lin, acts: { idle: [[0, 'rest'], [6, 'look'], [7.4, 'rest'], [9, '']], busy: [[0, 'rest'], [2.8, 'look'], [4.2, 'proud'], [6, 'rest'], [7.6, '']], yes: [[0, 'crouch'], [0.22, 'up'], [1.42, 'crouch'], [1.56, 'proud'], [3.8, '']], no: [[0, 'oops'], [3, '']] },
+    live({ pose, act, t, u, q }, e, h) {
+      h.wt = t; if (pose === 'rest') { e.lt = g(t * 1.3) * 10; e.tilt = -2 + g(t * 1.5) * 1.8; e.la = -0.06 + g(t * 1.3 - 0.5) * 0.03; } // she twirls the leaf a little while she waits
+      if (pose === 'look') { e.lt = g(u * 5) * 16; e.look = u > 0.8 ? -0.7 : 0.8; }
+      if (pose === 'hello') { e.dBL = 0.4 * Math.exp(-u * 8); wave({ t, u } as Now, e, 3.7, 0.38, -5, 2); e.lt = g(t * 3) * 8; } if (pose === 'talk') { beat({ t } as Now, e, 5, 3, 2.5); e.lt = g(t * 2.5) * 7; }
+      // up in a jump, then slowly down under the leaf
+      if (pose === 'up') { e.dBL = 0.95 * Math.exp(-u * 8); const k = clamp((u - 0.3) / 0.85); e.y = -74 * (1 - soft(k) * 0.92); if (u > 0.3) { e.lean = g(u * 6) * 5; e.la = -0.5 + g(u * 6 - 0.5) * 0.12; e.legL = 30 + g(u * 13) * 16; e.legR = 34 - g(u * 13) * 16; e.sq = -0.3; e.dBL += -0.1 + g(u * 9) * 0.15; } }
+      if (pose === 'crouch' && q > 1) e.dBL = 0.9 * Math.exp(-u * 7);
+      if (pose === 'proud') { e.tilt = 6 + g(u * 3) * 2; e.bloom = 1 + g(u * 4) * 0.05; e.lt = g(u * 3) * 9; e.hy = g(u * 6) * 1.3; }
+      // one big drop, right past the leaf
+      if (pose === 'oops') { if (u < 0.5) Object.assign(e, { wet: 0, lid: 0.05, ly: -0.9, look: 0.1, brow: 1, smile: 0.3, mo: u > 0.3 ? 0.3 : 0, sq: 0 }); else if (u < 1.05) Object.assign(e, { lid: 1, sq: 0.9, hy: 5 }); else { e.look = u > 1.9 ? 0.5 : -0.35; e.ly = u > 1.9 ? -0.5 : 0.3; e.hy = 2; e.tilt = g(t * 14) * (u > 1.5 && u < 1.9 ? 3.5 : 0); } }
+      const k = act === 'no' ? (q - 0.34) / 0.17 : 0; h.fall = k > 0 && k < 1 ? k : 0; h.fxx = 167; h.fyy = -8 + k * k * 40; h.pour = act === 'no' && q > 0.5 && q < 1.15 ? (q - 0.5) / 0.65 : 0;
+    } },
+  ryo: { ...ryo, acts: { idle: [[0, 'rest'], [6, 'look'], [7.3, 'rest'], [9, '']], busy: [[0, 'rest'], [2.4, 'look'], [3.7, 'rest'], [5, 'crouch'], [5.2, 'mie'], [6.9, 'rest'], [8.4, '']], yes: [[0, 'crouch'], [0.2, 'swing'], [1.47, 'up'], [1.8, 'mie'], [3.7, 'proud'], [4.7, '']], no: [[0, 'oops'], [3.4, '']] },
+    live({ pose, act, t, u, q }, e, h) {
+      // right: two full turns of the mane, each part after the one before it, as in the kabuki lion dance
+      const turn = (v: number) => (act === 'yes' ? soft(clamp((v - 0.17) / 1.25)) * PI * 4 : 0), no = act === 'no', ss = (v: number) => soft(clamp(v)); h.spa = (i: number) => turn(q - i * 0.013);
+      if (pose === 'rest') { e.tilt = -2 + g(t * 1.4) * 1.6; e.hy = g(t * 2.4) * 0.8; } if (pose === 'look') { e.tilt = u < 0.25 ? 9 : -10 + Math.min(5, u * 5); e.lean = u < 0.25 ? 4 : -3; e.look = u > 0.7 ? -0.6 : 0.9; }
+      if (pose === 'hello') { const w = t * PI * 3.5, k = Math.min(1, u * 3); e.dBR = g(w) * 0.36 * k; e.dAR = g(w - 0.4) * 0.07 * k; e.wR = g(w - 1) * 0.36 * k; e.tilt = 6 + g(w - 0.6) * 2; }
+      if (pose === 'talk') { const b = g(t * 4.6), c = g(t * 2.3); e.tilt = -3 + b * 3; e.dBR = b * 0.3 + c * 0.14; e.dAR = c * 0.12; e.wR = g(t * 4.6 - 0.9) * 0.3; e.brow = 0.6 + c * 0.4; }
+      if (pose === 'swing') { const a = turn(q + 0.05); e.hx = -g(a) * 9; e.hy = Math.cos(a) * 7; e.tilt = g(a) * 13; e.lean = -g(a) * 6; e.sq = 0.9 + Math.cos(a) * 0.15; }
+      if (pose === 'mie') { const k = Math.exp(-u * 3.2); e.tilt = -8 - Math.cos(u * 13) * 12 * k; e.hx = g(u * 13) * 7 * k; e.lid = u < 0.35 ? 0.5 : 0.1; e.cross = u < 0.35 ? 0 : 1; e.sq = 1.15 + 0.7 * Math.exp(-u * 9); e.wR = u > 0.35 ? g(u * 38) * 0.05 * Math.exp(-(u - 0.35) * 3) : 0; }
+      if (pose === 'proud') { e.tilt = 5 + g(u * 4) * 2; e.hy = g(u * 7) * 1.3; } const hit = pose === 'mie' ? (u - 0.05) / 0.5 : 0; h.hit = hit > 0 && hit < 1 ? hit : 0;
+      // not quite: the mane lands in front of his face; two puffs, then he tosses it back
+      if (pose === 'oops') { const a = ss((u - 1.15) / 0.12) * (1 - ss((u - 1.5) / 0.2)), b = ss((u - 2) / 0.12) * (1 - ss((u - 2.55) / 0.2)), back = u > 2.85; e.tilt = u < 0.2 ? -12 : u < 0.55 ? 11 : back ? (u < 3 ? 12 : -4) : 2; e.lean = u < 0.2 ? -5 : u < 0.55 ? 7 : back ? (u < 3 ? 6 : -2) : 0; e.hy = u < 0.2 ? 0 : u < 0.55 ? 8 : 3 - 5 * (a + b); e.sq = 0.4 - 0.3 * (a + b) + (u > 0.2 && u < 0.5 ? 0.5 : 0); e.lid = b > 0.2 ? 0.1 : 0.3; e.look = b > 0.2 ? 0.5 : 0.3; }
+      h.puff = no && q > 1.1 && q < 1.7 ? g(((q - 1.1) / 0.6) * PI) * 0.6 : no && q > 1.95 && q < 2.75 ? g(((q - 1.95) / 0.8) * PI) * 1.25 : 0; h.flop = (i: number) => (no ? ss((q - 0.2 - i * 0.013) / 0.36) * (1 - ss((q - 2.95 - i * 0.013) / 0.36)) : 0);
+    } },
+  haruka: { ...haruka, acts: { idle: [[0, 'rest'], [5.6, 'look'], [7.2, 'rest'], [9, '']], busy: [[0, 'rest'], [2.4, 'look'], [4, 'snap'], [5.1, 'proud'], [6.8, 'rest'], [8.4, '']], yes: [[0, 'crouch'], [0.22, 'up'], [0.8, 'crouch'], [1, 'snap'], [2.1, 'proud'], [4.1, '']], no: [[0, 'oops'], [3.2, '']] },
+    live({ pose, act, t, u, q }, e, h) {
+      if (pose === 'rest') { e.tilt = -2 + g(t * 1.5) * 1.8; e.ct = g(t * 1.5 - 0.6) * 2.5; e.pin = g(t * 1.9) * 3; } if (pose === 'look') { e.ly = -0.95 + u * 1.1; e.look = -0.2 - Math.min(0.6, u * 0.5); e.tilt = -7 - u * 2; }
+      if (pose === 'hello') { wave({ t, u } as Now, e, 3.6, 0.37, -5, 2); e.ct = g(t * PI * 3.6 - 0.8) * 2.5; } if (pose === 'talk') { beat({ t } as Now, e, 4.9, 3, 2.6); e.ct = g(t * 2.45) * 3; }
+      if (pose === 'up') e.pin = -26 + g(u * 22) * 10; if (pose === 'snap') { e.hy = u > 0.42 && u < 0.52 ? 3 : 0; e.lid = u > 0.1 && u < 0.5 ? 0.3 : 0.06; e.brow = u > 0.5 ? 1 : 0.4; e.mo = u > 0.5 ? 0.5 : 0; }
+      // the print slides out, and she has a look at it
+      if (pose === 'proud') { const see = u > 0.5 && u < 1.2; e.print = u < 0.25 || act === 'hop' ? 0 : 1; e.look = see ? 0.5 : 0.3; e.ly = see ? 0.6 : 0; e.lid = see ? 0.3 : 0.5; e.tilt = 6 + g(u * 3) * 2; e.hy = g(u * 6) * 1.3; e.ct = -6 + g(u * 3) * 4; }
+      // a leaf lands on her nose, it tickles, and she sneezes
+      if (pose === 'oops') {
+        if (u < 0.85) Object.assign(e, { ly: -0.9 + Math.max(0, u - 0.3) * 1.2, look: 0, brow: 0.9, smile: -0.2, lid: 0.08 }); else if (u < 1.5) Object.assign(e, { cross: 1, brow: 0.25, smile: -0.6, tilt: g(u * 16) * 1.2 });
+        else if (u < 2) { const k = (u - 1.5) / 0.5; Object.assign(e, { cross: 1 - k, lid: 0.3 + k * 0.65, mo: 0.25 + k * 0.6, lean: -5 * k - 2, hy: -7 * k, tilt: -7 * k, sq: -0.4 * k, brow: 1, hipy: 56 }); }
+        else if (u < 2.3) Object.assign(e, { lid: 1, mo: 0.75, lean: 14, hy: 14, tilt: 10, sq: 1.3, brow: 0, pin: 40, fl: 0.8 }); else Object.assign(e, { lid: u < 2.5 ? 1 : 0.4, look: u < 2.7 ? -0.5 : 0.4, brow: 0.35, smile: -0.3, tilt: g(u * 9) * 4 * Math.exp(-(u - 2.3) * 2.4) });
+      }
+      h.lv = leaves(t, act === 'yes' ? q - 0.25 : 0);
+      h.nose = act !== 'no' || q <= 0.05 || q > 2.5 ? null : q < 0.85 ? [g((0.85 - q) * 8) * 34 * (1 - q / 0.85), -190 * (1 - soft(q / 0.85) * 0.55 - (q / 0.85) * 0.45), g((0.85 - q) * 8) * 40] : q < 2.02 ? [q > 1.5 ? g(q * 40) : 0, 0, q > 1.5 ? g(q * 40) * 5 : 0] : [(q - 2.02) * 620, 40 * (q - 2.02) - 60 * g((q - 2.02) * 6), (q - 2.02) * 900];
+      const k = pose === 'snap' ? (u - 0.41) / 0.32 : 0; h.flash = k > 0 && k < 1 ? k : 0;
+    } },
 };
+/** Haruka's maple leaves, [x, y, size, turn, colour, how clear]: now and then one rocks down behind her, and b seconds after a right answer a dozen burst out. */
+function leaves(t: number, b: number): number[][] {
+  const out: number[][] = [], n = Math.floor(t / 6), u = (t % 6) / 4.3; if (u < 1) out.push([(n % 2 ? 64 : 256) + g(u * 9) * 26, -40 + u * 440, 15, g(u * 9 + 1) * 40 + u * 90, n % 3, Math.min(1, u * 8, (1 - u) * 7)]);
+  if (b > 0 && b < 3.4) for (let i = 0; i < 12; i++) { const a = -PI / 2 + (i - 5.5) * 0.42 + 0.1 * g(i * 7), far = (150 + 40 * g(i * 5 + 1)) * (1 - Math.exp(-b * 3.2)), d = Math.max(0, b - 0.35), o = Math.min(1, b * 9, (3.4 - b - i * 0.06) * 2); if (o > 0) out.push([162 + Math.cos(a) * far * 1.12 + g(b * 3.2 + i) * 14 * Math.min(1, b), 190 + g(a) * far + d * d * 16 + d * 42, 13 + 5 * g(i * 3), (i % 2 ? 1 : -1) * b * 150 * Math.exp(-b * 0.5) + i * 40, i % 3, o]); }
+  return out;
+}
 /** Aya's bamboo: when each stroke starts and how long it takes, and where the tip of the brush is. */
 const STROKES: [number, number][] = [[0.4, 0.38], [0.88, 0.38], [1.36, 0.38], [1.94, 0.18], [2.28, 0.18], [2.6, 0.18], [2.9, 0.18]];
 function bamboo(t: number): number[] {
@@ -113,8 +166,8 @@ export const DRAWN = Object.keys(PEOPLE);
 export type Pose = 'do' | 'stand' | 'bust';
 /** What part of the drawing each use shows: [x, y, width, height]. The floor is at 408. */
 const VIEW: Record<Pose, [number, number, number, number]> = { stand: [4, -42, 312, 472], do: [-60, -6, 440, 426], bust: [18, -14, 288, 294] };
-/** The two small ones sit lower, so their badge looks lower too. */
-const SMALL: Record<string, [number, number, number, number]> = { yuta: [26, 44, 268, 273], fumi: [30, 58, 260, 265] };
+/** The two small ones sit lower, so their badge looks lower too. Lin needs room for her flower. */
+const SMALL: Record<string, [number, number, number, number]> = { yuta: [26, 44, 268, 273], fumi: [30, 58, 260, 265], lin: [8, -34, 312, 318] };
 export const viewOf = (k: string, pose: Pose) => { const [x, y, w, h] = (pose === 'bust' && SMALL[k]) || VIEW[pose]; return [pose === 'do' && k === 'aya' ? x + 50 : x, y, w, h].join(' '); };
 
 /** One person on the page, without the page: step() moves them on, draw() gives their picture. */
