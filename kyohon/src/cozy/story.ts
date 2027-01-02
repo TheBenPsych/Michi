@@ -34,5 +34,6 @@ export const storyCards = (s: Story): Card[] => s.scenes.flatMap((x) => [
 export const MINUTE: Record<string, [string, string]> = {
   sato: ['The tea needs a minute. Shall we go over a few things while it draws?', 'And the tea is ready!'], kenji: ['My train is late, for once. Quick, test me? I mean, test you?', 'Train’s here. Thanks!'],
   kato: ['A minute of looking back is worth ten of looking ahead. Shall we?', 'Well remembered.'], haruka: ['Five questions. One minute. I bet you can.', 'Told you.'], tanaka: ['It’s quiet in the café. Keep me company with a few words?', 'That was lovely.'],
+  mika: ['I’m still unpacking, and I need a break. Ask me a few words?', 'Back to the boxes. Thank you!'], aya: ['The ink has to dry. Shall we go over a few things?', 'Dry, and not one smudge.'], fumi: ['Sit with me while I finish this row. Tell me what you remember.', 'There. The row is done, and so are you.'],
   yuta: ['I’m collecting things people forgot. Can you find five?', 'Found them all!'], lin: ['Mochi is asleep on my book. Practise with me until she wakes up?', 'She’s up. Same time tomorrow?'], ryo: ['I need a scene partner. Five lines, no audience. Please?', 'And… curtain!'],
 };
