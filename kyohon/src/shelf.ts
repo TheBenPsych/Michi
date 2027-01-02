@@ -1,5 +1,5 @@
 /** The Shelf tab: the full offline dictionary, every grammar note and kanji met so far, and the reader for any Japanese text. */
-import { h, ic, clear } from './ui';
+import { h, ic, picEl, clear } from './ui';
 import { show, runSession, Card } from './engine';
 import { S, save, knows, meet, today, Saved, From } from './store';
 import { GRAMMAR, STEP_ITEMS, where, L, WORDS, PHRASES, grammar } from './data/content';
@@ -94,7 +94,7 @@ export function shelf(tab: Tab = TAB) {
     input,
     h('div', { class: 'seg shseg', role: 'group', 'aria-label': 'Search in' }, segBtn('dict', 'Words'), segBtn('kanji', 'Kanji'), segBtn('grammar', 'Grammar'), h('button', { 'aria-pressed': 'false', onclick: () => wordList() }, 'Mine')),
     box,
-    Q.trim() ? null : h('button', { class: 'rowcard', onclick: () => shelf('read') }, h('span', { class: 'ib good jp', lang: 'ja', style: { fontSize: '1.3rem' } }, '読'),
+    Q.trim() ? null : h('button', { class: 'rowcard', onclick: () => shelf('read') }, h('span', { class: 'ib good' }, picEl('story')),
       h('span', { class: 'tx' }, h('b', null, 'Read anything'), h('span', { class: 'hint' }, 'Paste Japanese text: see how much you know, with help only on the words you don’t')), ic('chev', 'ico'))), tabs('shelf'));
   fill();
 }

@@ -34,7 +34,7 @@ export function library() {
     shiruRow('read', h('p', { class: 'p' }, 'Stories written for each stage of the course, read aloud by Nanami and Keita.')),
     h('p', { class: 'p' }, 'Read for the gist and tap any word you need. Tap “I’ve finished reading” to see your speed, then reread it in a few days to watch it climb.'),
     speedCard(),
-    h('button', { class: 'rowcard', onclick: radio }, h('span', { class: 'ib listen' }, ic('sound')), h('span', { class: 'tx' }, h('b', null, 'Shirube radio'), h('span', { class: 'hint' }, 'Everything you have finished, played back to back, hands-free'))),
+    h('button', { class: 'rowcard', onclick: radio }, h('span', { class: 'ib listen' }, ic('radio')), h('span', { class: 'tx' }, h('b', null, 'Shirube radio'), h('span', { class: 'hint' }, 'Everything you have finished, played back to back, hands-free'))),
     diaryDone().length ? h('p', { class: 'ey' }, 'Mika’s diary') : null, diaryDone().length ? diaryList() : null,
     h('p', { class: 'ey' }, 'Stories'),
     h('div', { class: 'list2 plist' }, ...TEXTS.map((t) => h('button', { class: 'li', disabled: !open(t.step), onclick: () => open(t.step) && readStory(t) },
